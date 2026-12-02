@@ -537,6 +537,7 @@ public class ModMenuOverlay {
             @Override
             public void onToggle(UnifiedMod mod, boolean enabled) {
                 mod.applyEnabled(enabled);
+                enabled = mod.isEnabled();
                 InbuiltModManager modManager = InbuiltModManager.getInstance(activity);
                 if (modManager.isNotificationsEnabled() && (enabled || preferences.notifyDisabled())) {
                     notificationManager.show(mod.getName(), mod.getId(), enabled);

@@ -682,6 +682,9 @@
     <string name="zoom_keybind_tap_to_change">Toca para cambiar</string>
     <string name="inbuilt_mod_fps_display">Mostrar FPS</string>
     <string name="inbuilt_mod_fps_display_desc">Muestra los cuadros por segundo actuales</string>
+    <string name="inbuilt_mod_fps_unlocker">Desbloqueador de FPS</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Permite superar el límite de FPS de VSync.</string>
+    <string name="mod_config_target_fps">FPS objetivo (0 = sin límite)</string>
     <string name="inbuilt_mod_cps_display">Mostrar CPS</string>
     <string name="inbuilt_mod_cps_display_desc">Muestra los clics por segundo</string>
     <string name="inbuilt_mod_snaplook">Snaplook</string>

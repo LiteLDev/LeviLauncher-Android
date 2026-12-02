@@ -682,6 +682,9 @@
     <string name="zoom_keybind_tap_to_change">বদলাতে ট্যাপ করুন</string>
     <string name="inbuilt_mod_fps_display">FPS প্রদর্শন</string>
     <string name="inbuilt_mod_fps_display_desc">বর্তমান ফ্রেম প্রতি সেকেন্ড দেখায়।</string>
+    <string name="inbuilt_mod_fps_unlocker">FPS আনলকার</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">VSync-এর সীমার বাইরে ফ্রেম রেট বাড়াতে দেয়।</string>
+    <string name="mod_config_target_fps">লক্ষ্য FPS (0 = সীমাহীন)</string>
     <string name="inbuilt_mod_cps_display">CPS প্রদর্শন</string>
     <string name="inbuilt_mod_cps_display_desc">প্রতি সেকেন্ডে ক্লিকের সংখ্যা দেখায়।</string>
     <string name="inbuilt_mod_snaplook">স্ন্যাপলুক</string>

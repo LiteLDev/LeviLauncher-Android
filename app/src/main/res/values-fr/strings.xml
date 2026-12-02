@@ -682,6 +682,9 @@
     <string name="zoom_keybind_tap_to_change">Appuyez pour changer</string>
     <string name="inbuilt_mod_fps_display">Affichage FPS</string>
     <string name="inbuilt_mod_fps_display_desc">Affiche les images par seconde</string>
+    <string name="inbuilt_mod_fps_unlocker">Débloqueur de FPS</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Permet de dépasser la limite de FPS de la synchronisation verticale.</string>
+    <string name="mod_config_target_fps">FPS cible (0 = illimité)</string>
     <string name="inbuilt_mod_cps_display">Affichage CPS</string>
     <string name="inbuilt_mod_cps_display_desc">Affiche les clics par seconde</string>
     <string name="inbuilt_mod_snaplook">Snaplook</string>

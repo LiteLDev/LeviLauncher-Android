@@ -13,6 +13,7 @@ public class ModIconHelper {
             case ModIds.CHICK_PET -> R.drawable.chick_idle_1;
             case ModIds.ZOOM -> R.drawable.ic_zoom_normal;
             case ModIds.FPS_DISPLAY -> R.drawable.ic_fps;
+            case ModIds.FPS_UNLOCKER -> R.drawable.ic_fps_unlocker;
             case ModIds.CPS_DISPLAY -> R.drawable.ic_cps;
             case ModIds.SNAPLOOK -> R.drawable.ic_snaplook_normal;
             case ModIds.VIRTUAL_CURSOR -> R.drawable.ic_virtual_cursor;

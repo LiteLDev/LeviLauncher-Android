@@ -682,6 +682,9 @@
     <string name="zoom_keybind_tap_to_change">タップして変更</string>
     <string name="inbuilt_mod_fps_display">FPS 表示</string>
     <string name="inbuilt_mod_fps_display_desc">現在のフレームレート (FPS) を表示</string>
+    <string name="inbuilt_mod_fps_unlocker">FPS 制限解除</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">VSync によるフレームレート制限を解除します。</string>
+    <string name="mod_config_target_fps">目標 FPS（0 = 無制限）</string>
     <string name="inbuilt_mod_cps_display">CPS 表示</string>
     <string name="inbuilt_mod_cps_display_desc">秒間のクリック数 (CPS) を表示</string>
     <string name="inbuilt_mod_snaplook">スナップルック</string>

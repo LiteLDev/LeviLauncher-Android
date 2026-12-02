@@ -682,6 +682,9 @@
     <string name="zoom_keybind_tap_to_change">बदलने के लिए टैप करें</string>
     <string name="inbuilt_mod_fps_display">FPS प्रदर्शन</string>
     <string name="inbuilt_mod_fps_display_desc">वर्तमान फ़्रेम प्रति सेकंड दिखाता है</string>
+    <string name="inbuilt_mod_fps_unlocker">FPS अनलॉकर</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">VSync की सीमा से अधिक फ़्रेम दर की अनुमति देता है।</string>
+    <string name="mod_config_target_fps">लक्ष्य FPS (0 = असीमित)</string>
     <string name="inbuilt_mod_cps_display">CPS प्रदर्शन</string>
     <string name="inbuilt_mod_cps_display_desc">प्रति सेकंड क्लिक दिखाता है</string>
     <string name="inbuilt_mod_snaplook">स्नैपलुक</string>

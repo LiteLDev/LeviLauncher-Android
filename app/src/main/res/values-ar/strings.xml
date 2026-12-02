@@ -698,6 +698,9 @@
     <string name="zoom_keybind_tap_to_change">اضغط للتغيير</string>
     <string name="inbuilt_mod_fps_display">عرض FPS</string>
     <string name="inbuilt_mod_fps_display_desc">يعرض عدد الإطارات في الثانية حاليًا</string>
+    <string name="inbuilt_mod_fps_unlocker">إلغاء قفل معدل الإطارات</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">يتيح تجاوز معدل الإطارات الذي تفرضه المزامنة العمودية.</string>
+    <string name="mod_config_target_fps">معدل الإطارات المستهدف (0 = غير محدود)</string>
     <string name="inbuilt_mod_cps_display">عرض CPS</string>
     <string name="inbuilt_mod_cps_display_desc">يعرض عدد النقرات في الثانية</string>
     <string name="inbuilt_mod_snaplook">نظرة سريعة للخلف</string>

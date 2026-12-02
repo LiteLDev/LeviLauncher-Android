@@ -678,6 +678,9 @@
     <string name="zoom_keybind_tap_to_change">탭하여 변경</string>
     <string name="inbuilt_mod_fps_display">FPS 표시</string>
     <string name="inbuilt_mod_fps_display_desc">현재 초당 프레임 수를 표시합니다.</string>
+    <string name="inbuilt_mod_fps_unlocker">FPS 제한 해제</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">수직 동기화의 프레임 제한을 해제합니다.</string>
+    <string name="mod_config_target_fps">목표 FPS (0 = 무제한)</string>
     <string name="inbuilt_mod_cps_display">CPS 표시</string>
     <string name="inbuilt_mod_cps_display_desc">초당 클릭 수를 표시합니다.</string>
     <string name="inbuilt_mod_snaplook">스냅룩</string>

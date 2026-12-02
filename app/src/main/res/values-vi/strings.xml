@@ -681,6 +681,9 @@
     <string name="zoom_keybind_tap_to_change">Chạm để thay đổi</string>
     <string name="inbuilt_mod_fps_display">Hiển thị FPS</string>
     <string name="inbuilt_mod_fps_display_desc">Hiển thị số khung hình hiện tại mỗi giây.</string>
+    <string name="inbuilt_mod_fps_unlocker">Mở khóa FPS</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Cho phép vượt giới hạn FPS của VSync.</string>
+    <string name="mod_config_target_fps">FPS mục tiêu (0 = không giới hạn)</string>
     <string name="inbuilt_mod_cps_display">Hiển thị CPS</string>
     <string name="inbuilt_mod_cps_display_desc">Hiển thị số lần nhấp chuột mỗi giây</string>
     <string name="inbuilt_mod_snaplook">Snaplook</string>

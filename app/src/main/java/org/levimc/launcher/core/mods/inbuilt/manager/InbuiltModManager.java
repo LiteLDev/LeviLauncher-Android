@@ -26,6 +26,8 @@ public class InbuiltModManager {
     private static final String KEY_FAVORITE_MOD_KEYS = "favorite_mod_keys";
     private static final String KEY_INBUILT_MOD_ENABLED_PREFIX = "inbuilt_mod_enabled_";
     private static final String KEY_EXTERNAL_MODULE_ENABLED_PREFIX = "external_module_enabled_";
+    private static final String KEY_FPS_UNLOCKER_TARGET = "fps_unlocker_target";
+    public static final int MAX_TARGET_FPS = 1000;
     private static final String KEY_ZOOM_LEVEL = "zoom_level";
     private static final String KEY_ZOOM_KEYBIND = "zoom_keybind";
     private static final String KEY_ZOOM_TRANSITION_DURATION = "zoom_transition_duration";
@@ -236,6 +238,14 @@ public class InbuiltModManager {
     public void setExternalModuleEnabled(String moduleId, boolean enabled) {
         if (moduleId == null || moduleId.isEmpty()) return;
         prefs.edit().putBoolean(KEY_EXTERNAL_MODULE_ENABLED_PREFIX + moduleId, enabled).apply();
+    }
+
+    public int getFpsUnlockerTarget() {
+        return Math.max(0, Math.min(MAX_TARGET_FPS, prefs.getInt(KEY_FPS_UNLOCKER_TARGET, 0)));
+    }
+
+    public void setFpsUnlockerTarget(int target) {
+        prefs.edit().putInt(KEY_FPS_UNLOCKER_TARGET, Math.max(0, Math.min(MAX_TARGET_FPS, target))).apply();
     }
 
     public int getZoomLevel() {

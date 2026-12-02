@@ -211,7 +211,15 @@ public class ModMenuAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             if (enabled == toggleStates.getOrDefault(mod.getStableKey(), false)) return;
             toggleStates.put(mod.getStableKey(), enabled);
             updateStatusView(row, enabled);
-            if (listener != null) listener.onToggle(mod, enabled);
+            if (listener != null) {
+                listener.onToggle(mod, enabled);
+                boolean applied = mod.isEnabled();
+                if (applied != enabled) {
+                    toggleStates.put(mod.getStableKey(), applied);
+                    row.toggle.setChecked(applied);
+                    updateStatusView(row, applied);
+                }
+            }
         });
         updateStatusView(row, row.toggle.isChecked());
         updateFavoriteView(row, favoriteStates.getOrDefault(mod.getStableKey(), false));

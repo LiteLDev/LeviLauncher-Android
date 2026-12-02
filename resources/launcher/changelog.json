@@ -1,11 +1,14 @@
 {
   "schemaVersion": 1,
   "headline": "LeviLauncher v1.7.2",
-  "summary": "Restored foreground service support, added Thai, Korean, Bangla, and Arabic translations, added support for Minecraft 1.27.0.20 Beta, and fixed World Map image exports.",
+  "summary": "Restored foreground service support, added a built-in FPS Unlocker, Thai, Korean, Bangla, and Arabic translations, added support for Minecraft 1.27.0.20 Beta, and fixed World Map image exports.",
   "sections": [
     {
       "title": "v1.7.2 - New Features",
       "items": [
+        {
+          "text": "Added FPSUnlocker Inbuilt Module"
+        },
         {
           "text": "Restored foreground service support to keep Minecraft running when switching apps.",
           "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/10f4ff96464c245528cd7877259c50bfd2bc285e"

@@ -690,6 +690,9 @@
     <string name="zoom_keybind_tap_to_change">Нажмите, чтобы изменить</string>
     <string name="inbuilt_mod_fps_display">Отображение FPS</string>
     <string name="inbuilt_mod_fps_display_desc">Показывает текущую частоту кадров в секунду</string>
+    <string name="inbuilt_mod_fps_unlocker">Разблокировка FPS</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Снимает ограничение частоты кадров VSync.</string>
+    <string name="mod_config_target_fps">Целевой FPS (0 = без ограничений)</string>
     <string name="inbuilt_mod_cps_display">Отображение CPS</string>
     <string name="inbuilt_mod_cps_display_desc">Показывает количество кликов в секунду</string>
     <string name="inbuilt_mod_snaplook">Быстрый взгляд назад</string>
