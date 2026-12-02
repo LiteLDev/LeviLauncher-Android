@@ -626,6 +626,12 @@
     <string name="dialog_message_exit_app">বের হতে চান?</string>
     <string name="dialog_positive_exit">প্রস্থান</string>
     <string name="show_logcat_overlay">Logcat ওভারলে</string>
+    <string name="foreground_service">ফোরগ্রাউন্ড সার্ভিস</string>
+    <string name="foreground_service_desc">অ্যাপ পরিবর্তনের সময় Bedrock-এর সক্রিয় সেশন স্থগিত হওয়া রোধ করে এবং প্রসেস, CPU ও Wi-Fi সক্রিয় রেখে Minecraft চালু রাখুন।</string>
+    <string name="foreground_service_warning">দ্রষ্টব্য: এতে আপনার ফোন দ্রুত গরম হতে পারে এবং ব্যাটারির ব্যবহার বাড়তে পারে।</string>
+    <string name="foreground_service_channel">Minecraft ব্যাকগ্রাউন্ড সুরক্ষা</string>
+    <string name="foreground_service_notification_title">Minecraft সক্রিয় রাখা হচ্ছে</string>
+    <string name="foreground_service_notification_text">Minecraft-এর ব্যাকগ্রাউন্ড মোড সক্রিয়। বর্তমান সেশনের জন্য CPU ও নেটওয়ার্ক অ্যাক্সেস বজায় রাখা হচ্ছে।</string>
 
 
 

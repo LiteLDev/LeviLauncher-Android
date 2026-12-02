@@ -622,6 +622,12 @@
     <string name="dialog_message_exit_app">แน่ใจหรือไม่ว่าต้องการออก?</string>
     <string name="dialog_positive_exit">ออก</string>
     <string name="show_logcat_overlay">หน้าต่างลอย Logcat</string>
+    <string name="foreground_service">บริการเบื้องหน้า</string>
+    <string name="foreground_service_desc">ให้ Minecraft ทำงานต่อเมื่อคุณสลับแอป โดยป้องกันไม่ให้ Bedrock พักเซสชันที่กำลังใช้งาน และให้โปรเซส CPU และ Wi-Fi ทำงานต่อไป</string>
+    <string name="foreground_service_warning">หมายเหตุ: อาจทำให้โทรศัพท์ร้อนเร็วขึ้นและใช้แบตเตอรี่มากขึ้น</string>
+    <string name="foreground_service_channel">การป้องกัน Minecraft ขณะทำงานเบื้องหลัง</string>
+    <string name="foreground_service_notification_title">กำลังทำให้ Minecraft ทำงานต่อเนื่อง</string>
+    <string name="foreground_service_notification_text">โหมดเบื้องหลังของ Minecraft เปิดอยู่ CPU และการเข้าถึงเครือข่ายยังคงพร้อมใช้งานสำหรับเซสชันปัจจุบัน</string>
 
 
 

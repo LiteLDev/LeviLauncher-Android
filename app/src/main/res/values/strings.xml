@@ -626,6 +626,12 @@
     <string name="dialog_message_exit_app">Are you sure you want to exit?</string>
     <string name="dialog_positive_exit">Exit</string>
     <string name="show_logcat_overlay">Logcat overlay</string>
+    <string name="foreground_service">Foreground service</string>
+    <string name="foreground_service_desc">Keep Minecraft running when you switch apps by preventing Bedrock from suspending the active session and keeping the process, CPU, and Wi-Fi active.</string>
+    <string name="foreground_service_warning">Note: May make your phone heat up faster and increase battery usage.</string>
+    <string name="foreground_service_channel">Minecraft background protection</string>
+    <string name="foreground_service_notification_title">Minecraft is being kept active</string>
+    <string name="foreground_service_notification_text">Minecraft background mode is active. CPU and network access are being kept available for the current session.</string>
 
 
 

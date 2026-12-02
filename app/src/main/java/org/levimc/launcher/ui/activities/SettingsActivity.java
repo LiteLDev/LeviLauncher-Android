@@ -536,6 +536,10 @@ public class SettingsActivity extends BaseActivity {
             } catch (Throwable ignored) {}
         });
 
+        SwitchMaterial switchForegroundService = findViewById(R.id.switch_foreground_service);
+        switchForegroundService.setChecked(fs.isForegroundServiceEnabled());
+        switchForegroundService.setOnCheckedChangeListener((btn, checked) -> fs.setForegroundServiceEnabled(checked));
+
         SwitchMaterial switchCrashUpload = findViewById(R.id.switch_crash_upload);
         switchCrashUpload.setChecked(fs.isCrashUploadEnabled());
         switchCrashUpload.setOnCheckedChangeListener((btn, checked) -> {

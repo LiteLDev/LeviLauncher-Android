@@ -642,6 +642,12 @@
     <string name="dialog_message_exit_app">هل أنت متأكد من الخروج؟</string>
     <string name="dialog_positive_exit">خروج</string>
     <string name="show_logcat_overlay">تراكب Logcat</string>
+    <string name="foreground_service">خدمة المقدمة</string>
+    <string name="foreground_service_desc">أبقِ Minecraft قيد التشغيل عند التبديل بين التطبيقات عبر منع Bedrock من تعليق الجلسة النشطة وإبقاء العملية ووحدة المعالجة المركزية وشبكة Wi-Fi نشطة.</string>
+    <string name="foreground_service_warning">ملاحظة: قد يؤدي ذلك إلى ارتفاع حرارة هاتفك بسرعة أكبر وزيادة استهلاك البطارية.</string>
+    <string name="foreground_service_channel">حماية Minecraft في الخلفية</string>
+    <string name="foreground_service_notification_title">يتم إبقاء Minecraft نشطة</string>
+    <string name="foreground_service_notification_text">وضع الخلفية في Minecraft نشط. يتم إبقاء وحدة المعالجة المركزية وإمكانية الوصول إلى الشبكة متاحتين للجلسة الحالية.</string>
 
 
 

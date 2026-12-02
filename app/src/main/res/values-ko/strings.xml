@@ -622,6 +622,12 @@
     <string name="dialog_message_exit_app">종료하시겠습니까?</string>
     <string name="dialog_positive_exit">종료</string>
     <string name="show_logcat_overlay">Logcat 오버레이</string>
+    <string name="foreground_service">포그라운드 서비스</string>
+    <string name="foreground_service_desc">앱을 전환할 때 Bedrock이 활성 세션을 일시 중단하지 않도록 하고 프로세스, CPU 및 Wi-Fi를 활성 상태로 유지하여 Minecraft가 계속 실행되도록 합니다.</string>
+    <string name="foreground_service_warning">참고: 휴대전화가 더 빨리 뜨거워지고 배터리 사용량이 증가할 수 있습니다.</string>
+    <string name="foreground_service_channel">Minecraft 백그라운드 보호</string>
+    <string name="foreground_service_notification_title">Minecraft를 활성 상태로 유지하는 중</string>
+    <string name="foreground_service_notification_text">Minecraft 백그라운드 모드가 활성화되었습니다. 현재 세션에서 CPU 및 네트워크 액세스가 유지됩니다.</string>
 
 
 
