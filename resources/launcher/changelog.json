@@ -1,85 +1,40 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher v1.7.1",
-  "summary": "Includes the v1.7.0 launcher and in-game mod menu redesign, Google Play downloads, lip-compatible package management, and faster startup, plus fixes for the latest Minecraft Beta and network navigation crashes in v1.7.1.",
+  "headline": "LeviLauncher v1.7.2",
+  "summary": "Restored foreground service support, added Thai, Korean, Bangla, and Arabic translations, added support for Minecraft 1.27.0.20 Beta, and fixed World Map image exports.",
   "sections": [
     {
-      "title": "v1.7.1 - Fixes",
+      "title": "v1.7.2 - New Features",
       "items": [
         {
-          "text": "Fixed a crash when switching from Downloads to Launch while Google Play was slow or unreachable.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/0a0289698bdf285c514d016b52f1ca82d6fc9d46"
+          "text": "Restored foreground service support to keep Minecraft running when switching apps.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/10f4ff96464c245528cd7877259c50bfd2bc285e"
         },
         {
-          "text": "Fixed a launch crash affecting the latest Minecraft Beta.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/d488f2ccd6c34dfd1ff1bf962290d41b29125d6b"
+          "text": "Added Thai, Korean, Bangla, and Modern Standard Arabic translations.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/60f47e0d463f84c2d0b5a97d6d7f29bea9c7aa1a"
+        },
+        {
+          "text": "Added support for Minecraft 1.27.0.20 Beta.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/05a22300c2b0ad4decb881a8fa409d008e81ab8d"
         }
       ]
     },
     {
-      "title": "v1.7.0 - New Features",
+      "title": "v1.7.2 - Improvements",
       "items": [
         {
-          "text": "Download Minecraft directly from Google Play by signing in with a Google account that owns the game. (#451)",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/pull/451"
-        },
-        {
-          "text": "Added a lip-compatible package manager and a Package Management tab that follows the Windows launcher layout. (#443)",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/pull/443"
-        },
-        {
-          "text": "Added a creator notice and refreshed its dialog."
+          "text": "Added Android app category and game flags to identify LeviLauncher as a game.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/971b6aa32c05fb4dfbad6e8c3971e7ef10b56973"
         }
       ]
     },
     {
-      "title": "v1.7.0 - Improvements",
+      "title": "v1.7.2 - Fixes",
       "items": [
         {
-          "text": "Refreshed the launcher interface to match LeviLauncher for Windows, with a centered top navigation bar that adapts to screen width and stacked pages by default. (#454, #456)",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/pull/454"
-        },
-        {
-          "text": "Improved the home layout and instance icons. The home screen now shows External Mods after LeviMC Mods. (#448)",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/pull/448"
-        },
-        {
-          "text": "Redesigned Settings, Downloads, Mods, Instances, Content Management, and About."
-        },
-        {
-          "text": "Redesigned the News and account screens, refined mod actions, and improved the world tools."
-        },
-        {
-          "text": "Redesigned the in-game mod menu and updated its themes."
-        },
-        {
-          "text": "Sped up the splash screen and reduced runtime overhead in the launcher and mod menu."
-        },
-        {
-          "text": "Completed translations for the refreshed launcher interface."
-        },
-        {
-          "text": "Applied the GitHub proxy to external mods and aligned the proxy presets with the Windows launcher. The default is now gh-proxy.org. (#447, #449)",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/pull/447"
-        },
-        {
-          "text": "Added an end-to-end launch test with a placeholder game and made the package test handle early process exits."
-        }
-      ]
-    },
-    {
-      "title": "v1.7.0 - Fixes",
-      "items": [
-        {
-          "text": "Fixed page titles going out of view and adjusted the appearance options to fit. Downloads now explains why the list is empty."
-        },
-        {
-          "text": "Fixed CurseForge access in local debug builds by using the embedded API key. (#455)",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/pull/455"
-        },
-        {
-          "text": "Updated project links after the repository was renamed to LeviLauncher-Android. (#445)",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/pull/445"
+          "text": "Fixed World Map screenshot and selection image exports generating empty PNG files. (#486)",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/da69feb0ab42de8e78b949fd2cbabf9244f55a6e"
         }
       ]
     }
