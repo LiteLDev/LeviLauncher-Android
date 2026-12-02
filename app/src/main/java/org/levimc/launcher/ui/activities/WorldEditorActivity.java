@@ -3,6 +3,7 @@ package org.levimc.launcher.ui.activities;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -40,6 +41,7 @@ import org.levimc.launcher.core.content.world.ChunkKey;
 import org.levimc.launcher.core.content.world.MapPalette;
 import org.levimc.launcher.core.content.world.MapSettings;
 import org.levimc.launcher.core.content.world.WorldChunk;
+import org.levimc.launcher.core.content.world.WorldExportFile;
 import org.levimc.launcher.core.content.world.WorldLocator;
 import org.levimc.launcher.core.content.world.WorldMapRenderer;
 import org.levimc.launcher.core.content.world.WorldOperations;
@@ -83,8 +85,10 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
         WorldMapRenderer renderer;
         MapSettings settings = new MapSettings();
         WorldRecords.Document document;
-        byte[] key, raw, pendingExport;
-        Bitmap pendingImage;
+        byte[] key, raw;
+        File pendingExport;
+        WorldRecords.Document pendingExportDocument;
+        long draftRevision, pendingExportRevision;
         boolean metadata, standalone, draftDirty;
         int tab;
         int importMode;
@@ -96,7 +100,7 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
     }
 
     private State state;
-    private ExecutorService executor;
+    private ExecutorService executor, exportExecutor;
     private Future<?> task;
     private volatile boolean active;
     private boolean busy, saving, initialized;
@@ -117,7 +121,7 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
     private final android.os.Handler handler =
             new android.os.Handler(android.os.Looper.getMainLooper());
     private Runnable searchRunnable;
-    private ActivityResultLauncher<String> exportFile;
+    private ActivityResultLauncher<String> exportFile, exportImageFile;
     private ActivityResultLauncher<String[]> importFile;
 
     @Override
@@ -152,7 +156,11 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
             state.session = new WorldSession(new File(path));
             state.renderer = new WorldMapRenderer(state.session);
             loadPreferences();
+            if (savedInstanceState != null)
+                state.pendingExport = WorldExportFile.restore(
+                        getCacheDir(), savedInstanceState.getString("pendingWorldExport"));
         }
+        exportExecutor = Executors.newSingleThreadExecutor();
         executor =
                 Executors.newSingleThreadExecutor(
                         r -> {
@@ -163,44 +171,11 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
         exportFile =
                 registerForActivityResult(
                         new ActivityResultContracts.CreateDocument("application/octet-stream"),
-                        uri -> {
-                            if (uri == null) {
-                                clearExport();
-                                return;
-                            }
-                            byte[] bytes = state.pendingExport;
-                            Bitmap image = state.pendingImage;
-                            state.pendingExport = null;
-                            state.pendingImage = null;
-                            if (bytes == null && image == null) return;
-                            work(
-                                    "Exporting",
-                                    () -> {
-                                        try (OutputStream out =
-                                                getContentResolver().openOutputStream(uri)) {
-                                            if (out == null)
-                                                throw new IOException(
-                                                        "Cannot open the selected destination");
-                                            if (image != null) {
-                                                if (!image.compress(
-                                                        Bitmap.CompressFormat.PNG, 100, out))
-                                                    throw new IOException(
-                                                            "Cannot encode screenshot");
-                                            } else out.write(bytes);
-                                            out.flush();
-                                        } finally {
-                                            if (image != null) image.recycle();
-                                        }
-                                        return true;
-                                    },
-                                    v -> {
-                                        if (state.standalone) {
-                                            state.draftDirty = false;
-                                            updatePending();
-                                        }
-                                        toast("Exported");
-                                    });
-                        });
+                        uri -> finishExport(uri, false));
+        exportImageFile =
+                registerForActivityResult(
+                        new ActivityResultContracts.CreateDocument("image/png"),
+                        uri -> finishExport(uri, true));
         importFile =
                 registerForActivityResult(
                         new ActivityResultContracts.OpenDocument(),
@@ -745,6 +720,13 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (state != null && state.pendingExport != null)
+            outState.putString("pendingWorldExport", state.pendingExport.getName());
+    }
+
+    @Override
     protected void onStart() {
         super.onStart();
         if (state == null) return;
@@ -800,13 +782,14 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
     @Override
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        if (isFinishing() && state != null) clearExport();
+        if (exportExecutor != null) exportExecutor.shutdown();
         if (executor != null) {
             if (!isChangingConfigurations() && state != null)
                 executor.execute(
                         () -> {
                             state.session.close();
                             state.renderer.clear();
-                            clearExport();
                         });
             executor.shutdown();
         }
@@ -814,6 +797,11 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
     }
 
     private <T> void work(String message, Callable<T> operation, Consumer<T> accept) {
+        work(message, operation, accept, null);
+    }
+
+    private <T> void work(
+            String message, Callable<T> operation, Consumer<T> accept, Consumer<T> discard) {
         if (busy || executor == null || executor.isShutdown()) return;
         busy = true;
         int token = ++job;
@@ -828,7 +816,10 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
                                 T result = operation.call();
                                 runOnUiThread(
                                         () -> {
-                                            if (token != job || !active || isDestroyed()) return;
+                                            if (token != job || !active || isDestroyed()) {
+                                                if (discard != null) discard.accept(result);
+                                                return;
+                                            }
                                             busy = false;
                                             saving = false;
                                             blocker.setVisibility(View.GONE);
@@ -900,6 +891,7 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
     }
 
     public void changed() {
+        state.draftRevision++;
         state.draftDirty = true;
         updatePending();
     }
@@ -1912,13 +1904,85 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
                                                                 state.key,
                                                                 WorldRecords.Group.STRUCTURES)
                                                 ? structureName(state.key) + ".mcstructure"
-                                                : "edited.nbt"));
+                                                : "edited.nbt",
+                                state.standalone));
     }
 
     private void exportBytes(byte[] bytes, String filename) {
-        state.pendingExport = bytes;
-        state.pendingImage = null;
-        exportFile.launch(filename.replaceAll("[\\\\/:*?\"<>|]", "_"));
+        exportBytes(bytes, filename, false);
+    }
+
+    private void exportBytes(byte[] bytes, String filename, boolean standaloneDraft) {
+        WorldRecords.Document document = standaloneDraft ? state.document : null;
+        long revision = state.draftRevision;
+        work(
+                "Preparing export file",
+                () -> WorldExportFile.prepare(getCacheDir(), out -> out.write(bytes), false),
+                file -> launchExport(file, filename, false, document, revision),
+                WorldExportFile::discard);
+    }
+
+    private File prepareImage(Bitmap image) throws IOException {
+        try {
+            return WorldExportFile.prepare(getCacheDir(), out -> {
+                if (!image.compress(Bitmap.CompressFormat.PNG, 100, out))
+                    throw new IOException("Cannot encode screenshot");
+            }, true);
+        } finally {
+            image.recycle();
+        }
+    }
+
+    private void launchExport(
+            File file, String filename, boolean image, WorldRecords.Document document, long revision) {
+        clearExport();
+        state.pendingExport = file;
+        state.pendingExportDocument = document;
+        state.pendingExportRevision = revision;
+        try {
+            (image ? exportImageFile : exportFile).launch(filename.replaceAll("[\\\\/:*?\"<>|]", "_"));
+        } catch (RuntimeException ex) {
+            clearExport();
+            error(ex.getMessage());
+        }
+    }
+
+    private void finishExport(Uri uri, boolean image) {
+        File file = state.pendingExport;
+        WorldRecords.Document document = state.pendingExportDocument;
+        long revision = state.pendingExportRevision;
+        state.pendingExport = null;
+        state.pendingExportDocument = null;
+        if (uri == null) {
+            WorldExportFile.discard(file);
+            return;
+        }
+        android.content.ContentResolver resolver = getApplicationContext().getContentResolver();
+        exportExecutor.execute(() -> {
+            String failure = null;
+            try {
+                if (file == null || !file.isFile() || (image && file.length() == 0))
+                    throw new IOException("Prepared export is missing or empty; please try again");
+                try (OutputStream out = resolver.openOutputStream(uri, "wt")) {
+                    if (out == null) throw new IOException("Cannot open the selected destination");
+                    WorldExportFile.copy(file, out, image);
+                }
+            } catch (IOException | RuntimeException ex) {
+                failure = ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage();
+            } finally {
+                WorldExportFile.discard(file);
+            }
+            String message = failure;
+            runOnUiThread(() -> {
+                if (message == null && document != null && state.standalone
+                        && state.document == document && state.draftRevision == revision)
+                    state.draftDirty = false;
+                if (isDestroyed() || isFinishing()) return;
+                updatePending();
+                if (message == null) toast("Exported");
+                else error(message);
+            });
+        });
     }
 
     private void replaceValue(byte[] data) {
@@ -2455,27 +2519,32 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
     }
 
     private void selectionImage() {
+        if (busy || !initialized) return;
         try {
             WorldOperations.Region region = selection();
             MapSettings settings = state.settings.copy();
             work(
                     "Rendering selection image",
-                    () -> state.renderer.regionImage(region, settings),
-                    image -> {
-                        state.pendingImage = image;
-                        state.pendingExport = null;
-                        exportFile.launch("world-selection.png");
-                    });
+                    () -> prepareImage(state.renderer.regionImage(region, settings)),
+                    file -> launchExport(file, "world-selection.png", true, null, 0),
+                    WorldExportFile::discard);
         } catch (IOException ex) {
             error(ex.getMessage());
         }
     }
 
     private void screenshot() {
-        if (state.tab != 0) tabs.getTabAt(0).select();
-        state.pendingImage = map.screenshot();
-        state.pendingExport = null;
-        exportFile.launch("world-map.png");
+        if (busy || !initialized) return;
+        if (state.tab != 0 || !map.isShown() || map.getWidth() <= 0 || map.getHeight() <= 0) {
+            error("Map is not ready for a screenshot");
+            return;
+        }
+        Bitmap image = map.screenshot();
+        work(
+                "Preparing screenshot",
+                () -> prepareImage(image),
+                file -> launchExport(file, "world-map.png", true, null, 0),
+                WorldExportFile::discard);
     }
 
     private void addBookmark(int x, int y, int z) {
@@ -2736,11 +2805,9 @@ public final class WorldEditorActivity extends BaseActivity implements NbtTreePa
     }
 
     private void clearExport() {
+        WorldExportFile.discard(state.pendingExport);
         state.pendingExport = null;
-        if (state.pendingImage != null) {
-            state.pendingImage.recycle();
-            state.pendingImage = null;
-        }
+        state.pendingExportDocument = null;
     }
 
     @Override
