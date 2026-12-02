@@ -26,7 +26,6 @@ public class NetworkMonitor {
 
     private Context context;
     private List<ConnectivityManager.NetworkCallback> callbacks = new ArrayList<>();
-    private Set<Network> knownNetworks = new HashSet<>();
     private int cableAvailable, wifiAvailable, otherAvailable;
 
     public NetworkMonitor(Context context) {
@@ -45,7 +44,6 @@ public class NetworkMonitor {
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void registerCallbacks() {
-        ConnectivityManager connMan = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         registerCallback(NetworkType.Cable, TRANSPORT_TYPE_CABLE);
         registerCallback(NetworkType.Wifi, TRANSPORT_TYPE_WIFI);
         registerCallback(NetworkType.Other, TRANSPORT_TYPE_OTHER);
@@ -55,31 +53,32 @@ public class NetworkMonitor {
     private void registerCallback(NetworkType type, int[] transportTypes) {
         ConnectivityManager connMan = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         ConnectivityManager.NetworkCallback callback = new ConnectivityManager.NetworkCallback() {
+            private final Set<Network> knownNetworks = new HashSet<>();
+
             @Override
             public void onAvailable(@NonNull Network network) {
-                if (!knownNetworks.contains(network)) {
-                    knownNetworks.add(network);
+                if (knownNetworks.add(network)) {
                     setHasNetworkType(type, true);
                 }
             }
 
             @Override
             public void onLost(@NonNull Network network) {
-                if (knownNetworks.contains(network)) {
+                if (knownNetworks.remove(network)) {
                     setHasNetworkType(type, false);
-                    knownNetworks.remove(network);
                 }
             }
         };
-        this.callbacks.add(callback);
-        for (int transportType : transportTypes) {
-            NetworkRequest.Builder builder = new NetworkRequest.Builder()
-                    .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
-            if (Build.VERSION.SDK_INT >= 23)
-                builder.addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-            builder.addTransportType(transportType);
-            connMan.registerNetworkCallback(builder.build(), callback);
+        NetworkRequest.Builder builder = new NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        if (Build.VERSION.SDK_INT >= 23) {
+            builder.addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
         }
+        for (int transportType : transportTypes) {
+            builder.addTransportType(transportType);
+        }
+        connMan.registerNetworkCallback(builder.build(), callback);
+        callbacks.add(callback);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
@@ -87,6 +86,7 @@ public class NetworkMonitor {
         ConnectivityManager connMan = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         for (ConnectivityManager.NetworkCallback callback : callbacks)
             connMan.unregisterNetworkCallback(callback);
+        callbacks.clear();
     }
 
     private void setHasNetworkType(NetworkType type, boolean available) {

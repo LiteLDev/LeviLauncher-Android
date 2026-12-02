@@ -430,6 +430,10 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         return new CrashManager();
     }
 
+    public void installJavaExceptionHandler(boolean useSentry, SentryBuildConfig config) {
+        // LauncherApplication installs the Java crash handler for this process.
+    }
+
     private void reportSurfaceSize(int width, int height) {
         if (!reportedSurfaceSize.changed(width, height, keyboardHeight)) return;
         try {
@@ -1368,6 +1372,15 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         return PreferenceManager.getDefaultSharedPreferences(this).getString("profileId", "");
     }
 
+    boolean isAndroidPc() {
+        return getWindow().getContext().getPackageManager().hasSystemFeature("android.hardware.type.pc");
+    }
+
+    public boolean hasSystemFeature(String featureName) {
+        return getPackageManager().hasSystemFeature(featureName);
+    }
+
+
     public String getProfileName() {
         return PreferenceManager.getDefaultSharedPreferences(this).getString("profileName", "");
     }
@@ -1959,6 +1972,12 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         return getIntent().getBooleanExtra("IS_BROWSERSTACK", false);
     }
 
+    public boolean hasLaunchOptionsFile() {
+        Intent intent = getIntent();
+        String stringExtra = intent != null ? intent.getStringExtra("SET_OPTIONS_FILE") : null;
+        return (stringExtra == null || stringExtra.isEmpty()) ? false : true;
+    }
+
     public boolean isTTSInstalled() {
         for (AccessibilityServiceInfo accessibilityServiceInfo : ((AccessibilityManager) getSystemService(Context.ACCESSIBILITY_SERVICE)).getInstalledAccessibilityServiceList()) {
             if ((accessibilityServiceInfo.feedbackType & 1) != 0) {
@@ -2033,15 +2052,19 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
     }
 
     public boolean supportsSizeQuery(String path) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            try {
-                getApplicationContext().getSystemService(StorageManager.class).getUuidForPath(new File(path));
-                return true;
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+        if (path == null || path.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return false;
         }
-        return false;
+        StorageManager storageManager = getApplicationContext().getSystemService(StorageManager.class);
+        if (storageManager == null) {
+            return false;
+        }
+        try {
+            storageManager.getUuidForPath(new File(path));
+            return true;
+        } catch (IOException ignored) {
+            return false;
+        }
     }
 
     public long getAllocatableBytes(String path) {
