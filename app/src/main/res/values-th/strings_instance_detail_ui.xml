@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="instance_mod_menu_title">เมนูม็อดในเกม</string>
+    <string name="instance_mod_menu_description">เปิดใช้เมนูม็อดในเกมของตัวเปิดเกมสำหรับอินสแตนซ์นี้</string>
+    <string name="mod_detail_about">เกี่ยวกับม็อดนี้</string>
+</resources>

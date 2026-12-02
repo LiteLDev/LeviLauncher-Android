@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- CurseForge and LeviMC mods pages (Windows-aligned layout). -->
+<resources>
+    <string name="catalog_cf_search_hint">게임 리소스 검색…</string>
+    <string name="catalog_cf_search">검색</string>
+    <string name="catalog_cf_class">클래스</string>
+    <string name="catalog_cf_all_classes">모든 클래스</string>
+    <string name="catalog_cf_game_version">게임 버전</string>
+    <string name="catalog_cf_all_versions">모든 버전</string>
+    <string name="catalog_cf_sort">정렬 기준</string>
+    <string name="catalog_cf_sort_popular">인기순</string>
+    <string name="catalog_cf_sort_downloads">전체 다운로드 수</string>
+    <string name="catalog_cf_sort_updated">마지막 업데이트</string>
+    <string name="catalog_cf_sort_name">이름</string>
+    <string name="catalog_cf_downloads">다운로드 %1$s회</string>
+    <string name="catalog_cf_no_results">검색 결과 없음</string>
+    <string name="catalog_view">보기</string>
+    <string name="catalog_order">순서</string>
+    <string name="catalog_order_desc">내림차순</string>
+    <string name="catalog_order_asc">오름차순</string>
+    <string name="catalog_instance_tag">인스턴스: %1$s</string>
+    <string name="catalog_retry">다시 시도</string>
+</resources>

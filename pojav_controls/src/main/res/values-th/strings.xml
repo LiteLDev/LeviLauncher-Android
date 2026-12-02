@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="pojav_controls_editor">Pojav Controls</string>
+    <string name="pojav_controls_close">ปิด</string>
+    <string name="pojav_controls_save">บันทึก</string>
+    <string name="pojav_controls_add">เพิ่ม</string>
+    <string name="pojav_controls_profiles">โปรไฟล์</string>
+    <string name="pojav_controls_hide_toolbar">ซ่อนแถบเครื่องมือ</string>
+    <string name="pojav_controls_show_toolbar">แสดงแถบเครื่องมือ</string>
+    <string name="pojav_controls_import">นำเข้า</string>
+    <string name="pojav_controls_export">ส่งออก</string>
+    <string name="pojav_controls_button">ปุ่ม</string>
+    <string name="pojav_controls_joystick">จอยสติ๊ก</string>
+    <string name="pojav_controls_drawer">แถบเลื่อนออก</string>
+    <string name="pojav_controls_new_profile">โปรไฟล์ใหม่</string>
+    <string name="pojav_controls_profile_name">ชื่อโปรไฟล์</string>
+    <string name="pojav_controls_delete">ลบ</string>
+    <string name="pojav_controls_clone">ทำสำเนา</string>
+    <string name="pojav_controls_properties">คุณสมบัติตัวควบคุม</string>
+    <string name="pojav_controls_name">ชื่อ</string>
+    <string name="pojav_controls_mapping">การแมปปุ่ม</string>
+    <string name="pojav_controls_position_x">นิพจน์ X</string>
+    <string name="pojav_controls_position_y">นิพจน์ Y</string>
+    <string name="pojav_controls_width">ความกว้าง (dp)</string>
+    <string name="pojav_controls_height">ความสูง (dp)</string>
+    <string name="pojav_controls_opacity">ความทึบ (0–100)</string>
+    <string name="pojav_controls_background">สีพื้นหลัง ARGB</string>
+    <string name="pojav_controls_stroke">สีเส้นขอบ ARGB</string>
+    <string name="pojav_controls_stroke_width">ความกว้างเส้นขอบ (dp)</string>
+    <string name="pojav_controls_corner_radius">รัศมีมุม (0–100)</string>
+    <string name="pojav_controls_toggle">สลับ</string>
+    <string name="pojav_controls_swipeable">ปัดได้</string>
+    <string name="pojav_controls_pass_through">ให้เมาส์ผ่าน</string>
+    <string name="pojav_controls_in_game">แสดงในเกม</string>
+    <string name="pojav_controls_in_menu">แสดงในเมนู</string>
+    <string name="pojav_controls_joystick_absolute">จอยสติ๊กแบบสัมบูรณ์</string>
+    <string name="pojav_controls_forward_lock">ล็อกเดินหน้า</string>
+    <string name="pojav_controls_orientation">ทิศทางแถบเลื่อนออก</string>
+    <string name="pojav_controls_saved">บันทึกตัวควบคุมแล้ว</string>
+    <string name="pojav_controls_imported">นำเข้าโปรไฟล์ตัวควบคุมแล้ว</string>
+    <string name="pojav_controls_invalid">โปรไฟล์ตัวควบคุมไม่ถูกต้อง</string>
+    <string name="pojav_controls_default_profile">default</string>
+</resources>

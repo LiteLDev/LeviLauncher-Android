@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="pojav_controls_editor">Pojav Controls</string>
+    <string name="pojav_controls_close">বন্ধ করুন</string>
+    <string name="pojav_controls_save">সংরক্ষণ</string>
+    <string name="pojav_controls_add">যোগ করুন</string>
+    <string name="pojav_controls_profiles">প্রোফাইল</string>
+    <string name="pojav_controls_hide_toolbar">টুলবার লুকান</string>
+    <string name="pojav_controls_show_toolbar">টুলবার দেখান</string>
+    <string name="pojav_controls_import">ইমপোর্ট</string>
+    <string name="pojav_controls_export">এক্সপোর্ট</string>
+    <string name="pojav_controls_button">বোতাম</string>
+    <string name="pojav_controls_joystick">জয়স্টিক</string>
+    <string name="pojav_controls_drawer">ড্রয়ার</string>
+    <string name="pojav_controls_new_profile">নতুন প্রোফাইল</string>
+    <string name="pojav_controls_profile_name">প্রোফাইলের নাম</string>
+    <string name="pojav_controls_delete">মুছুন</string>
+    <string name="pojav_controls_clone">ক্লোন</string>
+    <string name="pojav_controls_properties">কন্ট্রোলের বৈশিষ্ট্য</string>
+    <string name="pojav_controls_name">নাম</string>
+    <string name="pojav_controls_mapping">কী ম্যাপিং</string>
+    <string name="pojav_controls_position_x">X এক্সপ্রেশন</string>
+    <string name="pojav_controls_position_y">Y এক্সপ্রেশন</string>
+    <string name="pojav_controls_width">প্রস্থ (dp)</string>
+    <string name="pojav_controls_height">উচ্চতা (dp)</string>
+    <string name="pojav_controls_opacity">অস্বচ্ছতা (0–100)</string>
+    <string name="pojav_controls_background">ব্যাকগ্রাউন্ড ARGB</string>
+    <string name="pojav_controls_stroke">বর্ডার ARGB</string>
+    <string name="pojav_controls_stroke_width">বর্ডারের পুরুত্ব (dp)</string>
+    <string name="pojav_controls_corner_radius">কোণের ব্যাসার্ধ (0–100)</string>
+    <string name="pojav_controls_toggle">টগল</string>
+    <string name="pojav_controls_swipeable">সোয়াইপ করা যায়</string>
+    <string name="pojav_controls_pass_through">মাউস ইনপুট পাস-থ্রু</string>
+    <string name="pojav_controls_in_game">গেমে দেখান</string>
+    <string name="pojav_controls_in_menu">মেনুতে দেখান</string>
+    <string name="pojav_controls_joystick_absolute">অ্যাবসলিউট জয়স্টিক</string>
+    <string name="pojav_controls_forward_lock">সামনে চলা লক</string>
+    <string name="pojav_controls_orientation">ড্রয়ারের দিক</string>
+    <string name="pojav_controls_saved">কন্ট্রোল সংরক্ষিত হয়েছে</string>
+    <string name="pojav_controls_imported">কন্ট্রোল প্রোফাইল ইমপোর্ট হয়েছে</string>
+    <string name="pojav_controls_invalid">অবৈধ কন্ট্রোল প্রোফাইল</string>
+    <string name="pojav_controls_default_profile">default</string>
+</resources>

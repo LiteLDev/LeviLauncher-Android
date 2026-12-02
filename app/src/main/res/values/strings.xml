@@ -272,6 +272,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">Language</string>
     <string name="english">English</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>

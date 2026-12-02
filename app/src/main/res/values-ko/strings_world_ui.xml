@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="content_import_preparing">Minecraft 가져오기 준비 중…</string>
+    <string name="content_import_failed">가져오기 준비 실패: %1$s</string>
+    <string name="world_workspace_title">월드 편집기</string>
+    <string name="world_workspace_map">지도</string>
+    <string name="world_workspace_nbt">NBT</string>
+    <string name="world_workspace_structures">구조물</string>
+    <string name="world_workspace_tools">도구</string>
+    <string name="world_workspace_world_nbt">월드 NBT</string>
+    <string name="world_workspace_player_nbt">플레이어 NBT</string>
+    <string name="flat_game_survival">서바이벌</string>
+    <string name="flat_game_creative">크리에이티브</string>
+    <string name="flat_game_adventure">모험</string>
+</resources>

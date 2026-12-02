@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="mm_color_mode">โหมดรูปลักษณ์</string>
+    <string name="mm_color_mode_hint">เลือกมืด สว่าง หรือตามอุปกรณ์</string>
+    <string name="mm_palette_full_hint">เลือกสีสำหรับเมนูทั้งหมด</string>
+    <string name="mm_palette_graphite">กราไฟต์</string>
+    <string name="mm_palette_midnight">เที่ยงคืน</string>
+    <string name="mm_palette_ocean">มหาสมุทร</string>
+    <string name="mm_palette_forest">ป่า</string>
+    <string name="mm_palette_amethyst">อเมทิสต์</string>
+    <string name="mm_palette_rose">กุหลาบ</string>
+    <string name="mm_palette_ember">ถ่านคุ</string>
+    <string name="mm_palette_sandstone">หินทราย</string>
+    <string name="mm_palette_monokai">Monokai</string>
+</resources>

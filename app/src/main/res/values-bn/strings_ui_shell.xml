@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="nav_back">ফিরে যান</string>
+    <string name="nav_forward">সামনে যান</string>
+    <string name="nav_toggle_theme">থিম বদলান</string>
+    <string name="nav_account">অ্যাকাউন্ট</string>
+    <string name="nav_sign_in_account">Microsoft অ্যাকাউন্টে সাইন ইন করুন</string>
+    <string name="crumb_home">হোম</string>
+    <string name="crumb_download">ডাউনলোড</string>
+    <string name="crumb_instances">ইনস্ট্যান্স</string>
+    <string name="crumb_instance_settings">ইনস্ট্যান্স সেটিংস</string>
+    <string name="crumb_content">কনটেন্ট পরিচালনা</string>
+    <string name="crumb_mods">মড</string>
+    <string name="crumb_curseforge">CurseForge</string>
+    <string name="crumb_levimc_mods">LeviMC মড</string>
+    <string name="crumb_external_mods">বাহ্যিক মড</string>
+    <string name="crumb_settings">সেটিংস</string>
+    <string name="crumb_about">পরিচিতি</string>
+    <string name="crumb_accounts">অ্যাকাউন্ট</string>
+    <string name="crumb_news">লঞ্চারের খবর</string>
+    <string name="crumb_quick_launch">কুইক লঞ্চ</string>
+    <string name="crumb_details">বিবরণ</string>
+    <string name="crumb_options_editor">গেম অপশন</string>
+    <string name="crumb_custom_flat_world">কাস্টম ফ্ল্যাট ওয়ার্ল্ড</string>
+    <string name="crumb_mod_config">মড সেটিংস</string>
+</resources>

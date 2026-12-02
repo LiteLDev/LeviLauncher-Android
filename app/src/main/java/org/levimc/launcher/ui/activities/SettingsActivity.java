@@ -485,33 +485,31 @@ public class SettingsActivity extends BaseActivity {
         // Sort all other languages alphabetically by their display name.
         String[] languageOptions = {
                 getString(R.string.english),
+                getString(R.string.arabic),
+                getString(R.string.bangla),
                 getString(R.string.chinese),
                 getString(R.string.french),
                 getString(R.string.hindi),
                 getString(R.string.indonesian),
                 getString(R.string.japanese),
+                getString(R.string.korean),
                 getString(R.string.portuguese),
                 getString(R.string.russian),
                 getString(R.string.spanish),
+                getString(R.string.thai),
                 getString(R.string.turkish),
                 getString(R.string.vietnamese)
         };
-        String[] languageCodes = {"en", "zh-CN", "fr", "hi", "id", "ja", "pt", "ru", "es", "tr", "vi"};
+        String[] languageCodes = {"en", "ar", "bn", "zh-CN", "fr", "hi", "id", "ja", "ko", "pt", "ru", "es", "th", "tr", "vi"};
 
         String currentCode = Locale.forLanguageTag(languageManager.getCurrentLanguage()).getLanguage();
-        int defaultIdx = switch (currentCode) {
-            case "zh" -> 1;
-            case "fr" -> 2;
-            case "hi" -> 3;
-            case "id", "in" -> 4;
-            case "ja" -> 5;
-            case "pt" -> 6;
-            case "ru" -> 7;
-            case "es" -> 8;
-            case "tr" -> 9;
-            case "vi" -> 10;
-            default -> 0;
-        };
+        int defaultIdx = 0;
+        for (int i = 0; i < languageCodes.length; i++) {
+            if (Locale.forLanguageTag(languageCodes[i]).getLanguage().equals(currentCode)) {
+                defaultIdx = i;
+                break;
+            }
+        }
 
         TextView languageCurrent = findViewById(R.id.language_current);
         languageCurrent.setText(languageOptions[defaultIdx]);

@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="download_ui_search_hint">সংস্করণ দিয়ে খুঁজুন…</string>
+    <string name="download_ui_filter_all">সব</string>
+    <string name="download_ui_col_version">সংস্করণ</string>
+    <string name="download_ui_col_type">ধরন</string>
+    <string name="download_ui_col_status">অবস্থা</string>
+    <string name="download_ui_col_actions">কাজ</string>
+    <string name="download_ui_no_version_for_device">Google Play-তে এই ডিভাইসের জন্য Minecraft সংস্করণ নেই। এমুলেটর ও Minecraft সমর্থন করে না এমন ডিভাইসে এটি ঘটে। ভার্সন কোড দিয়ে ডাউনলোড বা ফাইল থেকে ইনস্টল করতে পারেন।</string>
+</resources>

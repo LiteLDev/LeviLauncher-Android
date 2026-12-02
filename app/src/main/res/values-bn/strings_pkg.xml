@@ -1,0 +1,436 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Strings of the package manager integration. Keep every values-*/strings_pkg.xml
+     aligned: same keys, order and comments. A key added here falls back to English in a locale
+     until it is translated there, hence MissingTranslation is off. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Workspace guards (launch, backup, restore, instance deletion) -->
+    <string name="pkg_err_workspace_busy">এই ইনস্ট্যান্সে প্যাকেজ অপারেশন চলছে। শেষ হলে আবার চেষ্টা করুন।</string>
+    <string name="pkg_err_recover_failed">বাধাপ্রাপ্ত প্যাকেজ অপারেশন রিকভার করা যায়নি: %1$s</string>
+
+    <!-- Task console and progress (TaskDialog, TaskProgressView) -->
+    <string name="pkg_task_title_install">ইনস্টল হচ্ছে</string>
+    <string name="pkg_task_title_upgrade">আপগ্রেড হচ্ছে</string>
+    <string name="pkg_task_title_downgrade">ডাউনগ্রেড হচ্ছে</string>
+    <string name="pkg_task_title_reinstall">পুনরায় ইনস্টল হচ্ছে</string>
+    <string name="pkg_task_title_update">আপডেট হচ্ছে</string>
+    <string name="pkg_task_title_uninstall">আনইনস্টল হচ্ছে</string>
+    <string name="pkg_task_title_recover">রিকভার হচ্ছে</string>
+    <string name="pkg_task_title_generic">প্যাকেজ টাস্ক</string>
+    <string name="pkg_task_title_with_target">%1$s - %2$s</string>
+    <string name="pkg_task_status_label">অবস্থা</string>
+    <string name="pkg_task_status_running">চলছে</string>
+    <string name="pkg_task_status_success">সফল</string>
+    <string name="pkg_task_status_failed">ব্যর্থ</string>
+    <string name="pkg_task_status_cancelled">বাতিল হয়েছে</string>
+    <string name="pkg_task_target_label">লক্ষ্য</string>
+    <string name="pkg_task_progress_label">অগ্রগতি</string>
+    <string name="pkg_task_log_title">লগ আউটপুট</string>
+    <string name="pkg_task_no_output">এখনো আউটপুট নেই</string>
+    <string name="pkg_task_waiting">প্যাকেজ ম্যানেজারের অপেক্ষায়…</string>
+    <string name="pkg_task_copy_logs">লগ কপি করুন</string>
+    <string name="pkg_task_copy_success">লগ কপি হয়েছে</string>
+    <string name="pkg_task_copy_failed">লগ কপি করা যায়নি।</string>
+    <string name="pkg_task_close">বন্ধ করুন</string>
+    <string name="pkg_task_cancel">বাতিল</string>
+    <string name="pkg_task_cancelling">বাতিল হচ্ছে…</string>
+    <string name="pkg_task_show_log">লগ দেখান</string>
+    <string name="pkg_task_hide_log">লগ লুকান</string>
+    <string name="pkg_task_log_cancelling">বাতিলের অনুরোধ করা হয়েছে। চলমান অপারেশনের পরিবর্তন ফিরিয়ে নেওয়া হবে।</string>
+    <string name="pkg_task_error_generic">ত্রুটি</string>
+    <string name="pkg_operation_failed">অপারেশন ব্যর্থ: %1$s</string>
+    <string name="pkg_item_of">%2$dটির মধ্যে আইটেম %1$d</string>
+
+    <!-- Progress bar labels by stage -->
+    <string name="pkg_stage_resolve">প্যাকেজ রিজলভ হচ্ছে</string>
+    <string name="pkg_stage_git_fetch">Git থেকে আনা হচ্ছে</string>
+    <string name="pkg_stage_download">ডাউনলোড হচ্ছে</string>
+    <string name="pkg_stage_extract">এক্সট্র্যাক্ট হচ্ছে</string>
+    <string name="pkg_stage_place">ফাইল কপি হচ্ছে</string>
+    <string name="pkg_stage_scripts">স্ক্রিপ্ট চলছে</string>
+    <string name="pkg_stage_remove">ফাইল সরানো হচ্ছে</string>
+    <string name="pkg_stage_generic">কাজ চলছে</string>
+
+    <!-- Progress amounts -->
+    <string name="pkg_unit_files">ফাইল</string>
+    <string name="pkg_unit_commands">কমান্ড</string>
+    <string name="pkg_unit_manifests">পড়া ম্যানিফেস্ট</string>
+    <string name="pkg_progress_amount">%1$s: %2$d / %3$d</string>
+    <string name="pkg_progress_amount_unknown">%1$s: %2$d</string>
+    <string name="pkg_progress_bytes">%1$s / %2$s</string>
+    <string name="pkg_progress_percent">%1$d%%</string>
+
+    <!-- Error codes (PkgUi.ErrorText) -->
+    <string name="pkg_err_target_not_found">লক্ষ্য ইনস্ট্যান্স পাওয়া যায়নি।</string>
+    <string name="pkg_err_access_versions_dir">ইনস্ট্যান্স ফোল্ডার অ্যাক্সেস করা যায়নি।</string>
+    <string name="pkg_err_workspace_env_mismatch">ইনস্ট্যান্সের প্যাকেজ স্টেট অন্য পরিবেশের (সাইড বা প্ল্যাটফর্ম) জন্য তৈরি, তাই এই ডিভাইসে ব্যবহার করা যায় না।</string>
+    <string name="pkg_err_workspace_invalid">ইনস্ট্যান্সে প্যাকেজ রাখা যায় না: mods ফোল্ডার সাধারণ ফোল্ডার নয় বা প্যাকেজ স্টেট পড়া যাচ্ছে না।</string>
+    <string name="pkg_err_package_invalid_identifier">অবৈধ প্যাকেজ শনাক্তকারী</string>
+    <string name="pkg_err_package_version_required">প্যাকেজ সংস্করণ প্রয়োজন।</string>
+    <string name="pkg_err_package_install_failed">প্যাকেজ ইনস্টল ব্যর্থ</string>
+    <string name="pkg_err_package_uninstall_failed">প্যাকেজ আনইনস্টল ব্যর্থ</string>
+    <string name="pkg_err_package_required_by_dependents">অন্য ইনস্টল করা মডের এই প্যাকেজ প্রয়োজন, তাই এখন আনইনস্টল করা যাবে না।</string>
+    <string name="pkg_err_package_demoted_to_dependency">অন্য ইনস্টল করা মডের এখনো এই প্যাকেজ প্রয়োজন, তাই পুরোপুরি আনইনস্টল করা যাবে না। এখন শুধু ডিপেন্ডেন্সি হিসেবে থাকবে; আর প্রয়োজন না হলে সরানো হবে।</string>
+    <string name="pkg_err_package_query_failed">প্যাকেজ স্টেট অনুসন্ধান ব্যর্থ</string>
+    <string name="pkg_err_install_failed">প্যাকেজ অপারেশন ব্যর্থ</string>
+    <string name="pkg_err_cache_clean_failed">প্যাকেজ ক্যাশ পরিষ্কার ব্যর্থ</string>
+    <string name="pkg_err_invalid_github_proxy">বৈধ HTTP(S) URL লিখুন।</string>
+    <string name="pkg_err_write_file">ফাইল লেখা ব্যর্থ</string>
+    <string name="pkg_err_index_timeout">মড ক্যাটালগ সময়মতো সাড়া দেয়নি।</string>
+    <string name="pkg_err_index_unavailable">মড ক্যাটালগে (levimc.org) সংযোগ করা যায়নি।</string>
+    <string name="pkg_err_package_not_found">মড ক্যাটালগে প্যাকেজ পাওয়া যায়নি।</string>
+    <string name="pkg_err_fetch_ll_db">LeviLamina সংস্করণ ডেটাবেস আনা ব্যর্থ</string>
+    <string name="pkg_err_invalid_version_format">অবৈধ গেম সংস্করণ ফরম্যাট</string>
+    <string name="pkg_err_ll_not_supported">এই গেম সংস্করণে LeviLamina সমর্থিত নয়।</string>
+    <string name="pkg_err_ll_version_unsupported">বাছাই করা LeviLamina সংস্করণ এই গেম সংস্করণে সমর্থিত নয়।</string>
+    <string name="pkg_err_ll_no_compatible_version">এই গেম সংস্করণ ও প্যাকেজের সঙ্গে মেলে এমন LeviLamina রিলিজ নেই।</string>
+    <string name="pkg_err_game_version_unsupported">এই প্যাকেজ সংস্করণ ইনস্ট্যান্সের গেম সংস্করণ সমর্থন করে না।</string>
+    <string name="pkg_err_package_version_not_found">প্যাকেজের এই সংস্করণ নেই।</string>
+    <string name="pkg_err_ll_managed_in_version_settings">LeviLamina শুধু ইনস্ট্যান্স সেটিংসে পরিচালনা করা যায়।</string>
+    <string name="pkg_err_no_update_source">আপডেটের উৎস নেই</string>
+    <string name="pkg_err_already_latest">ইতিমধ্যে সর্বশেষ সংস্করণ</string>
+    <string name="pkg_err_no_android_build">এই প্যাকেজের এখনো Android বিল্ড নেই।</string>
+    <string name="pkg_err_task_cancelled">অপারেশন বাতিল হয়েছে।</string>
+    <string name="pkg_err_mod_delete_failed">মড ফোল্ডার মোছা ব্যর্থ</string>
+    <string name="pkg_err_hook_failed">প্যাকেজ স্ক্রিপ্ট ব্যর্থ</string>
+    <string name="pkg_err_unknown_with_detail">%1$s: %2$s</string>
+    <string name="pkg_err_cause_dns">সার্ভারের নাম রিজলভ করা যায়নি। ইন্টারনেট সংযোগ, DNS বা প্রক্সি সেটিংস পরীক্ষা করুন।</string>
+    <string name="pkg_err_cause_tls">নিরাপদ সংযোগ স্থাপন করা যায়নি। ডিভাইসের তারিখ ও সময় ঠিক আছে এবং প্রক্সি বা VPN সংযোগে বাধা দিচ্ছে না তা নিশ্চিত করুন।</string>
+    <string name="pkg_err_cause_timeout">সার্ভার উত্তর দিতে বেশি সময় নিয়েছে। সংযোগ পরীক্ষা করুন, পরে চেষ্টা করুন বা প্যাকেজ ম্যানেজার সেটিংসে মিরর বা GitHub প্রক্সি চালু করুন।</string>
+    <string name="pkg_err_cause_connection">সার্ভারের সংযোগ প্রত্যাখ্যাত বা বিচ্ছিন্ন হয়েছে। নেটওয়ার্ক, VPN ও প্রক্সি সেটিংস পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="pkg_err_cause_http_403">সার্ভার অনুরোধ প্রত্যাখ্যান করেছে (HTTP 403)। সেবাটি আপনার নেটওয়ার্ক অঞ্চল ব্লক করতে পারে; প্যাকেজ ম্যানেজার সেটিংসে মিরর বা GitHub প্রক্সি চালু করে দেখুন।</string>
+    <string name="pkg_err_cause_http_404">সার্ভারে ফাইল পাওয়া যায়নি (HTTP 404)। সরানো বা নাম বদলানো হয়ে থাকতে পারে; তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।</string>
+    <string name="pkg_err_cause_http_429">সার্ভার অনুরোধ সীমিত করছে (HTTP 429)। কয়েক মিনিট পর আবার চেষ্টা করুন।</string>
+    <string name="pkg_err_cause_http_5xx">সার্ভার অভ্যন্তরীণ ত্রুটি জানিয়েছে। এটি সার্ভারের সমস্যা; পরে আবার চেষ্টা করুন।</string>
+    <string name="pkg_err_cause_conflict">সংস্করণের শর্ত পরস্পরবিরোধী হওয়ায় প্যাকেজ একসঙ্গে ইনস্টল করা যায় না। বিরোধী মড সরিয়ে বা আপডেট করে আবার চেষ্টা করুন।</string>
+    <string name="pkg_err_cause_corrupt">ডাউনলোড করা ফাইল ক্ষতিগ্রস্ত বা অসম্পূর্ণ। প্যাকেজ ম্যানেজার সেটিংসে ক্যাশ পরিষ্কার করে আবার চেষ্টা করুন।</string>
+
+    <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
+    <string name="pkg_title_mods">LeviMC মড</string>
+    <string name="pkg_tab_browse">ব্রাউজ করুন</string>
+    <string name="pkg_tab_installed">ইনস্টল করা হয়েছে</string>
+    <string name="pkg_tab_details">বিবরণ</string>
+    <string name="pkg_tab_versions">সংস্করণসমূহ</string>
+    <string name="pkg_target_label">ইনস্ট্যান্স</string>
+    <string name="pkg_target_none">ইনস্ট্যান্স নেই</string>
+    <string name="pkg_target_value">%1$s (%2$s)</string>
+    <string name="pkg_target_select_title">একটি ইনস্ট্যান্স বেছে নিন</string>
+    <string name="pkg_search_hint">মড খুঁজুন…</string>
+    <string name="pkg_search">খুঁজুন</string>
+    <string name="pkg_refresh">রিফ্রেশ</string>
+    <string name="pkg_retry">আবার চেষ্টা করুন</string>
+    <string name="pkg_back">ফিরে যান</string>
+    <string name="pkg_unknown">অজানা</string>
+    <string name="pkg_none">কোনোটি নয়</string>
+    <string name="pkg_checking">পরীক্ষা হচ্ছে…</string>
+    <string name="pkg_game_version_label">গেম সংস্করণ</string>
+    <string name="pkg_game_all_versions">সব গেম সংস্করণ</string>
+    <string name="pkg_ll_version_label">LeviLamina সংস্করণ</string>
+    <string name="pkg_ll_all_versions">সব LeviLamina সংস্করণ</string>
+    <string name="pkg_sort_by">সাজানোর ভিত্তি</string>
+    <string name="pkg_sort_relevance">প্রাসঙ্গিকতা</string>
+    <string name="pkg_sort_stars">স্টার</string>
+    <string name="pkg_sort_updated">আপডেট হয়েছে</string>
+    <string name="pkg_sort_newest">নতুনতম</string>
+    <string name="pkg_license_permissive">পারমিসিভ</string>
+    <string name="pkg_license_weak_copyleft">দুর্বল কপিলেফট</string>
+    <string name="pkg_license_copyleft">কপিলেফট</string>
+    <string name="pkg_license_other">অন্যান্য</string>
+    <string name="pkg_license_none">লাইসেন্স নেই</string>
+    <string name="pkg_mapping_unavailable_hint">LeviLamina সংস্করণের তথ্য উপলভ্য নয়, তাই ভুল ফল এড়াতে LeviLamina সংস্করণ ফিল্টার বন্ধ করা হয়েছে।</string>
+
+    <!-- Filters (the levimc.org catalogue's groups: tags, license, dependencies, author) -->
+    <string name="pkg_filters">ফিল্টার</string>
+    <string name="pkg_filters_count">ফিল্টার (%1$d)</string>
+    <string name="pkg_filters_clear_all">সব ফিল্টার মুছুন</string>
+    <plurals name="pkg_filters_show_results">
+        <item quantity="one">%dটি ফলাফল দেখান</item>
+        <item quantity="other">%dটি ফলাফল দেখান</item>
+    </plurals>
+    <string name="pkg_filters_tags">ট্যাগ</string>
+    <string name="pkg_filters_other_tags">অন্য ট্যাগ</string>
+    <string name="pkg_filters_tags_hint">ট্যাগ অন্তর্ভুক্ত করতে ট্যাপ করুন, বাদ দিতে আবার এবং মুছতে আরেকবার ট্যাপ করুন।</string>
+    <string name="pkg_filters_license">লাইসেন্স</string>
+    <string name="pkg_filters_license_ids">%1$s লাইসেন্স</string>
+    <string name="pkg_filters_dependencies">ডিপেন্ডেন্সি</string>
+    <string name="pkg_filters_author">নির্মাতা</string>
+    <string name="pkg_filters_none">কোনো অপশন নেই</string>
+    <string name="pkg_filter_option_count">%1$s (%2$d)</string>
+    <string name="pkg_filter_not">%1$s নয়</string>
+    <string name="pkg_filter_depends_on">%1$s-এর ওপর নির্ভরশীল</string>
+    <string name="pkg_filter_remove">ফিল্টার সরান: %1$s</string>
+    <string name="pkg_empty_filters">এই ফিল্টারের সঙ্গে কোনো প্রজেক্ট মেলেনি।</string>
+    <string name="pkg_catalog_load_failed">প্যাকেজ তালিকা লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="pkg_catalog_stale">%1$s-এ সেভ করা প্যাকেজ তালিকা দেখানো হচ্ছে। সর্বশেষ তালিকা লোড করা যায়নি।</string>
+    <string name="pkg_no_results">কোনো ফলাফল পাওয়া যায়নি</string>
+    <string name="pkg_badge_android">Android বিল্ড</string>
+    <string name="pkg_badge_unspecified">প্ল্যাটফর্ম উল্লেখ করা নেই</string>
+    <string name="pkg_badge_no_android">Android বিল্ড নেই</string>
+    <string name="pkg_by_author">নির্মাতা: %1$s</string>
+    <string name="pkg_open_owner">GitHub-এ %1$s খুলুন</string>
+    <string name="pkg_more_by_owner">%1$s-এর আরও প্রজেক্ট</string>
+    <!-- The language of these strings (a BCP 47 tag): featured-tag and license names follow it, so they match the rest of the screen. -->
+    <string name="pkg_content_locale">bn</string>
+    <string name="pkg_more_tags">+%1$d</string>
+    <string name="pkg_more_tags_description">আরও %1$dটি: %2$s</string>
+    <string name="pkg_license_value">%1$s (%2$s)</string>
+    <string name="pkg_no_description">বিবরণ নেই</string>
+    <string name="pkg_view_details">%1$s-এর বিবরণ দেখুন</string>
+    <string name="pkg_open_project">প্রজেক্ট পেজ খুলুন</string>
+    <string name="pkg_page_of">পৃষ্ঠা %1$d / %2$d</string>
+    <string name="pkg_page_prev">আগের</string>
+    <string name="pkg_page_next">পরের</string>
+
+    <!-- Developer guide -->
+    <string name="pkg_guide_open">ডেভেলপার গাইড</string>
+    <string name="pkg_guide_title">LeviMC মড ডেভেলপার গাইড</string>
+    <string name="pkg_guide_description">আপনার মড LeviMC মড পেজে দেখাতে ডকুমেন্টেশন অনুযায়ী lip.toml সহ প্রকাশ করুন।</string>
+    <string name="pkg_guide_manifest_hint">এই ডায়ালগটি ডেভেলপারদের জন্য সংক্ষিপ্ত ধারণা মাত্র। ফিল্ডের নাম, প্রয়োজনীয় এন্ট্রি, উদাহরণ ও যাচাইয়ের নিয়ম অফিসিয়াল ডকুমেন্টেশনে আছে।</string>
+    <string name="pkg_guide_variant_hint">লঞ্চার শুধু সেই প্যাকেজ তালিকাভুক্ত করে যার lip.toml-এর সর্বশেষ সংস্করণে এই ডিভাইসের প্ল্যাটফর্মে চলা ক্লায়েন্ট এন্ট্রি আছে: side = “client” ও platform = “android-arm64”। সব ক্লায়েন্ট এন্ট্রি অন্য প্ল্যাটফর্মের (যেমন “win-x64”) হলে তালিকায় আসবে না। লঞ্চার আগে “client” ভ্যারিয়েন্ট, পরে ডিফল্ট “”, তারপর অন্যগুলো বর্ণানুক্রমে ইনস্টল করে।</string>
+    <string name="pkg_guide_android_hint">পুরোনো সংস্করণেও একই নিয়ম: lip.toml-এ এই ডিভাইসের প্ল্যাটফর্মের ক্লায়েন্ট এন্ট্রি থাকলেই ইনস্টল করা যাবে। অন্য প্ল্যাটফর্মের এন্ট্রি এখানে ইনস্টল করা যায় না।</string>
+    <string name="pkg_guide_docs">সম্পূর্ণ স্পেসিফিকেশন দেখুন</string>
+    <string name="pkg_guide_close">বন্ধ করুন</string>
+
+    <!-- Package page -->
+    <string name="pkg_install">ইনস্টল</string>
+    <string name="pkg_project_page">প্রজেক্ট পেজ</string>
+    <string name="pkg_share">শেয়ার</string>
+    <string name="pkg_share_title">প্যাকেজ শেয়ার</string>
+    <string name="pkg_identifier">মড ID: %1$s</string>
+    <string name="pkg_identifier_copied">শনাক্তকারী কপি হয়েছে</string>
+    <string name="pkg_package_load_failed">লোড ব্যর্থ</string>
+    <string name="pkg_package_empty">ডেটা নেই</string>
+    <string name="pkg_variant_label">ভ্যারিয়েন্ট</string>
+    <string name="pkg_variant_hint">বেশিরভাগ প্যাকেজের একটি ভ্যারিয়েন্ট থাকে। নির্মাতা অন্য কিছু না বললে ডিফল্ট রাখুন।</string>
+    <string name="pkg_variant_default">ডিফল্ট</string>
+    <string name="pkg_group_minecraft">Minecraft %1$s</string>
+    <string name="pkg_game_versions_unrestricted">গেম সংস্করণের সীমাবদ্ধতা নেই</string>
+    <string name="pkg_game_versions_loading">লোড হচ্ছে</string>
+    <string name="pkg_game_versions_unknown">মিলে যাওয়া গেম সংস্করণ নেই</string>
+    <string name="pkg_game_versions_unavailable">সামঞ্জস্য অজানা</string>
+    <string name="pkg_ll_ranges">LeviLamina %1$s</string>
+    <string name="pkg_file_title">%1$s %2$s</string>
+    <plurals name="pkg_n_versions">
+        <item quantity="one">%dটি সংস্করণ</item>
+        <item quantity="other">%dটি সংস্করণ</item>
+    </plurals>
+    <plurals name="pkg_n_dependencies">
+        <item quantity="one">%dটি নির্ভরতা</item>
+        <item quantity="other">%dটি নির্ভরতা</item>
+    </plurals>
+    <string name="pkg_install_no_instances">প্যাকেজ ইনস্টলের আগে ইনস্ট্যান্স ইনস্টল বা তৈরি করুন।</string>
+
+    <!-- Install dialog -->
+    <string name="pkg_install_dialog_title">লক্ষ্য ইনস্ট্যান্স বেছে নিন</string>
+    <string name="pkg_install_dialog_body">ইনস্টলের জন্য গেম ইনস্ট্যান্স বেছে নিন:</string>
+    <string name="pkg_field_variant">ভ্যারিয়েন্ট</string>
+    <string name="pkg_field_version">ইনস্টল করার প্যাকেজ সংস্করণ</string>
+    <string name="pkg_field_installed">বর্তমানে ইনস্টল করা সংস্করণ</string>
+    <string name="pkg_field_game">গেম সংস্করণ</string>
+    <string name="pkg_field_availability">উপলভ্যতা</string>
+    <string name="pkg_checking_installed">বর্তমানে ইনস্টল করা সংস্করণ পরীক্ষা হচ্ছে…</string>
+    <string name="pkg_installed_as_dependency">%1$s (ডিপেন্ডেন্সি)</string>
+    <string name="pkg_game_resolved">%1$s (LeviLamina ডেটাবেস: %2$s)</string>
+    <string name="pkg_notice_checking_ll">LeviLamina স্ট্যাটাস পরীক্ষা হচ্ছে…</string>
+    <string name="pkg_notice_mapping_unavailable">LeviLamina ও এই গেম সংস্করণের সামঞ্জস্যের তথ্য নেই, তাই ভুল প্যাকেজ ইনস্টল এড়াতে ইনস্টলেশন ব্লক করা হয়েছে।</string>
+    <string name="pkg_notice_ll_missing">এই ইনস্ট্যান্সে LeviLamina ইনস্টল নেই। লোডারে যান ট্যাপ করে ইনস্ট্যান্স সেটিংসের লোডার অংশে আগে ইনস্টল করুন।</string>
+    <string name="pkg_notice_ll_incompatible">ইনস্টল করা LeviLamina সংস্করণ %1$s এই প্যাকেজের সঙ্গে সামঞ্জস্যপূর্ণ নয়। আগে LeviLamina নিজে পরিবর্তন করুন।</string>
+    <string name="pkg_notice_game_incompatible">সংস্করণ %1$s গেম সংস্করণ %2$s-এর সঙ্গে সামঞ্জস্যপূর্ণ নয়।</string>
+    <string name="pkg_notice_no_android_build">এই সংস্করণের Android বিল্ড নেই: শুধু %1$s-এর জন্য প্রকাশিত।</string>
+    <string name="pkg_notice_platform_unspecified">এই সংস্করণ প্ল্যাটফর্ম উল্লেখ করে না। এতে Android-এ কাজ না করা Windows-নির্দিষ্ট ফাইল থাকতে পারে।</string>
+    <string name="pkg_notice_package_state_failed">ইনস্টল করা সংস্করণ পড়া যায়নি: %1$s</string>
+    <string name="pkg_notice_task_running">এই ইনস্ট্যান্সে প্যাকেজ অপারেশন চলছে।</string>
+    <string name="pkg_action_install">ইনস্টল</string>
+    <string name="pkg_action_reinstall">পুনরায় ইনস্টল</string>
+    <string name="pkg_action_upgrade">আপগ্রেড</string>
+    <string name="pkg_action_downgrade">ডাউনগ্রেড</string>
+    <string name="pkg_action_promote">ম্যানুয়ালি ইনস্টল করা হিসেবে চিহ্নিত করুন</string>
+    <string name="pkg_action_go_to_loader">লোডারে যান</string>
+    <string name="pkg_confirm_install_title">ইনস্টল নিশ্চিত করুন</string>
+    <string name="pkg_confirm_unspecified_platform">%1$s %2$s প্ল্যাটফর্ম উল্লেখ করে না। শুধু Windows-এর জন্য তৈরি হতে পারে এবং Android-এ লোড ব্যর্থ হতে পারে। তবুও ইনস্টল করবেন?</string>
+    <string name="pkg_confirm_install_anyway">তবুও ইনস্টল করুন</string>
+    <string name="pkg_confirm_downgrade">%4$s-এ %1$s-কে %2$s থেকে %3$s-এ ডাউনগ্রেড করবেন?</string>
+    <string name="pkg_install_success">ইনস্টল সম্পন্ন</string>
+    <string name="pkg_upgrade_success">আপগ্রেড সম্পন্ন</string>
+    <string name="pkg_downgrade_success">ডাউনগ্রেড সম্পন্ন</string>
+    <string name="pkg_reinstall_success">পুনরায় ইনস্টল সম্পন্ন</string>
+    <string name="pkg_promote_success">প্যাকেজটি ম্যানুয়ালি ইনস্টল করা হিসেবে চিহ্নিত হয়েছে।</string>
+    <string name="pkg_ll_missing_redirect">LeviLamina ইনস্টল নেই। ইনস্ট্যান্স সেটিংসে লোডার অংশ খোলা হচ্ছে।</string>
+
+    <!-- Installed tab, package actions and mod screens (InstalledFragment, PackageActions, ModDetailActivity, ModsAdapter) -->
+    <string name="pkg_err_local_source_failed">নির্বাচিত প্যাকেজ পড়া বা কপি করা যায়নি।</string>
+    <string name="pkg_installed_search_hint">ইনস্টল করা প্যাকেজ খুঁজুন…</string>
+    <string name="pkg_installed_install_file">ফাইল থেকে ইনস্টল</string>
+    <string name="pkg_installed_install_id">শনাক্তকারী দিয়ে ইনস্টল</string>
+    <string name="pkg_installed_filter_all">সব</string>
+    <string name="pkg_installed_filter_explicit">আপনার ইনস্টল করা</string>
+    <string name="pkg_installed_filter_dependency">ডিপেন্ডেন্সি</string>
+    <string name="pkg_installed_only_enabled">শুধু চালু</string>
+    <string name="pkg_installed_selected">%1$dটি বাছাই করা হয়েছে</string>
+    <string name="pkg_installed_select_all">সব বেছে নিন</string>
+    <string name="pkg_installed_update_selected">বাছাই করা আপডেট করুন</string>
+    <string name="pkg_installed_uninstall_selected">বাছাই করা আনইনস্টল করুন</string>
+    <string name="pkg_installed_selection_done">সম্পন্ন</string>
+    <string name="pkg_installed_select_hint">একাধিক প্যাকেজ বাছতে চেপে ধরুন।</string>
+    <string name="pkg_installed_empty">এই ইনস্ট্যান্সে কোনো প্যাকেজ ইনস্টল নেই।</string>
+    <string name="pkg_installed_no_match">ইনস্টল করা কোনো প্যাকেজ মেলেনি।</string>
+    <string name="pkg_installed_no_target">প্যাকেজ দেখতে একটি ইনস্ট্যান্স বেছে নিন।</string>
+    <string name="pkg_installed_load_failed">এই ইনস্ট্যান্সের প্যাকেজ পড়া যায়নি: %1$s</string>
+    <string name="pkg_installed_catalog_loading">লোকাল প্যাকেজ প্রস্তুত। অনলাইন বিবরণ লোড হচ্ছে…</string>
+    <string name="pkg_installed_catalog_unavailable">অনলাইন বিবরণ সাময়িকভাবে উপলভ্য নয়। শুধু লোকাল প্যাকেজ দেখানো হচ্ছে।</string>
+    <plurals name="pkg_installed_summary">
+        <item quantity="one">%1$dটি প্যাকেজ, আপনার ইনস্টল করা %2$dটি · %3$s</item>
+        <item quantity="other">%1$dটি প্যাকেজ, আপনার ইনস্টল করা %2$dটি · %3$s</item>
+    </plurals>
+    <string name="pkg_installed_explicit">আপনার ইনস্টল করা</string>
+    <string name="pkg_installed_dependency">ডিপেন্ডেন্সি</string>
+    <string name="pkg_installed_local">লোকাল ফাইল</string>
+    <string name="pkg_installed_identity_version">%1$s · v%2$s</string>
+    <string name="pkg_installed_includes">অন্তর্ভুক্ত: %1$s</string>
+    <string name="pkg_installed_includes_more">অন্তর্ভুক্ত: %1$s (+%2$d)</string>
+    <string name="pkg_installed_no_folders">মড ফোল্ডার নেই</string>
+    <string name="pkg_installed_not_loadable">ইনস্টল করা — লোডযোগ্য Android মড নয়</string>
+    <string name="pkg_installed_required_by">যার জন্য প্রয়োজন: %1$s</string>
+    <string name="pkg_installed_update_available">%1$s-এ আপডেট</string>
+    <string name="pkg_installed_update_latest">ইতিমধ্যে সর্বশেষ</string>
+    <string name="pkg_installed_update_incompatible">%1$s: LeviLamina-এর সঙ্গে সামঞ্জস্যপূর্ণ নয়</string>
+    <string name="pkg_installed_no_update_source">আপডেটের উৎস নেই</string>
+    <string name="pkg_installed_ll_managed">লোডার সেটিংসে পরিচালিত</string>
+    <string name="pkg_installed_actions">%1$s-এর কাজ</string>
+    <string name="pkg_menu_update">আপডেট</string>
+    <string name="pkg_menu_uninstall">আনইনস্টল</string>
+    <string name="pkg_menu_open_package">প্যাকেজ খুলুন</string>
+    <string name="pkg_menu_show_files">ফাইল দেখান</string>
+    <string name="pkg_menu_loader">লোডার সেটিংস</string>
+    <string name="pkg_confirm_update_body">%3$s-এর জন্য %1$s-কে %2$s-এ আপডেট করবেন?</string>
+    <string name="pkg_confirm_promote_body">%3$s-এর জন্য %1$s %2$s ম্যানুয়ালি ইনস্টল করা হিসেবে চিহ্নিত করবেন? অন্য প্যাকেজের প্রয়োজন না হলেও এটি ইনস্টল থাকবে।</string>
+    <string name="pkg_confirm_uninstall_title">প্যাকেজ আনইনস্টল</string>
+    <string name="pkg_confirm_uninstall_body">%2$s থেকে %1$s আনইনস্টল করবেন? অন্য প্যাকেজের প্রয়োজন নেই এমন ডিপেন্ডেন্সিও সরানো হবে।</string>
+    <string name="pkg_confirm_delete_owned">এই মড %1$s প্যাকেজের। মুছলে %2$s থেকে প্যাকেজ আনইনস্টল হবে; অন্য প্যাকেজের প্রয়োজন নেই এমন ডিপেন্ডেন্সিও সরবে।</string>
+    <string name="pkg_required_by_title">আনইনস্টল করা যায় না</string>
+    <string name="pkg_required_by_body">%1$s ইনস্টল হয়েছে ডিপেন্ডেন্সি হিসেবে: %2$s। আগে ওই প্যাকেজগুলো আনইনস্টল করুন; আর প্রয়োজন না হলে এটি সরানো হবে।</string>
+    <string name="pkg_required_by_unknown">অন্য প্যাকেজ</string>
+    <string name="pkg_demoted_title">ডিপেন্ডেন্সি হিসেবে রাখা হয়েছে</string>
+    <string name="pkg_demoted_body">%1$s\n\n%2$s</string>
+    <string name="pkg_update_done">%1$s আপডেট হয়েছে</string>
+    <string name="pkg_uninstall_done">%1$s আনইনস্টল হয়েছে</string>
+    <plurals name="pkg_batch_update_done">
+        <item quantity="one">%1$dটি প্যাকেজ আপডেট হয়েছে</item>
+        <item quantity="other">%1$dটি প্যাকেজ আপডেট হয়েছে</item>
+    </plurals>
+    <plurals name="pkg_batch_uninstall_done">
+        <item quantity="one">%1$dটি প্যাকেজ আনইনস্টল হয়েছে</item>
+        <item quantity="other">%1$dটি প্যাকেজ আনইনস্টল হয়েছে</item>
+    </plurals>
+    <string name="pkg_batch_update_title">একসঙ্গে আপডেট</string>
+    <plurals name="pkg_batch_update_body">
+        <item quantity="one">নির্বাচিত %1$dটি প্যাকেজের মধ্যে %2$dটি আপডেট করা যাবে। চালিয়ে যাবেন?</item>
+        <item quantity="other">নির্বাচিত %1$dটি প্যাকেজের মধ্যে %2$dটি আপডেট করা যাবে। চালিয়ে যাবেন?</item>
+    </plurals>
+    <string name="pkg_batch_confirm_unspecified_platform">এই সংস্করণগুলো প্ল্যাটফর্ম উল্লেখ করে না: %1$s। শুধু Windows-এর জন্য তৈরি হতে পারে এবং Android-এ লোড ব্যর্থ হতে পারে।</string>
+    <string name="pkg_batch_nothing_to_update">বাছাই করা কোনো প্যাকেজের আপডেট নেই।</string>
+    <string name="pkg_batch_uninstall_title">একসঙ্গে আনইনস্টল</string>
+    <plurals name="pkg_batch_uninstall_body">
+        <item quantity="one">আপনি %2$s থেকে %1$dটি প্যাকেজ আনইনস্টল করতে যাচ্ছেন। চালিয়ে যাবেন?</item>
+        <item quantity="other">আপনি %2$s থেকে %1$dটি প্যাকেজ আনইনস্টল করতে যাচ্ছেন। চালিয়ে যাবেন?</item>
+    </plurals>
+    <string name="pkg_result_title_done">অপারেশন সম্পন্ন</string>
+    <string name="pkg_result_title_partial">অপারেশন সম্পন্ন (কিছু ব্যর্থ)</string>
+    <string name="pkg_result_title_failed">অপারেশন ব্যর্থ</string>
+    <string name="pkg_result_done">সফল</string>
+    <string name="pkg_result_kept">ডিপেন্ডেন্সি হিসেবে রাখা হয়েছে</string>
+    <string name="pkg_result_failed">ব্যর্থ</string>
+    <string name="pkg_result_item_error">%1$s: %2$s</string>
+    <string name="pkg_files_title">%1$s-এর ফাইল</string>
+    <string name="pkg_files_folders">মড ফোল্ডার: %1$s</string>
+    <string name="pkg_files_source">উৎস: %1$s</string>
+    <plurals name="pkg_n_files">
+        <item quantity="one">%dটি ফাইল রেকর্ড করা হয়েছে</item>
+        <item quantity="other">%dটি ফাইল রেকর্ড করা হয়েছে</item>
+    </plurals>
+    <string name="pkg_files_more">… এবং আরও %1$dটি</string>
+    <string name="pkg_log_update">আপডেট: %1$s</string>
+    <string name="pkg_log_uninstall">আনইনস্টল: %1$s</string>
+    <string name="pkg_log_promote">ম্যানুয়ালি ইনস্টল করা হিসেবে চিহ্নিত: %1$s@%2$s</string>
+    <string name="pkg_log_install">ইনস্টল: %1$s</string>
+    <string name="pkg_log_kept_user_data">%1$s: %2$s রাখা হয়েছে, যেখানে মডের নিজস্ব ডেটা (কনফিগ বা সেভ) এখনো আছে।</string>
+    <string name="pkg_log_install_pkg">লক্ষ্য প্যাকেজ ইনস্টল হচ্ছে</string>
+    <string name="pkg_log_fallback_delete">ফোল্ডারটি কোনো প্যাকেজের অংশ নয়; সরাসরি মোছা হচ্ছে।</string>
+    <string name="pkg_install_file_title">ফাইল থেকে ইনস্টল</string>
+    <string name="pkg_install_file_body">প্যাকেজ বেছে নিন: ZIP আর্কাইভ বা tooth.json (অথবা lip.toml) থাকা ফোল্ডার। পরে প্যাকেজ আপডেটের জন্য লঞ্চার একটি কপি রাখবে।</string>
+    <string name="pkg_install_file_zip">ZIP আর্কাইভ</string>
+    <string name="pkg_install_file_folder">ফোল্ডার</string>
+    <string name="pkg_install_id_title">শনাক্তকারী দিয়ে ইনস্টল</string>
+    <string name="pkg_install_id_body">প্যাকেজ owner/repo@version হিসেবে লিখুন (অন্য ভ্যারিয়েন্টের জন্য @-এর আগে #variant যোগ করুন), অন্য রিপোজিটরি যেমন gitee.com/owner/repo@version, অথবা ZIP আর্কাইভের https:// URL।</string>
+    <string name="pkg_install_id_hint">owner/repo@1.0.0</string>
+    <string name="pkg_install_id_version_hint">একটি সংস্করণ প্রয়োজন। বাছতে প্যাকেজ পেজ খুলুন।</string>
+    <string name="pkg_install_id_invalid">এটি প্যাকেজ শনাক্তকারী, রিপোজিটরি বা https:// ZIP URL নয়।</string>
+    <string name="pkg_install_id_ready">%2$s-এ %1$s ইনস্টল করবে।</string>
+    <string name="pkg_install_id_open_page">প্যাকেজ পেজ খুলুন</string>
+    <string name="pkg_mod_managed">প্যাকেজ ম্যানেজার দ্বারা পরিচালিত: %1$s@%2$s</string>
+    <string name="pkg_mod_badge">প্যাকেজ</string>
+
+    <!-- Loader card (Instance Settings, management tab) -->
+    <string name="pkg_loader_title">লোডার</string>
+    <string name="pkg_loader_desc">এই ইনস্ট্যান্সের LeviLamina মড লোডার, প্যাকেজ ম্যানেজার দ্বারা পরিচালিত।</string>
+    <string name="pkg_loader_name">LeviLamina</string>
+    <string name="pkg_loader_status_not_installed">ইনস্টল করা হয়নি</string>
+    <string name="pkg_loader_status_installed">%1$s</string>
+    <string name="pkg_loader_status_dependency">%1$s (ডিপেন্ডেন্সি)</string>
+    <string name="pkg_loader_status_unknown">অবস্থা অজানা</string>
+    <string name="pkg_loader_version_label">LeviLamina সংস্করণ</string>
+    <string name="pkg_loader_version_tags">%1$s (%2$s)</string>
+    <string name="pkg_loader_tag_latest">সর্বশেষ স্থিতিশীল</string>
+    <string name="pkg_loader_tag_prerelease">প্রি-রিলিজ</string>
+    <string name="pkg_loader_tag_installed">ইনস্টল করা হয়েছে</string>
+    <string name="pkg_loader_tag_separator">", "</string>
+    <string name="pkg_loader_action_change">সংস্করণ বদলান</string>
+    <string name="pkg_loader_recover">ওয়ার্কস্পেস রিকভার</string>
+    <string name="pkg_loader_workspace">ওয়ার্কস্পেস: %1$s</string>
+    <string name="pkg_loader_workspace_env">সাইড / প্ল্যাটফর্ম: %1$s / %2$s</string>
+    <string name="pkg_loader_workspace_packages">প্যাকেজ: %1$dটি (আপনার ইনস্টল করা %2$dটি)</string>
+    <string name="pkg_loader_workspace_none">প্যাকেজ: নেই</string>
+    <string name="pkg_loader_notice_journal">এই ইনস্ট্যান্সে বাধাপ্রাপ্ত প্যাকেজ অপারেশন পাওয়া গেছে। শেষ করতে বা ফিরিয়ে নিতে ওয়ার্কস্পেস রিকভার করুন।</string>
+    <string name="pkg_loader_notice_workspace_invalid">এই ইনস্ট্যান্সের প্যাকেজ স্টেট পড়া যায়নি: %1$s</string>
+    <string name="pkg_loader_notice_checking_versions">LeviLamina সংস্করণ লোড হচ্ছে…</string>
+    <string name="pkg_loader_notice_state_failed">LeviLamina স্ট্যাটাস পড়া যায়নি: %1$s</string>
+    <string name="pkg_loader_notice_no_android_build">LeviLamina-এর এখনো Android বিল্ড নেই। android-arm64 বিল্ড প্রকাশ হলে ইনস্টল করা যাবে।</string>
+    <string name="pkg_loader_notice_dependency">LeviLamina অন্য প্যাকেজের ডিপেন্ডেন্সি হিসেবে ইনস্টল হয়েছে। সরাতে আগে ওই প্যাকেজগুলো আনইনস্টল করুন।</string>
+    <string name="pkg_loader_confirm_install">%3$s-এ LeviLamina %2$s %1$s করবেন?</string>
+    <string name="pkg_loader_prerelease_title">পরীক্ষামূলক সংস্করণের সতর্কতা</string>
+    <string name="pkg_loader_prerelease_body">আপনি যে LeviLamina সংস্করণ (%1$s) ইনস্টল করতে যাচ্ছেন তা প্রি-রিলিজ।\n\nএটি পরীক্ষামূলক সংস্করণ, অস্থিতিশীল হতে পারে। শুধু ডেভেলপার বা অভিজ্ঞ ব্যবহারকারীদের জন্য সুপারিশ করা হয়।\n\nচালিয়ে যেতে চান?</string>
+    <string name="pkg_loader_continue">চালিয়ে যান</string>
+    <string name="pkg_loader_remove_title">LeviLamina সরানো নিশ্চিত করুন</string>
+    <string name="pkg_loader_remove_body">LeviLamina %1$s থেকে সরানো হবে।\n\nএই কাজ ফেরানো যাবে না।</string>
+    <string name="pkg_loader_removed">LeviLamina সরানো হয়েছে</string>
+    <string name="pkg_loader_install_failed_suggestion">ইনস্টল ব্যর্থ। ইনস্ট্যান্স ও LeviLamina ঠিকভাবে ইনস্টল হয়েছে কি না পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="pkg_loader_recovered">ওয়ার্কস্পেস রিকভার হয়েছে</string>
+
+    <!-- package settings card (Settings, basic tab) -->
+    <string name="pkg_settings_title">ক্যাশ মুছুন</string>
+    <string name="pkg_settings_desc">প্যাকেজ ডাউনলোড ব্যর্থ হলে প্যাকেজ ম্যানেজারের ক্যাশ মুছুন।</string>
+    <string name="pkg_settings_proxy_title">GitHub প্রক্সি</string>
+    <string name="pkg_settings_proxy_desc">প্যাকেজ ডাউনলোডের সময় ব্যবহৃত GitHub প্রক্সি। ডিফল্ট ফেরাতে খালি রাখুন।</string>
+    <string name="pkg_settings_proxy_hint">https://gh-proxy.org/https://github.com</string>
+    <string name="pkg_settings_proxy_preset_custom">কাস্টম</string>
+    <string name="pkg_settings_proxy_saved">GitHub প্রক্সি সেভ হয়েছে</string>
+    <string name="pkg_settings_proxy_save_failed">GitHub প্রক্সি সেভ ব্যর্থ</string>
+    <string name="pkg_settings_proxy_reset_done">GitHub প্রক্সি রিসেট হয়েছে</string>
+    <string name="pkg_settings_proxy_source_set">আপনার সেট করা</string>
+    <string name="pkg_settings_proxy_source_default_on">বিল্ট-ইন ডিফল্ট, মিরর চালু থাকায় ব্যবহৃত হচ্ছে।</string>
+    <string name="pkg_settings_proxy_source_default_off">বিল্ট-ইন ডিফল্ট, মিরর বন্ধ থাকলে ব্যবহৃত হয় না (সরাসরি GitHub ব্যবহৃত হয়)।</string>
+    <string name="pkg_settings_mirror_title">মিরর উৎস ব্যবহার</string>
+    <string name="pkg_settings_mirror_desc">প্যাকেজ ডাউনলোডে চীনের মূল ভূখণ্ডে হোস্ট করা মিরর ব্যবহার করুন। চীনের মূল ভূখণ্ডের ব্যবহারকারীদের জন্য ডিফল্টভাবে চালু।</string>
+    <string name="pkg_settings_scripts_title">প্যাকেজ স্ক্রিপ্ট চালান</string>
+    <string name="pkg_settings_scripts_desc">হুক sh দিয়ে চলে এবং পরবর্তী ধাপ ব্যর্থ হলে ফেরানো হয় না।</string>
+    <string name="pkg_settings_cache_size">ক্যাশের আকার: %1$s</string>
+    <string name="pkg_settings_cache_size_computing">ক্যাশের আকার: হিসাব হচ্ছে…</string>
+    <string name="pkg_settings_cache_clean">ক্যাশ পরিষ্কার</string>
+    <string name="pkg_settings_cache_cleaning">ক্যাশ পরিষ্কার হচ্ছে…</string>
+    <string name="pkg_settings_cache_cleaned">ক্যাশ পরিষ্কার হয়েছে (%1$s খালি হয়েছে)</string>
+    <string name="pkg_settings_catalog_title">প্যাকেজ তালিকা</string>
+    <string name="pkg_settings_catalog_age">%1$s আপডেট হয়েছে</string>
+    <string name="pkg_settings_catalog_never">এখনো ডাউনলোড করা হয়নি</string>
+    <string name="pkg_settings_catalog_refresh">এখন ক্যাটালগ রিফ্রেশ</string>
+    <string name="pkg_settings_catalog_refreshing">রিফ্রেশ হচ্ছে…</string>
+    <string name="pkg_settings_catalog_refreshed">প্যাকেজ তালিকা রিফ্রেশ হয়েছে: %1$dটি প্যাকেজ</string>
+</resources>

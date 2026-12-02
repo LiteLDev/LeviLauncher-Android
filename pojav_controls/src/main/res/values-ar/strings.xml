@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="pojav_controls_editor">Pojav Controls</string>
+    <string name="pojav_controls_close">إغلاق</string>
+    <string name="pojav_controls_save">حفظ</string>
+    <string name="pojav_controls_add">إضافة</string>
+    <string name="pojav_controls_profiles">الملفات الشخصية</string>
+    <string name="pojav_controls_hide_toolbar">إخفاء شريط الأدوات</string>
+    <string name="pojav_controls_show_toolbar">إظهار شريط الأدوات</string>
+    <string name="pojav_controls_import">استيراد</string>
+    <string name="pojav_controls_export">تصدير</string>
+    <string name="pojav_controls_button">زر</string>
+    <string name="pojav_controls_joystick">عصا التحكم</string>
+    <string name="pojav_controls_drawer">درج</string>
+    <string name="pojav_controls_new_profile">ملف شخصي جديد</string>
+    <string name="pojav_controls_profile_name">اسم الملف الشخصي</string>
+    <string name="pojav_controls_delete">حذف</string>
+    <string name="pojav_controls_clone">استنساخ</string>
+    <string name="pojav_controls_properties">خصائص عنصر التحكم</string>
+    <string name="pojav_controls_name">الاسم</string>
+    <string name="pojav_controls_mapping">تعيين المفاتيح</string>
+    <string name="pojav_controls_position_x">تعبير X</string>
+    <string name="pojav_controls_position_y">تعبير Y</string>
+    <string name="pojav_controls_width">العرض (dp)</string>
+    <string name="pojav_controls_height">الارتفاع (dp)</string>
+    <string name="pojav_controls_opacity">التعتيم (0–100)</string>
+    <string name="pojav_controls_background">لون الخلفية ARGB</string>
+    <string name="pojav_controls_stroke">لون الحد ARGB</string>
+    <string name="pojav_controls_stroke_width">سماكة الحد (dp)</string>
+    <string name="pojav_controls_corner_radius">نصف قطر الزاوية (0–100)</string>
+    <string name="pojav_controls_toggle">تبديل</string>
+    <string name="pojav_controls_swipeable">قابل للتمرير بالسحب</string>
+    <string name="pojav_controls_pass_through">تمرير إدخال الفأرة</string>
+    <string name="pojav_controls_in_game">العرض داخل اللعبة</string>
+    <string name="pojav_controls_in_menu">العرض في القائمة</string>
+    <string name="pojav_controls_joystick_absolute">عصا تحكم مطلقة</string>
+    <string name="pojav_controls_forward_lock">قفل الحركة للأمام</string>
+    <string name="pojav_controls_orientation">اتجاه الدرج</string>
+    <string name="pojav_controls_saved">حُفظت عناصر التحكم</string>
+    <string name="pojav_controls_imported">تم استيراد ملف عناصر التحكم الشخصي</string>
+    <string name="pojav_controls_invalid">ملف عناصر التحكم الشخصي غير صالح</string>
+    <string name="pojav_controls_default_profile">default</string>
+</resources>

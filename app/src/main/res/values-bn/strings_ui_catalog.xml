@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- CurseForge and LeviMC mods pages (Windows-aligned layout). -->
+<resources>
+    <string name="catalog_cf_search_hint">গেম রিসোর্স খুঁজুন…</string>
+    <string name="catalog_cf_search">খুঁজুন</string>
+    <string name="catalog_cf_class">শ্রেণি</string>
+    <string name="catalog_cf_all_classes">সব শ্রেণি</string>
+    <string name="catalog_cf_game_version">গেম সংস্করণ</string>
+    <string name="catalog_cf_all_versions">সব সংস্করণ</string>
+    <string name="catalog_cf_sort">সাজানোর ভিত্তি</string>
+    <string name="catalog_cf_sort_popular">জনপ্রিয়</string>
+    <string name="catalog_cf_sort_downloads">মোট ডাউনলোড</string>
+    <string name="catalog_cf_sort_updated">শেষ আপডেট</string>
+    <string name="catalog_cf_sort_name">নাম</string>
+    <string name="catalog_cf_downloads">%1$sটি ডাউনলোড</string>
+    <string name="catalog_cf_no_results">কোনো ফলাফল পাওয়া যায়নি</string>
+    <string name="catalog_view">ভিউ</string>
+    <string name="catalog_order">ক্রম</string>
+    <string name="catalog_order_desc">অবরোহী</string>
+    <string name="catalog_order_asc">আরোহী</string>
+    <string name="catalog_instance_tag">ইনস্ট্যান্স: %1$s</string>
+    <string name="catalog_retry">আবার চেষ্টা করুন</string>
+</resources>

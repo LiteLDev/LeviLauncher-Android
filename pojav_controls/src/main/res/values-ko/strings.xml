@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="pojav_controls_editor">Pojav Controls</string>
+    <string name="pojav_controls_close">닫기</string>
+    <string name="pojav_controls_save">저장</string>
+    <string name="pojav_controls_add">추가</string>
+    <string name="pojav_controls_profiles">프로필</string>
+    <string name="pojav_controls_hide_toolbar">도구 모음 숨기기</string>
+    <string name="pojav_controls_show_toolbar">도구 모음 표시</string>
+    <string name="pojav_controls_import">가져오기</string>
+    <string name="pojav_controls_export">내보내기</string>
+    <string name="pojav_controls_button">버튼</string>
+    <string name="pojav_controls_joystick">조이스틱</string>
+    <string name="pojav_controls_drawer">서랍</string>
+    <string name="pojav_controls_new_profile">새 프로필</string>
+    <string name="pojav_controls_profile_name">프로필 이름</string>
+    <string name="pojav_controls_delete">삭제</string>
+    <string name="pojav_controls_clone">복제</string>
+    <string name="pojav_controls_properties">컨트롤 속성</string>
+    <string name="pojav_controls_name">이름</string>
+    <string name="pojav_controls_mapping">키 매핑</string>
+    <string name="pojav_controls_position_x">X 표현식</string>
+    <string name="pojav_controls_position_y">Y 표현식</string>
+    <string name="pojav_controls_width">너비 (dp)</string>
+    <string name="pojav_controls_height">높이 (dp)</string>
+    <string name="pojav_controls_opacity">불투명도 (0–100)</string>
+    <string name="pojav_controls_background">배경 ARGB</string>
+    <string name="pojav_controls_stroke">테두리 ARGB</string>
+    <string name="pojav_controls_stroke_width">테두리 두께 (dp)</string>
+    <string name="pojav_controls_corner_radius">모서리 반경 (0–100)</string>
+    <string name="pojav_controls_toggle">토글</string>
+    <string name="pojav_controls_swipeable">스와이프 가능</string>
+    <string name="pojav_controls_pass_through">마우스 입력 통과</string>
+    <string name="pojav_controls_in_game">게임에서 표시</string>
+    <string name="pojav_controls_in_menu">메뉴에서 표시</string>
+    <string name="pojav_controls_joystick_absolute">절대 위치 조이스틱</string>
+    <string name="pojav_controls_forward_lock">전진 고정</string>
+    <string name="pojav_controls_orientation">서랍 방향</string>
+    <string name="pojav_controls_saved">컨트롤을 저장했습니다</string>
+    <string name="pojav_controls_imported">컨트롤 프로필을 가져왔습니다</string>
+    <string name="pojav_controls_invalid">잘못된 컨트롤 프로필</string>
+    <string name="pojav_controls_default_profile">default</string>
+</resources>

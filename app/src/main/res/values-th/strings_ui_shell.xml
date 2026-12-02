@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="nav_back">ย้อนกลับ</string>
+    <string name="nav_forward">ไปข้างหน้า</string>
+    <string name="nav_toggle_theme">สลับธีม</string>
+    <string name="nav_account">บัญชี</string>
+    <string name="nav_sign_in_account">ลงชื่อเข้าใช้บัญชี Microsoft</string>
+    <string name="crumb_home">หน้าหลัก</string>
+    <string name="crumb_download">ดาวน์โหลด</string>
+    <string name="crumb_instances">อินสแตนซ์</string>
+    <string name="crumb_instance_settings">การตั้งค่าอินสแตนซ์</string>
+    <string name="crumb_content">จัดการเนื้อหา</string>
+    <string name="crumb_mods">ม็อด</string>
+    <string name="crumb_curseforge">CurseForge</string>
+    <string name="crumb_levimc_mods">ม็อด LeviMC</string>
+    <string name="crumb_external_mods">ม็อดภายนอก</string>
+    <string name="crumb_settings">การตั้งค่า</string>
+    <string name="crumb_about">เกี่ยวกับ</string>
+    <string name="crumb_accounts">บัญชี</string>
+    <string name="crumb_news">ข่าวตัวเปิดเกม</string>
+    <string name="crumb_quick_launch">เปิดเกมด่วน</string>
+    <string name="crumb_details">รายละเอียด</string>
+    <string name="crumb_options_editor">ตัวเลือกเกม</string>
+    <string name="crumb_custom_flat_world">โลกแบนกำหนดเอง</string>
+    <string name="crumb_mod_config">การตั้งค่าม็อด</string>
+</resources>

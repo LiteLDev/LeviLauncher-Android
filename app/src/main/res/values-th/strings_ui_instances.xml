@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="instances_ui_sort_oldest">เวอร์ชัน (เก่าสุดก่อน)</string>
+    <string name="instances_ui_auto_saved">บันทึกการเปลี่ยนแปลงโดยอัตโนมัติ</string>
+    <string name="instances_ui_info_name">ชื่อ: %1$s</string>
+    <string name="instances_ui_icon_hint">ไอคอนนี้ใช้สำหรับทางลัดหน้าจอหลักด้วย แตะเพื่อเปลี่ยน</string>
+    <string name="instances_ui_icon_import_failed">นำเข้าภาพนี้ไม่ได้</string>
+</resources>

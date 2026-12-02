@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="creator_notice_label">قبل التسجيل</string>
+    <string name="creator_notice_title">مهم لمنشئي المحتوى</string>
+    <string name="creator_notice_headline">لا تعرض صفحة التنزيلات في مقاطع YouTube الخاصة بك.</string>
+    <string name="creator_notice_risk">قد يُفهم عرض هذه الصفحة أو مناقشة تبديل إصدارات Minecraft Bedrock على Android على أنه تنزيل غير مصرح به، حتى عند تنزيل Minecraft قانونيًا عبر Google Play API. وقد يؤدي ذلك إلى حذف الفيديو أو تلقي مخالفة لإرشادات المنتدى، حتى دون عرض عملية التنزيل.</string>
+    <string name="creator_notice_ownership">إذا لم يكن حساب Google الخاص بك يمتلك Minecraft، فلن تتمكن من تنزيلها وتثبيتها من المشغل.</string>
+    <string name="creator_notice_source_text">يستخدم LeviLauncher حسابًا يمتلك Minecraft للتنزيل مباشرة من Google Play. يوضح المصدر أدناه طريقة التنزيل عبر Google Play API.</string>
+    <string name="creator_notice_source_link">عرض مصدر Play API</string>
+    <string name="creator_notice_remember">عدم العرض مجددًا</string>
+    <string name="creator_notice_acknowledge">حسنًا، فهمت</string>
+</resources>

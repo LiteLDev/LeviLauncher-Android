@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- CurseForge and LeviMC mods pages (Windows-aligned layout). -->
+<resources>
+    <string name="catalog_cf_search_hint">ค้นหาทรัพยากรเกม…</string>
+    <string name="catalog_cf_search">ค้นหา</string>
+    <string name="catalog_cf_class">ประเภท</string>
+    <string name="catalog_cf_all_classes">ทุกประเภท</string>
+    <string name="catalog_cf_game_version">เวอร์ชันเกม</string>
+    <string name="catalog_cf_all_versions">ทุกเวอร์ชัน</string>
+    <string name="catalog_cf_sort">จัดเรียงตาม</string>
+    <string name="catalog_cf_sort_popular">ยอดนิยม</string>
+    <string name="catalog_cf_sort_downloads">ยอดดาวน์โหลดทั้งหมด</string>
+    <string name="catalog_cf_sort_updated">อัปเดตล่าสุด</string>
+    <string name="catalog_cf_sort_name">ชื่อ</string>
+    <string name="catalog_cf_downloads">ดาวน์โหลด %1$s ครั้ง</string>
+    <string name="catalog_cf_no_results">ไม่พบผลลัพธ์</string>
+    <string name="catalog_view">มุมมอง</string>
+    <string name="catalog_order">ลำดับ</string>
+    <string name="catalog_order_desc">จากมากไปน้อย</string>
+    <string name="catalog_order_asc">จากน้อยไปมาก</string>
+    <string name="catalog_instance_tag">อินสแตนซ์: %1$s</string>
+    <string name="catalog_retry">ลองอีกครั้ง</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <!-- About -->
+    <string name="misc_about_subtitle">LeviLauncher - আধুনিক Minecraft Bedrock লঞ্চার</string>
+    <string name="misc_about_authors">নির্মাতা ও রক্ষণাবেক্ষণকারী</string>
+    <string name="misc_about_maintainer_role">LeviLauncher রক্ষণাবেক্ষণকারী</string>
+    <string name="misc_about_thanks">বিশেষ ধন্যবাদ</string>
+    <string name="misc_about_thanks_desc">LeviLauncher-কে সমর্থনকারী ব্যক্তি ও প্রজেক্টকে বিশেষ ধন্যবাদ।</string>
+    <string name="misc_about_rhymc">RhyMC</string>
+    <string name="misc_about_website">ওয়েবসাইট</string>
+    <string name="misc_about_sponsors">সমর্থক (স্পনসর)</string>
+    <string name="misc_about_sponsors_desc">প্রজেক্টের উন্নয়নে সব স্পনসর ও সমর্থককে ধন্যবাদ!</string>
+    <string name="misc_about_github_org">LiteLDev সংস্থা</string>
+    <string name="misc_about_license_tip">Android-এর LeviLauncher Apache-2.0 লাইসেন্সের অধীনে। সম্পূর্ণ লেখা রিপোজিটরির LICENSE-এ দেখুন।</string>
+    <string name="misc_about_contribute_desc">LeviLauncher উন্নত করতে Issues বা Pull Requests-এর মাধ্যমে অবদান স্বাগত।</string>
+
+    <!-- Accounts -->
+    <string name="misc_accounts_title">Microsoft অ্যাকাউন্ট</string>
+    <string name="misc_accounts_subtitle">Minecraft-এ সাইন ইনের অ্যাকাউন্ট পরিচালনা করুন।</string>
+    <string name="misc_accounts_list">অ্যাকাউন্টসমূহ</string>
+    <string name="misc_accounts_current">বর্তমান অ্যাকাউন্ট</string>
+    <string name="misc_accounts_disabled_title">অ্যাকাউন্ট পরিচালনা বন্ধ</string>
+    <string name="misc_accounts_disabled_desc">Microsoft অ্যাকাউন্ট পরিচালনা করতে সেটিংসে “LeviLauncher দিয়ে Minecraft-এ সাইন ইন” চালু করুন।</string>
+    <string name="misc_accounts_go_settings">সেটিংসে যান</string>
+</resources>

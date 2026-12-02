@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="accounts_page_title">บัญชี Microsoft</string>
+    <string name="accounts_count">บันทึกแล้ว %1$d บัญชี</string>
+    <string name="accounts_auto_sign_in">ลงชื่อเข้าใช้ Minecraft ด้วย LeviLauncher</string>
+    <string name="accounts_auto_sign_in_on">ใช้บัญชีที่ใช้งานใน Minecraft ยังเล่นออฟไลน์ได้</string>
+    <string name="accounts_auto_sign_in_off">บัญชียังคงบันทึกไว้ เปิดตัวเลือกนี้เพื่อใช้บัญชีที่ใช้งานใน Minecraft</string>
+    <string name="accounts_empty_title">เพิ่มบัญชีแรกของคุณ</string>
+    <string name="accounts_empty_description">เก็บโปรไฟล์ Xbox ไว้ที่นี่และเลือกว่า Minecraft จะใช้บัญชีใด</string>
+    <string name="accounts_selected_description">เลือกสำหรับ Minecraft แล้ว</string>
+    <string name="accounts_saved_description">บันทึกในอุปกรณ์นี้แล้ว</string>
+    <string name="accounts_actions">ตัวเลือกบัญชี</string>
+    <string name="accounts_details">รายละเอียดโปรไฟล์</string>
+    <string name="accounts_refresh_sign_in">รีเฟรชการเข้าสู่ระบบ</string>
+    <string name="accounts_sign_in_again">ลงชื่อเข้าใช้อีกครั้ง</string>
+    <string name="accounts_remove">นำบัญชีออก</string>
+    <string name="accounts_remove_message">นำ %1$s ออกจาก LeviLauncher หรือไม่? การดำเนินการนี้จะไม่ลบบัญชี Microsoft ของคุณ</string>
+    <string name="accounts_switching">กำลังสลับบัญชี…</string>
+    <string name="accounts_removing">กำลังนำบัญชีออก…</string>
+    <string name="accounts_details_message">Xbox ID: %1$s\nอัปเดตล่าสุด: %2$s</string>
+    <string name="accounts_unavailable">ไม่พร้อมใช้งาน</string>
+    <string name="accounts_launch_cached_offline">ออฟไลน์: ใช้บัญชีที่บันทึกไว้ ฟีเจอร์ออนไลน์ต้องเชื่อมต่ออินเทอร์เน็ต</string>
+    <string name="accounts_launch_signed_out_offline">ออฟไลน์: เปิด Minecraft โดยไม่เข้าสู่ระบบออนไลน์ บัญชีที่บันทึกไว้จะไม่เปลี่ยนแปลง</string>
+    <string name="accounts_sign_in_subtitle">เลือกวิธีเพิ่มโปรไฟล์ Microsoft / Xbox</string>
+    <string name="accounts_embedded_title">ลงชื่อเข้าใช้ที่นี่</string>
+    <string name="accounts_embedded_description">ใช้หน้าลงชื่อเข้าใช้ Microsoft ภายใน LeviLauncher</string>
+    <string name="accounts_device_title">ลงชื่อเข้าใช้ด้วยรหัส</string>
+    <string name="accounts_device_description">ใช้เบราว์เซอร์หรือป้อนรหัสบนอุปกรณ์อื่น</string>
+    <string name="accounts_device_steps">เปิดหน้า Microsoft และยืนยันรหัส คุณยังใช้ที่อยู่บนอุปกรณ์อื่นได้</string>
+    <string name="accounts_microsoft_page">หน้าลงชื่อเข้าใช้ Microsoft ที่ปลอดภัย</string>
+    <string name="news_feed_subtitle">มีอะไรใหม่ใน LeviLauncher</string>
+    <string name="news_all">ข่าวทั้งหมด</string>
+    <string name="news_count">ทั้งหมด %1$d รายการ</string>
+    <string name="news_no_important">ขณะนี้ไม่มีประกาศสำคัญ</string>
+    <string name="accounts_error_failed">เข้าสู่ระบบไม่สำเร็จ ลองใหม่หรือใช้วิธีอื่น</string>
+    <string name="accounts_error_cancelled">ยกเลิกการเข้าสู่ระบบ Microsoft แล้ว</string>
+    <string name="accounts_error_timeout">หมดเวลาเข้าสู่ระบบ ตรวจสอบการเชื่อมต่อหรือขอรหัสใหม่</string>
+    <string name="accounts_error_secure_connection">ตรวจสอบการเชื่อมต่อที่ปลอดภัยกับ Microsoft ไม่ได้ ตรวจสอบการเชื่อมต่อและเวลาของอุปกรณ์</string>
+    <string name="accounts_error_xbox">Xbox ไม่สามารถลงชื่อเข้าใช้บัญชีนี้ได้ ตรวจสอบโปรไฟล์ Xbox อายุ การตั้งค่าครอบครัวและความเป็นส่วนตัว</string>
+    <string name="accounts_error_expired">เซสชันหรือรหัสหมดอายุ เริ่มเข้าสู่ระบบใหม่</string>
+    <string name="accounts_error_declined">Microsoft หรือ Xbox ปฏิเสธการเข้าสู่ระบบนี้ ลองอีกครั้งด้วยบัญชีที่มีสิทธิ์</string>
+    <string name="accounts_error_throttled">พยายามเข้าสู่ระบบหลายครั้งเกินไป รอสักครู่แล้วลองใหม่</string>
+    <string name="accounts_error_unavailable">Microsoft หรือ Xbox ไม่พร้อมใช้งานชั่วคราว ลองใหม่ภายหลัง</string>
+    <string name="accounts_error_connection">เชื่อมต่อ Microsoft ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="creator_notice_label">ก่อนบันทึกวิดีโอ</string>
+    <string name="creator_notice_title">ข้อมูลสำคัญสำหรับผู้สร้างเนื้อหา</string>
+    <string name="creator_notice_headline">อย่าแสดงหน้าดาวน์โหลดในวิดีโอ YouTube</string>
+    <string name="creator_notice_risk">การแสดงหน้านี้หรือพูดถึงการสลับเวอร์ชัน Minecraft Bedrock บน Android อาจถูกเข้าใจผิดว่าเป็นการดาวน์โหลดที่ไม่ได้รับอนุญาต แม้จะดาวน์โหลด Minecraft อย่างถูกกฎหมายผ่าน Google Play API ก็ตาม อาจทำให้วิดีโอถูกลบหรือได้รับการลงโทษตามหลักเกณฑ์ของชุมชน แม้ไม่ได้สาธิตการดาวน์โหลด</string>
+    <string name="creator_notice_ownership">หากบัญชี Google ของคุณไม่ได้เป็นเจ้าของ Minecraft คุณจะดาวน์โหลดและติดตั้งผ่านตัวเปิดเกมไม่ได้</string>
+    <string name="creator_notice_source_text">LeviLauncher ใช้บัญชีที่เป็นเจ้าของ Minecraft เพื่อดาวน์โหลดจาก Google Play โดยตรง ซอร์สโค้ดด้านล่างแสดงวิธีดาวน์โหลดผ่าน Google Play API</string>
+    <string name="creator_notice_source_link">ดูซอร์สโค้ด Play API</string>
+    <string name="creator_notice_remember">ไม่ต้องแสดงอีก</string>
+    <string name="creator_notice_acknowledge">ตกลง ฉันเข้าใจแล้ว</string>
+</resources>

@@ -79,6 +79,12 @@ public class LanguageManager {
             if (itemId == R.id.action_english) {
                 setAppLanguage("en");
                 return true;
+            } else if (itemId == R.id.action_arabic) {
+                setAppLanguage("ar");
+                return true;
+            } else if (itemId == R.id.action_bangla) {
+                setAppLanguage("bn");
+                return true;
             } else if (itemId == R.id.action_chinese) {
                 setAppLanguage("zh-CN");
                 return true;
@@ -94,6 +100,9 @@ public class LanguageManager {
             } else if (itemId == R.id.action_japanese) {
                 setAppLanguage("ja");
                 return true;
+            } else if (itemId == R.id.action_korean) {
+                setAppLanguage("ko");
+                return true;
             } else if (itemId == R.id.action_portuguese) {
                 setAppLanguage("pt");
                 return true;
@@ -102,6 +111,9 @@ public class LanguageManager {
                 return true;
             } else if (itemId == R.id.action_spanish) {
                 setAppLanguage("es");
+                return true;
+            } else if (itemId == R.id.action_thai) {
+                setAppLanguage("th");
                 return true;
             } else if (itemId == R.id.action_turkish) {
                 setAppLanguage("tr");

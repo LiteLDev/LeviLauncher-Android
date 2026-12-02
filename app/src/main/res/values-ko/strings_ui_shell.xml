@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="nav_back">뒤로</string>
+    <string name="nav_forward">앞으로</string>
+    <string name="nav_toggle_theme">테마 전환</string>
+    <string name="nav_account">계정</string>
+    <string name="nav_sign_in_account">Microsoft 계정에 로그인</string>
+    <string name="crumb_home">홈</string>
+    <string name="crumb_download">다운로드</string>
+    <string name="crumb_instances">인스턴스</string>
+    <string name="crumb_instance_settings">인스턴스 설정</string>
+    <string name="crumb_content">콘텐츠 관리</string>
+    <string name="crumb_mods">모드</string>
+    <string name="crumb_curseforge">CurseForge</string>
+    <string name="crumb_levimc_mods">LeviMC 모드</string>
+    <string name="crumb_external_mods">외부 모드</string>
+    <string name="crumb_settings">설정</string>
+    <string name="crumb_about">정보</string>
+    <string name="crumb_accounts">계정</string>
+    <string name="crumb_news">런처 소식</string>
+    <string name="crumb_quick_launch">빠른 실행</string>
+    <string name="crumb_details">세부 정보</string>
+    <string name="crumb_options_editor">게임 옵션</string>
+    <string name="crumb_custom_flat_world">사용자 지정 평면 월드</string>
+    <string name="crumb_mod_config">모드 설정</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="instances_ui_sort_oldest">সংস্করণ (পুরোনো আগে)</string>
+    <string name="instances_ui_auto_saved">পরিবর্তন স্বয়ংক্রিয়ভাবে সেভ হয়েছে</string>
+    <string name="instances_ui_info_name">নাম: %1$s</string>
+    <string name="instances_ui_icon_hint">এই আইকন হোম স্ক্রিন শর্টকাটেও ব্যবহৃত হয়। বদলাতে আইকনে ট্যাপ করুন।</string>
+    <string name="instances_ui_icon_import_failed">এই ছবি ইমপোর্ট করা যায়নি।</string>
+</resources>

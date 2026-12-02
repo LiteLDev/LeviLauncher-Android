@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <!-- Mods page -->
+    <string name="mods_get_mods">รับม็อด</string>
+    <string name="mods_subtitle">%1$s · ม็อด: %2$d · เปิดใช้: %3$d</string>
+    <string name="mods_subtitle_counts">ม็อด: %1$d · เปิดใช้: %2$d</string>
+    <string name="mods_only_enabled">แสดงเฉพาะม็อดที่เปิดใช้</string>
+    <string name="mods_ingame_menu">เมนูม็อดในเกม</string>
+    <string name="mods_filter_all">ทั้งหมด</string>
+    <string name="mods_filter_normal">ม็อดทั่วไป</string>
+    <string name="mods_col_name">ชื่อ</string>
+    <string name="mods_col_version">เวอร์ชัน</string>
+    <string name="mods_col_enabled">เปิดใช้งาน</string>
+    <string name="mods_refresh">รีเฟรช</string>
+    <string name="mods_empty">ยังไม่ได้ติดตั้งม็อด</string>
+    <string name="mods_empty_filtered">ไม่มีม็อดตรงกับตัวกรอง</string>
+    <string name="mods_sort_by_name">จัดเรียงตามชื่อ</string>
+    <!-- External mods page -->
+    <string name="mods_external_join">เข้าร่วมชุมชน</string>
+    <string name="mods_external_compatible">เฉพาะที่เข้ากันได้</string>
+    <string name="mods_external_sort">จัดเรียง: %1$s</string>
+    <string name="mods_external_author">โดย %1$s</string>
+    <string name="mods_filter_packages">ม็อดแพ็กเกจ</string>
+    <string name="mods_filters">ตัวกรอง</string>
+    <string name="mods_filters_active">ตัวกรอง (%1$d)</string>
+    <string name="mods_status">สถานะ</string>
+    <string name="mods_status_all">ทั้งหมด</string>
+    <string name="mods_status_enabled">เปิดใช้งาน</string>
+    <string name="mods_status_disabled">ปิดใช้งาน</string>
+    <string name="mods_sort">จัดเรียงม็อด</string>
+    <string name="mods_sort_load_order">ลำดับโหลด</string>
+    <string name="mods_sort_name_asc">ชื่อ: A–Z</string>
+    <string name="mods_sort_name_desc">ชื่อ: Z–A</string>
+    <string name="mods_ingame_menu_short">เมนูในเกม</string>
+    <string name="mods_search_hint">ค้นหาม็อดหรือผู้สร้าง</string>
+    <string name="mods_loading">กำลังโหลดม็อด…</string>
+    <string name="mods_empty_help">เพิ่มม็อดจากอุปกรณ์ของคุณหรือเรียกดูในรับม็อด</string>
+    <string name="mods_empty_filter_help">ลองค้นหาแบบอื่นหรือล้างตัวกรอง</string>
+    <string name="mods_clear_filters">ล้างตัวกรอง</string>
+    <string name="mods_enable_mod">เปิดใช้ %1$s</string>
+    <plurals name="mods_visible_count">
+        <item quantity="other">%1$d ม็อด</item>
+    </plurals>
+</resources>

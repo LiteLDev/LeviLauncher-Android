@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <!-- Mods page -->
+    <string name="mods_get_mods">মড সংগ্রহ করুন</string>
+    <string name="mods_subtitle">%1$s · মড: %2$d · চালু: %3$d</string>
+    <string name="mods_subtitle_counts">মড: %1$d · চালু: %2$d</string>
+    <string name="mods_only_enabled">শুধু চালু মড দেখান</string>
+    <string name="mods_ingame_menu">গেমের মড মেনু</string>
+    <string name="mods_filter_all">সব</string>
+    <string name="mods_filter_normal">সাধারণ মড</string>
+    <string name="mods_col_name">নাম</string>
+    <string name="mods_col_version">সংস্করণ</string>
+    <string name="mods_col_enabled">চালু</string>
+    <string name="mods_refresh">রিফ্রেশ</string>
+    <string name="mods_empty">কোনো মড ইনস্টল নেই</string>
+    <string name="mods_empty_filtered">ফিল্টারের সঙ্গে কোনো মড মেলেনি</string>
+    <string name="mods_sort_by_name">নাম অনুযায়ী সাজান</string>
+    <!-- External mods page -->
+    <string name="mods_external_join">কমিউনিটিতে যোগ দিন</string>
+    <string name="mods_external_compatible">শুধু সামঞ্জস্যপূর্ণ</string>
+    <string name="mods_external_sort">সাজান: %1$s</string>
+    <string name="mods_external_author">নির্মাতা: %1$s</string>
+    <string name="mods_filter_packages">প্যাকেজ মড</string>
+    <string name="mods_filters">ফিল্টার</string>
+    <string name="mods_filters_active">ফিল্টার (%1$d)</string>
+    <string name="mods_status">অবস্থা</string>
+    <string name="mods_status_all">সব</string>
+    <string name="mods_status_enabled">চালু</string>
+    <string name="mods_status_disabled">বন্ধ</string>
+    <string name="mods_sort">মড সাজান</string>
+    <string name="mods_sort_load_order">লোডের ক্রম</string>
+    <string name="mods_sort_name_asc">নাম: A–Z</string>
+    <string name="mods_sort_name_desc">নাম: Z–A</string>
+    <string name="mods_ingame_menu_short">গেমের মেনু</string>
+    <string name="mods_search_hint">মড বা নির্মাতা খুঁজুন</string>
+    <string name="mods_loading">মড লোড হচ্ছে…</string>
+    <string name="mods_empty_help">ডিভাইস থেকে মড যোগ করুন বা মড সংগ্রহ করুন ব্রাউজ করুন।</string>
+    <string name="mods_empty_filter_help">অন্য অনুসন্ধান চেষ্টা করুন বা ফিল্টার মুছুন।</string>
+    <string name="mods_clear_filters">ফিল্টার মুছুন</string>
+    <string name="mods_enable_mod">%1$s চালু করুন</string>
+    <plurals name="mods_visible_count">
+        <item quantity="one">%1$dটি মড</item>
+        <item quantity="other">%1$dটি মড</item>
+    </plurals>
+</resources>

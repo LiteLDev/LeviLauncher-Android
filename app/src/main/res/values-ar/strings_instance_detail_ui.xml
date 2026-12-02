@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="instance_mod_menu_title">قائمة المودات داخل اللعبة</string>
+    <string name="instance_mod_menu_description">فعّل قائمة المودات داخل اللعبة الخاصة بالمشغل لهذا المثيل.</string>
+    <string name="mod_detail_about">حول هذا المود</string>
+</resources>
