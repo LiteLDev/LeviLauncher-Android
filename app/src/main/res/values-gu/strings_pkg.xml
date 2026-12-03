@@ -2,9 +2,12 @@
 <!-- Strings of the package manager integration. Keep every values-*/strings_pkg.xml
      aligned: same keys, order and comments. A key added here falls back to English in a locale
      until it is translated there, hence MissingTranslation is off. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Workspace guards (launch, backup, restore, instance deletion) -->
     <string name="pkg_err_workspace_busy">આ ઇન્સ્ટન્સ પર પેકેજ ઓપરેશન ચાલી રહ્યું છે. તે પૂરું થાય ત્યાં સુધી રાહ જુઓ અને ફરી પ્રયાસ કરો.</string>
     <string name="pkg_err_recover_failed">વચ્ચે અટકી ગયેલ પેકેજ ઓપરેશન રિકવર કરી શકાયું નથી: %1$s</string>
+
+    <!-- Task console and progress (TaskDialog, TaskProgressView) -->
     <string name="pkg_task_title_install">ઇન્સ્ટોલ થઈ રહ્યું છે</string>
     <string name="pkg_task_title_upgrade">અપગ્રેડ થઈ રહ્યું છે</string>
     <string name="pkg_task_title_downgrade">ડાઉનગ્રેડ થઈ રહ્યું છે</string>
@@ -36,6 +39,8 @@
     <string name="pkg_task_error_generic">ભૂલ</string>
     <string name="pkg_operation_failed">ઓપરેશન નિષ્ફળ: %1$s</string>
     <string name="pkg_item_of">આઇટમ %1$d માંથી %2$d</string>
+
+    <!-- Progress bar labels by stage -->
     <string name="pkg_stage_resolve">પેકેજો રિઝોલ્વ થઈ રહ્યા છે</string>
     <string name="pkg_stage_git_fetch">Git માંથી ફેચ થઈ રહ્યું છે</string>
     <string name="pkg_stage_download">ડાઉનલોડ થઈ રહ્યું છે</string>
@@ -44,6 +49,8 @@
     <string name="pkg_stage_scripts">સ્ક્રિપ્ટ્સ ચાલી રહી છે</string>
     <string name="pkg_stage_remove">ફાઇલો દૂર થઈ રહી છે</string>
     <string name="pkg_stage_generic">કામ થઈ રહ્યું છે</string>
+
+    <!-- Progress amounts -->
     <string name="pkg_unit_files">ફાઇલો</string>
     <string name="pkg_unit_commands">કમાન્ડ્સ</string>
     <string name="pkg_unit_manifests">મેનિફેસ્ટ્સ વાંચવામાં આવ્યા</string>
@@ -51,6 +58,8 @@
     <string name="pkg_progress_amount_unknown">%1$s: %2$d</string>
     <string name="pkg_progress_bytes">%1$s / %2$s</string>
     <string name="pkg_progress_percent">%1$d%%</string>
+
+    <!-- Error codes (PkgUi.ErrorText) -->
     <string name="pkg_err_target_not_found">ટાર્ગેટ ઇન્સ્ટન્સ મળ્યું નથી</string>
     <string name="pkg_err_access_versions_dir">ઇન્સ્ટન્સ ફોલ્ડર એક્સેસ કરી શકાતું નથી</string>
     <string name="pkg_err_workspace_env_mismatch">ઇન્સ્ટન્સની પેકેજ સ્ટેટ બીજા એન્વાયરમેન્ટ (સાઇડ અથવા પ્લેટફોર્મ) માટે બનાવવામાં આવી હતી અને તેનો આ ડિવાઇસ પર ઉપયોગ કરી શકાતો નથી</string>
@@ -94,6 +103,8 @@
     <string name="pkg_err_cause_http_5xx">સર્વર દ્વારા આંતરિક ભૂલ રિપોર્ટ કરવામાં આવી છે. આ સર્વર સાઇડ પર છે; પછીથી ફરી પ્રયાસ કરો.</string>
     <string name="pkg_err_cause_conflict">પેકેજો એકસાથે ઇન્સ્ટોલ કરી શકાતા નથી કારણ કે તેમની વર્ઝન જરૂરિયાતોમાં સંઘર્ષ છે. સંઘર્ષ કરતા મોડને દૂર કરો અથવા અપડેટ કરો અને ફરી પ્રયાસ કરો.</string>
     <string name="pkg_err_cause_corrupt">ડાઉનલોડ કરેલી ફાઇલ ડેમેજ અથવા અધૂરી છે. પેકેજ મેનેજર સેટિંગ્સમાં પેકેજ કેશ ક્લિયર કરો અને ફરી પ્રયાસ કરો.</string>
+
+    <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
     <string name="pkg_title_mods">LeviMC Mods</string>
     <string name="pkg_tab_browse">બ્રાઉઝ કરો</string>
     <string name="pkg_tab_installed">ઇન્સ્ટોલ કરેલા</string>
@@ -126,9 +137,15 @@
     <string name="pkg_license_other">અન્ય</string>
     <string name="pkg_license_none">કોઈ લાયસન્સ નથી</string>
     <string name="pkg_mapping_unavailable_hint">LeviLamina વર્ઝન માહિતી ઉપલબ્ધ નથી, તેથી ખોટા મેચ ટાળવા માટે LeviLamina વર્ઝન ફિલ્ટર બંધ કરવામાં આવ્યું છે.</string>
+
+    <!-- Filters (the levimc.org catalogue's groups: tags, license, dependencies, author) -->
     <string name="pkg_filters">ફિલ્ટર્સ</string>
     <string name="pkg_filters_count">ફિલ્ટર્સ (%1$d)</string>
     <string name="pkg_filters_clear_all">બધા ફિલ્ટર્સ ક્લિયર કરો</string>
+    <plurals name="pkg_filters_show_results">
+        <item quantity="one">Show %d result</item>
+        <item quantity="other">Show %d results</item>
+    </plurals>
     <string name="pkg_filters_tags">ટેગ્સ</string>
     <string name="pkg_filters_other_tags">અન્ય ટેગ્સ</string>
     <string name="pkg_filters_tags_hint">ટેગનો સમાવેશ કરવા માટે તેના પર ટેપ કરો, ફરીથી બાકાત રાખવા માટે, અને ફરી એકવાર તેને ક્લિયર કરવા માટે.</string>
@@ -151,6 +168,7 @@
     <string name="pkg_by_author">%1$s દ્વારા</string>
     <string name="pkg_open_owner">GitHub પર %1$s ખોલો</string>
     <string name="pkg_more_by_owner">%1$s દ્વારા વધુ</string>
+    <!-- The language of these strings (a BCP 47 tag): featured-tag and license names follow it, so they match the rest of the screen. -->
     <string name="pkg_content_locale">en</string>
     <string name="pkg_more_tags">+%1$d</string>
     <string name="pkg_more_tags_description">%1$d વધુ: %2$s</string>
@@ -161,6 +179,8 @@
     <string name="pkg_page_of">પેજ %1$d / %2$d</string>
     <string name="pkg_page_prev">અગાઉનું</string>
     <string name="pkg_page_next">આગળનું</string>
+
+    <!-- Developer guide -->
     <string name="pkg_guide_open">ડેવલપર ગાઇડ</string>
     <string name="pkg_guide_title">LeviMC Mods ડેવલપર ગાઇડ</string>
     <string name="pkg_guide_description">જો તમે ઇચ્છો છો કે તમારો મોડ LeviMC Mods પેજ પર દેખાય, તો ડોક્યુમેન્ટેશનમાં વર્ણવ્યા મુજબ lip.toml સાથે તેને પબ્લિશ કરો.</string>
@@ -169,11 +189,13 @@
     <string name="pkg_guide_android_hint">જૂના વર્ઝન પણ આ જ નિયમનું પાલન કરે છે: વર્ઝન ત્યારે જ ઇન્સ્ટોલ કરી શકાય છે જ્યારે તેના lip.toml માં આ ડિવાઇસના પ્લેટફોર્મ માટે ક્લાયન્ટ એન્ટ્રી હોય. અન્ય પ્લેટફોર્મ માટેની એન્ટ્રીઓ અહીં ઇન્સ્ટોલ કરી શકાતી નથી.</string>
     <string name="pkg_guide_docs">સંપૂર્ણ સ્પેક જુઓ</string>
     <string name="pkg_guide_close">બંધ કરો</string>
+
+    <!-- Package page -->
     <string name="pkg_install">ઇન્સ્ટોલ કરો</string>
     <string name="pkg_project_page">પ્રોજેક્ટ પેજ</string>
     <string name="pkg_share">શેર કરો</string>
     <string name="pkg_share_title">પેકેજ શેર કરો</string>
-    <string name="pkg_identifier">Mod ID: %1$s</string>
+    <string name="pkg_identifier">મોડ ID: %1$s</string>
     <string name="pkg_identifier_copied">આઇડેન્ટિફાયર કોપી થઈ ગયું</string>
     <string name="pkg_package_load_failed">લોડ કરવામાં નિષ્ફળ</string>
     <string name="pkg_package_empty">કોઈ ડેટા નથી</string>
@@ -187,7 +209,17 @@
     <string name="pkg_game_versions_unavailable">સુસંગતતા અજ્ઞાત</string>
     <string name="pkg_ll_ranges">LeviLamina %1$s</string>
     <string name="pkg_file_title">%1$s %2$s</string>
+    <plurals name="pkg_n_versions">
+        <item quantity="one">%d version</item>
+        <item quantity="other">%d versions</item>
+    </plurals>
+    <plurals name="pkg_n_dependencies">
+        <item quantity="one">%d dependency</item>
+        <item quantity="other">%d dependencies</item>
+    </plurals>
     <string name="pkg_install_no_instances">પેકેજો ઇન્સ્ટોલ કરવા માટે પહેલાં ઇન્સ્ટન્સ ઇન્સ્ટોલ કરો અથવા બનાવો.</string>
+
+    <!-- Install dialog -->
     <string name="pkg_install_dialog_title">ટાર્ગેટ ઇન્સ્ટન્સ પસંદ કરો</string>
     <string name="pkg_install_dialog_body">ઇન્સ્ટોલ કરવા માટે ગેમ ઇન્સ્ટન્સ પસંદ કરો:</string>
     <string name="pkg_field_variant">વેરિઅન્ટ</string>
@@ -223,6 +255,8 @@
     <string name="pkg_reinstall_success">ફરીથી ઇન્સ્ટોલેશન સફળતાપૂર્વક પૂર્ણ થયું</string>
     <string name="pkg_promote_success">પેકેજને હવે મેન્યુઅલી ઇન્સ્ટોલ કરેલું તરીકે માર્ક કરવામાં આવ્યું છે</string>
     <string name="pkg_ll_missing_redirect">LeviLamina ઇન્સ્ટોલ કરેલું નથી. ઇન્સ્ટન્સ સેટિંગ્સમાં લોડર વિભાગ ખોલવામાં આવી રહ્યો છે.</string>
+
+    <!-- Installed tab, package actions and mod screens (InstalledFragment, PackageActions, ModDetailActivity, ModsAdapter) -->
     <string name="pkg_err_local_source_failed">પસંદ કરેલા પેકેજને વાંચી કે કોપી કરી શકાયું નથી</string>
     <string name="pkg_installed_search_hint">ઇન્સ્ટોલ કરેલા પેકેજો શોધો…</string>
     <string name="pkg_installed_install_file">ફાઇલમાંથી ઇન્સ્ટોલ કરો</string>
@@ -243,6 +277,10 @@
     <string name="pkg_installed_load_failed">આ ઇન્સ્ટન્સના પેકેજો વાંચી શકાયા નથી: %1$s</string>
     <string name="pkg_installed_catalog_loading">લોકલ પેકેજો તૈયાર છે. ઓનલાઈન વિગતો લોડ થઈ રહી છે…</string>
     <string name="pkg_installed_catalog_unavailable">ઓનલાઈન વિગતો અસ્થાયી રૂપે અનુપલબ્ધ છે. માત્ર લોકલ પેકેજો બતાવવામાં આવી રહ્યા છે.</string>
+    <plurals name="pkg_installed_summary">
+        <item quantity="one">%1$d package, %2$d installed by you · %3$s</item>
+        <item quantity="other">%1$d packages, %2$d installed by you · %3$s</item>
+    </plurals>
     <string name="pkg_installed_explicit">તમારા દ્વારા ઇન્સ્ટોલ કરેલા</string>
     <string name="pkg_installed_dependency">ડિપેન્ડન્સી</string>
     <string name="pkg_installed_local">લોકલ ફાઇલ</string>
@@ -275,10 +313,26 @@
     <string name="pkg_demoted_body">%1$s\n\n%2$s</string>
     <string name="pkg_update_done">%1$s અપડેટ કર્યું</string>
     <string name="pkg_uninstall_done">%1$s અનઇન્સ્ટોલ કર્યું</string>
+    <plurals name="pkg_batch_update_done">
+        <item quantity="one">Updated %1$d package</item>
+        <item quantity="other">Updated %1$d packages</item>
+    </plurals>
+    <plurals name="pkg_batch_uninstall_done">
+        <item quantity="one">Uninstalled %1$d package</item>
+        <item quantity="other">Uninstalled %1$d packages</item>
+    </plurals>
     <string name="pkg_batch_update_title">બેચ અપડેટ</string>
+    <plurals name="pkg_batch_update_body">
+        <item quantity="one">%1$d package selected, %2$d of which can be updated. Continue?</item>
+        <item quantity="other">%1$d packages selected, %2$d of which can be updated. Continue?</item>
+    </plurals>
     <string name="pkg_batch_confirm_unspecified_platform">આ વર્ઝન કોઈ પ્લેટફોર્મ જાહેર કરતા નથી: %1$s. તે માત્ર Windows માટે બનેલા હોઈ શકે છે અને Android પર લોડ થવામાં નિષ્ફળ જઈ શકે છે.</string>
     <string name="pkg_batch_nothing_to_update">પસંદ કરેલા પેકેજોમાંથી કોઈમાં અપડેટ નથી.</string>
     <string name="pkg_batch_uninstall_title">બેચ અનઇન્સ્ટોલ</string>
+    <plurals name="pkg_batch_uninstall_body">
+        <item quantity="one">You are about to uninstall %1$d package from %2$s. Continue?</item>
+        <item quantity="other">You are about to uninstall %1$d packages from %2$s. Continue?</item>
+    </plurals>
     <string name="pkg_result_title_done">ઓપરેશન પૂર્ણ થયું</string>
     <string name="pkg_result_title_partial">ઓપરેશન પૂર્ણ થયું (આંશિક નિષ્ફળતાઓ)</string>
     <string name="pkg_result_title_failed">ઓપરેશન નિષ્ફળ ગયું</string>
@@ -289,6 +343,10 @@
     <string name="pkg_files_title">%1$s ની ફાઇલો</string>
     <string name="pkg_files_folders">મોડ ફોલ્ડર્સ: %1$s</string>
     <string name="pkg_files_source">સોર્સ: %1$s</string>
+    <plurals name="pkg_n_files">
+        <item quantity="one">%d file recorded</item>
+        <item quantity="other">%d files recorded</item>
+    </plurals>
     <string name="pkg_files_more">… અને %1$d વધુ</string>
     <string name="pkg_log_update">અપડેટ: %1$s</string>
     <string name="pkg_log_uninstall">અનઇન્સ્ટોલ: %1$s</string>
@@ -310,6 +368,8 @@
     <string name="pkg_install_id_open_page">પેકેજ પેજ ખોલો</string>
     <string name="pkg_mod_managed">પેકેજ મેનેજર દ્વારા મેનેજ કરેલ: %1$s@%2$s</string>
     <string name="pkg_mod_badge">પેકેજ</string>
+
+    <!-- Loader card (Instance Settings, management tab) -->
     <string name="pkg_loader_title">લોડર</string>
     <string name="pkg_loader_desc">આ ઇન્સ્ટન્સનું LeviLamina મોડ લોડર, પેકેજ મેનેજર દ્વારા મેનેજ કરેલ.</string>
     <string name="pkg_loader_name">LeviLamina</string>
@@ -322,7 +382,7 @@
     <string name="pkg_loader_tag_latest">લેટેસ્ટ સ્ટેબલ</string>
     <string name="pkg_loader_tag_prerelease">પ્રિ-રિલીઝ</string>
     <string name="pkg_loader_tag_installed">ઇન્સ્ટોલ કરેલ</string>
-    <string name="pkg_loader_tag_separator">, </string>
+    <string name="pkg_loader_tag_separator">", "</string>
     <string name="pkg_loader_action_change">વર્ઝન બદલો</string>
     <string name="pkg_loader_recover">વર્કસ્પેસ રિકવર કરો</string>
     <string name="pkg_loader_workspace">વર્કસ્પેસ: %1$s</string>
@@ -344,6 +404,8 @@
     <string name="pkg_loader_removed">LeviLamina દૂર કર્યું</string>
     <string name="pkg_loader_install_failed_suggestion">ઇન્સ્ટોલેશન નિષ્ફળ ગયું. ખાતરી કરો કે ઇન્સ્ટન્સ અને LeviLamina યોગ્ય રીતે ઇન્સ્ટોલ કરેલા છે, પછી ફરી પ્રયાસ કરો.</string>
     <string name="pkg_loader_recovered">વર્કસ્પેસ રિકવર કરવામાં આવ્યું</string>
+
+    <!-- package settings card (Settings, basic tab) -->
     <string name="pkg_settings_title">કેશ ક્લિયર કરો</string>
     <string name="pkg_settings_desc">જો પેકેજ ડાઉનલોડ નિષ્ફળ જાય તો પેકેજ મેનેજરનું કેશ ક્લિયર કરો.</string>
     <string name="pkg_settings_proxy_title">GitHub પ્રોક્સી</string>

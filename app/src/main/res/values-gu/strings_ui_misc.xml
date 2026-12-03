@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="misc_about_subtitle">LeviLauncher - A Modern Minecraft Bedrock Launcher</string>
+    <!-- About -->
+    <string name="misc_about_subtitle">LeviLauncher — Minecraft Bedrock માટે એક આધુનિક લોન્ચર</string>
     <string name="misc_about_authors">લેખકો અને મેન્ટેનર્સ</string>
     <string name="misc_about_maintainer_role">LeviLauncher મેન્ટેનર</string>
     <string name="misc_about_thanks">ખાસ આભાર</string>
@@ -10,8 +11,11 @@
     <string name="misc_about_sponsors">સપોર્ટર્સ (સ્પોન્સર્સ)</string>
     <string name="misc_about_sponsors_desc">પ્રોજેક્ટના વિકાસ માટે તમામ સ્પોન્સર્સ અને સપોર્ટર્સનો આભાર!</string>
     <string name="misc_about_github_org">LiteLDev ઓર્ગેનાઇઝેશન</string>
+    <string name="misc_about_license_name" translatable="false">Apache-2.0</string>
     <string name="misc_about_license_tip">Android માટે LeviLauncher એ Apache-2.0 હેઠળ લાઇસન્સ પ્રાપ્ત છે. સંપૂર્ણ માહિતી માટે રિપોઝિટરીમાં LICENSE જુઓ.</string>
     <string name="misc_about_contribute_desc">LeviLauncher ને સુધારવા માટે Issues અથવા Pull Requests દ્વારા યોગદાન આવકાર્ય છે.</string>
+
+    <!-- Accounts -->
     <string name="misc_accounts_title">Microsoft Account</string>
     <string name="misc_accounts_subtitle">Minecraft માં સાઇન ઇન કરવા માટે વપરાતા એકાઉન્ટ્સ મેનેજ કરો</string>
     <string name="misc_accounts_list">એકાઉન્ટ્સ</string>

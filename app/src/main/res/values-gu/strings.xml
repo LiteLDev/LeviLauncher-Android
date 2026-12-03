@@ -7,14 +7,17 @@
      Do not change placeholders or resource attributes. -->
 
 <resources>
+    <!-- Common -->
     <string name="app_name">LeviLauncher</string>
     <string name="minecraft">Minecraft</string>
     <string name="launch">લોન્ચ</string>
     <string name="beta_badge">બીટા</string>
     <string name="debug_badge">ડીબગ</string>
     <string name="cursor">કર્સર</string>
-    <string name="bedrock_edition">બેડરોક આવૃત્તિ</string>
+    <string name="bedrock_edition">Bedrock Edition</string>
     <string name="current_instance">વર્તમાન ઇન્સ્ટન્સ</string>
+
+    <!-- Mods -->
     <string name="mods_title">મોડ્સ (%d)</string>
     <string name="mods_section_title">મોડ્સ</string>
     <string name="external_mods_label">બાહ્ય મોડ્સ</string>
@@ -24,10 +27,12 @@
     <string name="mod_load_order">લોડ ક્રમ: %d</string>
     <string name="drag_to_reorder">ફરી ક્રમમાં ગોઠવવા માટે ખેંચો</string>
     <string name="mod_reordered">મોડ ક્રમ અપડેટ થયો</string>
+
+    <!-- About -->
     <string name="about_title">☕ વિશે</string>
     <string name="copyright">©2024–2026 LeviMC. સર્વ હકો સુરક્ષિત.</string>
     <string name="font_license">આ એપ Misans ફોન્ટનો ઉપયોગ કરે છે.</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLaunchroid</string>
+    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
     <string name="quick_actions_title">ઝડપી ક્રિયાઓ</string>
     <string name="content_mgmt_section_title">સામગ્રી વ્યવસ્થાપન</string>
     <string name="misc_section_title">અન્ય</string>
@@ -36,11 +41,14 @@
     <string name="import_apk_subtitle">APK અથવા APKS ફાઇલમાંથી Minecraft ઇન્સ્ટોલ કરો</string>
     <string name="ms_add_account">એકાઉન્ટ ઉમેરો</string>
     <string name="ms_add_account_subtitle">Microsoft સાથે સાઇન ઇન કરો</string>
+
+    <!-- Dialogs -->
     <string name="content_detected_title">સામગ્રી મળી</string>
     <string name="content_detected_message">શું તમે હમણાં રમત લોન્ચ કરવા માંગો છો?\n\nફાઇલ: %s</string>
     <string name="launch_now">હમણાં લોન્ચ કરો</string>
     <string name="launch_later">પછી લોન્ચ કરો</string>
     <string name="loading">લોડ થઈ રહ્યું છે…</string>
+
     <string name="import_confirmation_title">મોડ્સ આયાત કરો</string>
     <string name="import_confirmation_message">શું તમે ખરેખર પસંદ કરેલી %d મોડ ફાઇલો આયાત કરવા માંગો છો?</string>
     <string name="import_so_plugin_title">SO પ્લગઇન આયાત કરો</string>
@@ -54,28 +62,42 @@
     <string name="skip">છોડો</string>
     <string name="confirm">પુષ્ટિ કરો</string>
     <string name="retry">ફરી પ્રયાસ કરો</string>
+
     <string name="installed_packages">ઇન્સ્ટોલ થયેલ પેકેજો</string>
     <string name="local_custom">સ્થાનિક કસ્ટમ</string>
+
+    <!-- Permissions -->
     <string name="grant_permission">પરવાનગી આપો</string>
     <string name="cancel">રદ કરો</string>
+
+    <!-- Feedback -->
     <string name="files_processed">%d મોડ ફાઇલો સફળતાપૂર્વક પ્રક્રિયા થઈ</string>
     <string name="user_cancelled">વપરાશકર્તાએ આયાત રદ કરી</string>
+
+
     <string name="exit">બહાર નીકળો</string>
+
     <string name="overlay_permission_message">કૃપા કરીને ઓવરલે પરવાનગી આપો</string>
     <string name="overlay_permission_denied_message">કૃપા કરીને ઓવરલે પરવાનગી આપો, નહિતર લોગ વિન્ડો દેખાડી શકાશે નહીં.</string>
     <string name="overlay_permission_not_granted">ઓવરલે પરવાનગી આપવામાં આવી નથી</string>
+
     <string name="import_apk">APK આયાત કરો</string>
     <string name="install">ઇન્સ્ટોલ કરો</string>
     <string name="version_name">સંસ્કરણ નામ</string>
     <string name="name_invalid">આ નામનો ઉપયોગ કરી શકાતો નથી અથવા તે પહેલેથી લેવાઈ ગયું છે!</string>
     <string name="install_done">ઇન્સ્ટોલ પૂર્ણ થયું, સંસ્કરણ: %1$s</string>
+
     <string name="illegal_apk_title">ગેરકાયદેસર APK</string>
     <string name="not_mc_apk">Minecraft APK નથી</string>
     <string name="not_apk_or_apks">કૃપા કરીને APK અથવા APKS ફાઇલ પસંદ કરો</string>
+
     <string name="not_found_version">કોઈ સંસ્કરણ મળ્યું નથી</string>
+
     <string name="installing_title">ઇન્સ્ટોલ થઈ રહ્યું છે…</string>
     <string name="installing_message">કૃપા કરીને રાહ જુઓ, Minecraft ઇન્સ્ટોલ થઈ રહ્યું છે</string>
+
     <string name="enable_debug_log">ડીબગ લોગ સક્ષમ કરો</string>
+
     <string name="settings_title">સેટિંગ્સ</string>
     <string name="settings_desc">તમારી લોન્ચર સેટિંગ્સ</string>
     <string name="settings_subtitle">સામાન્ય લોન્ચર વિકલ્પો રૂપરેખાંકિત કરો</string>
@@ -90,8 +112,11 @@
     <string name="settings_personalize_wallpaper">વોલપેપર</string>
     <string name="settings_current_version">વર્તમાન વર્ઝન</string>
     <string name="settings_theme_desc">એપ્લિકેશન થીમ પસંદ કરો</string>
+
+
     <string name="unknown_sources_permission_title">ઇન્સ્ટોલ પરવાનગી</string>
     <string name="unknown_sources_permission_message">આ એપ ઇન્સ્ટોલ અથવા અપડેટ કરવા માટે, અજાણ્યા એપ્સ ઇન્સ્ટોલ કરવાની પરવાનગી આપો. સિસ્ટમ સેટિંગ્સ ખોલવા માટે "પરવાનગી આપો" ક્લિક કરો, આ એપ માટે પરવાનગી સક્ષમ કરો, અને પાછા આવો.</string>
+
     <string name="check_update">અપડેટ્સ તપાસો</string>
     <string name="version_prefix">સંસ્કરણ: </string>
     <string name="unknown_error">અજાણી ભૂલ</string>
@@ -103,6 +128,7 @@
     <string name="preloader_sigs_update_success">રનટાઇમ ડેટા અપડેટ થયું</string>
     <string name="preloader_sigs_update_failed">રનટાઇમ ડેટા અપડેટ કરવામાં નિષ્ફળ: %1$s</string>
     <string name="preloader_sigs_no_remote_url">રનટાઇમ ડેટા અપડેટ URL રૂપરેખાંકિત નથી</string>
+
     <string name="dialog_title_no_version">કોઈ સંસ્કરણ પસંદ કર્યું નથી</string>
     <string name="dialog_message_no_version">કૃપા કરીને લોન્ચ કરતાં પહેલાં ગેમનું સંસ્કરણ પસંદ કરો.</string>
     <string name="dialog_title_version_isolation">વર્ઝન આઇસોલેશન જરૂરી</string>
@@ -118,6 +144,8 @@
     <string name="dialog_positive_ok">ઓકે</string>
     <string name="delete_account_title">ખાતું ડિલીટ કરો</string>
     <string name="delete_account_confirm">શું તમે ખરેખર આ ખાતું ડિલીટ કરવા માંગો છો?</string>
+
+
     <string name="new_version_found">નવું સંસ્કરણ મળ્યું: %1$s</string>
     <string name="update_question">શું તમે નવીનતમ સંસ્કરણ ડાઉનલોડ કરીને ઇન્સ્ટોલ કરવા માંગો છો?</string>
     <string name="download_update">અપડેટ ડાઉનલોડ કરો</string>
@@ -128,6 +156,7 @@
     <string name="already_latest_version">પહેલેથી નવીનતમ સંસ્કરણ છે (%1$s)</string>
     <string name="version_ignored">આ સંસ્કરણ અવગણાયું છે</string>
     <string name="downloading_update">અપડેટ ડાઉનલોડ થઈ રહ્યું છે…</string>
+
     <string name="repair_libs_in_progress">ગેમ લાઇબ્રેરી ફાઇલો રિપેર થઈ રહી છે…</string>
     <string name="repair_completed">રિપેર પૂર્ણ થયું</string>
     <string name="repair_libs_success_message">ગેમ લાઇબ્રેરી ફાઇલો સફળતાપૂર્વક રિપેર થઈ ગઈ છે. તમે હવે ગેમ લોન્ચ કરી શકો છો.</string>
@@ -143,16 +172,21 @@
     <string name="repair_preparing">તૈયાર કરી રહ્યા છીએ…</string>
     <string name="repair_processing">લાઇબ્રેરીઓ કાઢી રહ્યા છીએ…</string>
     <string name="repair_finalizing">રિપેર પૂર્ણ કરી રહ્યા છીએ…</string>
+    <!-- Theme -->
     <string name="theme_title">થીમ મોડ</string>
     <string name="theme_follow_system">સિસ્ટમ અનુસરો</string>
     <string name="theme_light">લાઇટ મોડ</string>
     <string name="theme_dark">ડાર્ક મોડ</string>
+
     <string name="error_no_browser">કોઈ બ્રાઉઝર ઉપલબ્ધ નથી</string>
+    <!-- License & Security -->
     <string name="eula_title">LeviLauncher લાયસન્સ કરાર</string>
     <string name="eula_message"><b>LeviLauncher માં આપનું સ્વાગત છે</b>\n\nઆ સોફ્ટવેરનો ઉપયોગ કરીને તમે નીચેની બાબતો સાથે સંમત થાઓ છો:\n\n• આ <b>અનધિકૃત</b> Minecraft લોન્ચર છે\n• તમારી પાસે Minecraftની <b>લાઇસન્સપ્રાપ્ત</b> નકલ હોવી જરૂરી છે\n• કોઈપણ પ્રકારની piracy અથવા cheating મનાઈ છે\n• Mods/resource packs તમારાં જોખમે વાપરો\n• Mojang/Microsoft સાથે સંબંધિત નથી\n\nઆગળનો ઉપયોગ સંમતિવાળો ગણાશે</string>
     <string name="eula_agree">સ્વીકારો</string>
     <string name="eula_exit">નકારી કાઢો</string>
+
     <string name="allow_unknown_sources">આગળ વધતાં પહેલાં અજાણ્યા સ્ત્રોતોમાંથી ઇન્સ્ટોલેશન મંજૂર કરો</string>
+    <!-- Version Management -->
     <string name="dialog_title_delete_version">સંસ્કરણ કાઢો</string>
     <string name="dialog_message_delete_version">શું તમે ખરેખર આ કસ્ટમ સંસ્કરણ કાઢવા માંગો છો? આ ક્રિયા પાછી ફેરવી શકાતી નથી.</string>
     <string name="dialog_positive_delete">કાઢો</string>
@@ -168,11 +202,14 @@
     <string name="invalid_mcmod_package_message">એક .mcmod માં બરાબર mods/&lt;name&gt;/: manifest.json તેના મૂળમાં હોય છે, જેમાં "name" ફોલ્ડર નામ તરીકે, "type": "preload-native" અને એક "entry" .so ફાઇલ હોય છે.</string>
     <string name="mod_import_refused_by_packages">mods/%1$s માં ઇમ્પોર્ટ કરી શકાતું નથી: %2$s. તેના બદલે પેકેજ મેનેજરથી તેને અપડેટ કરો અથવા દૂર કરો.</string>
     <string name="error_versions">ભૂલ સંસ્કરણો</string>
+
     <string name="dialog_title_delete_mod">મોડ કાઢો</string>
     <string name="dialog_message_delete_mod">શું તમે ખરેખર આ મોડ કાઢવા માંગો છો?</string>
+
     <string name="version_isolation">વર્ઝન આઇસોલેશન</string>
     <string name="launch_vertically">ઊભું લોન્ચ કરો</string>
     <string name="launch_vertically_desc">ગેમને પોર્ટ્રેટ મોડમાં લોન્ચ કરવા માટે બળપૂર્વક કરો</string>
+    <!-- Instance Management -->
     <string name="instance_settings_title">ઇન્સ્ટન્સ સેટિંગ્સ</string>
     <string name="instance_tab_general">સામાન્ય</string>
     <string name="instance_tab_launch_options">લોન્ચ વિકલ્પો</string>
@@ -229,6 +266,10 @@
     <string name="instance_restore_success_message">પુનઃસ્થાપિત: %1$s</string>
     <string name="instance_restore_failed_title">પુનઃસ્થાપન નિષ્ફળ</string>
     <string name="instance_restore_failed_message">બેકઅપ પુનઃસ્થાપિત કરી શકાયું નહીં:\n%1$s</string>
+
+    <!-- Language Setting -->
+    <!-- Keep English at the top (default language). -->
+    <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">ભાષા (Language)</string>
     <string name="english">અંગ્રેજી (English)</string>
     <string name="arabic">العربية الفصحى (Arabic)</string>
@@ -246,6 +287,8 @@
     <string name="spanish">Español (Spanish)</string>
     <string name="turkish">Türkçe (Turkish)</string>
     <string name="vietnamese">Tiếng Việt (Vietnamese)</string>
+
+    <!-- Version Rename -->
     <string name="rename_version_title">વર્ઝનનું નામ બદલો</string>
     <string name="rename_version_message">આ વર્ઝન માટે નવું નામ દાખલ કરો:</string>
     <string name="new_version_name">નવું વર્ઝન નામ</string>
@@ -253,6 +296,8 @@
     <string name="rename_success">વર્ઝનનું નામ સફળતાપૂર્વક બદલાયું</string>
     <string name="rename_failed">નામ બદલવામાં નિષ્ફળ: %1$s</string>
     <string name="cannot_rename_installed">ઇન્સ્ટોલ થયેલ વર્ઝનનું નામ બદલી શકાતું નથી</string>
+
+    <!-- Content Management -->
     <string name="content_management">સામગ્રી વ્યવસ્થાપન</string>
     <string name="worlds_title">વિશ્વો</string>
     <string name="resource_packs_title">રિસોર્સ પેક્સ</string>
@@ -283,6 +328,8 @@
     <string name="import_success">આયાત સફળતાપૂર્વક પૂર્ણ થઈ</string>
     <string name="import_failed">આયાત નિષ્ફળ ગઈ</string>
     <string name="import_addon_success">એડઑન આયાત થયું: %1$d રિસોર્સ પેક, %2$d બિહેવિયર પેક</string>
+
+    <!-- World Management -->
     <string name="world_size">કદ: %s</string>
     <string name="world_last_played">છેલ્લે રમાયું: %s</string>
     <string name="import_world">વર્લ્ડ આયાત કરો</string>
@@ -293,12 +340,16 @@
     <string name="backup">બેકઅપ</string>
     <string name="delete">કાઢો</string>
     <string name="delete_pack">કાઢો</string>
+
+    <!-- Resource Pack Management -->
     <string name="import_resource_pack">રિસોર્સ પેક આયાત કરો</string>
     <string name="import_behavior_pack">બિહેવિયર પેક આયાત કરો</string>
     <string name="import_skin_pack">સ્કિન પેક આયાત કરો</string>
     <string name="delete_resource_pack">રિસોર્સ પેક કાઢો</string>
     <string name="delete_skin_pack">સ્કિન પેક કાઢો</string>
     <string name="delete_behavior_pack">બિહેવિયર પેક કાઢો</string>
+
+    <!-- Content Operations -->
     <string name="confirm_delete_world">શું તમે ખરેખર આ વર્લ્ડ કાઢવા માંગો છો? આ કાર્યવાહી પાછું ફેરવી શકાતી નથી.</string>
     <string name="confirm_delete_resource_pack">શું તમે ખરેખર આ રિસોર્સ પેક કાઢવા માંગો છો? આ કાર્યવાહી પાછું ફેરવી શકાતી નથી.</string>
     <string name="confirm_delete_behavior_pack">શું તમે ખરેખર આ બિહેવિયર પેક કાઢવા માંગો છો? આ કાર્યવાહી પાછું ફેરવી શકાતી નથી.</string>
@@ -312,6 +363,8 @@
     <string name="adding_server">સર્વર ઉમેરાઈ રહ્યું છે…</string>
     <string name="deleting_screenshot">સ્ક્રીનશોટ કાઢી રહ્યું છે…</string>
     <string name="deleting_server">સર્વર કાઢી રહ્યું છે…</string>
+
+    <!-- World Editor -->
     <string name="edit_world">વર્લ્ડ સંપાદિત કરો</string>
     <string name="edit">સંપાદિત કરો</string>
     <string name="save">સાચવો</string>
@@ -326,6 +379,8 @@
     <string name="unsaved_changes">ન સાચવેલા ફેરફારો</string>
     <string name="discard_changes_message">તમારા પાસે સાચવ્યા ન હોય તેવા પરિવર્તન છે. શું તમે તેને છોડવા માંગો છો?</string>
     <string name="discard">છોડી દો</string>
+
+    <!-- Custom Flat World -->
     <string name="custom_flat_world">કસ્ટમ ફ્લેટ વર્લ્ડ</string>
     <string name="world_name">વિશ્વનું નામ</string>
     <string name="enter_world_name">વર્લ્ડ નામ દાખલ કરો</string>
@@ -348,6 +403,12 @@
     <string name="reorder_layer">લેયરનો ક્રમ બદલો</string>
     <string name="delete_layer">લેયર ડિલીટ કરો</string>
     <string name="block_id_hint">minecraft:stone</string>
+    <plurals name="flat_layers_count">
+        <item quantity="one">%1$d layer • bottom → top</item>
+        <item quantity="other">%1$d layers • bottom → top</item>
+    </plurals>
+
+    <!-- Play Store Validation -->
     <string name="minecraft_playstore_required_title">Play Store સંસ્કરણ જરૂરી છે</string>
     <string name="minecraft_playstore_required_message">આ લૉન્ચર માત્ર Google Play Storeમાંથી મળેલી આધિકારિક Minecraft એપ સાથે જ કામ કરે છે. ચાલુ રાખવા માટે Play Store સંસ્કરણ ઇન્સ્ટોલ કરો.</string>
     <string name="buy_minecraft">Minecraft મેળવો</string>
@@ -356,6 +417,7 @@
     <string name="install_minecraft">Minecraft ઇન્સ્ટોલ કરો</string>
     <string name="genuine_badge_label">લાઇસન્સ સત્યાપિત થયું નથી</string>
     <string name="invalid_license_detected_toast">ગેર-વાસ્તવિક Minecraft મળ્યું. ખાતરી કરો કે Minecraft Google Play Storeમાંથી છે</string>
+
     <string name="full_mods_title">મોડ્સ</string>
     <string name="total_mods">કુલ મોડ્સ:</string>
     <string name="enabled_mods">સક્ષમ કરેલા:</string>
@@ -396,6 +458,8 @@
     <string name="external_mods_update">અપડેટ</string>
     <string name="external_mods_installed_button">ઇન્સ્ટોલ થયેલ</string>
     <string name="external_mods_incompatible">અસુસંગત</string>
+
+    <!-- Mod Detail -->
     <string name="mod_detail_title">મોડ વિગતો</string>
     <string name="delete_mod">મોડ કાઢો</string>
     <string name="error_loading_mod">મોડ વિગતો લોડ કરવામાં ભૂલ</string>
@@ -441,8 +505,25 @@
     <string name="mod_config_error_maximum">%1$s વધુમાં વધુ %2$s હોવું જોઈએ</string>
     <string name="mod_config_error_boolean">%1$s ચાલુ અથવા બંધ હોવું જોઈએ</string>
     <string name="mod_config_error_string">%1$s ટેક્સ્ટ હોવું જોઈએ</string>
+    <!-- Mod Configuration -->
+    <plurals name="mod_config_files_count">
+        <item quantity="one">%d editable config</item>
+        <item quantity="other">%d editable configs</item>
+    </plurals>
+    <plurals name="mod_config_choices_count">
+        <item quantity="one">%d choice</item>
+        <item quantity="other">%d choices</item>
+    </plurals>
+    <plurals name="mod_config_items_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+
+    <!-- Game Version Select Dialog -->
     <string name="game_version_select_title">ગેમ સંસ્કરણ પસંદ કરો</string>
     <string name="back">પાછા</string>
+
+    <!-- Splash -->
     <string name="splash_logo_desc">લીફ લોગો</string>
     <string name="minecraft_loading_title">Minecraft શરૂ થઈ રહ્યું છે</string>
     <string name="minecraft_loading_subtitle">ગેમ ફાઇલો અને સક્ષમ મોડ્સ તૈયાર કરી રહ્યા છીએ</string>
@@ -455,6 +536,8 @@
     <string name="launcher_restart_title">લૉન્ચર પર પાછા</string>
     <string name="launcher_restart_subtitle">તમને પાછા લાવવા માટે થોડો સમય આપો</string>
     <string name="launcher_restart_status">લગભગ પહોંચી ગયા…</string>
+
+    <!-- Accounts & Microsoft Login -->
     <string name="accounts_title">ખાતાં</string>
     <string name="microsoft_accounts">Microsoft ખાતાં</string>
     <string name="manage_accounts">ખાતાં મેનેજ કરો</string>
@@ -463,6 +546,7 @@
     <string name="sign_in">સાઇન ઇન કરો</string>
     <string name="sign_out">સાઇન આઉટ કરો</string>
     <string name="accounts_active_privilege">સાઇન ઇન થયેલ</string>
+
     <string name="ms_login_title">Microsoft લૉગિન</string>
     <string name="ms_login_header_subtitle">Minecraft માં સુરક્ષિત રીતે સાઇન ઇન કરો</string>
     <string name="ms_login_starting">Microsoft લૉગિન શરૂ થઈ રહ્યું છે…</string>
@@ -503,6 +587,7 @@
     <string name="ms_login_ssl_failed">સુરક્ષિત Microsoft સાઇન-ઇન પેજ ચકાસી શકાયું નથી.</string>
     <string name="ms_login_state_failed">Microsoft સાઇન-ઇન પ્રતિસાદ ચકાસી શકાયો નથી. ફરીથી સાઇન-ઇન શરૂ કરો.</string>
     <string name="ms_login_missing_code">Microsoftએ સાઇન-ઇન કોડ પરત કર્યો નથી. ફરીથી સાઇન-ઇન શરૂ કરો અથવા ડિવાઇસ કોડ લોગિન વાપરો.</string>
+
     <string name="ms_set_active">સક્રિય કરો</string>
     <string name="ms_delete">કાઢો</string>
     <string name="ms_active_badge">સક્રિય</string>
@@ -513,15 +598,19 @@
     <string name="dialog_message_login_required">લૉન્ચર-સંચાલિત લૉગિન સક્ષમ છે, પણ કોઈ ખાતું સાઇન ઇન નથી. સાઇન ઇન કરવા ખાતાં પર જાઓ.</string>
     <string name="go_to_accounts">ખાતાં</string>
     <string name="disable_launcher_login_and_continue">બંધ કરો</string>
+
     <string name="ms_feature_disabled_title">સુવિધા અક્ષમ</string>
     <string name="ms_feature_disabled_desc">Microsoft ખાતાં મેનેજ કરવા માટે સેટિંગ્સમાં \'LeviLauncher સાથે Minecraft માં સાઇન ઇન કરો\' સક્ષમ કરો.</string>
     <string name="ms_activated">સક્રિય</string>
+
+    <!-- Popup labels -->
     <string name="label_current_account">વર્તમાન એકાઉન્ટ</string>
     <string name="label_other_accounts">અન્ય એકાઉન્ટ્સ</string>
+    <!-- Crash & Diagnostics -->
     <string name="crash_title">એપ્લિકેશન ક્રેશ થઈ</string>
     <string name="crash_upload">ક્રેશ રિપોર્ટ અપલોડ</string>
-    <string name="discord_rich_presence">ડિસ્કોર્ડ રિચ પ્રેઝન્સ</string>
-    <string name="discord_rich_presence_desc">ડિસ્કોર્ડ પર લોન્ચરની પ્રવૃત્તિ, Minecraft વર્ઝન અને વીતેલો સમય બતાવો</string>
+    <string name="discord_rich_presence">Discord Rich Presence</string>
+    <string name="discord_rich_presence_desc">Discord પર લોન્ચરની પ્રવૃત્તિ, Minecraft વર્ઝન અને વીતેલો સમય બતાવો</string>
     <string name="crash_details_title">ક્રેશ વિગતો</string>
     <string name="crash_back_to_main">હોમ પર પાછા જાઓ</string>
     <string name="crash_share_log">લોગ શેર કરો</string>
@@ -544,8 +633,15 @@
     <string name="foreground_service_channel">Minecraft બેકગ્રાઉન્ડ સુરક્ષા</string>
     <string name="foreground_service_notification_title">Minecraft સક્રિય રાખવામાં આવી રહ્યું છે</string>
     <string name="foreground_service_notification_text">Minecraft બેકગ્રાઉન્ડ મોડ સક્રિય છે. વર્તમાન સેશન માટે CPU અને નેટવર્ક એક્સેસ ઉપલબ્ધ રાખવામાં આવી રહ્યાં છે.</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat: <b>લાઇવ</b></string>
     <string name="logcat_paused">Logcat: રોકાયેલ</string>
+    <!-- Logcat Overlay i18n -->
     <string name="logcat_filter_hint">કીવર્ડ ફિલ્ટર</string>
     <string name="logcat_blacklist_hint">બ્લેકલિસ્ટ (અલ્પવિરામથી અલગ)</string>
     <string name="logcat_filter_clear">ફિલ્ટર્સ સાફ કરો</string>
@@ -556,6 +652,8 @@
     <string name="logcat_close">બંધ કરો</string>
     <string name="logcat_corner_bottom_left">કદ બદલો: નીચે-ડાબે</string>
     <string name="logcat_corner_bottom_right">કદ બદલો: નીચે-જમણે</string>
+
+    <!-- Inbuilt Mods -->
     <string name="inbuilt_mods">બિલ્ટ-ઇન મોડ્સ</string>
     <string name="inbuilt_mods_title">બિલ્ટ-ઇન મોડ્સ</string>
     <string name="inbuilt_mods_subtitle">વાપરવા માટે તૈયાર બિલ્ટ-ઇન મોડ્સ</string>
@@ -564,6 +662,8 @@
     <string name="inbuilt_mod_removed">%s મોડ્સમાંથી દૂર થયું</string>
     <string name="add">ઉમેરો</string>
     <string name="remove">દૂર કરો</string>
+    
+    <!-- Inbuilt Mods -->
     <string name="inbuilt_mod_quick_drop">ઝડપી ડ્રોપ</string>
     <string name="inbuilt_mod_quick_drop_desc">વસ્તુઓ ઝડપથી ફેંકો</string>
     <string name="inbuilt_mod_camera">ઝડપી દૃષ્ટિકોણ</string>
@@ -612,6 +712,8 @@
     <string name="overlay_button_lock">સ્થિતિ લોક કરો</string>
     <string name="overlay_button_lock_desc">ખેંચવું અને અનિચ્છિત સક્રિયકરણ અટકાવો</string>
     <string name="settings">સેટિંગ્સ</string>
+
+    <!-- Extract Structures -->
     <string name="extract_structures">સ્ટ્રક્ચર્સ કાઢો</string>
     <string name="no_structures_found">આ વિશ્વમાં કોઈ સ્ટ્રક્ચર મળ્યું નથી</string>
     <string name="no_structures_found_title">કોઈ સ્ટ્રક્ચર મળ્યું નથી</string>
@@ -624,6 +726,8 @@
     <string name="extract">કાઢો</string>
     <string name="structures_found_title">સ્ટ્રક્ચર મળ્યા</string>
     <string name="structures_found_count">આ વિશ્વમાં %d સ્ટ્રક્ચર મળ્યા</string>
+
+    <!-- Mod Menu -->
     <string name="mod_menu">મોડ મેનુ</string>
     <string name="mod_menu_modules">મોડ્યુલ્સ</string>
     <string name="mod_menu_favorites">મનપસંદ</string>
@@ -648,7 +752,7 @@
     <string name="mod_menu_keybind_desc">કીબોર્ડ શોર્ટકટ બદલવા માટે દબાવો</string>
     <string name="mod_menu_keybind_reset">M પર રીસેટ કરો</string>
     <string name="mod_menu_keybind_unbound">બાઇન્ડ નથી</string>
-    <string name="mod_menu_default_percent">100%</string>
+    <string name="mod_menu_default_percent" formatted="false">100%</string>
     <string name="mod_menu_percent_value">%1$d%%</string>
     <string name="mod_menu_settings_coming">સેટિંગ્સ ટૂંક સમયમાં આવી રહ્યા છે</string>
     <string name="mod_menu_notifications">નોટિફિકેશન</string>
@@ -669,19 +773,19 @@
     <string name="mod_overlay_fps_value">FPS: %1$d</string>
     <string name="mod_overlay_cps_value">CPS: %1$d</string>
     <string name="mod_config_overlay_button_size_dp">ઓવરલે બટન કદ (dp)</string>
-    <string name="mod_config_overlay_opacity_percent">ઓવરલે અપારદર્શકતા (%)</string>
-    <string name="mod_config_overlay_show_everywhere">દરેક જગ્યાએ બતાવો</string>
-    <string name="mod_config_cursor_sensitivity_percent">કર્સર સંવેદનશીલતા (%)</string>
-    <string name="mod_config_zoom_level_percent">ઝૂમ સ્તર (%)</string>
+    <string name="mod_config_overlay_opacity_percent" formatted="false">ઓવરલે અપારદર્શકતા (%)</string>
+    <string name="mod_config_overlay_show_everywhere" formatted="false">દરેક જગ્યાએ બતાવો</string>
+    <string name="mod_config_cursor_sensitivity_percent" formatted="false">કર્સર સંવેદનશીલતા (%)</string>
+    <string name="mod_config_zoom_level_percent" formatted="false">ઝૂમ સ્તર (%)</string>
     <string name="mod_config_auto_sprint_keybind">ઓટો સ્પ્રિન્ટ કીબાઇન્ડ</string>
     <string name="mod_config_zoom_keybind">ઝૂમ કીબાઇન્ડ</string>
     <string name="mod_config_zoom_transition">સંક્રમણ અવધિ (ms)</string>
-    <string name="mod_config_gyro_sensitivity_multiplier">સંવેદનશીલતા ગુણક (100% = 1x)</string>
-    <string name="mod_config_gyro_horizontal_speed">આડી ઝડપ (%)</string>
-    <string name="mod_config_gyro_vertical_speed">ઊભી ઝડપ (%)</string>
+    <string name="mod_config_gyro_sensitivity_multiplier" formatted="false">સંવેદનશીલતા ગુણક (100% = 1x)</string>
+    <string name="mod_config_gyro_horizontal_speed" formatted="false">આડી ઝડપ (%)</string>
+    <string name="mod_config_gyro_vertical_speed" formatted="false">ઊભી ઝડપ (%)</string>
     <string name="mod_config_gyro_small_movement_filter">નાની હિલચાલ ફિલ્ટર (0 = બંધ)</string>
-    <string name="mod_config_gyro_sensitivity_x">આડી સંવેદનશીલતા (%)</string>
-    <string name="mod_config_gyro_sensitivity_y">ઊભી સંવેદનશીલતા (%)</string>
+    <string name="mod_config_gyro_sensitivity_x" formatted="false">આડી સંવેદનશીલતા (%)</string>
+    <string name="mod_config_gyro_sensitivity_y" formatted="false">ઊભી સંવેદનશીલતા (%)</string>
     <string name="mod_config_gyro_invert_x">આડી ધરી ઉલટાવો</string>
     <string name="mod_config_gyro_invert_y">ઊભી ધરી ઉલટાવો</string>
     <string name="mod_config_gyro_deadzone">ડેડ ઝોન</string>
@@ -691,9 +795,11 @@
     <string name="mod_config_color_red_short">R</string>
     <string name="mod_config_color_green_short">G</string>
     <string name="mod_config_color_blue_short">B</string>
-    <string name="mod_config_color_hex_hint">#AARRGGBB</string>
+    <string name="mod_config_color_hex_hint" formatted="false">#AARRGGBB</string>
     <string name="hud_editor_drag_hint">પેનલ ખસેડવા માટે ખેંચો</string>
     <string name="hud_editor_drag_description">HUD એડિટર. પેનલ ખસેડવા માટે આ વિસ્તાર ખેંચો.</string>
+
+    <!-- Options Editor -->
     <string name="edit_options">વિકલ્પો સંપાદિત કરો</string>
     <string name="options_file_not_found">વિકલ્પોની ફાઇલ મળી નથી</string>
     <string name="no_options_found">કોઈ વિકલ્પો મળ્યા નથી</string>
@@ -701,6 +807,8 @@
     <string name="no_matching_options">મેળ ખાતા વિકલ્પો મળ્યા નથી</string>
     <string name="error_loading_options">વિકલ્પો લોડ કરવામાં ભૂલ</string>
     <string name="options_saved">વિકલ્પો સફળતાપૂર્વક સાચવાયા</string>
+
+    <!-- Quick Launch -->
     <string name="quick_launch_title">ઝડપી લોન્ચ</string>
     <string name="quick_launch_subtitle">URI પ્રોટોકોલથી ખાસ ક્રિયાઓ સાથે Minecraft લોન્ચ કરો</string>
     <string name="quick_launch_how_to_play">કેવી રીતે રમવું</string>
@@ -727,6 +835,8 @@
     <string name="quick_launch_command_desc">ગેમમાં સ્લેશ કમાન્ડ ચલાવો</string>
     <string name="quick_launch_custom_uri">કસ્ટમ URI</string>
     <string name="quick_launch_custom_uri_desc">કસ્ટમ minecraft:// URI દાખલ કરો</string>
+
+    <!-- Quick Launch Dialogs -->
     <string name="server_ip_hint">સર્વર IP સરનામું</string>
     <string name="server_port_hint">પોર્ટ (ડિફોલ્ટ: 19132)</string>
     <string name="server_name_hint">સર્વર નામ</string>
@@ -737,6 +847,8 @@
     <string name="uri_hint">minecraft://…</string>
     <string name="custom_uri_hint">પૂર્ણ minecraft:// URI દાખલ કરો. ઉદાહરણો:\nminecraft://openStore\nminecraft://?showStoreOffer=UUID</string>
     <string name="select_tab">ટેબ પસંદ કરો:</string>
+
+    <!-- Quick Launch Validation -->
     <string name="server_ip_required">સર્વર IP જરૂરી છે</string>
     <string name="server_details_required">સર્વર નામ અને IP જરૂરી છે</string>
     <string name="invalid_port">અમાન્ય પોર્ટ નંબર</string>
@@ -744,12 +856,18 @@
     <string name="world_name_required">વિશ્વ નામ જરૂરી છે</string>
     <string name="command_required">કમાન્ડ જરૂરી છે</string>
     <string name="invalid_minecraft_uri">અમાન્ય minecraft:// URI</string>
+
+    <!-- Quick Launch Actions -->
     <string name="connect">જોડાઓ</string>
     <string name="join">જોડાઓ</string>
     <string name="load">લોડ કરો</string>
     <string name="execute">ચલાવો</string>
+
+    <!-- Quick Actions Menu -->
     <string name="quick_launch">ઝડપી લોન્ચ</string>
     <string name="quick_launch_menu_subtitle">URI ક્રિયાઓ સાથે લોન્ચ કરો</string>
+
+    <!-- CurseForge -->
     <string name="curseforge_title">CurseForge</string>
     <string name="curseforge_subtitle">સામગ્રી બ્રાઉઝ અને ડાઉનલોડ કરો</string>
     <string name="curseforge_search_hint">સામગ્રી શોધો…</string>
@@ -758,12 +876,15 @@
     <string name="curseforge_importing">આયાત થઈ રહ્યું છે…</string>
     <string name="curseforge_download_failed">ડાઉનલોડ નિષ્ફળ</string>
     <string name="curseforge_available_files">ઉપલબ્ધ ફાઇલો</string>
+
+    <!-- Navigation Bar -->
     <string name="nav_launch">લોન્ચ</string>
     <string name="nav_download">ડાઉનલોડ</string>
     <string name="nav_import">આયાત</string>
     <string name="nav_instances">ઇન્સ્ટન્સ</string>
     <string name="nav_about">વિશે</string>
     <string name="nav_settings">સેટિંગ્સ</string>
+
     <string name="search_instances_hint">શોધો…</string>
     <string name="instances_label">ઇન્સ્ટન્સ</string>
     <string name="select_instance_title">ઇન્સ્ટન્સ પસંદ કરો</string>
@@ -773,6 +894,7 @@
     <string name="tag_installed">ઇન્સ્ટોલ થયેલ</string>
     <string name="tag_custom">કસ્ટમ</string>
     <string name="vanilla_prefix">વેનિલા %s</string>
+
     <string name="about_page_title">વિશે</string>
     <string name="about_subtitle">LeviLauncher — આધુનિક Minecraft Bedrock લોન્ચર</string>
     <string name="about_authors_title">👥 લેખકો અને સંભાળનારાઓ</string>
@@ -789,6 +911,27 @@
     <string name="about_contribute_desc">LeviLauncher સુધારવા માટે Issues અથવા Pull Requests દ્વારા યોગદાન સ્વાગત છે.</string>
     <string name="about_issues">ઇશ્યૂ</string>
     <string name="about_star_fork">સ્ટાર / ફોર્ક</string>
+
+    <string-array name="launcher_tips">
+        <item>Settings lets you adjust theme, color, background, and other appearance options to match your setup.</item>
+        <item>LeviLauncher is open source. Use GitHub issues to report launcher problems or suggest improvements.</item>
+        <item>Use the version dropdown to switch the current instance quickly.</item>
+        <item>Do people actually read these?</item>
+        <item>You can drag mods to reorder their load priority.</item>
+        <item>Try Version Isolation!</item>
+        <item>Use Quick Launch to connect directly to a server without opening the game first.</item>
+        <item>You can import .mcworld, .mcpack, and .mcaddon files from the Content Management page.</item>
+        <item>Manage multiple Xbox accounts inside the launcher and switch between them seamlessly.</item>
+        <item>CurseForge lets you browse and download community content directly.</item>
+        <item>Import mods to extend or enhance Minecraft features and performance.</item>
+        <item>Animated GIFs work as launcher wallpapers too.</item>
+        <item>Change an instance’s icon from its settings.</item>
+        <item>Star modules in the mod menu to find them in Favorites.</item>
+        <item>Drag the mod-menu title to move it, or its bottom-right corner to resize it.</item>
+        <item>Use Compatible only in External Mods to filter for your Minecraft version.</item>
+        <item>Back up your world before editing its NBT data.</item>
+    </string-array>
+    <!-- Personalization -->
     <string name="theme_color_title">થીમ રંગ</string>
     <string name="theme_color_desc">એપ્લિકેશનનો મુખ્ય ઉચ્ચારણ રંગ</string>
     <string name="preset_colors">પૂર્વનિર્ધારિત રંગો</string>
@@ -803,8 +946,11 @@
     <string name="bg_image_brightness_value">%1$d%%</string>
     <string name="select_image">ઇમેજ પસંદ કરો</string>
     <string name="clear">સાફ કરો</string>
+
     <string name="unsupported_version_title">અસમર્થિત સંસ્કરણ</string>
     <string name="unsupported_version_msg">આ લોન્ચર 1.21.80 કરતાં જૂના Minecraft સંસ્કરણોને સપોર્ટ કરતું નથી.</string>
+
+    <!-- Generic UI strings added during localization cleanup -->
     <string name="close">બંધ કરો</string>
     <string name="previous">પાછલું</string>
     <string name="next">આગળ</string>
@@ -854,6 +1000,8 @@
     <string name="custom_color_hint">#RRGGBB અથવા R,G,B</string>
     <string name="screenshot_name_placeholder">સ્ક્રીનશોટનું નામ</string>
     <string name="screenshot_date_placeholder">તારીખ: 2024-01-01 12:00:00</string>
+
+    <!-- More Buttons editor -->
     <string name="more_buttons_intro">Minecraft-શૈલીના ઓન-સ્ક્રીન બટન બનાવો જે દરેક એક જ કીબોર્ડ કી સાથે મેપ થાય છે. બટન ક્યારેય મેક્રો, કી સિક્વન્સ, આપોઆપ પુનરાવર્તન કે ઓટોક્લિક ચલાવતા નથી.</string>
     <string name="more_buttons_add_button">બટન ઉમેરો</string>
     <string name="more_buttons_limit_reached">વધુમાં વધુ %1$d કસ્ટમ બટનની મર્યાદા પૂરી થઈ.</string>
@@ -910,6 +1058,9 @@
     <string name="more_buttons_save_failed">આ બટન સાચવી શકાયું નથી.</string>
     <string name="more_buttons_no_svg_selected">કોઈ SVG પસંદ કરેલું નથી</string>
     <string name="more_buttons_default_name">બટન</string>
+
+
+    <!-- Hotbar Slot -->
     <string name="inbuilt_mod_hotbar_slot">હોટબાર સ્લોટ</string>
     <string name="inbuilt_mod_hotbar_slot_desc">હોટબાર સ્લોટ પસંદ કરવા માટે અલગ 1–9 બટન ઉમેરે છે</string>
     <string name="hotbar_slot_content_description">હોટબાર સ્લોટ %1$d</string>
@@ -918,6 +1069,7 @@
     <string name="mod_config_hotbar_slot_enabled">હોટબાર સ્લોટ %1$d બતાવો</string>
     <string name="mod_config_hotbar_slot_size">હોટબાર સ્લોટ %1$d સાઇઝ (dp)</string>
     <string name="mod_config_hotbar_slot_opacity">હોટબાર સ્લોટ %1$d અપારદર્શકતા</string>
+    <!-- Changelog & News -->
     <string name="changelog_title">નવું શું છે</string>
     <string name="changelog_version">LeviLauncher %1$s</string>
     <string name="changelog_continue">ચાલુ રાખો</string>
@@ -940,6 +1092,7 @@
     <string name="mod_config_category_button">બટન</string>
     <string name="mod_config_visible_slots">દૃશ્યમાન સ્લોટ</string>
     <string name="mod_config_hotbar_slot_section">હોટબાર સ્લોટ %1$d</string>
+    <!-- Selection & Batch Operations -->
     <string name="select">પસંદ કરો</string>
     <string name="select_all">બધા પસંદ કરો</string>
     <string name="selected">પસંદ કરેલ</string>

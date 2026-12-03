@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Mods page -->
     <string name="mods_get_mods">મોડ્સ મેળવો</string>
     <string name="mods_subtitle">%1$s · મોડ્સ: %2$d · સક્ષમ: %3$d</string>
     <string name="mods_subtitle_counts">મોડ્સ: %1$d · સક્ષમ: %2$d</string>
@@ -14,6 +15,7 @@
     <string name="mods_empty">કોઈ મોડ્સ ઇન્સ્ટોલ નથી</string>
     <string name="mods_empty_filtered">કોઈ મોડ્સ ફિલ્ટર્સ સાથે મેચ થતા નથી</string>
     <string name="mods_sort_by_name">નામ દ્વારા સોર્ટ કરો</string>
+    <!-- External mods page -->
     <string name="mods_external_join">કમ્યુનિટીમાં જોડાઓ</string>
     <string name="mods_external_compatible">ફક્ત સુસંગત</string>
     <string name="mods_external_sort">સોર્ટ: %1$s</string>
@@ -36,4 +38,8 @@
     <string name="mods_empty_filter_help">અલગ શોધ અજમાવો અથવા ફિલ્ટર્સ સાફ કરો.</string>
     <string name="mods_clear_filters">ફિલ્ટર્સ સાફ કરો</string>
     <string name="mods_enable_mod">%1$s સક્ષમ કરો</string>
+    <plurals name="mods_visible_count">
+        <item quantity="one">%1$d mod</item>
+        <item quantity="other">%1$d mods</item>
+    </plurals>
 </resources>

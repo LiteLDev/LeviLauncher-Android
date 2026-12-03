@@ -73,6 +73,10 @@
     <string name="game_download_dismiss_error">ભૂલ કાઢી નાખો</string>
     <string name="game_download_code_short">વર્ઝન કોડ</string>
     <string name="game_download_version_code_short">કોડ %1$d</string>
+    <plurals name="game_download_version_count">
+        <item quantity="one">%1$d version</item>
+        <item quantity="other">%1$d versions</item>
+    </plurals>
     <string name="game_download_sign_in_short">સાઇન ઇન</string>
     <string name="game_download_source_versions">બધા વર્ઝન</string>
     <string name="game_download_source_link">સોર્સ</string>
