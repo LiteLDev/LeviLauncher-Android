@@ -18,6 +18,7 @@ import android.util.Log;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class MinecraftLauncher {
     private static final String TAG = "MinecraftLauncher";
@@ -46,17 +47,78 @@ public class MinecraftLauncher {
         return abi;
     }
 
+    public static String systemLibDirToAbi(String dirName) {
+        if ("arm64".equals(dirName)) return "arm64-v8a";
+        if ("arm".equals(dirName)) return "armeabi-v7a";
+        if ("x86_64".equals(dirName)) return "x86_64";
+        if ("x86".equals(dirName)) return "x86";
+        return null;
+    }
+
+    private static boolean is64BitAbi(String abi) {
+        return "arm64-v8a".equals(abi) || "x86_64".equals(abi);
+    }
+
+    private static String osArchToAbi(String osArch) {
+        if (osArch == null) return null;
+        String normalized = osArch.trim().toLowerCase(Locale.ROOT);
+        if ("aarch64".equals(normalized) || "arm64".equals(normalized)) return "arm64-v8a";
+        if ("x86_64".equals(normalized) || "amd64".equals(normalized)) return "x86_64";
+        if ("armv7l".equals(normalized) || "armv7".equals(normalized)
+                || "armeabi-v7a".equals(normalized) || "arm".equals(normalized)) {
+            return "armeabi-v7a";
+        }
+        if ("x86".equals(normalized) || "i386".equals(normalized) || "i686".equals(normalized)) {
+            return "x86";
+        }
+        return null;
+    }
+
+    private static boolean containsAbi(String[] abis, String target) {
+        if (abis == null || target == null) return false;
+        for (String abi : abis) {
+            if (target.equals(abi)) return true;
+        }
+        return false;
+    }
+
+    static String resolveRuntimeAbi(String nativeLibraryDir, String osArch, boolean is64Bit, String[] supportedAbis) {
+        if (nativeLibraryDir != null && !nativeLibraryDir.isEmpty()) {
+            String dirAbi = systemLibDirToAbi(new File(nativeLibraryDir).getName());
+            if (dirAbi != null && is64BitAbi(dirAbi) == is64Bit) {
+                return dirAbi;
+            }
+        }
+        String archAbi = osArchToAbi(osArch);
+        if (archAbi != null && is64BitAbi(archAbi) == is64Bit
+                && (supportedAbis == null || supportedAbis.length == 0 || containsAbi(supportedAbis, archAbi))) {
+            return archAbi;
+        }
+        if (supportedAbis != null && supportedAbis.length > 0) {
+            return supportedAbis[0];
+        }
+        throw new IllegalStateException("No ABI matches the launcher process");
+    }
+
     public static File getRuntimeLibDir(Context context, String profileId) {
         return new File(context.getFilesDir(), "minecraft_libs/" + LauncherStorage.sanitizeProfileId(profileId));
     }
 
     public static String getRuntimeAbi() {
-        String[] supported = android.os.Process.is64Bit()
-                ? Build.SUPPORTED_64_BIT_ABIS : Build.SUPPORTED_32_BIT_ABIS;
-        if (supported.length == 0) {
-            throw new IllegalStateException("No ABI matches the launcher process");
+        boolean is64Bit = android.os.Process.is64Bit();
+        String[] supported = is64Bit ? Build.SUPPORTED_64_BIT_ABIS : Build.SUPPORTED_32_BIT_ABIS;
+        String nativeLibDir = null;
+        try {
+            Context appContext = LauncherApplication.getContext();
+            if (appContext != null) {
+                ApplicationInfo appInfo = appContext.getApplicationInfo();
+                if (appInfo != null) {
+                    nativeLibDir = appInfo.nativeLibraryDir;
+                }
+            }
+        } catch (Throwable ignored) {
         }
-        return supported[0];
+        return resolveRuntimeAbi(nativeLibDir, System.getProperty("os.arch"), is64Bit, supported);
     }
 
     public static File getRuntimeLibAbiDir(Context context, String profileId, String abi) {
