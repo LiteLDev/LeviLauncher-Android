@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mods_empty_levimc">કોઈ LeviMC મોડ્સ ઇન્સ્ટોલ કરેલ નથી</string>
+    <string name="mods_empty_levimc_help">LeviMC માંથી ઇન્સ્ટોલ કરેલા મોડ્સ અહીં દેખાશે. કેટલોગ બ્રાઉઝ કરવા માટે Get mods નો ઉપયોગ કરો.</string>
+    <string name="mods_empty_normal">કોઈ બાહ્ય મોડ્સ ઇન્સ્ટોલ કરેલ નથી</string>
+    <string name="mods_empty_normal_help">ફાઇલોમાંથી ઉમેરેલા મોડ્સ અહીં દેખાશે. એક ઇમ્પોર્ટ કરવા માટે Add mod નો ઉપયોગ કરો.</string>
+    <string name="content_import_here">અહીં ઇમ્પોર્ટ કરો</string>
+    <string name="content_import_here_hint">Minecraft લોન્ચ કર્યા વિના પસંદ કરેલ સ્ટોરેજમાં એક અથવા વધુ ફાઇલો ઇમ્પોર્ટ કરો.</string>
+    <string name="content_import_minecraft">લોન્ચ કરો અને ઇમ્પોર્ટ કરો</string>
+    <string name="content_import_minecraft_hint">એક પેક અથવા વર્લ્ડ પસંદ કરો અને તેને ઇમ્પોર્ટ કરવા માટે Minecraft ખોલો.</string>
+    <string name="content_import_single_file">Minecraft નો ઉપયોગ કરીને ઇમ્પોર્ટ કરવા માટે એક પેક અથવા વર્લ્ડ પસંદ કરો.</string>
+    <string name="content_ui_select">પસંદ કરો</string>
+    <string name="content_ui_clear_search">સર્ચ ક્લિયર કરો</string>
+    <string name="content_category_count">%1$s %2$d</string>
+</resources>

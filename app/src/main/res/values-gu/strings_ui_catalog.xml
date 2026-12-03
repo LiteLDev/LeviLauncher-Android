@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CurseForge and LeviMC mods pages (Windows-aligned layout). -->
+<resources>
+    <string name="catalog_cf_search_hint">ગેમ રિસોર્સિસ શોધો…</string>
+    <string name="catalog_cf_search">શોધો</string>
+    <string name="catalog_cf_class">ક્લાસ</string>
+    <string name="catalog_cf_all_classes">બધી ક્લાસીસ</string>
+    <string name="catalog_cf_game_version">ગેમ વર્ઝન</string>
+    <string name="catalog_cf_all_versions">બધા વર્ઝન</string>
+    <string name="catalog_cf_sort">આના દ્વારા સોર્ટ કરો</string>
+    <string name="catalog_cf_sort_popular">લોકપ્રિય</string>
+    <string name="catalog_cf_sort_downloads">કુલ ડાઉનલોડ્સ</string>
+    <string name="catalog_cf_sort_updated">છેલ્લે અપડેટ કર્યું</string>
+    <string name="catalog_cf_sort_name">નામ</string>
+    <string name="catalog_cf_downloads">%1$s ડાઉનલોડ્સ</string>
+    <string name="catalog_cf_no_results">કોઈ પરિણામો મળ્યા નથી</string>
+    <string name="catalog_view">જોવો</string>
+    <string name="catalog_order">ક્રમ</string>
+    <string name="catalog_order_desc">ઉતરતા ક્રમે</string>
+    <string name="catalog_order_asc">ચડતા ક્રમે</string>
+    <string name="catalog_instance_tag">ઇન્સ્ટન્સ: %1$s</string>
+    <string name="catalog_retry">ફરી પ્રયાસ કરો</string>
+</resources>
