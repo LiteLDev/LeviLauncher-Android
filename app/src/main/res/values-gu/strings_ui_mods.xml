@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mods page -->
+    <string name="mods_get_mods">મોડ્સ મેળવો</string>
+    <string name="mods_subtitle">%1$s · મોડ્સ: %2$d · સક્ષમ: %3$d</string>
+    <string name="mods_subtitle_counts">મોડ્સ: %1$d · સક્ષમ: %2$d</string>
+    <string name="mods_only_enabled">ફક્ત સક્ષમ મોડ્સ બતાવો</string>
+    <string name="mods_ingame_menu">ઇન-ગેમ મોડ મેનુ</string>
+    <string name="mods_filter_all">બધા</string>
+    <string name="mods_filter_normal">રેગ્યુલર મોડ્સ</string>
+    <string name="mods_col_name">નામ</string>
+    <string name="mods_col_version">વર્ઝન</string>
+    <string name="mods_col_enabled">સક્ષમ</string>
+    <string name="mods_refresh">રિફ્રેશ</string>
+    <string name="mods_empty">કોઈ મોડ્સ ઇન્સ્ટોલ નથી</string>
+    <string name="mods_empty_filtered">કોઈ મોડ્સ ફિલ્ટર્સ સાથે મેચ થતા નથી</string>
+    <string name="mods_sort_by_name">નામ દ્વારા સોર્ટ કરો</string>
+    <!-- External mods page -->
+    <string name="mods_external_join">કમ્યુનિટીમાં જોડાઓ</string>
+    <string name="mods_external_compatible">ફક્ત સુસંગત</string>
+    <string name="mods_external_sort">સોર્ટ: %1$s</string>
+    <string name="mods_external_author">%1$s દ્વારા</string>
+    <string name="mods_filter_packages">પેકેજ મોડ્સ</string>
+    <string name="mods_filters">ફિલ્ટર્સ</string>
+    <string name="mods_filters_active">ફિલ્ટર્સ (%1$d)</string>
+    <string name="mods_status">સ્ટેટસ</string>
+    <string name="mods_status_all">બધા</string>
+    <string name="mods_status_enabled">સક્ષમ</string>
+    <string name="mods_status_disabled">અક્ષમ</string>
+    <string name="mods_sort">મોડ્સ સોર્ટ કરો</string>
+    <string name="mods_sort_load_order">લોડ ઓર્ડર</string>
+    <string name="mods_sort_name_asc">નામ: A–Z</string>
+    <string name="mods_sort_name_desc">નામ: Z–A</string>
+    <string name="mods_ingame_menu_short">ઇન-ગેમ મેનુ</string>
+    <string name="mods_search_hint">મોડ્સ અથવા લેખકો શોધો</string>
+    <string name="mods_loading">મોડ્સ લોડ થઈ રહ્યા છે…</string>
+    <string name="mods_empty_help">તમારા ડિવાઇસમાંથી મોડ ઉમેરો અથવા Get mods બ્રાઉઝ કરો.</string>
+    <string name="mods_empty_filter_help">અલગ શોધ અજમાવો અથવા ફિલ્ટર્સ સાફ કરો.</string>
+    <string name="mods_clear_filters">ફિલ્ટર્સ સાફ કરો</string>
+    <string name="mods_enable_mod">%1$s સક્ષમ કરો</string>
+    <plurals name="mods_visible_count">
+        <item quantity="one">%1$d mod</item>
+        <item quantity="other">%1$d mods</item>
+    </plurals>
+</resources>

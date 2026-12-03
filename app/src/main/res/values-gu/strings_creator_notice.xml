@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="creator_notice_label">રેકોર્ડ કરતા પહેલા</string>
+    <string name="creator_notice_title">કન્ટેન્ટ ક્રિએટર્સ માટે મહત્વપૂર્ણ</string>
+    <string name="creator_notice_headline">તમારા YouTube વીડિયોમાંથી Downloads દૂર રાખો.</string>
+    <string name="creator_notice_risk">આ પેજ બતાવવું અથવા Android પર Minecraft Bedrock વર્ઝન સ્વિચિંગ વિશે ચર્ચા કરવાથી તેને અનધિકૃત Downloads તરીકે ગેરસમજ થઈ શકે છે, ભલે Minecraft Google Play API દ્વારા કાયદેસર રીતે ડાઉનલોડ કરવામાં આવ્યું હોય. આનાથી વીડિયો હટાવી શકાય છે અથવા Community Guidelines સ્ટ્રાઈક આવી શકે છે, ભલે ડાઉનલોડ બતાવ્યા વિના પણ.</string>
+    <string name="creator_notice_ownership">જો તમારા Google એકાઉન્ટ પાસે Minecraft નથી, તો તમે તેને Launcher પરથી ડાઉનલોડ અને ઇન્સ્ટોલ કરી શકતા નથી.</string>
+    <string name="creator_notice_source_text">LeviLauncher ડાઉનલોડ કરવા માટે Minecraft ધરાવતા એકાઉન્ટનો ઉપયોગ કરે છે જેથી Google Play પરથી સીધું ડાઉનલોડ કરી શકાય. નીચેનો સોર્સ બતાવે છે કે LeviLauncher Google Play API દ્વારા કેવી રીતે ડાઉનલોડ કરે છે.</string>
+    <string name="creator_notice_source_link">Play API સોર્સ જુઓ</string>
+    <string name="creator_notice_remember">ફરી ન બતાવો</string>
+    <string name="creator_notice_acknowledge">ઠીક છે, હું સમજું છું</string>
+</resources>

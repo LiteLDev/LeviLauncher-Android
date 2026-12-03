@@ -1,0 +1,21 @@
+<resources>
+    <string name="external_mods_results">%2$d મોડ્સમાંથી %1$d બતાવી રહ્યું છે</string>
+    <string name="options_editor_subtitle">Minecraft વિકલ્પો એડિટ કરો અને પૂર્ણ થયા પછી સેવ કરો.</string>
+    <string name="options_editor_results">%2$d વિકલ્પોમાંથી %1$d બતાવી રહ્યું છે</string>
+    <string name="options_editor_value_for">%1$s માટે મૂલ્ય</string>
+    <string name="options_editor_saving">ફેરફારો સેવ થઈ રહ્યા છે…</string>
+    <string name="options_editor_save_close">સેવ કરો અને બંધ કરો</string>
+    <string name="options_category_all">બધી કેટેગરીઝ</string>
+    <string name="options_category_graphics">ગ્રાફિક્સ</string>
+    <string name="options_category_audio">ઓડિયો</string>
+    <string name="options_category_controls">કંટ્રોલ્સ</string>
+    <string name="options_category_interface">ઇન્ટરફેસ</string>
+    <string name="options_category_game">ગેમપ્લે</string>
+    <string name="options_category_developer">ડેવલપર</string>
+    <string name="options_category_multiplayer">મલ્ટિપ્લેયર</string>
+    <string name="options_category_vr">વર્ચ્યુઅલ રિયાલિટી</string>
+    <string name="options_category_other">અન્ય</string>
+    <string name="splash_tagline">Minecraft, વધુ શક્યતાઓ સાથે.</string>
+    <string name="splash_opening">તમારું લોન્ચર ખોલવામાં આવી રહ્યું છે…</string>
+    <string name="splash_version">v%1$s</string>
+</resources>

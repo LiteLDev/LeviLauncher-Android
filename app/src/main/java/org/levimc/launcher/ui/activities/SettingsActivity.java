@@ -489,6 +489,7 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.bangla),
                 getString(R.string.chinese),
                 getString(R.string.french),
+                getString(R.string.gujarati),
                 getString(R.string.hindi),
                 getString(R.string.indonesian),
                 getString(R.string.japanese),
@@ -500,7 +501,7 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.turkish),
                 getString(R.string.vietnamese)
         };
-        String[] languageCodes = {"en", "ar", "bn", "zh-CN", "fr", "hi", "id", "ja", "ko", "pt", "ru", "es", "th", "tr", "vi"};
+        String[] languageCodes = {"en", "ar", "bn", "zh-CN", "fr", "gu", "hi", "id", "ja", "ko", "pt", "ru", "es", "th", "tr", "vi"};
 
         String currentCode = Locale.forLanguageTag(languageManager.getCurrentLanguage()).getLanguage();
         int defaultIdx = 0;

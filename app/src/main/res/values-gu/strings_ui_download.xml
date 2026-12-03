@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_ui_search_hint">વર્ઝન દ્વારા શોધો…</string>
+    <string name="download_ui_filter_all">બધા</string>
+    <string name="download_ui_col_version">વર્ઝન</string>
+    <string name="download_ui_col_type">પ્રકાર</string>
+    <string name="download_ui_col_status">સ્ટેટસ</string>
+    <string name="download_ui_col_actions">એક્શન્સ</string>
+    <string name="download_ui_no_version_for_device">Google Play પાસે આ ડિવાઇસ માટે કોઈ Minecraft વર્ઝન નથી. આ એમ્્યુલેટર પર અને એવા ડિવાઇસ પર થાય છે જેને Minecraft સપોર્ટ કરતું નથી. તમે હજુ પણ વર્ઝન કોડ દ્વારા ડાઉનલોડ અથવા ફાઇલમાંથી ઇન્સ્ટોલનો ઉપયોગ કરી શકો છો.</string>
+</resources>
