@@ -91,6 +91,16 @@
     <string name="not_mc_apk">不是Minecraft APK</string>
     <string name="not_apk_or_apks">请选择 APK 或 APKS 文件</string>
 
+    <string name="apk_error_install">安装错误：%1$s</string>
+    <string name="apk_error_no_files">没有可安装的 APK 文件</string>
+    <string name="apk_error_open_base_dir">无法打开基础目录</string>
+    <string name="apk_error_open_apks">无法打开 APKS 包</string>
+    <string name="apk_error_open_apk">无法打开 APK</string>
+    <string name="apk_error_no_base_apk">在 APKS 包中未找到 base.apk</string>
+    <string name="apk_error_clean_metadata">无法清理元数据目录</string>
+    <string name="apk_error_clean_version">无法清理版本目录</string>
+    <string name="apk_error_clean_libs">无法清理本机库目录</string>
+
     <string name="not_found_version">未发现版本</string>
 
     <string name="installing_title">正在安装中…</string>

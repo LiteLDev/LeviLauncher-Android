@@ -91,6 +91,16 @@
     <string name="not_mc_apk">Bu bir Minecraft APK\'sı değil</string>
     <string name="not_apk_or_apks">Lütfen bir APK veya APKS dosyası seçin</string>
 
+    <string name="apk_error_install">Kurulum hatası: %1$s</string>
+    <string name="apk_error_no_files">Kurulacak APK dosyası yok</string>
+    <string name="apk_error_open_base_dir">Temel dizin açılamadı</string>
+    <string name="apk_error_open_apks">APKS paketi açılamadı</string>
+    <string name="apk_error_open_apk">APK açılamadı</string>
+    <string name="apk_error_no_base_apk">APKS paketinde base.apk bulunamadı</string>
+    <string name="apk_error_clean_metadata">Meta veri dizini temizlenemedi</string>
+    <string name="apk_error_clean_version">Sürüm dizini temizlenemedi</string>
+    <string name="apk_error_clean_libs">Yerel kitaplık dizini temizlenemedi</string>
+
     <string name="not_found_version">Sürüm bulunamadı</string>
 
     <string name="installing_title">Yükleniyor…</string>

@@ -91,6 +91,16 @@
     <string name="not_mc_apk">Minecraft APK नहीं है</string>
     <string name="not_apk_or_apks">कृपया APK या APKS फ़ाइल चुनें</string>
 
+    <string name="apk_error_install">इंस्टॉल एरर: %1$s</string>
+    <string name="apk_error_no_files">इंस्टॉल करने के लिए कोई APK फ़ाइल नहीं है</string>
+    <string name="apk_error_open_base_dir">बेस डायरेक्टरी नहीं खोली जा सकी</string>
+    <string name="apk_error_open_apks">APKS बंडल नहीं खोला जा सका</string>
+    <string name="apk_error_open_apk">APK नहीं खोला जा सका</string>
+    <string name="apk_error_no_base_apk">APKS बंडल में base.apk नहीं मिला</string>
+    <string name="apk_error_clean_metadata">मेटाडेटा डायरेक्टरी साफ़ नहीं की जा सकी</string>
+    <string name="apk_error_clean_version">वर्ज़न डायरेक्टरी साफ़ नहीं की जा सकी</string>
+    <string name="apk_error_clean_libs">नेटिव लाइब्रेरी डायरेक्टरी साफ़ नहीं की जा सकी</string>
+
     <string name="not_found_version">कोई संस्करण नहीं मिला</string>
 
     <string name="installing_title">इंस्टॉल हो रहा है…</string>
