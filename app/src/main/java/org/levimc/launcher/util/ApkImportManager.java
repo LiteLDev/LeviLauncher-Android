@@ -159,7 +159,7 @@ public class ApkImportManager {
      * the progress dialog, so its window does not outlive the Activity, and the
      * completion listener, so nothing is posted back to a dead screen.
      */
-    void dispose() {
+    public void dispose() {
         importCompleteListener = null;
         if (progressDialog.isShowing()) progressDialog.dismiss();
     }
