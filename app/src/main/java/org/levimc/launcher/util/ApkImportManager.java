@@ -93,13 +93,17 @@ public class ApkImportManager {
                         ApkInstaller installer = new ApkInstaller(activity, installExecutor, new ApkInstaller.InstallCallback() {
                             @Override
                             public void onProgress(int progress) {
-                                activity.runOnUiThread(() -> progressDialog.setProgress(progress));
+                                activity.runOnUiThread(() -> {
+                                    if (gone()) return;
+                                    progressDialog.setProgress(progress);
+                                });
                             }
 
                             @Override
                             public void onSuccess(String versionName) {
                                 installExecutor.shutdown();
                                 activity.runOnUiThread(() -> {
+                                    if (gone()) return;
                                     dismissProgress();
                                     Toast.makeText(
                                             activity,
@@ -117,6 +121,7 @@ public class ApkImportManager {
                             public void onError(String errorMsg) {
                                 installExecutor.shutdown();
                                 activity.runOnUiThread(() -> {
+                                    if (gone()) return;
                                     dismissProgress();
                                     Toast.makeText(activity, errorMsg, Toast.LENGTH_LONG).show();
                                 });
@@ -130,6 +135,11 @@ public class ApkImportManager {
                     }
                 });
         dialog.show(((AppCompatActivity) activity).getSupportFragmentManager(), "ApkVersionConfirmDialog");
+    }
+
+    /** True once the screen that started the import is gone; callbacks must not touch it. */
+    private boolean gone() {
+        return activity.isFinishing() || activity.isDestroyed();
     }
 
     void showProgress() {

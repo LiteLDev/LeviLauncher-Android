@@ -251,6 +251,7 @@ public class ContentDetailsActivity extends BaseActivity {
             @Override
             public void onSuccess(org.levimc.launcher.core.curseforge.models.ModFilesResponse result) {
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     progressBar.setVisibility(View.GONE);
                     btnInstall.setEnabled(true);
                     if (result != null && result.data != null && !result.data.isEmpty()) {
@@ -264,6 +265,7 @@ public class ContentDetailsActivity extends BaseActivity {
             @Override
             public void onError(Throwable t) {
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     progressBar.setVisibility(View.GONE);
                     btnInstall.setEnabled(true);
                     Toast.makeText(ContentDetailsActivity.this, getString(R.string.failed_to_load_files, t.getMessage()), Toast.LENGTH_SHORT).show();
