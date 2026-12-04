@@ -373,6 +373,14 @@ public class MainActivity extends BaseActivity {
     }
 
     @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (accountExecutor != null) {
+            accountExecutor.shutdown();
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         tipsVisible = true;

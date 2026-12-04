@@ -90,4 +90,12 @@ public class AboutActivity extends BaseActivity {
             } catch (android.content.ActivityNotFoundException ignored) {}
         });
     }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (executor != null) {
+            executor.shutdownNow();
+        }
+    }
 }

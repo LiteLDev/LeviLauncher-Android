@@ -184,4 +184,12 @@ public final class AccountsActivity extends BaseActivity {
         if (recycler != null) recycler.setAdapter(null);
         super.onDestroy();
     }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (executor != null) {
+            executor.shutdown();
+        }
+    }
 }
