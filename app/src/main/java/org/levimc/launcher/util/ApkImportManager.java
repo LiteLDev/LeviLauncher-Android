@@ -151,6 +151,19 @@ public class ApkImportManager {
         if (progressDialog.isShowing()) progressDialog.dismiss();
     }
 
+    /**
+     * Called by the host when it is destroyed.
+     *
+     * An installation already running is left alone: interrupting it could leave a
+     * half-imported instance behind. Only the things tied to the screen go away -
+     * the progress dialog, so its window does not outlive the Activity, and the
+     * completion listener, so nothing is posted back to a dead screen.
+     */
+    void dispose() {
+        importCompleteListener = null;
+        if (progressDialog.isShowing()) progressDialog.dismiss();
+    }
+
     public void handleActivityResult(int resultCode, Intent data) {
         if (resultCode == Activity.RESULT_OK && data != null) {
             handleApkImportResult(data);
