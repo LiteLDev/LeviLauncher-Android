@@ -99,6 +99,7 @@
     <string name="apk_error_no_base_apk">No base.apk found in the APKS bundle</string>
     <string name="apk_error_clean_metadata">Could not clean the metadata directory</string>
     <string name="apk_error_clean_version">Could not clean the version directory</string>
+    <string name="apk_error_clean_libs">Could not clean the native library directory</string>
 
     <string name="not_found_version">No version found</string>
 

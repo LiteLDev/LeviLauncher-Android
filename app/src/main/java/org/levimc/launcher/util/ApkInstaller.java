@@ -90,8 +90,9 @@ public class ApkInstaller {
                 postProgress(5);
 
                 File libTargetDir = MinecraftLauncher.getRuntimeLibDir(context, dirName);
-                if (libTargetDir.exists()) {
-                    deleteDir(libTargetDir);
+                if (libTargetDir.exists() && !deleteDir(libTargetDir)) {
+                    postError(text(R.string.apk_error_clean_libs));
+                    return;
                 }
                 File baseDir = externalDir;
                 if (!baseDir.exists() && !baseDir.mkdirs()) {
@@ -201,14 +202,19 @@ public class ApkInstaller {
                     return;
                 }
                 File metadataDir = LauncherStorage.getProfileMetadataDir(context, dirName);
-                if (metadataDir.exists() && !deleteDir(metadataDir))
+                if (metadataDir.exists() && !deleteDir(metadataDir)) {
+                    postError(text(R.string.apk_error_clean_metadata));
                     return;
+                }
                 File baseDir = LauncherStorage.getVersionDir(context, dirName);
-                if (baseDir.exists() && !deleteDir(baseDir))
+                if (baseDir.exists() && !deleteDir(baseDir)) {
+                    postError(text(R.string.apk_error_clean_version));
                     return;
+                }
                 File libTargetDir = MinecraftLauncher.getRuntimeLibDir(context, dirName);
-                if (libTargetDir.exists()) {
-                    deleteDir(libTargetDir);
+                if (libTargetDir.exists() && !deleteDir(libTargetDir)) {
+                    postError(text(R.string.apk_error_clean_libs));
+                    return;
                 }
                 if (!baseDir.mkdirs()) {
                     postError(text(R.string.apk_error_open_base_dir));
