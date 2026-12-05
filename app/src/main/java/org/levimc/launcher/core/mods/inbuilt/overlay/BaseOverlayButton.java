@@ -444,6 +444,26 @@ public abstract class BaseOverlayButton {
         });
     }
 
+    protected void sendKeyWithModifiers(int keyCode, int metaState) {
+        handler.post(() -> {
+            long time = SystemClock.uptimeMillis();
+            KeyEvent controlDown = new KeyEvent(time, time, KeyEvent.ACTION_DOWN,
+                    KeyEvent.KEYCODE_CTRL_LEFT, 0, KeyEvent.META_CTRL_ON, -1, 0, 0,
+                    InputDevice.SOURCE_KEYBOARD);
+            KeyEvent keyDown = new KeyEvent(time, time + 1, KeyEvent.ACTION_DOWN,
+                    keyCode, 0, metaState, -1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+            KeyEvent keyUp = new KeyEvent(time, time + 11, KeyEvent.ACTION_UP,
+                    keyCode, 0, metaState, -1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+            KeyEvent controlUp = new KeyEvent(time, time + 12, KeyEvent.ACTION_UP,
+                    KeyEvent.KEYCODE_CTRL_LEFT, 0, 0, -1, 0, 0,
+                    InputDevice.SOURCE_KEYBOARD);
+            dispatchGameKey(controlDown);
+            dispatchGameKey(keyDown);
+            dispatchGameKey(keyUp);
+            dispatchGameKey(controlUp);
+        });
+    }
+
     protected void sendKeyDown(int keyCode) {
         handler.post(() -> {
             long time = SystemClock.uptimeMillis();
