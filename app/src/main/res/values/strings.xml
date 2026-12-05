@@ -1131,4 +1131,5 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Screenshot saved</string>
     <string name="backup_select_downloads">Select the Downloads folder to save backups in Downloads/LeviLauncher/Backups.</string>
+    <string name="mod_config_quick_drop_all">Drop all</string>
 </resources>

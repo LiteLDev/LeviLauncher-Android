@@ -38,6 +38,7 @@ public class InbuiltModManager {
     private static final String KEY_GYRO_INVERT_X = "gyro_invert_x";
     private static final String KEY_GYRO_INVERT_Y = "gyro_invert_y";
     private static final String KEY_GYRO_DEADZONE = "gyro_deadzone";
+    private static final String KEY_QUICK_DROP_ALL = "quick_drop_all";
     private static final String KEY_OVERLAY_POSITION_X_PREFIX = "overlay_pos_x_";
     private static final String KEY_OVERLAY_POSITION_Y_PREFIX = "overlay_pos_y_";
     private static final String KEY_OVERLAY_LOCK_PREFIX = "overlay_lock_";
@@ -379,6 +380,14 @@ public class InbuiltModManager {
 
     public void setGyroDeadzone(int deadzone) {
         prefs.edit().putInt(KEY_GYRO_DEADZONE, Math.max(0, Math.min(100, deadzone))).apply();
+    }
+
+    public boolean isQuickDropAllEnabled() {
+        return prefs.getBoolean(KEY_QUICK_DROP_ALL, false);
+    }
+
+    public void setQuickDropAllEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_QUICK_DROP_ALL, enabled).apply();
     }
     public boolean isHotbarItemIconsEnabled() {
         return prefs.getBoolean(KEY_HOTBAR_ITEM_ICONS, false);

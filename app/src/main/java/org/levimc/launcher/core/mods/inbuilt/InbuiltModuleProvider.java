@@ -39,6 +39,7 @@ public final class InbuiltModuleProvider {
     private static final String CFG_GYRO_INVERT_X = "gyro_invert_x";
     private static final String CFG_GYRO_INVERT_Y = "gyro_invert_y";
     private static final String CFG_GYRO_DEADZONE = "gyro_deadzone";
+    private static final String CFG_QUICK_DROP_ALL = "quick_drop_all";
     private static final String CFG_HOTBAR_ITEM_ICONS = "hotbar_item_icons";
     private static final String CFG_HOTBAR_ITEM_COUNTS = "hotbar_item_counts";
     private static final String CFG_HOTBAR_SLOT_PREFIX = "hotbar_slot_";
@@ -228,6 +229,13 @@ public final class InbuiltModuleProvider {
                                                               InbuiltModManager manager,
                                                               String modId) {
         List<UnifiedMod.ConfigEntry> configs = new ArrayList<>();
+        if (ModIds.QUICK_DROP.equals(modId)) {
+            configs.add(config(CFG_QUICK_DROP_ALL,
+                    context.getString(R.string.mod_config_quick_drop_all),
+                    UnifiedMod.ConfigType.TOGGLE,
+                    "false", "", "",
+                    String.valueOf(manager.isQuickDropAllEnabled())));
+        }
         if (ModIds.FPS_UNLOCKER.equals(modId)) {
             configs.add(config(CFG_TARGET_FPS, context.getString(R.string.mod_config_target_fps),
                     UnifiedMod.ConfigType.SLIDER_INT, "0", "0", String.valueOf(InbuiltModManager.MAX_TARGET_FPS),
@@ -419,6 +427,9 @@ public final class InbuiltModuleProvider {
                                   String value) {
         if (ModIds.HOTBAR_SLOT.equals(mod.getId()) && setHotbarSlotConfig(manager, config.key, value)) return;
         switch (config.key) {
+            case CFG_QUICK_DROP_ALL:
+                manager.setQuickDropAllEnabled(parseBoolean(value));
+                break;
             case CFG_ACTIVATION_KEYBIND:
                 manager.setInbuiltModKeybind(mod.getId(), parseInt(value, manager.getInbuiltModKeybind(mod.getId())));
                 break;
