@@ -91,6 +91,16 @@
     <string name="not_mc_apk">Не APK Minecraft</string>
     <string name="not_apk_or_apks">Пожалуйста, выберите файл APK или APKS</string>
 
+    <string name="apk_error_install">Ошибка установки: %1$s</string>
+    <string name="apk_error_no_files">Нет APK-файлов для установки</string>
+    <string name="apk_error_open_base_dir">Не удалось открыть базовый каталог</string>
+    <string name="apk_error_open_apks">Не удалось открыть пакет APKS</string>
+    <string name="apk_error_open_apk">Не удалось открыть APK</string>
+    <string name="apk_error_no_base_apk">base.apk не найден в пакете APKS</string>
+    <string name="apk_error_clean_metadata">Не удалось очистить каталог метаданных</string>
+    <string name="apk_error_clean_version">Не удалось очистить каталог версии</string>
+    <string name="apk_error_clean_libs">Не удалось очистить каталог нативных библиотек</string>
+
     <string name="not_found_version">Версия не найдена</string>
 
     <string name="installing_title">Установка…</string>

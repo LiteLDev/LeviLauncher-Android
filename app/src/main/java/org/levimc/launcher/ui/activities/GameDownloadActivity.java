@@ -286,6 +286,7 @@ public class GameDownloadActivity extends BaseActivity implements GameDownloads.
         historyRequest++;
         for (PlayClient client : playClients) client.close();
         versionCatalog.close();
+        if (apkImportManager != null) apkImportManager.dispose();
         networkExecutor.shutdownNow();
         dataExecutor.shutdownNow();
         super.onDestroy();

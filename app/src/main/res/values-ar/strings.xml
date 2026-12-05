@@ -91,6 +91,16 @@
     <string name="not_mc_apk">ليس ملف APK للعبة Minecraft</string>
     <string name="not_apk_or_apks">يرجى اختيار ملف APK أو APKS</string>
 
+    <string name="apk_error_install">خطأ في التثبيت: %1$s</string>
+    <string name="apk_error_no_files">لا توجد ملفات APK للتثبيت</string>
+    <string name="apk_error_open_base_dir">تعذّر فتح الدليل الأساسي</string>
+    <string name="apk_error_open_apks">تعذّر فتح حزمة APKS</string>
+    <string name="apk_error_open_apk">تعذّر فتح ملف APK</string>
+    <string name="apk_error_no_base_apk">لم يتم العثور على base.apk في حزمة APKS</string>
+    <string name="apk_error_clean_metadata">تعذّر تنظيف دليل البيانات الوصفية</string>
+    <string name="apk_error_clean_version">تعذّر تنظيف دليل الإصدار</string>
+    <string name="apk_error_clean_libs">تعذّر تنظيف دليل المكتبات الأصلية</string>
+
     <string name="not_found_version">لم يتم العثور على إصدار</string>
 
     <string name="installing_title">جارٍ التثبيت…</string>

@@ -91,6 +91,16 @@
     <string name="not_mc_apk">Bukan APK Minecraft</string>
     <string name="not_apk_or_apks">Silakan pilih file APK atau APKS.</string>
 
+    <string name="apk_error_install">Kesalahan pemasangan: %1$s</string>
+    <string name="apk_error_no_files">Tidak ada berkas APK untuk dipasang</string>
+    <string name="apk_error_open_base_dir">Tidak dapat membuka direktori dasar</string>
+    <string name="apk_error_open_apks">Tidak dapat membuka bundel APKS</string>
+    <string name="apk_error_open_apk">Tidak dapat membuka APK</string>
+    <string name="apk_error_no_base_apk">base.apk tidak ditemukan dalam bundel APKS</string>
+    <string name="apk_error_clean_metadata">Tidak dapat membersihkan direktori metadata</string>
+    <string name="apk_error_clean_version">Tidak dapat membersihkan direktori versi</string>
+    <string name="apk_error_clean_libs">Tidak dapat membersihkan direktori pustaka native</string>
+
     <string name="not_found_version">Tidak ada versi yang ditemukan</string>
 
     <string name="installing_title">Memasang…</string>
