@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://levimc.org/LeviLauncher/
+    about: Usage questions — please check the docs first.
