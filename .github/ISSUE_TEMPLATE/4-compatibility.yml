@@ -10,7 +10,7 @@ body:
       options:
         - label: I have searched existing issues to ensure this crash has not been reported yet.
           required: true
-        - label: I am using the latest version of LeviLaunchroid.
+        - label: The issue exists in the latest version of LeviLauncher.
           required: true
   - type: input
     id: device-model
