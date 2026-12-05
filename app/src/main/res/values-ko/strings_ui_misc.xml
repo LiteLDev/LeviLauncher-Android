@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <!-- About -->
+    <string name="misc_about_subtitle">LeviLauncher - 현대적인 Minecraft Bedrock 런처</string>
+    <string name="misc_about_authors">제작자 및 유지 관리자</string>
+    <string name="misc_about_maintainer_role">LeviLauncher 유지 관리자</string>
+    <string name="misc_about_thanks">특별 감사</string>
+    <string name="misc_about_thanks_desc">LeviLauncher를 지원하는 개인과 프로젝트에 특별히 감사드립니다.</string>
+    <string name="misc_about_rhymc">RhyMC</string>
+    <string name="misc_about_website">웹사이트</string>
+    <string name="misc_about_sponsors">후원자 (스폰서)</string>
+    <string name="misc_about_sponsors_desc">프로젝트 개발을 지원하는 모든 후원자에게 감사드립니다!</string>
+    <string name="misc_about_github_org">LiteLDev 조직</string>
+    <string name="misc_about_license_tip">Android용 LeviLauncher는 Apache-2.0으로 라이선스됩니다. 전체 내용은 저장소의 LICENSE를 참조하세요.</string>
+    <string name="misc_about_contribute_desc">LeviLauncher 개선을 위한 Issues 또는 Pull Requests 기여를 환영합니다.</string>
+
+    <!-- Accounts -->
+    <string name="misc_accounts_title">Microsoft 계정</string>
+    <string name="misc_accounts_subtitle">Minecraft 로그인에 사용하는 계정을 관리합니다.</string>
+    <string name="misc_accounts_list">계정</string>
+    <string name="misc_accounts_current">현재 계정</string>
+    <string name="misc_accounts_disabled_title">계정 관리가 꺼져 있음</string>
+    <string name="misc_accounts_disabled_desc">Microsoft 계정을 관리하려면 설정에서 “LeviLauncher로 Minecraft에 로그인”을 켜세요.</string>
+    <string name="misc_accounts_go_settings">설정으로 이동</string>
+</resources>

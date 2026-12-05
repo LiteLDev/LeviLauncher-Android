@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="accounts_page_title">حسابات Microsoft</string>
+    <string name="accounts_count">المحفوظة: %1$d</string>
+    <string name="accounts_auto_sign_in">تسجيل الدخول إلى Minecraft باستخدام LeviLauncher</string>
+    <string name="accounts_auto_sign_in_on">استخدم الحساب النشط في Minecraft. يظل اللعب دون اتصال متاحًا.</string>
+    <string name="accounts_auto_sign_in_off">تظل الحسابات محفوظة. فعّل هذا الخيار لاستخدام الحساب النشط في Minecraft.</string>
+    <string name="accounts_empty_title">أضف حسابك الأول</string>
+    <string name="accounts_empty_description">احتفظ بملفات Xbox الشخصية هنا واختر الملف الذي تستخدمه Minecraft.</string>
+    <string name="accounts_selected_description">محدد للاستخدام في Minecraft</string>
+    <string name="accounts_saved_description">محفوظ على هذا الجهاز</string>
+    <string name="accounts_actions">خيارات الحساب</string>
+    <string name="accounts_details">تفاصيل الملف الشخصي</string>
+    <string name="accounts_refresh_sign_in">تحديث تسجيل الدخول</string>
+    <string name="accounts_sign_in_again">تسجيل الدخول مجددًا</string>
+    <string name="accounts_remove">إزالة الحساب</string>
+    <string name="accounts_remove_message">هل تريد إزالة %1$s من LeviLauncher؟ لن يؤدي ذلك إلى حذف حساب Microsoft الخاص بك.</string>
+    <string name="accounts_switching">جارٍ تبديل الحساب…</string>
+    <string name="accounts_removing">جارٍ إزالة الحساب…</string>
+    <string name="accounts_details_message">معرّف Xbox: %1$s\nآخر تحديث: %2$s</string>
+    <string name="accounts_unavailable">غير متاح</string>
+    <string name="accounts_launch_cached_offline">دون اتصال: يُستخدم الحساب المحفوظ. تتطلب الميزات عبر الإنترنت اتصالًا بالشبكة.</string>
+    <string name="accounts_launch_signed_out_offline">دون اتصال: يجري تشغيل Minecraft دون تسجيل دخول عبر الإنترنت. لن تتغير حساباتك المحفوظة.</string>
+    <string name="accounts_sign_in_subtitle">اختر طريقة إضافة ملف Microsoft / Xbox الشخصي.</string>
+    <string name="accounts_embedded_title">تسجيل الدخول هنا</string>
+    <string name="accounts_embedded_description">استخدم صفحة تسجيل الدخول إلى Microsoft داخل LeviLauncher.</string>
+    <string name="accounts_device_title">تسجيل الدخول برمز</string>
+    <string name="accounts_device_description">استخدم متصفحك أو أدخل الرمز على جهاز آخر.</string>
+    <string name="accounts_device_steps">افتح صفحة Microsoft وأكّد الرمز. يمكنك أيضًا استخدام العنوان على جهاز آخر.</string>
+    <string name="accounts_microsoft_page">صفحة تسجيل الدخول الآمنة إلى Microsoft</string>
+    <string name="news_feed_subtitle">ما الجديد في LeviLauncher</string>
+    <string name="news_all">كل الأخبار</string>
+    <string name="news_count">الإجمالي: %1$d</string>
+    <string name="news_no_important">لا توجد إشعارات مهمة حاليًا.</string>
+    <string name="accounts_error_failed">تعذر إكمال تسجيل الدخول. أعد المحاولة أو استخدم الطريقة الأخرى.</string>
+    <string name="accounts_error_cancelled">أُلغي تسجيل الدخول إلى Microsoft.</string>
+    <string name="accounts_error_timeout">انتهت مهلة تسجيل الدخول. تحقق من الاتصال أو اطلب رمزًا جديدًا.</string>
+    <string name="accounts_error_secure_connection">تعذر التحقق من اتصال آمن بـ Microsoft. تحقق من اتصالك ووقت الجهاز.</string>
+    <string name="accounts_error_xbox">تعذر على Xbox تسجيل دخول هذا الحساب. تحقق من ملف Xbox الشخصي والعمر وإعدادات العائلة والخصوصية.</string>
+    <string name="accounts_error_expired">انتهت صلاحية جلسة تسجيل الدخول أو الرمز. ابدأ تسجيل دخول جديدًا.</string>
+    <string name="accounts_error_declined">رفض Microsoft أو Xbox تسجيل الدخول هذا. أعد المحاولة بحساب مؤهل.</string>
+    <string name="accounts_error_throttled">محاولات تسجيل دخول كثيرة جدًا. انتظر قليلًا ثم أعد المحاولة.</string>
+    <string name="accounts_error_unavailable">Microsoft أو Xbox غير متاح مؤقتًا. أعد المحاولة لاحقًا.</string>
+    <string name="accounts_error_connection">تعذر الوصول إلى Microsoft. تحقق من اتصال الإنترنت وأعد المحاولة.</string>
+</resources>

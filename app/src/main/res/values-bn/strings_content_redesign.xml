@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="mods_empty_levimc">কোনো LeviMC মড ইনস্টল নেই</string>
+    <string name="mods_empty_levimc_help">LeviMC থেকে ইনস্টল করা মড এখানে দেখাবে। ক্যাটালগ দেখতে মড সংগ্রহ করুন ব্যবহার করুন।</string>
+    <string name="mods_empty_normal">কোনো বাহ্যিক মড ইনস্টল নেই</string>
+    <string name="mods_empty_normal_help">ফাইল থেকে যোগ করা মড এখানে দেখাবে। ইমপোর্ট করতে মড যোগ করুন।</string>
+    <string name="content_import_here">এখানে ইমপোর্ট</string>
+    <string name="content_import_here_hint">Minecraft চালু না করে নির্বাচিত স্টোরেজে এক বা একাধিক ফাইল ইমপোর্ট করুন।</string>
+    <string name="content_import_minecraft">চালু ও ইমপোর্ট</string>
+    <string name="content_import_minecraft_hint">একটি প্যাক বা ওয়ার্ল্ড বেছে Minecraft খুলে ইমপোর্ট করুন।</string>
+    <string name="content_import_single_file">Minecraft দিয়ে ইমপোর্ট করতে একটি প্যাক বা ওয়ার্ল্ড বেছে নিন।</string>
+    <string name="content_ui_select">বেছে নিন</string>
+    <string name="content_ui_clear_search">অনুসন্ধান মুছুন</string>
+    <string name="content_category_count">%1$s %2$d</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- CurseForge and LeviMC mods pages (Windows-aligned layout). -->
+<resources>
+    <string name="catalog_cf_search_hint">البحث عن موارد اللعبة…</string>
+    <string name="catalog_cf_search">بحث</string>
+    <string name="catalog_cf_class">الصنف</string>
+    <string name="catalog_cf_all_classes">كل الأصناف</string>
+    <string name="catalog_cf_game_version">إصدار اللعبة</string>
+    <string name="catalog_cf_all_versions">كل الإصدارات</string>
+    <string name="catalog_cf_sort">الترتيب حسب</string>
+    <string name="catalog_cf_sort_popular">الأكثر شيوعًا</string>
+    <string name="catalog_cf_sort_downloads">إجمالي التنزيلات</string>
+    <string name="catalog_cf_sort_updated">آخر تحديث</string>
+    <string name="catalog_cf_sort_name">الاسم</string>
+    <string name="catalog_cf_downloads">التنزيلات: %1$s</string>
+    <string name="catalog_cf_no_results">لم يتم العثور على نتائج</string>
+    <string name="catalog_view">العرض</string>
+    <string name="catalog_order">الترتيب</string>
+    <string name="catalog_order_desc">تنازلي</string>
+    <string name="catalog_order_asc">تصاعدي</string>
+    <string name="catalog_instance_tag">المثيل: %1$s</string>
+    <string name="catalog_retry">إعادة المحاولة</string>
+</resources>

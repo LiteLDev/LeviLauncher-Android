@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="content_ui_storage_location">ที่เก็บข้อมูล</string>
+    <string name="content_ui_storage">ที่เก็บข้อมูล</string>
+    <string name="content_ui_game_version">เวอร์ชันเกม</string>
+    <string name="content_ui_refresh">รีเฟรช</string>
+    <string name="content_ui_multi_select">เลือกหลายรายการ</string>
+    <string name="content_ui_worlds_title">โลก</string>
+    <string name="content_ui_screenshots">ภาพหน้าจอ</string>
+    <string name="content_ui_add_server">เพิ่มเซิร์ฟเวอร์</string>
+    <string name="content_ui_search_worlds">ค้นหาโลก…</string>
+    <string name="content_ui_sort_name">ชื่อ</string>
+    <string name="content_ui_sort_time">แก้ไขล่าสุด</string>
+    <string name="content_ui_sort_asc">จากน้อยไปมาก</string>
+    <string name="content_ui_sort_desc">จากมากไปน้อย</string>
+    <string name="content_ui_sort_format">%1$s / %2$s</string>
+    <string name="content_ui_strip_label">%1$s:</string>
+</resources>

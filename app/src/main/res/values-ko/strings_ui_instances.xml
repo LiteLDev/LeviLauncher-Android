@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="instances_ui_sort_oldest">버전 (오래된 순)</string>
+    <string name="instances_ui_auto_saved">변경 사항 자동 저장됨</string>
+    <string name="instances_ui_info_name">이름: %1$s</string>
+    <string name="instances_ui_icon_hint">이 아이콘은 홈 화면 바로가기에도 사용됩니다. 아이콘을 탭하여 변경하세요.</string>
+    <string name="instances_ui_icon_import_failed">이 이미지를 가져올 수 없습니다.</string>
+</resources>

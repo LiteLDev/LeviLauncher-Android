@@ -43,6 +43,7 @@ private const val RELAUNCH_AFTER_KILL_DELAY_MS = 700L
 
 object MinecraftProcessRestarter {
     fun restartLauncherAfterMinecraftExit(context: Context) {
+        org.levimc.launcher.core.discord.DiscordPresence.shutdown()
         val appContext = context.applicationContext
         val oldPid = Process.myPid()
         cancelLegacyLauncherRestart(appContext)
@@ -104,6 +105,8 @@ class LauncherRestartActivity : BaseActivity() {
     }
 
     override fun shouldSkipNavBar(): Boolean = true
+
+    override fun avoidsCutoutWithoutShell(): Boolean = false
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)

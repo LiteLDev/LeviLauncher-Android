@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="mm_color_mode">모양 모드</string>
+    <string name="mm_color_mode_hint">어둡게, 밝게 또는 기기 설정 따르기를 선택하세요.</string>
+    <string name="mm_palette_full_hint">전체 메뉴의 색상을 선택하세요.</string>
+    <string name="mm_palette_graphite">그래파이트</string>
+    <string name="mm_palette_midnight">미드나이트</string>
+    <string name="mm_palette_ocean">오션</string>
+    <string name="mm_palette_forest">포레스트</string>
+    <string name="mm_palette_amethyst">아메시스트</string>
+    <string name="mm_palette_rose">로즈</string>
+    <string name="mm_palette_ember">엠버</string>
+    <string name="mm_palette_sandstone">샌드스톤</string>
+    <string name="mm_palette_monokai">Monokai</string>
+</resources>

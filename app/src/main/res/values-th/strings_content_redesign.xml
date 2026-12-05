@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="mods_empty_levimc">ยังไม่ได้ติดตั้งม็อด LeviMC</string>
+    <string name="mods_empty_levimc_help">ม็อดที่ติดตั้งจาก LeviMC จะแสดงที่นี่ ใช้รับม็อดเพื่อเรียกดูแค็ตตาล็อก</string>
+    <string name="mods_empty_normal">ยังไม่ได้ติดตั้งม็อดภายนอก</string>
+    <string name="mods_empty_normal_help">ม็อดที่เพิ่มจากไฟล์จะแสดงที่นี่ ใช้เพิ่มม็อดเพื่อนำเข้า</string>
+    <string name="content_import_here">นำเข้าที่นี่</string>
+    <string name="content_import_here_hint">นำเข้าไฟล์หนึ่งไฟล์ขึ้นไปในที่เก็บข้อมูลที่เลือกโดยไม่เปิด Minecraft</string>
+    <string name="content_import_minecraft">เปิดเกมและนำเข้า</string>
+    <string name="content_import_minecraft_hint">เลือกชุดหรือโลกหนึ่งรายการแล้วเปิด Minecraft เพื่อนำเข้า</string>
+    <string name="content_import_single_file">เลือกชุดหรือโลกหนึ่งรายการเพื่อนำเข้าผ่าน Minecraft</string>
+    <string name="content_ui_select">เลือก</string>
+    <string name="content_ui_clear_search">ล้างการค้นหา</string>
+    <string name="content_category_count">%1$s %2$d</string>
+</resources>

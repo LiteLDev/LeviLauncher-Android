@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="download_ui_search_hint">버전으로 검색…</string>
+    <string name="download_ui_filter_all">전체</string>
+    <string name="download_ui_col_version">버전</string>
+    <string name="download_ui_col_type">유형</string>
+    <string name="download_ui_col_status">상태</string>
+    <string name="download_ui_col_actions">작업</string>
+    <string name="download_ui_no_version_for_device">Google Play에 이 기기용 Minecraft 버전이 없습니다. 에뮬레이터나 Minecraft가 지원하지 않는 기기에서 발생할 수 있습니다. 버전 코드로 다운로드하거나 파일에서 설치할 수 있습니다.</string>
+</resources>

@@ -6,6 +6,12 @@
         android:id="@+id/action_english"
         android:title="@string/english"/>
     <item
+        android:id="@+id/action_arabic"
+        android:title="@string/arabic"/>
+    <item
+        android:id="@+id/action_bangla"
+        android:title="@string/bangla"/>
+    <item
         android:id="@+id/action_chinese"
         android:title="@string/chinese"/>
     <item
@@ -21,6 +27,9 @@
         android:id="@+id/action_japanese"
         android:title="@string/japanese"/>
     <item
+        android:id="@+id/action_korean"
+        android:title="@string/korean"/>
+    <item
         android:id="@+id/action_portuguese"
         android:title="@string/portuguese"/>
     <item
@@ -29,6 +38,9 @@
     <item
         android:id="@+id/action_spanish"
         android:title="@string/spanish"/>
+    <item
+        android:id="@+id/action_thai"
+        android:title="@string/thai"/>
     <item
         android:id="@+id/action_turkish"
         android:title="@string/turkish"/>

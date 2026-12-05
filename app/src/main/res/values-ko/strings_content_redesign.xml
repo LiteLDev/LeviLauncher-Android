@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="mods_empty_levimc">설치된 LeviMC 모드 없음</string>
+    <string name="mods_empty_levimc_help">LeviMC에서 설치한 모드는 여기에 표시됩니다. 모드 받기로 카탈로그를 탐색하세요.</string>
+    <string name="mods_empty_normal">설치된 외부 모드 없음</string>
+    <string name="mods_empty_normal_help">파일에서 추가한 모드가 여기에 표시됩니다. 모드 추가로 가져오세요.</string>
+    <string name="content_import_here">여기로 가져오기</string>
+    <string name="content_import_here_hint">Minecraft를 실행하지 않고 선택한 저장소로 파일을 가져옵니다.</string>
+    <string name="content_import_minecraft">실행 및 가져오기</string>
+    <string name="content_import_minecraft_hint">팩 또는 월드 하나를 선택하고 Minecraft를 열어 가져옵니다.</string>
+    <string name="content_import_single_file">Minecraft로 가져올 팩 또는 월드 하나를 선택하세요.</string>
+    <string name="content_ui_select">선택</string>
+    <string name="content_ui_clear_search">검색 지우기</string>
+    <string name="content_category_count">%1$s %2$d</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="external_mods_results">عرض %1$d من أصل %2$d من المودات</string>
+    <string name="options_editor_subtitle">حرّر خيارات Minecraft واحفظها عند الانتهاء.</string>
+    <string name="options_editor_results">عرض %1$d من أصل %2$d من الخيارات</string>
+    <string name="options_editor_value_for">قيمة %1$s</string>
+    <string name="options_editor_saving">جارٍ حفظ التغييرات…</string>
+    <string name="options_editor_save_close">حفظ وإغلاق</string>
+    <string name="options_category_all">كل الفئات</string>
+    <string name="options_category_graphics">الرسومات</string>
+    <string name="options_category_audio">الصوت</string>
+    <string name="options_category_controls">عناصر التحكم</string>
+    <string name="options_category_interface">الواجهة</string>
+    <string name="options_category_game">أسلوب اللعب</string>
+    <string name="options_category_developer">المطور</string>
+    <string name="options_category_multiplayer">اللعب الجماعي</string>
+    <string name="options_category_vr">الواقع الافتراضي</string>
+    <string name="options_category_other">أخرى</string>
+    <string name="splash_tagline">Minecraft، بإمكانات أكثر.</string>
+    <string name="splash_opening">جارٍ فتح المشغل…</string>
+    <string name="splash_version">v%1$s</string>
+</resources>

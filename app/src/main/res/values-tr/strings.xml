@@ -32,7 +32,7 @@
     <string name="about_title">☕ Hakkında</string>
     <string name="copyright">©2024–2026 LeviMC. Tüm hakları saklıdır.</string>
     <string name="font_license">Bu uygulama Misans yazı tipini kullanmaktadır.</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLaunchroid</string>
+    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
     <string name="quick_actions_title">Hızlı İşlemler</string>
     <string name="content_mgmt_section_title">İçerik Yönetimi</string>
     <string name="misc_section_title">Çeşitli</string>
@@ -105,6 +105,12 @@
     <string name="settings_tab_personalize">Kişiselleştirme</string>
     <string name="settings_tab_updates">Güncellemeler</string>
     <string name="settings_tab_about">Hakkında</string>
+    <string name="settings_tab_components">Paket yönetimi</string>
+    <string name="settings_tab_others">Diğer</string>
+    <string name="settings_tab_privacy">Gizlilik</string>
+    <string name="settings_personalize_theme">Tema ve renkler</string>
+    <string name="settings_personalize_wallpaper">Duvar kağıdı</string>
+    <string name="settings_current_version">Mevcut sürüm</string>
     <string name="settings_theme_desc">Uygulama temasını seçin</string>
 
 
@@ -174,7 +180,7 @@
 
     <string name="error_no_browser">Kullanılabilir tarayıcı yok</string>
     <!-- License & Security -->
-    <string name="eula_title">LeviLauncher Lisans Sözleşmesi</string>
+    <string name="eula_title">LeviLauncher lisans sözleşmesi</string>
     <string name="eula_message"><b>LeviLauncher\'a Hoş Geldiniz</b>\n\nBu yazılımı kullanarak aşağıdakileri kabul etmiş olursunuz:\n\n• Bu <b>resmi olmayan</b> bir Minecraft başlatıcısıdır\n• <b>Lisanslı</b> bir Minecraft kopyasına sahip olmanız gerekir\n• Her türlü korsan kullanım veya hile yasaktır\n• Modlar/kaynak paketleri kendi sorumluluğunuzda kullanılır\n• Mojang/Microsoft ile bağlantılı değildir\n\nKullanmaya devam etmek kabul anlamına gelir</string>
     <string name="eula_agree">Kabul Et</string>
     <string name="eula_exit">Reddet</string>
@@ -189,9 +195,12 @@
     <string name="toast_delete_failed">Silme başarısız: %1$s</string>
     <string name="error_delete_builtin_version">Yerleşik sürüm silinemiyor</string>
     <string name="invalid_mod_file">Başarısız</string>
-    <string name="invalid_mod_file_reason">Yalnızca .so dosyalarına, .zip mod paketlerine veya .levipack mod paketlerine izin verilmektedir. Seçilen dosya geçerli bir yerel mod içe aktarma paketi değil.</string>
+    <string name="invalid_mod_file_reason">Yalnızca .so dosyalarına, .zip mod paketlerine veya .levipack/.mcmod mod paketlerine izin verilmektedir. Seçilen dosya geçerli bir yerel mod içe aktarma paketi değil.</string>
     <string name="invalid_zip_mod_package_title">Geçersiz ZIP Mod Paketi</string>
     <string name="invalid_zip_mod_package_message">ZIP mod paketi manifest.json ve bir .so dosyası içermelidir.</string>
+    <string name="invalid_mcmod_package_title">Geçersiz .mcmod Paketi</string>
+    <string name="invalid_mcmod_package_message">Bir .mcmod, tam olarak mods/&lt;name&gt;/ klasörünün içeriğini barındırır: kökünde manifest.json bulunmalı; \"name\" klasör adı olmalı, \"type\": \"preload-native\" olmalı ve \"entry\" bir .so dosyasını göstermelidir.</string>
+    <string name="mod_import_refused_by_packages">mods/%1$s içine aktarılamıyor: %2$s. Bunun yerine paket yöneticisiyle güncelleyin veya kaldırın.</string>
     <string name="error_versions">Hatalı Sürümler</string>
 
     <string name="dialog_title_delete_mod">Modu Sil</string>
@@ -205,6 +214,7 @@
     <string name="instance_tab_general">Genel</string>
     <string name="instance_tab_launch_options">Başlatma Seçenekleri</string>
     <string name="instance_tab_management">Yönetim</string>
+    <string name="instance_tab_loader">Yükleyici</string>
     <string name="instance_new_name">Yeni Ad</string>
     <string name="instance_rename_hint">Yalnızca klasörü yeniden adlandırır. Oyun sürümü ve türü etkilenmez.</string>
     <string name="instance_custom_icon">Özel Simge (kare gerekli)</string>
@@ -262,6 +272,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">Dil (Language)</string>
     <string name="english">İngilizce (English)</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -404,7 +418,7 @@
     <string name="invalid_license_detected_toast">Orijinal olmayan Minecraft algılandı. Minecraft\'ın Google Play Store\'dan olduğundan emin olun</string>
 
     <string name="full_mods_title">Modlar </string>
-    <string name="total_mods">Toplam Mod:</string>
+    <string name="total_mods">Toplam mod:</string>
     <string name="enabled_mods">Etkin:</string>
     <string name="add_mod">Mod Ekle</string>
     <string name="external_mods">Harici Modlar</string>
@@ -453,7 +467,7 @@
     <string name="mod_filename_format">Dosya: %s</string>
     <string name="mod_enable_status">Etkinleştirme Durumu</string>
     <string name="mod_icon_content_description">Mod simgesi</string>
-    <string name="mod_author_byline">%s tarafından</string>
+    <string name="mod_author_byline">Yazar: %s</string>
     <string name="mod_version_chip">Sürüm %s</string>
     <string name="mod_metadata_title">Bilgi</string>
     <string name="mod_actions_title">İşlemler</string>
@@ -461,7 +475,7 @@
     <string name="mod_version_label">Sürüm</string>
     <string name="mod_minecraft_versions_label">Minecraft Sürümleri</string>
     <string name="mod_entry_label">Giriş Dosyası</string>
-    <string name="mod_id_label">Mod Kimliği</string>
+    <string name="mod_id_label">Mod kimliği</string>
     <string name="mod_config_files_label">Yapılandırma Dosyaları</string>
     <string name="mod_unknown_author">Bilinmeyen yazar</string>
     <string name="mod_unknown_version">Bilinmeyen sürüm</string>
@@ -594,6 +608,8 @@
     <!-- Crash & Diagnostics -->
     <string name="crash_title">Uygulama çöktü</string>
     <string name="crash_upload">Çökme raporu yükleme</string>
+    <string name="discord_rich_presence">Discord Zengin Durum</string>
+    <string name="discord_rich_presence_desc">Başlatıcı etkinliğini, Minecraft sürümünü ve geçen süreyi Discord\'da göster</string>
     <string name="crash_details_title">Çökme ayrıntıları</string>
     <string name="crash_back_to_main">Ana Sayfaya Dön</string>
     <string name="crash_share_log">Günlüğü Paylaş</string>
@@ -616,6 +632,12 @@
     <string name="foreground_service_channel">Minecraft arka plan koruması</string>
     <string name="foreground_service_notification_title">Minecraft etkin tutuluyor</string>
     <string name="foreground_service_notification_text">Minecraft arka plan modu etkin. Geçerli oturum için CPU ve ağ erişimi kullanılabilir tutuluyor.</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat: <b>canlı</b></string>
     <string name="logcat_paused">Logcat: duraklatıldı</string>
     <!-- Logcat Overlay i18n -->
@@ -641,15 +663,16 @@
     <string name="remove">Kaldır</string>
     
     <!-- Inbuilt Mods -->
-    <string name="inbuilt_mod_quick_drop">Hızlı Bırak</string>
+    <string name="inbuilt_mod_quick_drop">Hızlı bırakma</string>
     <string name="inbuilt_mod_quick_drop_desc">Eşyaları hızlıca bırak</string>
     <string name="inbuilt_mod_camera">Hızlı Bakış Açısı</string>
     <string name="inbuilt_mod_camera_desc">Kamera görünümünü değiştir</string>
-    <string name="inbuilt_mod_hud">HUD\'u Gizle</string>
+    <string name="inbuilt_mod_hud">HUD’ı gizle</string>
     <string name="inbuilt_mod_hud_desc">Kısayol çubuğunu ve arayüzü gizle</string>
-    <string name="inbuilt_mod_autosprint">Otomatik Koş</string>
+    <string name="mod_config_hide_launcher_hud">Başlatıcı HUD\'unu ve kaplama düğmelerini de gizle</string>
+    <string name="inbuilt_mod_autosprint">Otomatik koşma</string>
     <string name="inbuilt_mod_autosprint_desc">Koşmayı aç/kapat</string>
-    <string name="inbuilt_mod_chick_pet">Civciv Evcil Hayvan</string>
+    <string name="inbuilt_mod_chick_pet">Evcil civciv</string>
     <string name="inbuilt_mod_chick_pet_desc">Etrafta yürüyen, uyuyan ve dokunulunca koşan sevimli piksel civciv!</string>
     <string name="inbuilt_mod_zoom">Yakınlaştır</string>
     <string name="inbuilt_mod_zoom_desc">OptiFine yakınlaştırması gibi basılı tutarak yakınlaştır</string>
@@ -659,6 +682,9 @@
     <string name="zoom_keybind_tap_to_change">Değiştirmek için dokun</string>
     <string name="inbuilt_mod_fps_display">FPS Göstergesi</string>
     <string name="inbuilt_mod_fps_display_desc">Saniyedeki kare sayısını gösterir</string>
+    <string name="inbuilt_mod_fps_unlocker">FPS Kilidini Aç</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">VSync kare hızı sınırını kaldırır.</string>
+    <string name="mod_config_target_fps">Hedef FPS (0 = sınırsız)</string>
     <string name="inbuilt_mod_cps_display">TPS Göstergesi</string>
     <string name="inbuilt_mod_cps_display_desc">Saniyedeki tıklama sayısını gösterir</string>
     <string name="inbuilt_mod_snaplook">Hızlı Arkaya Bak</string>
@@ -721,6 +747,10 @@
     <string name="mod_menu_appearance">Görünüm</string>
     <string name="mod_menu_pause_menu_only">Yalnızca Duraklatma Menüsü</string>
     <string name="mod_menu_pause_menu_only_desc">Mod menüsünü yalnızca duraklatma ekranında göster</string>
+    <string name="mod_menu_keybind">Mod Menüsü Kısayol Tuşu</string>
+    <string name="mod_menu_keybind_desc">Klavye kısayolunu değiştirmek için basın</string>
+    <string name="mod_menu_keybind_reset">M olarak sıfırla</string>
+    <string name="mod_menu_keybind_unbound">Atanmamış</string>
     <string name="mod_menu_default_percent" formatted="false">100%</string>
     <string name="mod_menu_percent_value">%1$d%%</string>
     <string name="mod_menu_settings_coming">Ayarlar yakında geliyor</string>
@@ -807,7 +837,7 @@
 
     <!-- Quick Launch Dialogs -->
     <string name="server_ip_hint">Sunucu IP Adresi</string>
-    <string name="server_port_hint">Port (varsayılan: 19132)</string>
+    <string name="server_port_hint">Bağlantı noktası (varsayılan: 19132)</string>
     <string name="server_name_hint">Sunucu Adı</string>
     <string name="realm_invite_code_hint">Realm Davet Kodu</string>
     <string name="world_name_hint">Dünya Adı</string>
@@ -848,6 +878,7 @@
 
     <!-- Navigation Bar -->
     <string name="nav_launch">Başlat</string>
+    <string name="nav_download">İndir</string>
     <string name="nav_import">İçe Aktar</string>
     <string name="nav_instances">Örnekler</string>
     <string name="nav_about">Hakkında</string>
@@ -877,8 +908,8 @@
     <string name="about_license_note">Lisans ayrıntıları için depo içindeki LICENSE dosyasına bakın.</string>
     <string name="about_contribute_title">Katkıda Bulun</string>
     <string name="about_contribute_desc">LeviLauncher\'ı geliştirmek için Issue veya Pull Request aracılığıyla katkıda bulunabilirsiniz.</string>
-    <string name="about_issues">Sorun Bildir</string>
-    <string name="about_star_fork">Yıldızla / Çatalla</string>
+    <string name="about_issues">Sorun bildir</string>
+    <string name="about_star_fork">Yıldız / Çatalla</string>
 
     <string-array name="launcher_tips">
         <item>Ayarlar; tema, renk, arka plan ve diğer görünüm seçeneklerini isteğinize göre düzenlemenizi sağlar.</item>
@@ -892,6 +923,12 @@
         <item>Başlatıcı içinde birden fazla Xbox hesabını yönetin ve aralarında sorunsuzca geçiş yapın.</item>
         <item>CurseForge, topluluk içeriklerine doğrudan göz atmanızı ve indirmenizi sağlar.</item>
         <item>Minecraft özelliklerini ve performansını genişletmek veya geliştirmek için mod içe aktarın.</item>
+        <item>Hareketli GIF’leri başlatıcı duvar kâğıdı olarak da kullanabilirsiniz.</item>
+        <item>Bir örneğin simgesini kendi ayarlarından değiştirebilirsiniz.</item>
+        <item>Mod menüsünde modüllere yıldız ekleyerek onları Favoriler’de kolayca bulun.</item>
+        <item>Mod menüsünü taşımak için başlığını, boyutunu değiştirmek için sağ alt köşesini sürükleyin.</item>
+        <item>Minecraft sürümünüze göre filtrelemek için Harici modlar’da Yalnızca uyumlu seçeneğini kullanın.</item>
+        <item>NBT verilerini düzenlemeden önce dünyanızı yedekleyin.</item>
     </string-array>
     <!-- Personalization -->
     <string name="theme_color_title">Tema Rengi</string>
@@ -968,7 +1005,7 @@
     <string name="more_buttons_add_button">Düğme Ekle</string>
     <string name="more_buttons_limit_reached">En fazla %1$d özel düğme sınırına ulaşıldı.</string>
     <string name="more_buttons_empty">Henüz özel düğme yok. Bir tane oluşturmak için Düğme Ekle’ye dokunun.</string>
-    <string name="more_buttons_mode_toggle">Geçişli</string>
+    <string name="more_buttons_mode_toggle">Aç/kapat</string>
     <string name="more_buttons_mode_momentary">Anlık</string>
     <string name="more_buttons_summary_format">%1$s  •  %2$s  •  %3$d%% simge</string>
     <string name="more_buttons_tap_again_delete">Silmek İçin Tekrar Dokun</string>
@@ -983,7 +1020,7 @@
     <string name="more_buttons_tutorial_body">1. Bir simge kitaplığından basit bir SVG simgesi indirin. SVG Repo ve The SVG iyi başlangıç noktalarıdır.\n\n2. Bir düğme ekleyin ve tam olarak bir klavye tuşu seçin.\n\n3. Normal SVG’yi içe aktarın. Varsayılan olarak saf siyaha (#000000) yeniden renklendirilir.\n\n4. Basılı SVG isteğe bağlıdır. Sağlamazsanız normal SVG yeniden kullanılır. Varsayılan olarak basılı simge #E6E6E6 olarak renklendirilir ve Minecraft düğmesi gibi biraz aşağı kaydırılır.\n\n5. Orijinal Renkleri Koru seçeneği, normal ve basılı durumlar için SVG renklerini ayrı ayrı korumanızı sağlar.\n\n6. Simge Boyutu ve Simge X/Y Ofseti, Minecraft tarzı düğmenin içindeki görseli ayarlar. Düğme Boyutu tüm ekran kontrolünü değiştirir.\n\n7. Klavye eşlemesinin anlık mı yoksa geçişli mi olacağını seçin. Anlık mod, düğmeyi tuttuğunuz sürece eşlenen tuşu basılı tutar; Geçişli mod her dokunuşta tuşa basma ve bırakma arasında geçiş yapar.\n\nDaha Fazla Düğme, bilinçli olarak düğme başına yalnızca bir tuşu destekler ve makro, tuş dizisi, otomatik tekrar veya otomatik tıklama sağlamaz.</string>
     <string name="more_buttons_open_svg_repo">SVG Repo’yu Aç</string>
     <string name="more_buttons_open_the_svg">The SVG’yi Aç</string>
-    <string name="more_buttons_edit_title">%1$s Düzenle</string>
+    <string name="more_buttons_edit_title">%1$s düzenle</string>
     <string name="more_buttons_preview_normal_state">Normal Durumu Önizle</string>
     <string name="more_buttons_preview_pressed_state">Basılı Durumu Önizle</string>
     <string name="more_buttons_name">Ad</string>
@@ -1081,4 +1118,17 @@
     <string name="batch_transferring">%1$d / %2$d aktarılıyor…</string>
     <string name="batch_result">%1$d tamamlandı, %2$d başarısız</string>
     <string name="choose_export_folder">Dışa aktarma klasörünü seç</string>
+    <string name="mod_config_activation_keybind">Etkinleştirme kısayol tuşu</string>
+    <string name="mod_config_edit_controls">Kontrolleri düzenle</string>
+    <string name="mod_config_display_size_dp">Görüntü boyutu (dp)</string>
+    <string name="mod_config_clear_keybind">Kısayol tuşunu temizle</string>
+    <string name="bg_media_title">Arka Plan</string>
+    <string name="bg_media_desc">Bir fotoğraf veya GIF seçin</string>
+    <string name="bg_media_select">Arka plan seç</string>
+    <string name="bg_media_none">Arka plan seçilmedi</string>
+    <string name="bg_media_importing">Arka plan içe aktarılıyor…</string>
+    <string name="bg_media_import_failed">Bu arka plan yüklenemedi. Desteklenen bir fotoğraf veya GIF seçin.</string>
+    <string name="bg_media_blur_unavailable">Android 12+</string>
+    <string name="screenshot_saved">Ekran görüntüsü kaydedildi</string>
+    <string name="backup_select_downloads">Yedekleri İndirilenler/LeviLauncher/Yedekler konumuna kaydetmek için İndirilenler klasörünü seçin.</string>
 </resources>

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="mm_color_mode">وضع المظهر</string>
+    <string name="mm_color_mode_hint">اختر الوضع الداكن أو الفاتح أو اتبع إعداد جهازك.</string>
+    <string name="mm_palette_full_hint">اختر ألوان القائمة بأكملها.</string>
+    <string name="mm_palette_graphite">غرافيت</string>
+    <string name="mm_palette_midnight">منتصف الليل</string>
+    <string name="mm_palette_ocean">المحيط</string>
+    <string name="mm_palette_forest">الغابة</string>
+    <string name="mm_palette_amethyst">الجمشت</string>
+    <string name="mm_palette_rose">الوردي</string>
+    <string name="mm_palette_ember">الجمر</string>
+    <string name="mm_palette_sandstone">الحجر الرملي</string>
+    <string name="mm_palette_monokai">Monokai</string>
+</resources>

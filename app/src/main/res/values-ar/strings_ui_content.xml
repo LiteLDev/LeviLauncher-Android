@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="content_ui_storage_location">التخزين</string>
+    <string name="content_ui_storage">التخزين</string>
+    <string name="content_ui_game_version">إصدار اللعبة</string>
+    <string name="content_ui_refresh">تحديث</string>
+    <string name="content_ui_multi_select">تحديد متعدد</string>
+    <string name="content_ui_worlds_title">العوالم</string>
+    <string name="content_ui_screenshots">لقطات الشاشة</string>
+    <string name="content_ui_add_server">إضافة خادم</string>
+    <string name="content_ui_search_worlds">البحث عن العوالم…</string>
+    <string name="content_ui_sort_name">الاسم</string>
+    <string name="content_ui_sort_time">تاريخ التعديل</string>
+    <string name="content_ui_sort_asc">تصاعدي</string>
+    <string name="content_ui_sort_desc">تنازلي</string>
+    <string name="content_ui_sort_format">%1$s / %2$s</string>
+    <string name="content_ui_strip_label">%1$s:</string>
+</resources>

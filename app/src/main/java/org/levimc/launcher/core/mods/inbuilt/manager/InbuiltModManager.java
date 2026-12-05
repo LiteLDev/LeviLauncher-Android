@@ -16,7 +16,6 @@ public class InbuiltModManager {
     private static final String KEY_INBUILT_KEYBIND_PREFIX = "inbuilt_keybind_";
     private static final String KEY_OVERLAY_BUTTON_SIZE_PREFIX = "overlay_button_size_";
     private static final String KEY_OVERLAY_OPACITY_PREFIX = "overlay_opacity_";
-    private static final String KEY_MOD_MENU_ENABLED = "mod_menu_enabled";
     private static final String KEY_NOTIFICATIONS_ENABLED = "notifications_enabled";
     private static final String KEY_MOD_MENU_OPACITY = "mod_menu_opacity";
     private static final String KEY_MOD_MENU_BUTTON_OPACITY = "mod_menu_button_opacity";
@@ -27,6 +26,8 @@ public class InbuiltModManager {
     private static final String KEY_FAVORITE_MOD_KEYS = "favorite_mod_keys";
     private static final String KEY_INBUILT_MOD_ENABLED_PREFIX = "inbuilt_mod_enabled_";
     private static final String KEY_EXTERNAL_MODULE_ENABLED_PREFIX = "external_module_enabled_";
+    private static final String KEY_FPS_UNLOCKER_TARGET = "fps_unlocker_target";
+    public static final int MAX_TARGET_FPS = 1000;
     private static final String KEY_ZOOM_LEVEL = "zoom_level";
     private static final String KEY_ZOOM_KEYBIND = "zoom_keybind";
     private static final String KEY_ZOOM_TRANSITION_DURATION = "zoom_transition_duration";
@@ -143,14 +144,6 @@ public class InbuiltModManager {
         prefs.edit().putInt(KEY_OVERLAY_OPACITY_PREFIX + modId, Math.max(0, Math.min(100, opacity))).apply();
     }
 
-    public boolean isModMenuEnabled() {
-        return prefs.getBoolean(KEY_MOD_MENU_ENABLED, true);
-    }
-
-    public void setModMenuEnabled(boolean enabled) {
-        prefs.edit().putBoolean(KEY_MOD_MENU_ENABLED, enabled).apply();
-    }
-
     public boolean isLauncherHudHideEnabled() {
         return prefs.getBoolean(KEY_HIDE_LAUNCHER_HUD, true);
     }
@@ -245,6 +238,14 @@ public class InbuiltModManager {
     public void setExternalModuleEnabled(String moduleId, boolean enabled) {
         if (moduleId == null || moduleId.isEmpty()) return;
         prefs.edit().putBoolean(KEY_EXTERNAL_MODULE_ENABLED_PREFIX + moduleId, enabled).apply();
+    }
+
+    public int getFpsUnlockerTarget() {
+        return Math.max(0, Math.min(MAX_TARGET_FPS, prefs.getInt(KEY_FPS_UNLOCKER_TARGET, 0)));
+    }
+
+    public void setFpsUnlockerTarget(int target) {
+        prefs.edit().putInt(KEY_FPS_UNLOCKER_TARGET, Math.max(0, Math.min(MAX_TARGET_FPS, target))).apply();
     }
 
     public int getZoomLevel() {

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="home_manage">จัดการ</string>
+    <string name="home_view_all">ดูทั้งหมด</string>
+    <string name="home_mods_empty">ยังไม่ได้ติดตั้งม็อด</string>
+    <string name="home_mods_none_enabled">ไม่มีม็อดที่เปิดใช้</string>
+    <string name="home_content_download">ดาวน์โหลดเนื้อหา</string>
+    <string name="home_launch_options">ตัวเลือกการเปิดเกมเพิ่มเติม</string>
+</resources>

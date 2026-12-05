@@ -1,0 +1,1130 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- NOTE: Keep this file aligned with the English default (values/strings.xml):
+     same resource keys and order, comments, sections, XML structure, and formatting
+     (including indentation, spaces, and blank lines).
+
+     Translations must remain grammatically and linguistically correct for the target
+     language. Locale-specific plural forms may differ when required by the language.
+     Do not change placeholders or resource attributes. -->
+<resources>
+    <!-- Common -->
+    <string name="app_name">LeviLauncher</string>
+    <string name="minecraft">Minecraft</string>
+    <string name="launch">เปิดเกม</string>
+    <string name="beta_badge">เบต้า</string>
+    <string name="debug_badge">ดีบัก</string>
+    <string name="cursor">เคอร์เซอร์</string>
+    <string name="bedrock_edition">รุ่น Bedrock</string>
+    <string name="current_instance">อินสแตนซ์ปัจจุบัน</string>
+
+    <!-- Mods -->
+    <string name="mods_title">ม็อด (%d)</string>
+    <string name="mods_section_title">ม็อด</string>
+    <string name="external_mods_label">ม็อดภายนอก</string>
+    <string name="inbuilt_mods_label">ม็อดในตัว</string>
+    <string name="manage_mods">จัดการม็อด</string>
+    <string name="no_mods_found">ไม่พบม็อด</string>
+    <string name="mod_load_order">ลำดับโหลด: %d</string>
+    <string name="drag_to_reorder">ลากเพื่อจัดลำดับใหม่</string>
+    <string name="mod_reordered">อัปเดตลำดับม็อดแล้ว</string>
+
+    <!-- About -->
+    <string name="about_title">☕ เกี่ยวกับ</string>
+    <string name="copyright">©2024–2026 LeviMC สงวนลิขสิทธิ์ทั้งหมด</string>
+    <string name="font_license">แอปนี้ใช้แบบอักษร Misans</string>
+    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
+    <string name="quick_actions_title">การดำเนินการด่วน</string>
+    <string name="content_mgmt_section_title">จัดการเนื้อหา</string>
+    <string name="misc_section_title">เบ็ดเตล็ด</string>
+    <string name="view_all">ดูทั้งหมด →</string>
+    <string name="content_management_subtitle">จัดการโลก ชุดทรัพยากร และชุดพฤติกรรม</string>
+    <string name="import_apk_subtitle">ติดตั้ง Minecraft จากไฟล์ APK หรือ APKS</string>
+    <string name="ms_add_account">เพิ่มบัญชี</string>
+    <string name="ms_add_account_subtitle">ลงชื่อเข้าใช้ด้วย Microsoft</string>
+
+    <!-- Dialogs -->
+    <string name="content_detected_title">ตรวจพบเนื้อหา</string>
+    <string name="content_detected_message">คุณต้องการเปิดเกมตอนนี้หรือไม่?\n\nไฟล์: %s</string>
+    <string name="launch_now">เปิดเกมตอนนี้</string>
+    <string name="launch_later">เปิดเกมภายหลัง</string>
+    <string name="loading">กำลังโหลด…</string>
+
+    <string name="import_confirmation_title">นำเข้าม็อด</string>
+    <string name="import_confirmation_message">คุณต้องการนำเข้าไฟล์ม็อด %d ไฟล์ที่เลือกหรือไม่?</string>
+    <string name="import_so_plugin_title">นำเข้าปลั๊กอิน SO</string>
+    <string name="plugin_name_label">ชื่อปลั๊กอิน</string>
+    <string name="plugin_type_label">ประเภท</string>
+    <string name="plugin_version_label">เวอร์ชัน</string>
+    <string name="import_button">นำเข้า</string>
+    <string name="overwrite_file_title">มีไฟล์อยู่แล้ว</string>
+    <string name="overwrite_file_message">มีไฟล์ %s อยู่แล้ว ต้องการเขียนทับหรือไม่?</string>
+    <string name="overwrite">เขียนทับ</string>
+    <string name="skip">ข้าม</string>
+    <string name="confirm">ยืนยัน</string>
+    <string name="retry">ลองอีกครั้ง</string>
+
+    <string name="installed_packages">แพ็กเกจที่ติดตั้ง</string>
+    <string name="local_custom">กำหนดเองในเครื่อง</string>
+
+    <!-- Permissions -->
+    <string name="grant_permission">อนุญาต</string>
+    <string name="cancel">ยกเลิก</string>
+
+    <!-- Feedback -->
+    <string name="files_processed">ประมวลผลไฟล์ม็อด %d ไฟล์สำเร็จ</string>
+    <string name="user_cancelled">ผู้ใช้ยกเลิกการนำเข้า</string>
+
+
+    <string name="exit">ออก</string>
+
+    <string name="overlay_permission_message">โปรดอนุญาตให้แสดงทับแอปอื่น</string>
+    <string name="overlay_permission_denied_message">โปรดอนุญาตให้แสดงทับแอปอื่น มิฉะนั้นจะแสดงหน้าต่างบันทึกไม่ได้</string>
+    <string name="overlay_permission_not_granted">ไม่ได้รับสิทธิ์แสดงทับแอปอื่น</string>
+
+    <string name="import_apk">นำเข้า APK</string>
+    <string name="install">ติดตั้ง</string>
+    <string name="version_name">ชื่อเวอร์ชัน</string>
+    <string name="name_invalid">ใช้ชื่อนี้ไม่ได้หรือมีผู้ใช้แล้ว!</string>
+    <string name="install_done">ติดตั้งเสร็จแล้ว เวอร์ชัน: %1$s</string>
+
+    <string name="illegal_apk_title">APK ไม่ถูกต้อง</string>
+    <string name="not_mc_apk">ไม่ใช่ APK ของ Minecraft</string>
+    <string name="not_apk_or_apks">โปรดเลือกไฟล์ APK หรือ APKS</string>
+
+    <string name="not_found_version">ไม่พบเวอร์ชัน</string>
+
+    <string name="installing_title">กำลังติดตั้ง…</string>
+    <string name="installing_message">โปรดรอ กำลังติดตั้ง Minecraft</string>
+
+    <string name="enable_debug_log">เปิดบันทึกดีบัก</string>
+
+    <string name="settings_title">การตั้งค่า</string>
+    <string name="settings_desc">การตั้งค่าตัวเปิดเกมของคุณ</string>
+    <string name="settings_subtitle">ตั้งค่าตัวเลือกทั่วไปของตัวเปิดเกม</string>
+    <string name="settings_tab_basic">การตั้งค่าพื้นฐาน</string>
+    <string name="settings_tab_personalize">การปรับแต่ง</string>
+    <string name="settings_tab_updates">อัปเดต</string>
+    <string name="settings_tab_about">เกี่ยวกับ</string>
+    <string name="settings_tab_components">จัดการแพ็กเกจ</string>
+    <string name="settings_tab_others">อื่น ๆ</string>
+    <string name="settings_tab_privacy">ความเป็นส่วนตัว</string>
+    <string name="settings_personalize_theme">ธีมและสี</string>
+    <string name="settings_personalize_wallpaper">วอลเปเปอร์</string>
+    <string name="settings_current_version">เวอร์ชันปัจจุบัน</string>
+    <string name="settings_theme_desc">เลือกธีมของแอป</string>
+
+
+    <string name="unknown_sources_permission_title">สิทธิ์การติดตั้ง</string>
+    <string name="unknown_sources_permission_message">หากต้องการติดตั้งหรืออัปเดตแอปนี้ โปรดอนุญาตการติดตั้งแอปที่ไม่รู้จัก แตะ “อนุญาต” เพื่อเปิดการตั้งค่าระบบ เปิดสิทธิ์สำหรับแอปนี้ แล้วกลับมาดำเนินการต่อ</string>
+
+    <string name="check_update">ตรวจสอบอัปเดต</string>
+    <string name="version_prefix">เวอร์ชัน: </string>
+    <string name="unknown_error">ข้อผิดพลาดที่ไม่รู้จัก</string>
+    <string name="preloader_sigs_title">ข้อมูลรันไทม์</string>
+    <string name="preloader_sigs_last_update">อัปเดตล่าสุด: %1$s</string>
+    <string name="preloader_sigs_never_updated">ไม่เคย</string>
+    <string name="preloader_sigs_update">อัปเดตข้อมูลรันไทม์</string>
+    <string name="preloader_sigs_updating">กำลังอัปเดต…</string>
+    <string name="preloader_sigs_update_success">อัปเดตข้อมูลรันไทม์แล้ว</string>
+    <string name="preloader_sigs_update_failed">อัปเดตข้อมูลรันไทม์ไม่สำเร็จ: %1$s</string>
+    <string name="preloader_sigs_no_remote_url">ไม่ได้กำหนด URL อัปเดตข้อมูลรันไทม์</string>
+
+    <string name="dialog_title_no_version">ยังไม่ได้เลือกเวอร์ชัน</string>
+    <string name="dialog_message_no_version">โปรดเลือกเวอร์ชันเกมก่อนเปิดเกม</string>
+    <string name="dialog_title_version_isolation">ต้องแยกข้อมูลเวอร์ชัน</string>
+    <string name="dialog_message_version_isolation">นี่คือเวอร์ชันที่นำเข้า โปรดเปิดการแยกข้อมูลเวอร์ชันในการตั้งค่าก่อนเปิดเกม</string>
+    <string name="dialog_positive_enable">เปิดใช้</string>
+    <string name="dialog_title_launch_failed">เปิดเกมไม่สำเร็จ</string>
+    <string name="dialog_message_launch_failed">เปิด Minecraft ไม่สำเร็จ: %1$s</string>
+    <string name="dialog_title_incompatible_mods">ข้ามม็อดที่ไม่เข้ากัน</string>
+    <string name="dialog_message_incompatible_mods">ม็อดบางตัวไม่รองรับ Minecraft เวอร์ชันปัจจุบัน %1$s จึงถูกข้าม:\n\n%2$s</string>
+    <string name="dialog_title_disable_version_isolation">ปิดการแยกข้อมูลเวอร์ชัน</string>
+    <string name="dialog_message_disable_version_isolation">คุณกำลังเปิดเวอร์ชันที่ติดตั้งโดยเปิดการแยกข้อมูลเวอร์ชันอยู่ โปรดปิดก่อนดำเนินการต่อ</string>
+    <string name="dialog_positive_disable">ปิดใช้</string>
+    <string name="dialog_positive_ok">ตกลง</string>
+    <string name="delete_account_title">ลบบัญชี</string>
+    <string name="delete_account_confirm">คุณแน่ใจหรือไม่ว่าต้องการลบบัญชีนี้?</string>
+
+
+    <string name="new_version_found">พบเวอร์ชันใหม่: %1$s</string>
+    <string name="update_question">ต้องการดาวน์โหลดและติดตั้งเวอร์ชันล่าสุดหรือไม่?</string>
+    <string name="download_update">ดาวน์โหลดอัปเดต</string>
+    <string name="ignore_this_version">ข้ามเวอร์ชันนี้</string>
+    <string name="update_progress">ความคืบหน้าการดาวน์โหลด: %1$d%%</string>
+    <string name="update_failed">ดาวน์โหลดไม่สำเร็จ: %1$s</string>
+    <string name="install_failed">ติดตั้งอัปเดตไม่ได้: %1$s</string>
+    <string name="already_latest_version">เป็นเวอร์ชันล่าสุดแล้ว (%1$s)</string>
+    <string name="version_ignored">ข้ามเวอร์ชันนี้แล้ว</string>
+    <string name="downloading_update">กำลังดาวน์โหลดอัปเดต…</string>
+
+    <string name="repair_libs_in_progress">กำลังซ่อมไฟล์ไลบรารีเกม…</string>
+    <string name="repair_completed">ซ่อมแซมเสร็จแล้ว</string>
+    <string name="repair_libs_success_message">ซ่อมไฟล์ไลบรารีเกมสำเร็จแล้ว คุณสามารถเปิดเกมได้</string>
+    <string name="repair_failed">ซ่อมแซมไม่สำเร็จ</string>
+    <string name="repair_libs_failed_message">ซ่อมไฟล์ไลบรารีเกมไม่สำเร็จ โปรดตรวจสอบความสมบูรณ์ของไฟล์</string>
+    <string name="repair_error">ข้อผิดพลาดในการซ่อมแซม</string>
+    <string name="repair_libs_error_message">เกิดข้อผิดพลาดระหว่างซ่อมแซม: %s</string>
+    <string name="missing_libs_title">ไฟล์ไลบรารีเกมหายไป - %s</string>
+    <string name="missing_libs_message">ไฟล์ไลบรารีเกมที่จำเป็นหายไป ต้องการซ่อมตอนนี้หรือไม่?</string>
+    <string name="repair">ซ่อมแซม</string>
+    <string name="repair_libs_dialog_title">กำลังซ่อมไลบรารีเกม</string>
+    <string name="repair_libs_dialog_subtitle">กำลังเตรียมไฟล์ไลบรารีเกม</string>
+    <string name="repair_preparing">กำลังเตรียม…</string>
+    <string name="repair_processing">กำลังแตกไฟล์ไลบรารี…</string>
+    <string name="repair_finalizing">กำลังจบการซ่อมแซม…</string>
+    <!-- Theme -->
+    <string name="theme_title">โหมดธีม</string>
+    <string name="theme_follow_system">ตามระบบ</string>
+    <string name="theme_light">โหมดสว่าง</string>
+    <string name="theme_dark">โหมดมืด</string>
+
+    <string name="error_no_browser">ไม่มีเบราว์เซอร์</string>
+    <!-- License & Security -->
+    <string name="eula_title">ข้อตกลงสิทธิ์ใช้งาน LeviLauncher</string>
+    <string name="eula_message"><b>ยินดีต้อนรับสู่ LeviLauncher</b>\n\nเมื่อใช้ซอฟต์แวร์นี้ คุณยอมรับว่า:\n\n• นี่คือตัวเปิด Minecraft ที่<b>ไม่เป็นทางการ</b>\n• คุณต้องมี Minecraft ที่<b>ได้รับอนุญาตอย่างถูกต้อง</b>\n• ห้ามละเมิดลิขสิทธิ์หรือโกงทุกรูปแบบ\n• คุณรับความเสี่ยงเองในการใช้ม็อดและชุดทรัพยากร\n• ไม่มีความเกี่ยวข้องกับ Mojang/Microsoft\n\nการใช้งานต่อถือว่ายอมรับข้อตกลง</string>
+    <string name="eula_agree">ยอมรับ</string>
+    <string name="eula_exit">ปฏิเสธ</string>
+
+    <string name="allow_unknown_sources">โปรดอนุญาตการติดตั้งจากแหล่งที่ไม่รู้จักก่อนดำเนินการต่อ</string>
+    <!-- Version Management -->
+    <string name="dialog_title_delete_version">ลบเวอร์ชัน</string>
+    <string name="dialog_message_delete_version">แน่ใจหรือไม่ว่าต้องการลบเวอร์ชันนี้? ไม่สามารถย้อนกลับได้</string>
+    <string name="dialog_positive_delete">ลบ</string>
+    <string name="dialog_negative_cancel">ยกเลิก</string>
+    <string name="toast_delete_success">ลบสำเร็จ</string>
+    <string name="toast_delete_failed">ลบไม่สำเร็จ: %1$s</string>
+    <string name="error_delete_builtin_version">ไม่สามารถลบเวอร์ชันในตัว</string>
+    <string name="invalid_mod_file">ไม่สำเร็จ</string>
+    <string name="invalid_mod_file_reason">อนุญาตเฉพาะไฟล์ .so แพ็กเกจม็อด .zip หรือ .levipack/.mcmod เท่านั้น ไฟล์ที่เลือกไม่ใช่แพ็กเกจนำเข้าม็อดเนทีฟที่ถูกต้อง</string>
+    <string name="invalid_zip_mod_package_title">แพ็กเกจม็อด ZIP ไม่ถูกต้อง</string>
+    <string name="invalid_zip_mod_package_message">แพ็กเกจม็อด ZIP ต้องมี manifest.json และไฟล์ .so</string>
+    <string name="invalid_mcmod_package_title">แพ็กเกจ .mcmod ไม่ถูกต้อง</string>
+    <string name="invalid_mcmod_package_message">ไฟล์ .mcmod ต้องมีเนื้อหาของ mods/&lt;name&gt;/ เท่านั้น: manifest.json ที่ราก โดยมี “name” เป็นชื่อโฟลเดอร์ “type”: “preload-native” และ “entry” เป็นไฟล์ .so</string>
+    <string name="mod_import_refused_by_packages">นำเข้า mods/%1$s ไม่ได้: %2$s ให้อัปเดตหรือนำออกด้วยตัวจัดการแพ็กเกจแทน</string>
+    <string name="error_versions">เวอร์ชันที่มีข้อผิดพลาด</string>
+
+    <string name="dialog_title_delete_mod">ถอนการติดตั้งม็อด</string>
+    <string name="dialog_message_delete_mod">แน่ใจหรือไม่ว่าต้องการถอนการติดตั้งม็อดนี้?</string>
+
+    <string name="version_isolation">แยกข้อมูลเวอร์ชัน</string>
+    <string name="launch_vertically">เปิดเกมแนวตั้ง</string>
+    <string name="launch_vertically_desc">บังคับเปิดเกมในแนวตั้ง</string>
+    <!-- Instance Management -->
+    <string name="instance_settings_title">การตั้งค่าอินสแตนซ์</string>
+    <string name="instance_tab_general">ทั่วไป</string>
+    <string name="instance_tab_launch_options">ตัวเลือกการเปิดเกม</string>
+    <string name="instance_tab_management">การจัดการ</string>
+    <string name="instance_tab_loader">ตัวโหลด</string>
+    <string name="instance_new_name">ชื่อใหม่</string>
+    <string name="instance_rename_hint">เปลี่ยนชื่อโฟลเดอร์เท่านั้น เวอร์ชันและประเภทเกมไม่เปลี่ยน</string>
+    <string name="instance_custom_icon">ไอคอนกำหนดเอง (ต้องเป็นสี่เหลี่ยมจัตุรัส)</string>
+    <string name="instance_clear_icon">ล้าง</string>
+    <string name="instance_icon_hint">จะบันทึกเป็น LargeLogo.png ในโฟลเดอร์เวอร์ชัน แตะไอคอนเพื่อเปลี่ยน</string>
+    <string name="instance_isolation_desc">แยกข้อมูลเกมของอินสแตนซ์นี้ อินสแตนซ์อื่นจะไม่ได้รับผลกระทบ</string>
+    <string name="instance_shortcut_title">ทางลัดหน้าจอหลัก</string>
+    <string name="instance_shortcut_desc">ชื่อและไอคอนจะบันทึกอัตโนมัติ แตะเพิ่มทางลัดเพื่อสร้างหรืออัปเดตทางลัดหน้าจอหลัก</string>
+    <string name="instance_shortcut_name">ชื่อทางลัด</string>
+    <string name="instance_shortcut_icon">ไอคอนทางลัด</string>
+    <string name="instance_shortcut_choose_icon">เลือกไอคอน</string>
+    <string name="instance_shortcut_default_icon">ใช้ค่าเริ่มต้น</string>
+    <string name="instance_shortcut_add_button">เพิ่มทางลัด</string>
+    <string name="instance_settings_auto_save_failed">บันทึกการตั้งค่าอินสแตนซ์ไม่ได้</string>
+    <string name="instance_shortcut_not_supported">ตัวเปิดหน้าจอหลักของคุณไม่รองรับทางลัดแบบปักหมุด</string>
+    <string name="instance_shortcut_missing">อินสแตนซ์ Minecraft นี้ไม่มีอีกแล้ว</string>
+    <string name="instance_danger_zone">พื้นที่อันตราย</string>
+    <string name="instance_danger_zone_desc">การดำเนินการเหล่านี้มีผลต่อการลงทะเบียนอินสแตนซ์หรือไฟล์ในเครื่อง ตรวจสอบก่อนดำเนินการต่อ</string>
+    <string name="instance_delete_desc">ลบอินสแตนซ์นี้ออกจากอุปกรณ์อย่างถาวร รวมถึงโลก การตั้งค่า และเนื้อหาที่ติดตั้ง</string>
+    <string name="instance_delete_warning">ไม่สามารถย้อนกลับการดำเนินการนี้ได้</string>
+    <string name="instance_delete_confirm_title">ลบอินสแตนซ์</string>
+    <string name="instance_delete_confirm_msg">แน่ใจหรือไม่ว่าต้องการลบอินสแตนซ์นี้? ข้อมูลทั้งหมดรวมถึงโลกจะถูกลบอย่างถาวร</string>
+    <string name="instance_backup_title">สำรองอินสแตนซ์</string>
+    <string name="instance_backup_desc">สร้างข้อมูลสำรองทั้งหมดของอินสแตนซ์นี้ใน Download/LeviLauncher/Backups</string>
+    <string name="instance_backup_button">สำรองอินสแตนซ์</string>
+    <string name="instance_backup_confirm_message">สร้างข้อมูลสำรองทั้งหมดตอนนี้หรือไม่? ออกจาก Minecraft ก่อนหากกำลังทำงาน เพื่อป้องกันไฟล์เปลี่ยนระหว่างสำรอง</string>
+    <string name="instance_backup_in_progress">กำลังสำรองอินสแตนซ์…</string>
+    <string name="instance_backup_success_title">สร้างข้อมูลสำรองแล้ว</string>
+    <string name="instance_backup_success_message">บันทึกข้อมูลสำรองที่:\n%1$s</string>
+    <string name="instance_backup_failed_title">สำรองข้อมูลไม่สำเร็จ</string>
+    <string name="instance_backup_failed_message">สร้างข้อมูลสำรองไม่ได้:\n%1$s</string>
+    <string name="instance_import_backup_button">นำเข้าข้อมูลสำรอง</string>
+    <string name="instance_batch_backup_button">สำรองหลายรายการ</string>
+    <string name="instance_batch_backup_title">สำรองหลายอินสแตนซ์</string>
+    <string name="instance_batch_backup_select_message">เลือกอินสแตนซ์ที่จะสำรอง ออกจาก Minecraft ก่อนหากกำลังทำงาน เพื่อป้องกันไฟล์เปลี่ยนระหว่างสำรอง</string>
+    <string name="instance_batch_backup_select_all">เลือกทุกอินสแตนซ์</string>
+    <string name="instance_batch_backup_no_instances">ไม่มีอินสแตนซ์ให้สำรอง</string>
+    <string name="instance_batch_backup_no_selection">เลือกอย่างน้อยหนึ่งอินสแตนซ์</string>
+    <string name="instance_batch_backup_in_progress">กำลังสำรอง %1$s (%2$d/%3$d)…</string>
+    <string name="instance_batch_backup_success_title">สร้างข้อมูลสำรองแล้ว</string>
+    <string name="instance_batch_backup_success_message">สร้างข้อมูลสำรอง %1$d รายการ:\n%2$s</string>
+    <string name="instance_batch_backup_partial_title">สำรองข้อมูลสำเร็จบางส่วน</string>
+    <string name="instance_batch_backup_partial_message">สร้างข้อมูลสำรอง %1$d รายการ ไม่สำเร็จ %2$d รายการ\n\nบันทึกแล้ว:\n%3$s\n\nไม่สำเร็จ:\n%4$s</string>
+    <string name="instance_batch_backup_failed_title">สำรองหลายรายการไม่สำเร็จ</string>
+    <string name="instance_batch_backup_failed_message">สร้างข้อมูลสำรองไม่ได้เลย:\n%1$s</string>
+    <string name="instance_restore_title">กู้คืนข้อมูลสำรอง</string>
+    <string name="instance_restore_in_progress">กำลังกู้คืนข้อมูลสำรองอินสแตนซ์…</string>
+    <string name="instance_restore_success_title">กู้คืนเสร็จแล้ว</string>
+    <string name="instance_restore_success_message">กู้คืนแล้ว: %1$s</string>
+    <string name="instance_restore_failed_title">กู้คืนไม่สำเร็จ</string>
+    <string name="instance_restore_failed_message">กู้คืนข้อมูลสำรองไม่ได้:\n%1$s</string>
+
+    <!-- Language Setting -->
+    <!-- Keep English at the top (default language). -->
+    <!-- Sort all other languages alphabetically by their display name. -->
+    <string name="language">ภาษา</string>
+    <string name="english">อังกฤษ (English)</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
+    <string name="chinese">简体中文 (Chinese)</string>
+    <string name="french">Français (French)</string>
+    <string name="hindi">हिन्दी (Hindi)</string>
+    <string name="indonesian">Bahasa Indonesia (Indonesian)</string>
+    <string name="japanese">日本語 (Japanese)</string>
+    <string name="portuguese">Português (Portuguese)</string>
+    <string name="russian">Русский (Russian)</string>
+    <string name="spanish">Español (Spanish)</string>
+    <string name="turkish">Türkçe (Turkish)</string>
+    <string name="vietnamese">Tiếng Việt (Vietnamese)</string>
+
+    <!-- Version Rename -->
+    <string name="rename_version_title">เปลี่ยนชื่อเวอร์ชัน</string>
+    <string name="rename_version_message">ป้อนชื่อใหม่สำหรับเวอร์ชันนี้:</string>
+    <string name="new_version_name">ชื่อเวอร์ชันใหม่</string>
+    <string name="rename">เปลี่ยนชื่อ</string>
+    <string name="rename_success">เปลี่ยนชื่อเวอร์ชันสำเร็จ</string>
+    <string name="rename_failed">เปลี่ยนชื่อไม่สำเร็จ: %1$s</string>
+    <string name="cannot_rename_installed">ไม่สามารถเปลี่ยนชื่อเวอร์ชันที่ติดตั้งได้</string>
+
+    <!-- Content Management -->
+    <string name="content_management">จัดการเนื้อหา</string>
+    <string name="worlds_title">โลก</string>
+    <string name="resource_packs_title">ชุดทรัพยากร</string>
+    <string name="behavior_packs_title">ชุดพฤติกรรม</string>
+    <string name="skin_packs_title">ชุดสกิน</string>
+    <string name="worlds_category">โลก</string>
+    <string name="resource_packs_category">ชุดทรัพยากร</string>
+    <string name="behavior_packs_category">ชุดพฤติกรรม</string>
+    <string name="skin_packs_category">ชุดสกิน</string>
+    <string name="screenshots_category">ภาพหน้าจอ</string>
+    <string name="servers_category">เซิร์ฟเวอร์</string>
+    <string name="storage_internal">ภายใน</string>
+    <string name="storage_external">ภายนอก</string>
+    <string name="storage_version_isolation">แยกข้อมูลเวอร์ชัน</string>
+    <string name="select_storage_label">เลือกที่เก็บข้อมูล:</string>
+    <string name="search_hint">ค้นหา…</string>
+    <string name="search_properties_hint">ค้นหาคุณสมบัติ…</string>
+    <string name="no_matching_properties">ไม่พบคุณสมบัติที่ตรงกัน</string>
+    <string name="transfer">โอนย้าย</string>
+    <string name="transfer_content">โอนย้ายเนื้อหา</string>
+    <string name="transfer_to">โอนไปยัง:</string>
+    <string name="transfer_success">โอนย้ายสำเร็จ</string>
+    <string name="transfer_failed">โอนย้ายไม่สำเร็จ</string>
+    <string name="transfer_same_location">เนื้อหาอยู่ในตำแหน่งนี้แล้ว</string>
+    <string name="import_content">นำเข้า</string>
+    <string name="import_content_title">นำเข้าเนื้อหา</string>
+    <string name="import_content_message">เลือกไฟล์ .mcworld, .mcpack หรือ .mcaddon เพื่อนำเข้า</string>
+    <string name="import_success">นำเข้าสำเร็จ</string>
+    <string name="import_failed">นำเข้าไม่สำเร็จ</string>
+    <string name="import_addon_success">นำเข้าแอดออนแล้ว: ชุดทรัพยากร %1$d ชุด ชุดพฤติกรรม %2$d ชุด</string>
+
+    <!-- World Management -->
+    <string name="world_size">ขนาด: %s</string>
+    <string name="world_last_played">เล่นล่าสุด: %s</string>
+    <string name="import_world">นำเข้าโลก</string>
+    <string name="export_world">ส่งออกโลก</string>
+    <string name="delete_world">ลบโลก</string>
+    <string name="backup_world">สำรองโลก</string>
+    <string name="export">ส่งออก</string>
+    <string name="backup">สำรองข้อมูล</string>
+    <string name="delete">ลบ</string>
+    <string name="delete_pack">ลบ</string>
+
+    <!-- Resource Pack Management -->
+    <string name="import_resource_pack">นำเข้าชุดทรัพยากร</string>
+    <string name="import_behavior_pack">นำเข้าชุดพฤติกรรม</string>
+    <string name="import_skin_pack">นำเข้าชุดสกิน</string>
+    <string name="delete_resource_pack">ลบชุดทรัพยากร</string>
+    <string name="delete_skin_pack">ลบชุดสกิน</string>
+    <string name="delete_behavior_pack">ลบชุดพฤติกรรม</string>
+
+    <!-- Content Operations -->
+    <string name="confirm_delete_world">ต้องการลบโลกนี้หรือไม่? ไม่สามารถย้อนกลับได้</string>
+    <string name="confirm_delete_resource_pack">ต้องการลบชุดทรัพยากรนี้หรือไม่? ไม่สามารถย้อนกลับได้</string>
+    <string name="confirm_delete_behavior_pack">ต้องการลบชุดพฤติกรรมนี้หรือไม่? ไม่สามารถย้อนกลับได้</string>
+    <string name="confirm_delete_skin_pack">ต้องการลบชุดสกินนี้หรือไม่? ไม่สามารถย้อนกลับได้</string>
+    <string name="importing_content">กำลังนำเข้าเนื้อหา…</string>
+    <string name="exporting_world">กำลังส่งออกโลก…</string>
+    <string name="exporting_pack">กำลังส่งออกชุด…</string>
+    <string name="backing_up_world">กำลังสำรองโลก…</string>
+    <string name="deleting_world">กำลังลบโลก…</string>
+    <string name="deleting_pack">กำลังลบชุด…</string>
+    <string name="adding_server">กำลังเพิ่มเซิร์ฟเวอร์…</string>
+    <string name="deleting_screenshot">กำลังลบภาพหน้าจอ…</string>
+    <string name="deleting_server">กำลังลบเซิร์ฟเวอร์…</string>
+
+    <!-- World Editor -->
+    <string name="edit_world">แก้ไขโลก</string>
+    <string name="edit">แก้ไข</string>
+    <string name="save">บันทึก</string>
+    <string name="reset">รีเซ็ต</string>
+    <string name="saved_to_gallery">บันทึกลงแกลเลอรีแล้ว</string>
+    <string name="level_dat_not_found">ไม่พบ level.dat</string>
+    <string name="no_editable_properties">ไม่พบคุณสมบัติที่แก้ไขได้</string>
+    <string name="no_data">ไม่มีข้อมูล</string>
+    <string name="error_loading_world">เกิดข้อผิดพลาดขณะโหลดโลก</string>
+    <string name="world_saved">บันทึกโลกสำเร็จ</string>
+    <string name="save_failed">บันทึกไม่สำเร็จ</string>
+    <string name="unsaved_changes">การเปลี่ยนแปลงที่ยังไม่บันทึก</string>
+    <string name="discard_changes_message">มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก ต้องการละทิ้งหรือไม่?</string>
+    <string name="discard">ละทิ้ง</string>
+
+    <!-- Custom Flat World -->
+    <string name="custom_flat_world">โลกแบนกำหนดเอง</string>
+    <string name="world_name">ชื่อโลก</string>
+    <string name="enter_world_name">ป้อนชื่อโลก</string>
+    <string name="biome">ไบโอม</string>
+    <string name="game_mode">โหมดเกม</string>
+    <string name="layers">ชั้น (ล่างขึ้นบน)</string>
+    <string name="layers_hint">ลากเพื่อจัดลำดับ ปัดซ้ายเพื่อลบ</string>
+    <string name="add_layer">+ เพิ่มชั้น</string>
+    <string name="create_world">สร้างโลก</string>
+    <string name="add_at_least_one_layer">เพิ่มอย่างน้อยหนึ่งชั้น</string>
+    <string name="world_created_successfully">สร้างโลกสำเร็จ</string>
+    <string name="failed_to_create_world">สร้างโลกไม่สำเร็จ</string>
+    <string name="custom_flat_world_subtitle">สร้างโลกด้วยไบโอมและชั้นบล็อกของคุณเอง</string>
+    <string name="world_settings">การตั้งค่าโลก</string>
+    <string name="world_settings_hint">เลือกการตั้งค่าพื้นฐานสำหรับโลกใหม่</string>
+    <string name="layers_title">ชั้น</string>
+    <string name="add_layer_compact">เพิ่มชั้น</string>
+    <string name="no_layers_title">ยังไม่มีชั้น</string>
+    <string name="no_layers_hint">เพิ่มชั้นบล็อกอย่างน้อยหนึ่งชั้นเพื่อสร้างโลก</string>
+    <string name="reorder_layer">จัดลำดับชั้นใหม่</string>
+    <string name="delete_layer">ลบชั้น</string>
+    <string name="block_id_hint">minecraft:stone</string>
+    <plurals name="flat_layers_count">
+        <item quantity="other">%1$d ชั้น • ล่าง → บน</item>
+    </plurals>
+
+    <!-- Play Store Validation -->
+    <string name="minecraft_playstore_required_title">ต้องใช้เวอร์ชัน Play Store</string>
+    <string name="minecraft_playstore_required_message">ตัวเปิดเกมนี้ใช้ได้เฉพาะ Minecraft ทางการจาก Google Play Store โปรดติดตั้งเวอร์ชัน Play Store เพื่อดำเนินการต่อ</string>
+    <string name="buy_minecraft">รับ Minecraft</string>
+    <string name="minecraft_not_installed_title">ยังไม่ได้ติดตั้ง Minecraft</string>
+    <string name="minecraft_not_installed_message">Minecraft ยังไม่ได้ติดตั้งในอุปกรณ์ โปรดติดตั้งจาก Google Play Store เพื่อใช้ตัวเปิดเกมนี้</string>
+    <string name="install_minecraft">ติดตั้ง Minecraft</string>
+    <string name="genuine_badge_label">ยังไม่ได้ตรวจสอบสิทธิ์ใช้งาน</string>
+    <string name="invalid_license_detected_toast">ตรวจพบ Minecraft ที่ไม่ใช่ของแท้ ตรวจสอบว่า Minecraft มาจาก Google Play Store</string>
+
+    <string name="full_mods_title">ม็อด</string>
+    <string name="total_mods">ม็อดทั้งหมด:</string>
+    <string name="enabled_mods">เปิดใช้:</string>
+    <string name="add_mod">เพิ่มม็อด</string>
+    <string name="external_mods">ม็อดภายนอก</string>
+    <string name="external_mods_subtitle">ม็อดจากชุมชนสำหรับ Minecraft %1$s</string>
+    <string name="external_mods_no_version">เลือกเวอร์ชัน Minecraft ก่อนติดตั้งม็อด</string>
+    <string name="external_mods_search_hint">ค้นหาม็อด ผู้สร้าง หรือเวอร์ชัน…</string>
+    <string name="external_mods_compatible_only">เฉพาะที่เข้ากันได้</string>
+    <string name="external_mods_all_versions">ทุกเวอร์ชัน Minecraft</string>
+    <string name="external_mods_sort_newest">ใหม่ล่าสุด</string>
+    <string name="external_mods_sort_name">ชื่อ A–Z</string>
+    <string name="external_mods_empty">ไม่มีม็อดตรงกับตัวกรองเหล่านี้</string>
+    <string name="external_mods_load_failed">รีเฟรชแค็ตตาล็อกไม่ได้ กำลังแสดงสำเนาที่บันทึกไว้</string>
+    <string name="external_mods_refresh">รีเฟรชแค็ตตาล็อก</string>
+    <string name="external_mods_refreshed">รีเฟรชแค็ตตาล็อกแล้ว</string>
+    <string name="external_mods_join_discord">เข้าร่วม Discord ชุมชน</string>
+    <string name="external_mods_discord_open_failed">ไม่มีแอปเปิดคำเชิญ Discord ได้</string>
+    <string name="external_mods_download">กำลังดาวน์โหลด %1$s</string>
+    <string name="external_mods_choose_download">เลือกการดาวน์โหลด</string>
+    <string name="external_mods_download_file">ม็อด %1$s • %2$s</string>
+    <string name="external_mods_verification_failed">ตรวจสอบการดาวน์โหลดไม่สำเร็จ</string>
+    <string name="external_mods_importing">กำลังนำเข้าม็อด…</string>
+    <string name="external_mods_installed">ติดตั้ง %1$s แล้ว</string>
+    <string name="external_mods_install_failed">ติดตั้ง %1$s ไม่ได้: %2$s</string>
+    <string name="external_mods_open_failed">ไม่มีเบราว์เซอร์ที่เปิดการดาวน์โหลดนี้ได้</string>
+    <string name="external_mods_direct_download">ดาวน์โหลดโดยตรง</string>
+    <string name="external_mods_ad_download">ดาวน์โหลดผ่านโฆษณา</string>
+    <string name="external_mods_external_link">ลิงก์ภายนอก</string>
+    <string name="external_mods_open_link">เปิดลิงก์</string>
+    <string name="external_mods_external_dialog_title">ดาวน์โหลดภายนอก</string>
+    <string name="external_mods_ad_dialog_title">ดาวน์โหลดที่มีโฆษณา</string>
+    <string name="external_mods_external_dialog_message">%1$s ใช้หน้าดาวน์โหลดภายนอก LeviLauncher\n\n1. แตะเปิดลิงก์แล้วดาวน์โหลดไฟล์ .levipack หรือ .so\n2. กลับไป LeviLauncher แล้วเปิดม็อด\n3. แตะสแกน\n4. แตะเพิ่มข้างม็อดที่จะนำเข้า\n\nการสแกนตรวจสอบเฉพาะโฟลเดอร์ Downloads หลัก ย้ายไฟล์ไปที่นั่นหากเบราว์เซอร์บันทึกไว้ที่อื่น</string>
+    <string name="external_mods_ad_dialog_message">%1$s ใช้หน้าดาวน์โหลดที่มีโฆษณาซึ่งผู้พัฒนาเลือก LeviLauncher ไม่ได้ควบคุมหน้านั้นหรือโฆษณา\n\n1. แตะเปิดลิงก์และดาวน์โหลด .levipack หรือ .so\n2. กลับไป LeviLauncher แล้วเปิดม็อด\n3. แตะสแกน\n4. แตะเพิ่มข้างม็อดที่จะนำเข้า\n\nสแกนเฉพาะโฟลเดอร์ Downloads หลัก ดาวน์โหลดเฉพาะไฟล์ม็อด ห้ามติดตั้งแอปอื่นหรืออนุญาตการแจ้งเตือน</string>
+    <string name="external_mods_by_author">โดย %1$s</string>
+    <string name="external_mods_version">ม็อด %1$s</string>
+    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
+    <string name="external_mods_update">อัปเดต</string>
+    <string name="external_mods_installed_button">ติดตั้งแล้ว</string>
+    <string name="external_mods_incompatible">ไม่เข้ากัน</string>
+
+    <!-- Mod Detail -->
+    <string name="mod_detail_title">รายละเอียดม็อด</string>
+    <string name="delete_mod">ถอนการติดตั้งม็อด</string>
+    <string name="error_loading_mod">เกิดข้อผิดพลาดขณะโหลดรายละเอียดม็อด</string>
+    <string name="mod_enabled">เปิดใช้ม็อดแล้ว</string>
+    <string name="mod_disabled">ปิดใช้ม็อดแล้ว</string>
+    <string name="mod_filename_format">ไฟล์: %s</string>
+    <string name="mod_enable_status">สถานะการเปิดใช้</string>
+    <string name="mod_icon_content_description">ไอคอนม็อด</string>
+    <string name="mod_author_byline">โดย %s</string>
+    <string name="mod_version_chip">เวอร์ชัน %s</string>
+    <string name="mod_metadata_title">ข้อมูล</string>
+    <string name="mod_actions_title">การดำเนินการ</string>
+    <string name="mod_author_label">ผู้สร้าง</string>
+    <string name="mod_version_label">เวอร์ชัน</string>
+    <string name="mod_minecraft_versions_label">เวอร์ชัน Minecraft</string>
+    <string name="mod_entry_label">ไฟล์เริ่มต้น</string>
+    <string name="mod_id_label">ID ม็อด</string>
+    <string name="mod_config_files_label">ไฟล์ตั้งค่า</string>
+    <string name="mod_unknown_author">ไม่รู้จักผู้สร้าง</string>
+    <string name="mod_unknown_version">ไม่รู้จักเวอร์ชัน</string>
+    <string name="mod_all_versions">ทุกเวอร์ชันที่รองรับ</string>
+    <string name="mod_no_config_files">ไม่มีการตั้งค่าที่แก้ไขได้</string>
+    <string name="mod_config_badge">ตั้งค่า</string>
+    <string name="mod_config_badge_with_count">ตั้งค่า · %d</string>
+    <string name="mod_config_title_format">การตั้งค่า %s</string>
+    <string name="mod_config_not_found">ไม่พบการตั้งค่าที่แก้ไขได้</string>
+    <string name="mod_config_load_failed">โหลดการตั้งค่าไม่สำเร็จ: %s</string>
+    <string name="mod_config_save_failed">บันทึกการตั้งค่าไม่สำเร็จ</string>
+    <string name="mod_config_saved">บันทึกการตั้งค่าแล้ว</string>
+    <string name="mod_config_restart_hint">บันทึกไฟล์ตั้งค่าและเก็บไฟล์ .backup แล้ว รีสตาร์ตหรือโหลดเกมใหม่เพื่อใช้การเปลี่ยนแปลง</string>
+    <string name="mod_config_validation_failed">ตรวจสอบการตั้งค่าไม่สำเร็จ</string>
+    <string name="mod_config_invalid_json">JSON ไม่ถูกต้อง</string>
+    <string name="mod_config_expand">ขยาย</string>
+    <string name="mod_config_collapse">ย่อ</string>
+    <string name="mod_config_raw_json">แก้ไข JSON โดยตรง</string>
+    <string name="mod_config_raw_json_short">JSON</string>
+    <string name="mod_config_item_label">รายการ %1$s</string>
+    <string name="mod_config_object_desc">กลุ่มการตั้งค่าที่เกี่ยวข้อง</string>
+    <string name="mod_config_array_desc">รายการค่า</string>
+    <string name="mod_config_range_prefix">ช่วง</string>
+    <string name="mod_config_error_number">%1$s ต้องเป็นตัวเลข</string>
+    <string name="mod_config_error_minimum">%1$s ต้องไม่น้อยกว่า %2$s</string>
+    <string name="mod_config_error_maximum">%1$s ต้องไม่เกิน %2$s</string>
+    <string name="mod_config_error_boolean">%1$s ต้องเป็นเปิดหรือปิด</string>
+    <string name="mod_config_error_string">%1$s ต้องเป็นข้อความ</string>
+    <!-- Mod Configuration -->
+    <plurals name="mod_config_files_count">
+        <item quantity="other">การกำหนดค่าที่แก้ไขได้ %d รายการ</item>
+    </plurals>
+    <plurals name="mod_config_choices_count">
+        <item quantity="other">%d ตัวเลือก</item>
+    </plurals>
+    <plurals name="mod_config_items_count">
+        <item quantity="other">%d รายการ</item>
+    </plurals>
+
+    <!-- Game Version Select Dialog -->
+    <string name="game_version_select_title">เลือกเวอร์ชันเกม</string>
+    <string name="back">ย้อนกลับ</string>
+
+    <!-- Splash -->
+    <string name="splash_logo_desc">โลโก้ใบไม้</string>
+    <string name="minecraft_loading_title">กำลังเริ่ม Minecraft</string>
+    <string name="minecraft_loading_subtitle">กำลังเตรียมไฟล์เกมและม็อดที่เปิดใช้</string>
+    <string name="minecraft_loading_status_preparing">กำลังเตรียมเกม</string>
+    <string name="minecraft_loading_log_title">บันทึกการเปิดเกม</string>
+    <string name="minecraft_loading_complete">เกมพร้อมแล้ว</string>
+    <string name="minecraft_loading_entering_game">กำลังเข้า Minecraft</string>
+    <string name="minecraft_loading_failed">เปิดเกมไม่สำเร็จ</string>
+    <string name="minecraft_loading_return">กลับไปยังตัวเปิดเกม</string>
+    <string name="launcher_restart_title">กลับไปยังตัวเปิดเกม</string>
+    <string name="launcher_restart_subtitle">โปรดรอสักครู่ กำลังพาคุณกลับ</string>
+    <string name="launcher_restart_status">ใกล้เสร็จแล้ว…</string>
+
+    <!-- Accounts & Microsoft Login -->
+    <string name="accounts_title">บัญชี</string>
+    <string name="microsoft_accounts">บัญชี Microsoft</string>
+    <string name="manage_accounts">จัดการบัญชี</string>
+    <string name="not_signed_in">ยังไม่ได้ลงชื่อเข้าใช้</string>
+    <string name="xuid">XUID</string>
+    <string name="sign_in">ลงชื่อเข้าใช้</string>
+    <string name="sign_out">ออกจากระบบ</string>
+    <string name="accounts_active_privilege">ลงชื่อเข้าใช้แล้ว</string>
+
+    <string name="ms_login_title">บัญชี Microsoft</string>
+    <string name="ms_login_header_subtitle">ลงชื่อเข้าใช้ Minecraft อย่างปลอดภัย</string>
+    <string name="ms_login_starting">กำลังเริ่มเข้าสู่ระบบ Microsoft…</string>
+    <string name="ms_login_exchanging">กำลังแลกเปลี่ยนโทเคน…</string>
+    <string name="ms_login_auth_xbox_device">กำลังยืนยันอุปกรณ์ Xbox…</string>
+    <string name="ms_login_fetch_minecraft_identity">กำลังเสร็จสิ้นการเข้าสู่ระบบ Xbox และ Minecraft…</string>
+    <string name="ms_login_retrying">การเชื่อมต่อขาดหาย กำลังลองใหม่อย่างปลอดภัย…</string>
+    <string name="ms_login_success">ลงชื่อเข้าใช้เป็น %1$s</string>
+    <string name="ms_login_failed">เข้าสู่ระบบ Microsoft ไม่สำเร็จ</string>
+    <string name="ms_login_failed_detail">เข้าสู่ระบบไม่สำเร็จ: %1$s</string>
+    <string name="ms_choose_login_method">ลงชื่อเข้าใช้ Minecraft</string>
+    <string name="ms_choose_login_method_desc">เลือกการเข้าสู่ระบบด้วยรหัสอุปกรณ์ผ่านเบราว์เซอร์หรือใช้หน้า Microsoft ในแอป</string>
+    <string name="ms_device_code_login">ดำเนินการต่อด้วยเบราว์เซอร์</string>
+    <string name="ms_device_code_option_title">รหัสอุปกรณ์ (แนะนำ)</string>
+    <string name="ms_device_code_login_desc">เปิดเซสชันเบราว์เซอร์ส่วนตัวโดยกรอกรหัสอุปกรณ์ไว้แล้ว</string>
+    <string name="ms_webview_login">เปิดการเข้าสู่ระบบในแอป</string>
+    <string name="ms_webview_option_title">WebView ในตัว</string>
+    <string name="ms_webview_login_desc">ลงชื่อเข้าใช้โดยไม่ออกจาก LeviLauncher ใช้เมื่อวิธีผ่านเบราว์เซอร์ไม่พร้อมใช้งาน</string>
+    <string name="ms_device_code_title">ลงชื่อเข้าใช้ด้วยรหัสอุปกรณ์</string>
+    <string name="ms_device_code_instructions">เปิดหน้าลงชื่อเข้าใช้อุปกรณ์ของ Microsoft ป้อนรหัสนี้แล้วอนุมัติการเข้าถึง LeviLauncher จะดำเนินการจนเสร็จโดยอัตโนมัติ</string>
+    <string name="ms_device_code_label">รหัสอุปกรณ์ Microsoft</string>
+    <string name="ms_device_code_requesting">กำลังขอรหัสที่ปลอดภัย…</string>
+    <string name="ms_device_code_waiting_code">--------</string>
+    <string name="ms_device_code_waiting">กำลังรอให้คุณดำเนินการในเบราว์เซอร์…</string>
+    <string name="ms_device_code_checking">กำลังตรวจสอบผลการเข้าสู่ระบบ Microsoft…</string>
+    <string name="ms_device_code_reconnecting">การเชื่อมต่อเปลี่ยน กำลังลองใหม่อัตโนมัติ…</string>
+    <string name="ms_device_code_authorized">Microsoft อนุมัติการเข้าสู่ระบบแล้ว กำลังเสร็จสิ้น…</string>
+    <string name="ms_device_code_browser_opened">ลงชื่อเข้าใช้ Microsoft ใหม่ในเบราว์เซอร์ให้เสร็จแล้วกลับมาที่นี่</string>
+    <string name="ms_device_code_expires">รหัสหมดอายุใน %1$d:%2$02d</string>
+    <string name="ms_device_code_copy">คัดลอกรหัส</string>
+    <string name="ms_device_code_copied">คัดลอกรหัสแล้ว</string>
+    <string name="ms_device_code_open_browser">เปิดหน้าเข้าสู่ระบบ Microsoft</string>
+    <string name="ms_device_code_step_title">เข้าสู่ระบบให้เสร็จในเบราว์เซอร์</string>
+    <string name="ms_device_code_browser_note">LeviLauncher เปิดเบราว์เซอร์เริ่มต้นในเซสชันส่วนตัว กรอกรหัสอัตโนมัติ และขอให้เข้าสู่ระบบ Microsoft ใหม่</string>
+    <string name="ms_choose_other_method">วิธีอื่น</string>
+    <string name="ms_no_browser">ไม่มีเบราว์เซอร์ในอุปกรณ์นี้</string>
+    <string name="ms_default_browser_no_private_mode">เบราว์เซอร์เริ่มต้นไม่รองรับการเข้าสู่ระบบแบบส่วนตัว โปรดอัปเดตหรือใช้ WebView</string>
+    <string name="ms_login_ssl_failed">ตรวจสอบหน้าลงชื่อเข้าใช้ Microsoft ที่ปลอดภัยไม่ได้</string>
+    <string name="ms_login_state_failed">ตรวจสอบการตอบกลับการเข้าสู่ระบบ Microsoft ไม่ได้ เริ่มเข้าสู่ระบบใหม่</string>
+    <string name="ms_login_missing_code">Microsoft ไม่ได้ส่งรหัสเข้าสู่ระบบกลับมา เริ่มใหม่หรือใช้รหัสอุปกรณ์</string>
+
+    <string name="ms_set_active">ตั้งเป็นบัญชีที่ใช้งาน</string>
+    <string name="ms_delete">ลบ</string>
+    <string name="ms_active_badge">ใช้งานอยู่</string>
+    <string name="ms_account_subtitle_format">ID ผู้ใช้: %1$s • อัปเดต: %2$s</string>
+    <string name="xbox_avatar">รูปโปรไฟล์ Xbox</string>
+    <string name="launcher_managed_mc_login">ลงชื่อเข้าใช้ Minecraft ด้วย LeviLauncher</string>
+    <string name="dialog_title_login_required">ต้องลงชื่อเข้าใช้</string>
+    <string name="dialog_message_login_required">เปิดการเข้าสู่ระบบผ่านตัวเปิดเกม แต่ยังไม่ได้ลงชื่อเข้าใช้บัญชี ไปที่บัญชีเพื่อลงชื่อเข้าใช้</string>
+    <string name="go_to_accounts">บัญชี</string>
+    <string name="disable_launcher_login_and_continue">ปิด</string>
+
+    <string name="ms_feature_disabled_title">ปิดใช้ฟีเจอร์แล้ว</string>
+    <string name="ms_feature_disabled_desc">โปรดเปิด “ลงชื่อเข้าใช้ Minecraft ด้วย LeviLauncher” ในการตั้งค่าเพื่อจัดการบัญชี Microsoft</string>
+    <string name="ms_activated">เปิดใช้งานแล้ว</string>
+
+    <!-- Popup labels -->
+    <string name="label_current_account">บัญชีปัจจุบัน</string>
+    <string name="label_other_accounts">บัญชีอื่น</string>
+    <!-- Crash & Diagnostics -->
+    <string name="crash_title">แอปขัดข้อง</string>
+    <string name="crash_upload">อัปโหลดรายงานข้อขัดข้อง</string>
+    <string name="discord_rich_presence">Discord Rich Presence</string>
+    <string name="discord_rich_presence_desc">แสดงกิจกรรมตัวเปิดเกม เวอร์ชัน Minecraft และเวลาที่ผ่านไปบน Discord</string>
+    <string name="crash_details_title">รายละเอียดข้อขัดข้อง</string>
+    <string name="crash_back_to_main">กลับหน้าหลัก</string>
+    <string name="crash_share_log">แชร์บันทึก</string>
+    <string name="crash_log_file_label">ไฟล์บันทึก:</string>
+    <string name="crash_log_file_missing">ไม่พบหรืออ่านไฟล์บันทึกไม่ได้</string>
+    <string name="crash_read_failed">อ่านบันทึกไม่สำเร็จ: %1$s</string>
+    <string name="crash_loading_details">กำลังโหลดรายละเอียดข้อขัดข้อง...</string>
+    <string name="crash_type_label">ประเภทข้อขัดข้อง:</string>
+    <string name="crash_summary_label">สรุปข้อขัดข้อง:</string>
+    <string name="crash_stack_label">รายละเอียดข้อขัดข้องและสแตก:</string>
+    <string name="crash_emergency_label">ฉุกเฉิน:</string>
+    <string name="crash_no_details">ไม่มีรายละเอียดข้อขัดข้อง</string>
+    <string name="dialog_title_exit_app">ออกจากแอป</string>
+    <string name="dialog_message_exit_app">แน่ใจหรือไม่ว่าต้องการออก?</string>
+    <string name="dialog_positive_exit">ออก</string>
+    <string name="show_logcat_overlay">หน้าต่างลอย Logcat</string>
+    <string name="foreground_service">บริการเบื้องหน้า</string>
+    <string name="foreground_service_desc">ให้ Minecraft ทำงานต่อเมื่อคุณสลับแอป โดยป้องกันไม่ให้ Bedrock พักเซสชันที่กำลังใช้งาน และให้โปรเซส CPU และ Wi-Fi ทำงานต่อไป</string>
+    <string name="foreground_service_warning">หมายเหตุ: อาจทำให้โทรศัพท์ร้อนเร็วขึ้นและใช้แบตเตอรี่มากขึ้น</string>
+    <string name="foreground_service_channel">การป้องกัน Minecraft ขณะทำงานเบื้องหลัง</string>
+    <string name="foreground_service_notification_title">กำลังทำให้ Minecraft ทำงานต่อเนื่อง</string>
+    <string name="foreground_service_notification_text">โหมดเบื้องหลังของ Minecraft เปิดอยู่ CPU และการเข้าถึงเครือข่ายยังคงพร้อมใช้งานสำหรับเซสชันปัจจุบัน</string>
+
+
+
+
+
+
+    <string name="logcat_live">Logcat: <b>สด</b></string>
+    <string name="logcat_paused">Logcat: หยุดชั่วคราว</string>
+    <!-- Logcat Overlay i18n -->
+    <string name="logcat_filter_hint">ตัวกรองคำสำคัญ</string>
+    <string name="logcat_blacklist_hint">รายการบล็อก (คั่นด้วยจุลภาค)</string>
+    <string name="logcat_filter_clear">ล้างตัวกรอง</string>
+    <string name="logcat_filter">ตัวกรอง</string>
+    <string name="logcat_autoscroll">เลื่อนอัตโนมัติ</string>
+    <string name="logcat_pause">หยุดชั่วคราว</string>
+    <string name="logcat_clear">ล้าง</string>
+    <string name="logcat_close">ปิด</string>
+    <string name="logcat_corner_bottom_left">ปรับขนาด: ซ้ายล่าง</string>
+    <string name="logcat_corner_bottom_right">ปรับขนาด: ขวาล่าง</string>
+
+    <!-- Inbuilt Mods -->
+    <string name="inbuilt_mods">ม็อดในตัว</string>
+    <string name="inbuilt_mods_title">ม็อดในตัว</string>
+    <string name="inbuilt_mods_subtitle">ม็อดในตัวพร้อมใช้งาน</string>
+    <string name="no_inbuilt_mods_available">เพิ่มม็อดในตัวทั้งหมดแล้ว</string>
+    <string name="inbuilt_mod_added">เพิ่ม %s ในม็อดแล้ว</string>
+    <string name="inbuilt_mod_removed">นำ %s ออกจากม็อดแล้ว</string>
+    <string name="add">เพิ่ม</string>
+    <string name="remove">นำออก</string>
+    
+    <!-- Inbuilt Mods -->
+    <string name="inbuilt_mod_quick_drop">ทิ้งไอเทมด่วน</string>
+    <string name="inbuilt_mod_quick_drop_desc">ทิ้งไอเทมได้อย่างรวดเร็ว</string>
+    <string name="inbuilt_mod_camera">สลับมุมมองด่วน</string>
+    <string name="inbuilt_mod_camera_desc">สลับมุมมองกล้อง</string>
+    <string name="inbuilt_mod_hud">ซ่อน HUD</string>
+    <string name="inbuilt_mod_hud_desc">ซ่อนฮอตบาร์และ UI</string>
+    <string name="mod_config_hide_launcher_hud">ซ่อน HUD ของตัวเปิดเกมและปุ่มลอยด้วย</string>
+    <string name="inbuilt_mod_autosprint">วิ่งอัตโนมัติ</string>
+    <string name="inbuilt_mod_autosprint_desc">สลับการวิ่งอัตโนมัติ</string>
+    <string name="inbuilt_mod_chick_pet">ลูกเจี๊ยบสัตว์เลี้ยง</string>
+    <string name="inbuilt_mod_chick_pet_desc">ลูกเจี๊ยบพิกเซลน่ารักที่เดิน นอน และวิ่งเมื่อสัมผัส!</string>
+    <string name="inbuilt_mod_zoom">ซูม</string>
+    <string name="inbuilt_mod_zoom_desc">กดค้างเพื่อซูมเหมือน OptiFine</string>
+    <string name="zoom_level_label">ระดับซูม:</string>
+    <string name="zoom_keybind_label">ปุ่มลัดซูม:</string>
+    <string name="zoom_keybind_press">กดปุ่มใดก็ได้…</string>
+    <string name="zoom_keybind_tap_to_change">แตะเพื่อเปลี่ยน</string>
+    <string name="inbuilt_mod_fps_display">แสดง FPS</string>
+    <string name="inbuilt_mod_fps_display_desc">แสดงจำนวนเฟรมต่อวินาทีปัจจุบัน</string>
+    <string name="inbuilt_mod_fps_unlocker">ปลดล็อก FPS</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">ปลดข้อจำกัดอัตราเฟรมของ VSync</string>
+    <string name="mod_config_target_fps">FPS เป้าหมาย (0 = ไม่จำกัด)</string>
+    <string name="inbuilt_mod_cps_display">แสดง CPS</string>
+    <string name="inbuilt_mod_cps_display_desc">แสดงจำนวนคลิกต่อวินาที</string>
+    <string name="inbuilt_mod_snaplook">มองกลับทันที</string>
+    <string name="inbuilt_mod_snaplook_desc">กดค้างเพื่อมองด้านหลังอย่างรวดเร็ว (บุคคลที่สามด้านหน้า)</string>
+    <string name="inbuilt_mod_virtual_cursor">เคอร์เซอร์เสมือน</string>
+    <string name="inbuilt_mod_virtual_cursor_desc">ใช้แทร็กแพดเสมือนเพื่อควบคุมเมาส์</string>
+    <string name="virtual_cursor_enabled">เปิดเคอร์เซอร์แล้ว</string>
+    <string name="virtual_cursor_disabled">ปิดเคอร์เซอร์แล้ว</string>
+    <string name="cursor_sensitivity_label">ความไวเคอร์เซอร์:</string>
+    <string name="inbuilt_mod_gyro">ไจโร</string>
+    <string name="inbuilt_mod_gyro_desc">ใช้ไจโรสโคปของอุปกรณ์ควบคุมการหมุนกล้อง</string>
+    <string name="inbuilt_mod_pojav_controls">Pojav Controls</string>
+    <string name="inbuilt_mod_pojav_controls_desc">แทนที่การควบคุมสัมผัส Minecraft ด้วยปุ่มสไตล์ Pojav ที่ปรับแต่งได้เต็มที่</string>
+    <string name="inbuilt_mod_more_buttons">ปุ่มเพิ่มเติม</string>
+    <string name="inbuilt_mod_more_buttons_desc">สร้างปุ่มบนหน้าจอที่กำหนดเองพร้อมการผูกปุ่มเดียวและไอคอน SVG</string>
+    <string name="inbuilt_badge">ในตัว</string>
+    <string name="autosprint_keybind_label">ปุ่มลัดวิ่งอัตโนมัติ:</string>
+    <string name="autosprint_keybind_press">กดปุ่มใดก็ได้…</string>
+    <string name="configure">ตั้งค่า</string>
+    <string name="overlay_button_size">ขนาดปุ่มลอย</string>
+    <string name="overlay_button_opacity">ความทึบปุ่มลอย</string>
+    <string name="overlay_button_size_value">ขนาด: %1$ddp</string>
+    <string name="overlay_button_opacity_value">ความทึบ: %1$d%%</string>
+    <string name="overlay_button_lock">ล็อกตำแหน่ง</string>
+    <string name="overlay_button_lock_desc">ป้องกันการลากและการเปิดใช้โดยไม่ตั้งใจ</string>
+    <string name="settings">การตั้งค่า</string>
+
+    <!-- Extract Structures -->
+    <string name="extract_structures">แยกโครงสร้าง</string>
+    <string name="no_structures_found">ไม่พบโครงสร้างในโลกนี้</string>
+    <string name="no_structures_found_title">ไม่พบโครงสร้าง</string>
+    <string name="no_structures_found_message">ไม่พบโครงสร้างในโลกนี้\n\nวิธีแยกโครงสร้าง:\n1. เปิดโลกนี้ใน Minecraft ผ่านตัวเปิดเกมนี้\n2. วาง Structure Block แล้วตั้งโหมด Save\n3. ตั้งชื่อโครงสร้างและกด Save\n4. ออกจากโลกแล้วกลับมาที่นี่\n5. กด “แยกโครงสร้าง” อีกครั้ง</string>
+    <string name="structures_exported">ส่งออกโครงสร้าง %1$d รายการไปยัง %2$s</string>
+    <string name="structures_exported_zip">ส่งออกโครงสร้าง %d รายการเป็น ZIP</string>
+    <string name="structure_found">พบโครงสร้าง</string>
+    <string name="structure_found_with_size">%1$s (%2$s)</string>
+    <string name="structure_exported">ส่งออกแล้ว: %s</string>
+    <string name="extract">แยกไฟล์</string>
+    <string name="structures_found_title">พบโครงสร้าง</string>
+    <string name="structures_found_count">พบโครงสร้าง %d รายการในโลกนี้</string>
+
+    <!-- Mod Menu -->
+    <string name="mod_menu">เมนูม็อด</string>
+    <string name="mod_menu_modules">โมดูล</string>
+    <string name="mod_menu_favorites">รายการโปรด</string>
+    <string name="mod_menu_favorite">เพิ่มในรายการโปรด</string>
+    <string name="mod_menu_unfavorite">นำออกจากรายการโปรด</string>
+    <string name="mod_menu_hud_editor">ตัวแก้ไข HUD</string>
+    <string name="mod_menu_filter_enabled">เปิดใช้งาน</string>
+    <string name="mod_menu_filter_inbuilt">ในตัว</string>
+    <string name="mod_menu_filter_external">ภายนอก</string>
+    <string name="mod_menu_search_hint">ค้นหาม็อด…</string>
+    <string name="mod_menu_no_mods">ยังไม่ได้เพิ่มม็อด</string>
+    <string name="mod_menu_no_favorites">ยังไม่มีม็อดโปรด</string>
+    <string name="mod_menu_no_matches">ไม่พบม็อดที่ตรงกัน</string>
+    <string name="mod_menu_group_inbuilt">ฟีเจอร์ในตัว</string>
+    <string name="mod_menu_group_external_ungrouped">ม็อดภายนอกที่ไม่มีกลุ่ม</string>
+    <string name="mod_menu_module_count">%1$d / %2$d</string>
+    <string name="mod_menu_general_settings">การตั้งค่าทั่วไป</string>
+    <string name="mod_menu_appearance">รูปลักษณ์</string>
+    <string name="mod_menu_pause_menu_only">เฉพาะเมนูหยุดชั่วคราว</string>
+    <string name="mod_menu_pause_menu_only_desc">แสดงเมนูม็อดเฉพาะหน้าจอหยุดชั่วคราว</string>
+    <string name="mod_menu_keybind">ปุ่มลัดเมนูม็อด</string>
+    <string name="mod_menu_keybind_desc">กดเพื่อเปลี่ยนปุ่มลัด</string>
+    <string name="mod_menu_keybind_reset">รีเซ็ตเป็น M</string>
+    <string name="mod_menu_keybind_unbound">ไม่ได้กำหนดปุ่ม</string>
+    <string name="mod_menu_default_percent" formatted="false">100%</string>
+    <string name="mod_menu_percent_value">%1$d%%</string>
+    <string name="mod_menu_settings_coming">การตั้งค่าจะมาเร็ว ๆ นี้</string>
+    <string name="mod_menu_notifications">การแจ้งเตือน</string>
+    <string name="mod_menu_notifications_desc">แจ้งเตือนเมื่อเปิดใช้ม็อด</string>
+    <string name="mod_menu_opacity">ความทึบเมนูม็อด</string>
+    <string name="mod_menu_button_opacity">ความทึบปุ่มเมนูม็อด</string>
+    <string name="mod_menu_compact">เมนูม็อดกะทัดรัด</string>
+    <string name="mod_menu_compact_desc">ใช้เมนูขนาดเล็กพร้อมรายการโมดูลและตัวกรองแบบกะทัดรัด</string>
+    <string name="mod_menu_version">v1.0</string>
+    <string name="mod_menu_enabled">เปิดเมนูม็อดแล้ว</string>
+    <string name="mod_menu_disabled">ปิดเมนูม็อดแล้ว</string>
+    <string name="mod_menu_active_title">เมนูม็อดทำงานอยู่</string>
+    <string name="mod_menu_active_desc">ม็อดในตัวทั้งหมดเข้าถึงได้ผ่านเมนูม็อดในเกม ปิดเมนูม็อดเพื่อเพิ่มปุ่มลอยแยกกัน</string>
+    <string name="mod_status_enabled">เปิดใช้งาน</string>
+    <string name="mod_status_disabled">ปิดใช้งาน</string>
+    <string name="mod_notification_enabled">เปิดใช้ %s แล้ว</string>
+    <string name="mod_overlay_fps_unknown">FPS: --</string>
+    <string name="mod_overlay_fps_value">FPS: %1$d</string>
+    <string name="mod_overlay_cps_value">CPS: %1$d</string>
+    <string name="mod_config_overlay_button_size_dp">ขนาดปุ่มลอย (dp)</string>
+    <string name="mod_config_overlay_opacity_percent" formatted="false">ความทึบของโอเวอร์เลย์ (%)</string>
+    <string name="mod_config_overlay_show_everywhere" formatted="false">แสดงทุกที่</string>
+    <string name="mod_config_cursor_sensitivity_percent" formatted="false">ความไวเคอร์เซอร์ (%)</string>
+    <string name="mod_config_zoom_level_percent" formatted="false">ระดับซูม (%)</string>
+    <string name="mod_config_auto_sprint_keybind">ปุ่มลัดวิ่งอัตโนมัติ</string>
+    <string name="mod_config_zoom_keybind">ปุ่มลัดซูม</string>
+    <string name="mod_config_zoom_transition">ระยะเวลาเปลี่ยนผ่าน (ms)</string>
+    <string name="mod_config_gyro_sensitivity_multiplier" formatted="false">ตัวคูณความไว (100% = 1x)</string>
+    <string name="mod_config_gyro_horizontal_speed" formatted="false">ความเร็วแนวนอน (%)</string>
+    <string name="mod_config_gyro_vertical_speed" formatted="false">ความเร็วแนวตั้ง (%)</string>
+    <string name="mod_config_gyro_small_movement_filter">ตัวกรองการเคลื่อนไหวเล็กน้อย (0 = ปิด)</string>
+    <string name="mod_config_gyro_sensitivity_x" formatted="false">ความไวแนวนอน (%)</string>
+    <string name="mod_config_gyro_sensitivity_y" formatted="false">ความไวแนวตั้ง (%)</string>
+    <string name="mod_config_gyro_invert_x">กลับแกนแนวนอน</string>
+    <string name="mod_config_gyro_invert_y">กลับแกนแนวตั้ง</string>
+    <string name="mod_config_gyro_deadzone">เขตไม่ตอบสนอง</string>
+    <string name="mod_config_press_any_key">กดปุ่มใดก็ได้เพื่อกำหนด...</string>
+    <string name="mod_config_key_unknown">ไม่รู้จัก</string>
+    <string name="mod_config_color_alpha_short">A</string>
+    <string name="mod_config_color_red_short">R</string>
+    <string name="mod_config_color_green_short">G</string>
+    <string name="mod_config_color_blue_short">B</string>
+    <string name="mod_config_color_hex_hint" formatted="false">#AARRGGBB</string>
+    <string name="hud_editor_drag_hint">ลากเพื่อย้ายแผง</string>
+    <string name="hud_editor_drag_description">ตัวแก้ไข HUD ลากพื้นที่นี้เพื่อย้ายแผง</string>
+
+    <!-- Options Editor -->
+    <string name="edit_options">แก้ไขตัวเลือก</string>
+    <string name="options_file_not_found">ไม่พบไฟล์ตัวเลือก</string>
+    <string name="no_options_found">ไม่พบตัวเลือก</string>
+    <string name="search_options_hint">ค้นหาตัวเลือก…</string>
+    <string name="no_matching_options">ไม่พบตัวเลือกที่ตรงกัน</string>
+    <string name="error_loading_options">เกิดข้อผิดพลาดขณะโหลดตัวเลือก</string>
+    <string name="options_saved">บันทึกตัวเลือกสำเร็จ</string>
+
+    <!-- Quick Launch -->
+    <string name="quick_launch_title">เปิดเกมด่วน</string>
+    <string name="quick_launch_subtitle">เปิด Minecraft ด้วยการดำเนินการเฉพาะผ่าน URI</string>
+    <string name="quick_launch_how_to_play">วิธีเล่น</string>
+    <string name="quick_launch_how_to_play_desc">เปิดหน้าจอวิธีเล่น</string>
+    <string name="quick_launch_servers_tab">แท็บเซิร์ฟเวอร์</string>
+    <string name="quick_launch_servers_tab_desc">เปิดแท็บเซิร์ฟเวอร์ในเมนูเล่น</string>
+    <string name="quick_launch_profile">โปรไฟล์ / ห้องแต่งตัว</string>
+    <string name="quick_launch_profile_desc">เปิดหน้าปรับแต่งตัวละคร</string>
+    <string name="quick_launch_store_home">หน้าหลัก Marketplace</string>
+    <string name="quick_launch_store_home_desc">เปิดหน้าหลัก Marketplace</string>
+    <string name="quick_launch_minecoins">Minecoins</string>
+    <string name="quick_launch_minecoins_desc">เปิดหน้าซื้อ Minecoins</string>
+    <string name="quick_launch_marketplace_pass">Marketplace Pass</string>
+    <string name="quick_launch_marketplace_pass_desc">เปิดหน้าสมัคร Marketplace Pass</string>
+    <string name="quick_launch_connect_server">เชื่อมต่อเซิร์ฟเวอร์</string>
+    <string name="quick_launch_connect_server_desc">เชื่อมต่อเซิร์ฟเวอร์ Bedrock โดยตรง</string>
+    <string name="quick_launch_add_server">เพิ่มเซิร์ฟเวอร์ภายนอก</string>
+    <string name="quick_launch_add_server_desc">เพิ่มเซิร์ฟเวอร์ใหม่ในรายการ</string>
+    <string name="quick_launch_realm_invite">เข้าร่วม Realm</string>
+    <string name="quick_launch_realm_invite_desc">ยอมรับรหัสเชิญ Realm</string>
+    <string name="quick_launch_load_world">โหลดโลก</string>
+    <string name="quick_launch_load_world_desc">โหลดโลกในเครื่องตามชื่อ</string>
+    <string name="quick_launch_command">เรียกใช้คำสั่ง</string>
+    <string name="quick_launch_command_desc">เรียกใช้คำสั่งเครื่องหมายทับในเกม</string>
+    <string name="quick_launch_custom_uri">URI กำหนดเอง</string>
+    <string name="quick_launch_custom_uri_desc">ป้อน URI minecraft:// ที่กำหนดเอง</string>
+
+    <!-- Quick Launch Dialogs -->
+    <string name="server_ip_hint">ที่อยู่ IP เซิร์ฟเวอร์</string>
+    <string name="server_port_hint">พอร์ต (ค่าเริ่มต้น: 19132)</string>
+    <string name="server_name_hint">ชื่อเซิร์ฟเวอร์</string>
+    <string name="realm_invite_code_hint">รหัสเชิญ Realm</string>
+    <string name="world_name_hint">ชื่อโลก</string>
+    <string name="command_hint">คำสั่ง (ไม่รวม /)</string>
+    <string name="command_warning">หมายเหตุ: การใช้ในโลกภายในเครื่องจะตัดการเชื่อมต่อ</string>
+    <string name="uri_hint">minecraft://…</string>
+    <string name="custom_uri_hint">ป้อน URI minecraft:// แบบเต็ม ตัวอย่าง:\nminecraft://openStore\nminecraft://?showStoreOffer=UUID</string>
+    <string name="select_tab">เลือกแท็บ:</string>
+
+    <!-- Quick Launch Validation -->
+    <string name="server_ip_required">ต้องระบุ IP เซิร์ฟเวอร์</string>
+    <string name="server_details_required">ต้องระบุชื่อและ IP เซิร์ฟเวอร์</string>
+    <string name="invalid_port">หมายเลขพอร์ตไม่ถูกต้อง</string>
+    <string name="invite_code_required">ต้องระบุรหัสเชิญ</string>
+    <string name="world_name_required">ต้องระบุชื่อโลก</string>
+    <string name="command_required">ต้องระบุคำสั่ง</string>
+    <string name="invalid_minecraft_uri">URI minecraft:// ไม่ถูกต้อง</string>
+
+    <!-- Quick Launch Actions -->
+    <string name="connect">เชื่อมต่อ</string>
+    <string name="join">เข้าร่วม</string>
+    <string name="load">โหลด</string>
+    <string name="execute">เรียกใช้</string>
+
+    <!-- Quick Actions Menu -->
+    <string name="quick_launch">เปิดเกมด่วน</string>
+    <string name="quick_launch_menu_subtitle">เปิดเกมด้วยการดำเนินการ URI</string>
+
+    <!-- CurseForge -->
+    <string name="curseforge_title">CurseForge</string>
+    <string name="curseforge_subtitle">เรียกดูและดาวน์โหลดเนื้อหา</string>
+    <string name="curseforge_search_hint">ค้นหาเนื้อหา…</string>
+    <string name="curseforge_download">ดาวน์โหลด</string>
+    <string name="curseforge_downloading">กำลังดาวน์โหลด…</string>
+    <string name="curseforge_importing">กำลังนำเข้า…</string>
+    <string name="curseforge_download_failed">ดาวน์โหลดไม่สำเร็จ</string>
+    <string name="curseforge_available_files">ไฟล์ที่มี</string>
+
+    <!-- Navigation Bar -->
+    <string name="nav_launch">เปิดเกม</string>
+    <string name="nav_download">ดาวน์โหลด</string>
+    <string name="nav_import">นำเข้า</string>
+    <string name="nav_instances">อินสแตนซ์</string>
+    <string name="nav_about">เกี่ยวกับ</string>
+    <string name="nav_settings">การตั้งค่า</string>
+
+    <string name="search_instances_hint">ค้นหา…</string>
+    <string name="instances_label">อินสแตนซ์</string>
+    <string name="select_instance_title">เลือกอินสแตนซ์</string>
+    <string name="filter_all">ทั้งหมด</string>
+    <string name="filter_custom">กำหนดเอง</string>
+    <string name="sort_version_newest">เวอร์ชัน (ใหม่สุด)</string>
+    <string name="tag_installed">ติดตั้งแล้ว</string>
+    <string name="tag_custom">กำหนดเอง</string>
+    <string name="vanilla_prefix">วานิลลา %s</string>
+
+    <string name="about_page_title">เกี่ยวกับ</string>
+    <string name="about_subtitle">LeviLauncher — ตัวเปิด Minecraft Bedrock สมัยใหม่</string>
+    <string name="about_authors_title">👥 ผู้สร้างและผู้ดูแล</string>
+    <string name="about_author_name">DreamGuXiang</string>
+    <string name="about_author_badge">ผู้สร้าง</string>
+    <string name="about_author_role">ผู้สร้าง LeviLauncher</string>
+    <string name="about_afdian">Afdian</string>
+    <string name="about_patreon">Patreon</string>
+    <string name="about_source_title">ซอร์สโค้ดและโอเพนซอร์ส</string>
+    <string name="about_github_repo">GitHub · LeviLauncher</string>
+    <string name="about_github_org">LiteLDev</string>
+    <string name="about_license_note">ดูรายละเอียดสิทธิ์ใช้งานใน LICENSE ของที่เก็บโค้ด</string>
+    <string name="about_contribute_title">ร่วมพัฒนา</string>
+    <string name="about_contribute_desc">ยินดีรับการร่วมพัฒนาผ่าน Issues หรือ Pull Requests เพื่อปรับปรุง LeviLauncher</string>
+    <string name="about_issues">ปัญหา</string>
+    <string name="about_star_fork">ดาว / ฟอร์ก</string>
+
+    <string-array name="launcher_tips">
+        <item>ปรับธีม สี พื้นหลัง และตัวเลือกรูปลักษณ์อื่นๆ ให้เหมาะกับคุณได้ในการตั้งค่า</item>
+        <item>LeviLauncher เป็นโอเพนซอร์ส ใช้ GitHub Issues เพื่อรายงานปัญหาหรือเสนอการปรับปรุง</item>
+        <item>ใช้รายการเวอร์ชันแบบเลื่อนลงเพื่อสลับอินสแตนซ์ปัจจุบันอย่างรวดเร็ว</item>
+        <item>มีคนอ่านเคล็ดลับพวกนี้จริงๆ หรือเปล่า?</item>
+        <item>ลากม็อดเพื่อจัดลำดับความสำคัญในการโหลดใหม่ได้</item>
+        <item>ลองใช้การแยกเวอร์ชันดู!</item>
+        <item>ใช้การเปิดด่วนเพื่อเชื่อมต่อเซิร์ฟเวอร์โดยตรงโดยไม่ต้องเปิดเกมก่อน</item>
+        <item>นำเข้าไฟล์ .mcworld, .mcpack และ .mcaddon ได้จากหน้าจัดการเนื้อหา</item>
+        <item>จัดการบัญชี Xbox หลายบัญชีในตัวเรียกใช้งานและสลับบัญชีได้อย่างราบรื่น</item>
+        <item>CurseForge ให้คุณเรียกดูและดาวน์โหลดเนื้อหาชุมชนได้โดยตรง</item>
+        <item>นำเข้าม็อดเพื่อเพิ่มหรือปรับปรุงฟีเจอร์และประสิทธิภาพของ Minecraft</item>
+        <item>ใช้ GIF แบบเคลื่อนไหวเป็นวอลเปเปอร์ของตัวเรียกใช้งานได้ด้วย</item>
+        <item>เปลี่ยนไอคอนอินสแตนซ์ได้จากการตั้งค่าของอินสแตนซ์นั้น</item>
+        <item>ติดดาวโมดูลในเมนูม็อดเพื่อค้นหาได้ในรายการโปรด</item>
+        <item>ลากชื่อเมนูม็อดเพื่อย้ายตำแหน่ง หรือลากมุมขวาล่างเพื่อปรับขนาด</item>
+        <item>ใช้ตัวเลือกเฉพาะที่เข้ากันได้ในม็อดภายนอกเพื่อกรองตามเวอร์ชัน Minecraft ของคุณ</item>
+        <item>สำรองข้อมูลโลกก่อนแก้ไขข้อมูล NBT</item>
+    </string-array>
+    <!-- Personalization -->
+    <string name="theme_color_title">สีธีม</string>
+    <string name="theme_color_desc">สีเน้นหลักของแอป</string>
+    <string name="preset_colors">สีสำเร็จรูป</string>
+    <string name="more_colors">สีเพิ่มเติม</string>
+    <string name="bg_image_title">ภาพพื้นหลัง</string>
+    <string name="bg_image_desc">เลือกภาพเพื่อใช้เป็นพื้นหลัง</string>
+    <string name="bg_image_none">ยังไม่ได้เลือกภาพ</string>
+    <string name="bg_image_selected">ใช้พื้นหลังกำหนดเองอยู่</string>
+    <string name="bg_image_blur">เบลอ</string>
+    <string name="bg_image_blur_value">%1$dpx</string>
+    <string name="bg_image_brightness">ความสว่าง</string>
+    <string name="bg_image_brightness_value">%1$d%%</string>
+    <string name="select_image">เลือกภาพ</string>
+    <string name="clear">ล้าง</string>
+
+    <string name="unsupported_version_title">เวอร์ชันที่ไม่รองรับ</string>
+    <string name="unsupported_version_msg">ตัวเปิดเกมนี้ไม่รองรับ Minecraft เวอร์ชันที่เก่ากว่า 1.21.80</string>
+
+    <!-- Generic UI strings added during localization cleanup -->
+    <string name="close">ปิด</string>
+    <string name="previous">ก่อนหน้า</string>
+    <string name="next">ถัดไป</string>
+    <string name="visible">มองเห็นได้</string>
+    <string name="tutorial">บทแนะนำ</string>
+    <string name="apply">นำไปใช้</string>
+    <string name="sort">จัดเรียง</string>
+    <string name="website">เว็บไซต์</string>
+    <string name="description">คำอธิบาย</string>
+    <string name="category">หมวดหมู่</string>
+    <string name="maintainer">ผู้ดูแล</string>
+    <string name="youtube">YouTube</string>
+    <string name="github">GitHub</string>
+    <string name="discord">Discord</string>
+    <string name="screenshot_date_format">วันที่: %1$s</string>
+    <string name="pagination_page_of">หน้า %1$d จาก %2$s</string>
+    <string name="pagination_page_one">หน้า 1</string>
+    <string name="logcat_filter_all">ทั้งหมด</string>
+    <string name="invalid_color_format">รูปแบบสีไม่ถูกต้อง</string>
+    <string name="world_directory_not_found">ไม่พบโฟลเดอร์โลก</string>
+    <string name="worlds_directory_unavailable">โฟลเดอร์โลกไม่พร้อมใช้งาน</string>
+    <string name="delete_screenshot_confirm">แน่ใจหรือไม่ว่าต้องการลบภาพหน้าจอนี้?</string>
+    <string name="delete_server_confirm">แน่ใจหรือไม่ว่าต้องการลบเซิร์ฟเวอร์นี้?</string>
+    <string name="invalid_world_path">เส้นทางโลกไม่ถูกต้อง</string>
+    <string name="invalid_worlds_directory">โฟลเดอร์โลกไม่ถูกต้อง</string>
+    <string name="cannot_open_link">เปิดลิงก์ไม่ได้: %1$s</string>
+    <string name="no_files_found">ไม่พบไฟล์</string>
+    <string name="failed_to_load_files">โหลดไฟล์ไม่สำเร็จ: %1$s</string>
+    <string name="no_website_link_available">ไม่มีลิงก์เว็บไซต์</string>
+    <string name="sort_label_format">จัดเรียง: %1$s</string>
+    <string name="error_message_format">ข้อผิดพลาด: %1$s</string>
+    <string name="world_name_placeholder">ชื่อโลก</string>
+    <string name="world_game_mode_survival_placeholder">โหมดเกม: เอาชีวิตรอด</string>
+    <string name="world_size_placeholder">ขนาด: 15.2 MB</string>
+    <string name="world_last_played_placeholder">เล่นล่าสุด: 25 ธ.ค. 2024 14:30</string>
+    <string name="server_name_placeholder">ชื่อเซิร์ฟเวอร์</string>
+    <string name="property_name_placeholder">ชื่อคุณสมบัติ</string>
+    <string name="property_type_int">Int</string>
+    <string name="value_hint">ค่า</string>
+    <string name="preparing_to_launch">กำลังเตรียมเปิดเกม</string>
+    <string name="resource_pack_name_placeholder">ชื่อชุดทรัพยากร</string>
+    <string name="resource_pack_size_placeholder">ขนาด: 2.5 MB</string>
+    <string name="resource_pack_description_placeholder">คำอธิบายชุดอยู่ที่นี่</string>
+    <string name="mod_name_placeholder">ชื่อม็อด</string>
+    <string name="mod_load_order_placeholder">ลำดับโหลด: 1</string>
+    <string name="custom_color_hex_rgb">สีกำหนดเอง (HEX/RGB)</string>
+    <string name="custom_color_hint">#RRGGBB หรือ R,G,B</string>
+    <string name="screenshot_name_placeholder">ชื่อภาพหน้าจอ</string>
+    <string name="screenshot_date_placeholder">วันที่: 2024-01-01 12:00:00</string>
+
+    <!-- More Buttons editor -->
+    <string name="more_buttons_intro">สร้างปุ่มบนหน้าจอสไตล์ Minecraft โดยผูกปุ่มละหนึ่งปุ่มคีย์บอร์ดเท่านั้น ปุ่มจะไม่เรียกใช้มาโคร ลำดับปุ่ม การกดซ้ำอัตโนมัติ หรือการคลิกอัตโนมัติ</string>
+    <string name="more_buttons_add_button">เพิ่มปุ่ม</string>
+    <string name="more_buttons_limit_reached">ถึงจำนวนปุ่มกำหนดเองสูงสุด %1$d ปุ่มแล้ว</string>
+    <string name="more_buttons_empty">ยังไม่มีปุ่มกำหนดเอง แตะเพิ่มปุ่มเพื่อสร้าง</string>
+    <string name="more_buttons_mode_toggle">สลับเปิด/ปิด</string>
+    <string name="more_buttons_mode_momentary">ชั่วขณะ</string>
+    <string name="more_buttons_summary_format">%1$s  •  %2$s  •  ไอคอน %3$d%%</string>
+    <string name="more_buttons_tap_again_delete">แตะอีกครั้งเพื่อลบ</string>
+    <string name="more_buttons_choose_key">เลือกปุ่ม</string>
+    <string name="more_buttons_choose_one_key_help">เลือกปุ่มคีย์บอร์ดเพียงหนึ่งปุ่ม</string>
+    <string name="more_buttons_search_keys">ค้นหาปุ่ม</string>
+    <string name="more_buttons_press_hardware_key">กดปุ่มบนคีย์บอร์ดจริง…</string>
+    <string name="more_buttons_press_one_key">กดหนึ่งปุ่ม</string>
+    <string name="more_buttons_hardware_key_help">กดปุ่มคีย์บอร์ดจริง ระบบจะละเว้นปุ่มระบบ Android</string>
+    <string name="more_buttons_key_unsupported">ไม่รองรับปุ่มนี้สำหรับการกำหนดปุ่ม Minecraft</string>
+    <string name="more_buttons_tutorial_title">บทแนะนำปุ่มเพิ่มเติม</string>
+    <string name="more_buttons_tutorial_body">1. ดาวน์โหลดไอคอน SVG แบบเรียบง่ายจากคลังไอคอน เช่น SVG Repo หรือ The SVG\n\n2. เพิ่มปุ่มและเลือกปุ่มบนแป้นพิมพ์เพียงหนึ่งปุ่ม\n\n3. นำเข้า SVG สำหรับสถานะปกติ ค่าเริ่มต้นจะเปลี่ยนสีเป็นดำสนิท (#000000)\n\n4. SVG สำหรับสถานะกดเป็นตัวเลือกเสริม หากไม่ระบุ จะใช้ SVG ปกติแทน ค่าเริ่มต้นจะเปลี่ยนสีไอคอนเมื่อกดเป็น #E6E6E6 และเลื่อนลงเล็กน้อยเหมือนปุ่ม Minecraft\n\n5. เก็บสีเดิม ช่วยรักษาสี SVG แยกกันสำหรับสถานะปกติและสถานะกด\n\n6. ขนาดไอคอนและออฟเซ็ต X/Y ของไอคอนปรับภาพภายในปุ่มสไตล์ Minecraft ส่วนขนาดปุ่มจะปรับตัวควบคุมทั้งปุ่มบนหน้าจอ\n\n7. เลือกการแมปปุ่มแบบกดค้างหรือสลับ แบบกดค้างจะกดปุ่มบนแป้นพิมพ์เฉพาะเมื่อคุณกดปุ่มบนหน้าจอค้างไว้ แบบสลับจะสลับระหว่างกดและปล่อยทุกครั้งที่แตะ\n\nปุ่มเพิ่มเติมรองรับเพียงหนึ่งปุ่มบนแป้นพิมพ์ต่อปุ่มโดยตั้งใจ และไม่รองรับมาโคร ลำดับปุ่ม การกดซ้ำอัตโนมัติ หรือการคลิกอัตโนมัติ</string>
+    <string name="more_buttons_open_svg_repo">เปิด SVG Repo</string>
+    <string name="more_buttons_open_the_svg">เปิด The SVG</string>
+    <string name="more_buttons_edit_title">แก้ไข %1$s</string>
+    <string name="more_buttons_preview_normal_state">ดูตัวอย่างสถานะปกติ</string>
+    <string name="more_buttons_preview_pressed_state">ดูตัวอย่างสถานะกด</string>
+    <string name="more_buttons_name">ชื่อ</string>
+    <string name="more_buttons_button_name_hint">ชื่อปุ่ม</string>
+    <string name="more_buttons_key_mapping">การกำหนดปุ่ม</string>
+    <string name="more_buttons_one_key_only">ปุ่มกำหนดเองแต่ละปุ่มผูกได้เพียงหนึ่งปุ่มคีย์บอร์ด</string>
+    <string name="more_buttons_toggle_button">ปุ่มสลับ</string>
+    <string name="more_buttons_toggle_help">ปิด: กดปุ่มคีย์บอร์ดค้างเฉพาะขณะกดปุ่มนี้ เปิด: แตะครั้งแรกเพื่อกดปุ่มและครั้งถัดไปเพื่อปล่อย</string>
+    <string name="more_buttons_normal_icon">ไอคอนปกติ</string>
+    <string name="more_buttons_choose_svg">เลือก SVG</string>
+    <string name="more_buttons_keep_original_colors">คงสี SVG เดิม</string>
+    <string name="more_buttons_normal_color_help">ปิด: เปลี่ยนไอคอนปกติเป็นสีดำสนิท (#000000) เปิด: คงสี SVG เดิม</string>
+    <string name="more_buttons_pressed_icon">ไอคอนเมื่อกด</string>
+    <string name="more_buttons_choose_pressed_svg_optional">เลือก SVG เมื่อกด (ไม่บังคับ)</string>
+    <string name="more_buttons_keep_pressed_colors">คงสีเดิมเมื่อกด</string>
+    <string name="more_buttons_pressed_color_help">SVG สำหรับสถานะกดเป็นตัวเลือกทั้งในโหมดชั่วขณะและสลับ หากไม่มีจะใช้ SVG ปกติ ปิดจะเปลี่ยนไอคอนเมื่อกดเป็น #E6E6E6 เปิดจะคงสี SVG ที่เลือก</string>
+    <string name="more_buttons_icon_size">ขนาดไอคอน</string>
+    <string name="more_buttons_icon_x_offset">ระยะเลื่อนไอคอน X</string>
+    <string name="more_buttons_icon_y_offset">ระยะเลื่อนไอคอน Y</string>
+    <string name="more_buttons_button_size">ขนาดปุ่ม</string>
+    <string name="more_buttons_opacity">ความทึบ</string>
+    <string name="more_buttons_lock_position">ล็อกตำแหน่ง</string>
+    <string name="more_buttons_show_outside_hud">แสดงนอก HUD เกม</string>
+    <string name="more_buttons_position_help">ยังย้ายทั้งปุ่มได้จากตัวแก้ไข HUD ค่า X/Y ของไอคอนจะย้ายเฉพาะภาพในปุ่มทีละน้อยบนพื้นที่ 512px</string>
+    <string name="more_buttons_unit_px">px</string>
+    <string name="more_buttons_unit_dp">dp</string>
+    <string name="more_buttons_invalid_svg">ไฟล์นี้ไม่มีเอกสาร SVG ที่ถูกต้อง</string>
+    <string name="more_buttons_svg_read_failed">อ่านไฟล์ SVG ไม่ได้</string>
+    <string name="more_buttons_cannot_open_file">เปิดไฟล์ไม่ได้</string>
+    <string name="more_buttons_svg_too_large">SVG ใหญ่เกินไป</string>
+    <string name="more_buttons_enter_name">ป้อนชื่อปุ่ม</string>
+    <string name="more_buttons_choose_valid_key">เลือกปุ่มคีย์บอร์ดที่ถูกต้องหนึ่งปุ่ม</string>
+    <string name="more_buttons_choose_normal_svg">เลือกไอคอน SVG สถานะปกติ</string>
+    <string name="more_buttons_save_failed">บันทึกปุ่มนี้ไม่ได้</string>
+    <string name="more_buttons_no_svg_selected">ยังไม่ได้เลือก SVG</string>
+    <string name="more_buttons_default_name">ปุ่ม</string>
+
+
+    <!-- Hotbar Slot -->
+    <string name="inbuilt_mod_hotbar_slot">ช่องฮอตบาร์</string>
+    <string name="inbuilt_mod_hotbar_slot_desc">เพิ่มปุ่ม 1–9 แยกสำหรับเลือกช่องฮอตบาร์</string>
+    <string name="hotbar_slot_content_description">ช่องฮอตบาร์ %1$d</string>
+    <string name="mod_config_hotbar_item_icons">ใช้ไอคอนไอเทมจากฮอตบาร์</string>
+    <string name="mod_config_hotbar_item_counts">แสดงจำนวนไอเทม</string>
+    <string name="mod_config_hotbar_slot_enabled">แสดงช่องฮอตบาร์ %1$d</string>
+    <string name="mod_config_hotbar_slot_size">ขนาดช่องฮอตบาร์ %1$d (dp)</string>
+    <string name="mod_config_hotbar_slot_opacity">ความทึบช่องฮอตบาร์ %1$d</string>
+    <!-- Changelog & News -->
+    <string name="changelog_title">มีอะไรใหม่</string>
+    <string name="changelog_version">LeviLauncher %1$s</string>
+    <string name="changelog_continue">ดำเนินการต่อ</string>
+    <string name="news_title">ข่าวตัวเปิดเกม</string>
+    <string name="news_subtitle">อัปเดต ประกาศ และแจ้งเตือนสำคัญจากทีม LeviLauncher</string>
+    <string name="news_enable_notifications">เปิดการแจ้งเตือน</string>
+    <string name="news_refresh">รีเฟรชข่าว</string>
+    <string name="news_empty">ยังไม่มีข่าวเผยแพร่</string>
+    <string name="news_read_more">อ่านเพิ่มเติม</string>
+    <string name="news_important">สำคัญ</string>
+    <string name="news_refreshed">อัปเดตข่าวแล้ว</string>
+    <string name="news_refresh_failed">รีเฟรชไม่ได้ กำลังแสดงข่าวที่บันทึกไว้</string>
+    <string name="news_unread_description">ข่าวตัวเปิดเกม ยังไม่ได้อ่าน %1$d รายการ</string>
+    <string name="news_notification_channel">ข่าวตัวเปิดเกม</string>
+    <string name="news_notification_channel_description">ประกาศและแจ้งเตือนสำคัญใหม่จาก LeviLauncher</string>
+    <string name="mod_config_category_slots">ช่อง</string>
+    <string name="mod_config_category_appearance">รูปลักษณ์</string>
+    <string name="mod_config_category_behavior">พฤติกรรม</string>
+    <string name="mod_config_category_motion">การเคลื่อนไหว</string>
+    <string name="mod_config_category_button">ปุ่ม</string>
+    <string name="mod_config_visible_slots">ช่องที่มองเห็น</string>
+    <string name="mod_config_hotbar_slot_section">ช่องฮอตบาร์ %1$d</string>
+    <!-- Selection & Batch Operations -->
+    <string name="select">เลือก</string>
+    <string name="select_all">เลือกทั้งหมด</string>
+    <string name="selected">เลือกแล้ว</string>
+    <string name="selected_count_zero">เลือก 0 รายการ</string>
+    <string name="selected_count">เลือก %1$d รายการ</string>
+    <string name="more_actions">การดำเนินการเพิ่มเติม</string>
+    <string name="world_meta">%1$s • %2$s</string>
+    <string name="pack_meta">v%1$s • %2$s</string>
+    <string name="no_worlds_found">ไม่พบโลก</string>
+    <string name="no_worlds_message">โลกของคุณจะแสดงที่นี่</string>
+    <string name="no_packs_found">ไม่พบชุด</string>
+    <string name="no_packs_message">ชุดที่ติดตั้งจะแสดงที่นี่</string>
+    <string name="no_servers_found">ไม่พบเซิร์ฟเวอร์</string>
+    <string name="no_servers_message">เซิร์ฟเวอร์ที่บันทึกไว้จะแสดงที่นี่</string>
+    <string name="no_screenshots_found">ไม่พบภาพหน้าจอ</string>
+    <string name="no_screenshots_message">ภาพหน้าจอ Minecraft จะแสดงที่นี่</string>
+    <string name="no_search_results">ไม่พบผลลัพธ์สำหรับ “%1$s”</string>
+    <string name="batch_delete_worlds_title">ลบโลกที่เลือกหรือไม่?</string>
+    <string name="batch_delete_worlds_message">ลบโลกที่เลือก %1$d โลกหรือไม่? จะสร้างข้อมูลสำรองก่อนลบ</string>
+    <string name="batch_delete_packs_title">ลบชุดที่เลือกหรือไม่?</string>
+    <string name="batch_delete_packs_message">ลบชุดที่เลือก %1$d ชุดหรือไม่?</string>
+    <string name="batch_exporting">กำลังส่งออก %1$d จาก %2$d…</string>
+    <string name="batch_deleting">กำลังลบ %1$d จาก %2$d…</string>
+    <string name="batch_transferring">กำลังโอนย้าย %1$d จาก %2$d…</string>
+    <string name="batch_result">สำเร็จ %1$d รายการ ไม่สำเร็จ %2$d รายการ</string>
+    <string name="choose_export_folder">เลือกโฟลเดอร์ส่งออก</string>
+    <string name="mod_config_activation_keybind">ปุ่มลัดเปิดใช้งาน</string>
+    <string name="mod_config_edit_controls">แก้ไขการควบคุม</string>
+    <string name="mod_config_display_size_dp">ขนาดการแสดงผล (dp)</string>
+    <string name="mod_config_clear_keybind">ล้างปุ่มลัด</string>
+    <string name="bg_media_title">พื้นหลัง</string>
+    <string name="bg_media_desc">เลือกภาพหรือ GIF</string>
+    <string name="bg_media_select">เลือกพื้นหลัง</string>
+    <string name="bg_media_none">ยังไม่ได้เลือกพื้นหลัง</string>
+    <string name="bg_media_importing">กำลังนำเข้าพื้นหลัง…</string>
+    <string name="bg_media_import_failed">โหลดพื้นหลังไม่ได้ เลือกภาพหรือ GIF ที่รองรับ</string>
+    <string name="bg_media_blur_unavailable">Android 12+</string>
+    <string name="screenshot_saved">บันทึกภาพหน้าจอแล้ว</string>
+    <string name="backup_select_downloads">เลือกโฟลเดอร์ Downloads เพื่อบันทึกข้อมูลสำรองใน Downloads/LeviLauncher/Backups</string>
+</resources>

@@ -5,12 +5,14 @@ import android.view.MotionEvent;
 import android.view.KeyEvent;
 
 import org.levimc.launcher.core.mods.inbuilt.ExternalModBridge;
+import org.levimc.launcher.core.minecraft.MinecraftLauncher;
 import org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager;
 import org.levimc.launcher.core.mods.inbuilt.manager.MoreButtonsManager;
 import org.levimc.launcher.core.mods.inbuilt.model.MoreButtonConfig;
 import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
 import org.levimc.launcher.core.mods.inbuilt.nativemod.PojavControlsMod;
 import org.levimc.launcher.core.mods.inbuilt.nativemod.HotbarSlotMod;
+import org.levimc.launcher.core.mods.inbuilt.nativemod.FpsUnlockerMod;
 import org.levimc.launcher.ui.dialogs.LogcatOverlayManager;
 import org.levimc.pojavcontrols.PojavControls;
 import org.levimc.pojavcontrols.PojavControlsHost;
@@ -27,6 +29,7 @@ public class InbuiltOverlayManager {
 
     private static volatile InbuiltOverlayManager instance;
     private final Activity activity;
+    private final boolean modMenuEnabled;
     private final List<BaseOverlayButton> overlays = new ArrayList<>();
     private static final String[] KEYBIND_MOD_IDS = {
             ModIds.QUICK_DROP, ModIds.CAMERA_PERSPECTIVE, ModIds.TOGGLE_HUD,
@@ -66,9 +69,21 @@ public class InbuiltOverlayManager {
     private static final int START_X = 50;
     private long lastVisibilityStateHash = Long.MIN_VALUE;
     private volatile boolean launcherHudHidden;
+    private final android.os.Handler runtimeHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final java.util.concurrent.atomic.AtomicBoolean runtimeUpdateQueued = new java.util.concurrent.atomic.AtomicBoolean();
+    private volatile boolean activityActive = true;
+    private volatile boolean disposed;
+    private volatile long lastRuntimeUpdate = -50L;
+    private final Runnable runtimeUpdate = () -> {
+        runtimeUpdateQueued.set(false);
+        if (!isRuntimeEnabled()) return;
+        lastRuntimeUpdate = android.os.SystemClock.uptimeMillis();
+        updateRuntimeVisibility();
+    };
 
     public InbuiltOverlayManager(Activity activity) {
         this.activity = activity;
+        this.modMenuEnabled = activity.getIntent().getBooleanExtra(MinecraftLauncher.EXTRA_MOD_MENU_ENABLED, true);
         instance = this;
     }
 
@@ -96,8 +111,7 @@ public class InbuiltOverlayManager {
     }
 
     public void showModMenu() {
-        InbuiltModManager manager = InbuiltModManager.getInstance(activity);
-        if (!manager.isModMenuEnabled()) return;
+        if (!modMenuEnabled) return;
         activity.runOnUiThread(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
             releaseKeybinds();
@@ -123,7 +137,7 @@ public class InbuiltOverlayManager {
 
     public void toggleModMenuFromButton() {
         InbuiltModManager manager = InbuiltModManager.getInstance(activity);
-        if (!manager.isModMenuEnabled()) return;
+        if (!modMenuEnabled) return;
         if (manager.isPauseMenuOnly() &&
                 (!org.levimc.launcher.preloader.PreloaderInput.isPauseMenuOpen() ||
                         !org.levimc.launcher.preloader.PreloaderInput.isShowingMenu())) {
@@ -150,7 +164,7 @@ public class InbuiltOverlayManager {
 
     public void showEnabledOverlays() {
         InbuiltModManager manager = InbuiltModManager.getInstance(activity);
-        if (!manager.isModMenuEnabled()) return;
+        if (!modMenuEnabled) return;
 
         if (hudOverlay == null) {
             hudOverlay = new HudOverlay(activity);
@@ -166,6 +180,7 @@ public class InbuiltOverlayManager {
         modActiveStates.put(ModIds.CHICK_PET, false);
         modActiveStates.put(ModIds.ZOOM, false);
         modActiveStates.put(ModIds.FPS_DISPLAY, false);
+        modActiveStates.put(ModIds.FPS_UNLOCKER, false);
         modActiveStates.put(ModIds.CPS_DISPLAY, false);
         modActiveStates.put(ModIds.SNAPLOOK, false);
         modActiveStates.put(ModIds.VIRTUAL_CURSOR, false);
@@ -202,6 +217,7 @@ public class InbuiltOverlayManager {
         restorePersistedInbuiltModState(manager, ModIds.CHICK_PET);
         restorePersistedInbuiltModState(manager, ModIds.ZOOM);
         restorePersistedInbuiltModState(manager, ModIds.FPS_DISPLAY);
+        restorePersistedInbuiltModState(manager, ModIds.FPS_UNLOCKER);
         restorePersistedInbuiltModState(manager, ModIds.CPS_DISPLAY);
         restorePersistedInbuiltModState(manager, ModIds.SNAPLOOK);
         restorePersistedInbuiltModState(manager, ModIds.VIRTUAL_CURSOR);
@@ -229,6 +245,13 @@ public class InbuiltOverlayManager {
     }
 
     public void handleModToggle(String modId, boolean enabled) {
+        if (ModIds.FPS_UNLOCKER.equals(modId)) {
+            InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+            boolean applied = FpsUnlockerMod.configure(enabled, manager.getFpsUnlockerTarget());
+            modActiveStates.put(modId, enabled && applied);
+            if (enabled && !applied) manager.setInbuiltModEnabled(modId, false);
+            return;
+        }
         boolean wasEnabled = modActiveStates.getOrDefault(modId, false);
         modActiveStates.put(modId, enabled);
         
@@ -692,6 +715,11 @@ public class InbuiltOverlayManager {
 
 
     public void hideAllOverlays() {
+        disposed = true;
+        activityActive = false;
+        FpsUnlockerMod.configure(false, 0);
+        runtimeHandler.removeCallbacks(runtimeUpdate);
+        runtimeUpdateQueued.set(false);
         releaseModMenuShortcut();
         releaseKeybinds();
         for (BaseOverlayButton controller : keybindControllers.values()) controller.hide();
@@ -771,7 +799,7 @@ public class InbuiltOverlayManager {
         if (action != KeyEvent.ACTION_DOWN || event.getRepeatCount() != 0
                 || (!event.hasNoModifiers() && !KeyEvent.isModifierKey(keyCode))) return false;
         InbuiltModManager manager = InbuiltModManager.getInstance(activity);
-        if (!manager.isModMenuEnabled() || keyCode == KeyEvent.KEYCODE_UNKNOWN
+        if (!modMenuEnabled || keyCode == KeyEvent.KEYCODE_UNKNOWN
                 || keyCode != manager.getModMenuKeybind() || moreButtonsEditorOpen
                 || PojavControls.isEditorOpen()) return false;
         if (manager.isPauseMenuOnly() && !isModMenuShowing()
@@ -891,6 +919,12 @@ public class InbuiltOverlayManager {
     }
 
     public void applyConfigurationChanges(String modId) {
+        if (ModIds.FPS_UNLOCKER.equals(modId)) {
+            if (isModActive(modId)) {
+                FpsUnlockerMod.configure(true, InbuiltModManager.getInstance(activity).getFpsUnlockerTarget());
+            }
+            return;
+        }
         BaseOverlayButton overlay = modOverlayMap.get(modId);
         if (overlay != null) {
             overlay.applyConfigurationChanges();
@@ -1112,11 +1146,44 @@ public class InbuiltOverlayManager {
     }
 
     public void refreshRuntimeVisibility() {
+        if (!modMenuEnabled || !activityActive || disposed) return;
         lastVisibilityStateHash = Long.MIN_VALUE;
-        tick();
+        runtimeHandler.removeCallbacks(runtimeUpdate);
+        runtimeUpdateQueued.set(false);
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) runtimeUpdate.run();
+        else if (runtimeUpdateQueued.compareAndSet(false, true)) runtimeHandler.post(runtimeUpdate);
+    }
+
+    private boolean isRuntimeEnabled() {
+        return modMenuEnabled && activityActive && !disposed;
     }
 
     public void tick() {
+        if (!modMenuEnabled || !activityActive || disposed) return;
+        if (android.os.SystemClock.uptimeMillis() - lastRuntimeUpdate < 50L) return;
+        if (runtimeUpdateQueued.compareAndSet(false, true)) runtimeHandler.post(runtimeUpdate);
+    }
+
+    public void setActivityActive(boolean active) {
+        if (disposed || activityActive == active) return;
+        activityActive = active;
+        if (hudOverlay != null) hudOverlay.setRuntimeActive(active);
+        if (fpsDisplayOverlay != null) fpsDisplayOverlay.setRuntimeActive(active);
+        if (cpsDisplayOverlay != null) cpsDisplayOverlay.setRuntimeActive(active);
+        if (chickPetOverlay != null) chickPetOverlay.setRuntimeActive(active);
+        if (gyroOverlay != null) gyroOverlay.setRuntimeActive(active);
+        if (!active) {
+            runtimeHandler.removeCallbacks(runtimeUpdate);
+            runtimeUpdateQueued.set(false);
+            releaseKeybinds();
+            for (BaseOverlayButton overlay : overlays) overlay.pauseInput();
+            if (modMenuOverlay != null) modMenuOverlay.hide();
+        } else {
+            refreshRuntimeVisibility();
+        }
+    }
+
+    private void updateRuntimeVisibility() {
         InbuiltModManager manager = InbuiltModManager.getInstance(activity);
         boolean isPauseOnly = manager.isPauseMenuOnly();
         boolean isPauseOpen = org.levimc.launcher.preloader.PreloaderInput.isPauseMenuOpen();
@@ -1127,7 +1194,7 @@ public class InbuiltOverlayManager {
         boolean hideLauncherOverlays = launcherHudHidden && manager.isLauncherHudHideEnabled();
         if (!showGameOverlays && hasPressedKeybinds) activity.runOnUiThread(this::releaseKeybinds);
         boolean inbuiltVisible = hudEditorMode || showGameOverlays;
-        int hotbarGameplayState = HotbarSlotMod.getGameplayVisibilityState();
+        int hotbarGameplayState = hotbarSlotOverlayMap.isEmpty() ? -1 : HotbarSlotMod.getGameplayVisibilityState();
         boolean hotbarGameplayVisible = hotbarGameplayState >= 0
                 ? hotbarGameplayState == 1 : showGameOverlays;
         boolean hotbarVisible = !hideLauncherOverlays && (hudEditorMode || hotbarGameplayVisible ||
@@ -1140,12 +1207,6 @@ public class InbuiltOverlayManager {
             }
         }
 
-        for (BaseOverlayButton overlay : overlays) {
-            if ((!hideLauncherOverlays || overlay instanceof ToggleHudOverlay) &&
-                    (inbuiltVisible || manager.isOverlayShowEverywhere(overlay.getOverlayConfigKey()))) {
-                overlay.tick();
-            }
-        }
         for (HotbarSlotOverlay hotbar : hotbarSlotOverlayMap.values()) {
             hotbar.setRenderVisible(hotbarVisible);
         }

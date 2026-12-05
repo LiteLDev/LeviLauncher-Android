@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="content_ui_storage_location">স্টোরেজ</string>
+    <string name="content_ui_storage">স্টোরেজ</string>
+    <string name="content_ui_game_version">গেম সংস্করণ</string>
+    <string name="content_ui_refresh">রিফ্রেশ</string>
+    <string name="content_ui_multi_select">একাধিক বাছাই</string>
+    <string name="content_ui_worlds_title">ওয়ার্ল্ড</string>
+    <string name="content_ui_screenshots">স্ক্রিনশট</string>
+    <string name="content_ui_add_server">সার্ভার যোগ করুন</string>
+    <string name="content_ui_search_worlds">ওয়ার্ল্ড খুঁজুন…</string>
+    <string name="content_ui_sort_name">নাম</string>
+    <string name="content_ui_sort_time">পরিবর্তিত</string>
+    <string name="content_ui_sort_asc">আরোহী</string>
+    <string name="content_ui_sort_desc">অবরোহী</string>
+    <string name="content_ui_sort_format">%1$s / %2$s</string>
+    <string name="content_ui_strip_label">%1$s:</string>
+</resources>

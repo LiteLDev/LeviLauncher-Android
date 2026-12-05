@@ -6,6 +6,8 @@ import android.content.pm.ApplicationInfo
 import android.os.Build
 import org.levimc.launcher.R
 import org.levimc.launcher.core.auth.MsftAuthManager
+import org.levimc.launcher.core.packages.InstalledPackages
+import org.levimc.launcher.core.packages.PackageService
 import org.levimc.launcher.core.mods.Mod
 import org.levimc.launcher.core.mods.ModManager
 import org.levimc.launcher.core.mods.ModNativeLoader
@@ -14,6 +16,7 @@ import org.levimc.launcher.preloader.PreloaderInput
 import org.levimc.launcher.preloader.PreloaderSignatureRulesManager
 import org.levimc.launcher.settings.FeatureSettings
 import org.levimc.launcher.util.LauncherStorage
+import org.levimc.launcher.util.LauncherBackgroundController
 import org.levimc.launcher.util.NativeBridgeHelper
 import java.io.File
 
@@ -60,11 +63,22 @@ object MinecraftRuntimePreparer {
             listener.onProgress(8, context.getString(R.string.ms_login_auth_xbox_device))
             listener.onLog("Preparing Microsoft account")
             try {
-                MsftAuthManager.prepareActiveAccount(context.applicationContext)
-                trace.mark("Microsoft credentials prepared")
+                val accountState = MsftAuthManager.prepareAccountForLaunch(context.applicationContext)
+                when (accountState) {
+                    MsftAuthManager.LaunchAccountState.CACHED_OFFLINE -> {
+                        listener.onLog(context.getString(R.string.accounts_launch_cached_offline))
+                        trace.mark("Offline launch using saved Microsoft account")
+                    }
+                    MsftAuthManager.LaunchAccountState.SIGNED_OUT_OFFLINE -> {
+                        listener.onLog(context.getString(R.string.accounts_launch_signed_out_offline))
+                        trace.mark("Offline launch without online Microsoft authentication")
+                    }
+                    MsftAuthManager.LaunchAccountState.NO_ACCOUNT -> trace.mark("No Microsoft account selected")
+                    else -> trace.mark("Microsoft credentials prepared")
+                }
             } catch (error: Exception) {
                 throw IllegalStateException(
-                    context.getString(R.string.ms_login_failed_detail, MsftAuthManager.describeError(error)),
+                    context.getString(R.string.ms_login_failed_detail, MsftAuthManager.describeError(context, error)),
                     error
                 )
             }
@@ -72,15 +86,20 @@ object MinecraftRuntimePreparer {
 
         listener.onProgress(12, "Preparing game files")
         val gameManager = GamePackageManager.getInstance(context.applicationContext, version, trace, null)
-        trace.mark("GamePackageManager ready")
+        trace.milestone("Game files ready")
+        LauncherBackgroundController.awaitShutdown()
 
         listener.onProgress(26, "Preparing launch")
         prepareMinecraftIntent(context, launchIntent, gameManager, version)
         trace.mark("Launch intent prepared")
 
+        listener.onProgress(32, "Checking packages")
+        checkPackageWorkspace(context, version, listener, trace)
+
         listener.onProgress(34, "Checking mods")
         val modManager = ModManager.getInstance()
         modManager.setCurrentVersion(version)
+        orderPackageMods(context, version, modManager, listener, trace)
         trace.mark("ModManager state prepared")
 
         if (gameManager.shouldLoadMallocRedirect()) {
@@ -112,6 +131,8 @@ object MinecraftRuntimePreparer {
 
         listener.onLog("Loading native libraries")
         loadMinecraftLibraries(gameManager, version, listener, trace)
+        PreloaderInput.prepareRuntime()
+        trace.milestone("Native runtime ready")
 
         listener.onProgress(78, "Loading enabled mods")
         listener.onLog("Loading native mods")
@@ -153,6 +174,38 @@ object MinecraftRuntimePreparer {
         listener.onProgress(100, "Runtime ready", "Entering Minecraft")
         trace.milestone("Runtime preparation finished")
         return PreparedRuntime(version, gameManager, nativeModResult.skippedIncompatibleMods)
+    }
+
+    /**
+     * Refuses to launch while a package operation changes the instance, and finishes or undoes an
+     * operation an earlier process left interrupted, so the game loads a consistent mods folder.
+     */
+    private fun checkPackageWorkspace(context: Context, version: GameVersion, listener: ProgressListener, trace: LaunchTrace) {
+        val workspace = PackageService.get().workspaceDir(version)
+        if (!workspace.isDirectory) return
+        try {
+            PackageService.get().lockWorkspace(workspace).close()
+        } catch (error: java.io.IOException) {
+            trace.error("package workspace check failed", error.message ?: "")
+            throw IllegalStateException(error.message, error)
+        }
+        trace.mark("package workspace ready")
+    }
+
+    /**
+     * Loads every package's mods after the mods of the packages it depends on: a manual reorder in
+     * the mod list may have broken the order fixed after each operation.
+     */
+    private fun orderPackageMods(context: Context, version: GameVersion, modManager: ModManager, listener: ProgressListener, trace: LaunchTrace) {
+        val workspace = PackageService.get().workspaceDir(version)
+        if (!workspace.isDirectory) return
+        try {
+            if (InstalledPackages.applyLoadOrder(modManager, InstalledPackages.read(workspace))) {
+                listener.onLog("Moved package mods after the mods they depend on")
+            }
+        } catch (error: Exception) {
+            trace.warning("package mod load order unchecked", PackageService.message(error))
+        }
     }
 
     @JvmStatic
@@ -448,21 +501,6 @@ object MinecraftRuntimePreparer {
     }
 
     private fun isVersionAtLeast(currentVersion: String, targetVersion: String): Boolean {
-        return try {
-            val current = currentVersion.replace(Regex("[^0-9.]"), "").split(".")
-            val target = targetVersion.split(".")
-            val maxLength = maxOf(current.size, target.size)
-
-            for (i in 0 until maxLength) {
-                val currentPart = current.getOrNull(i)?.toIntOrNull() ?: 0
-                val targetPart = target.getOrNull(i)?.toIntOrNull() ?: 0
-
-                if (currentPart > targetPart) return true
-                if (currentPart < targetPart) return false
-            }
-            true
-        } catch (_: Exception) {
-            false
-        }
+        return MinecraftVersion.isAtLeast(currentVersion, targetVersion)
     }
 }

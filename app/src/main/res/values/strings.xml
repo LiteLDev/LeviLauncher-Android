@@ -32,7 +32,7 @@
     <string name="about_title">☕ About</string>
     <string name="copyright">©2024–2026 LeviMC. All rights reserved.</string>
     <string name="font_license">This app uses the Misans font.</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLaunchroid</string>
+    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
     <string name="quick_actions_title">Quick Actions</string>
     <string name="content_mgmt_section_title">Content Management</string>
     <string name="misc_section_title">Miscellaneous</string>
@@ -105,6 +105,12 @@
     <string name="settings_tab_personalize">Personalization</string>
     <string name="settings_tab_updates">Updates</string>
     <string name="settings_tab_about">About</string>
+    <string name="settings_tab_components">Package Management</string>
+    <string name="settings_tab_others">Others</string>
+    <string name="settings_tab_privacy">Privacy</string>
+    <string name="settings_personalize_theme">Theme and colors</string>
+    <string name="settings_personalize_wallpaper">Wallpaper</string>
+    <string name="settings_current_version">Current version</string>
     <string name="settings_theme_desc">Choose the application theme</string>
 
 
@@ -189,13 +195,16 @@
     <string name="toast_delete_failed">Delete failed: %1$s</string>
     <string name="error_delete_builtin_version">Cannot delete built-in version</string>
     <string name="invalid_mod_file">Failed</string>
-    <string name="invalid_mod_file_reason">Only .so files, .zip mod packages, or .levipack mod packages are allowed. The selected file is not a valid native mod import package.</string>
+    <string name="invalid_mod_file_reason">Only .so files, .zip mod packages, or .levipack/.mcmod mod packages are allowed. The selected file is not a valid native mod import package.</string>
     <string name="invalid_zip_mod_package_title">Invalid ZIP Mod Package</string>
     <string name="invalid_zip_mod_package_message">The ZIP mod package must contain manifest.json and a .so file.</string>
+    <string name="invalid_mcmod_package_title">Invalid .mcmod Package</string>
+    <string name="invalid_mcmod_package_message">A .mcmod holds exactly the contents of mods/&lt;name&gt;/: manifest.json at its root, with \"name\" as the folder name, \"type\": \"preload-native\" and an \"entry\" .so file.</string>
+    <string name="mod_import_refused_by_packages">Cannot import into mods/%1$s: %2$s. Update or remove it with the package manager instead.</string>
     <string name="error_versions">Error Versions</string>
 
-    <string name="dialog_title_delete_mod">Delete Mod</string>
-    <string name="dialog_message_delete_mod">Are you sure you want to delete this mod?</string>
+    <string name="dialog_title_delete_mod">Uninstall Mod</string>
+    <string name="dialog_message_delete_mod">Are you sure you want to uninstall this mod?</string>
 
     <string name="version_isolation">Version Isolation</string>
     <string name="launch_vertically">Launch Vertically</string>
@@ -205,6 +214,7 @@
     <string name="instance_tab_general">General</string>
     <string name="instance_tab_launch_options">Launch Options</string>
     <string name="instance_tab_management">Management</string>
+    <string name="instance_tab_loader">Loader</string>
     <string name="instance_new_name">New Name</string>
     <string name="instance_rename_hint">Only rename the folder. Game version and type are unaffected.</string>
     <string name="instance_custom_icon">Custom Icon (square required)</string>
@@ -262,6 +272,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">Language</string>
     <string name="english">English</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -446,7 +460,7 @@
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">Mod Details</string>
-    <string name="delete_mod">Delete Mod</string>
+    <string name="delete_mod">Uninstall Mod</string>
     <string name="error_loading_mod">Error loading mod details</string>
     <string name="mod_enabled">Mod enabled</string>
     <string name="mod_disabled">Mod disabled</string>
@@ -594,6 +608,8 @@
     <!-- Crash & Diagnostics -->
     <string name="crash_title">Application crashed</string>
     <string name="crash_upload">Crash report upload</string>
+    <string name="discord_rich_presence">Discord Rich Presence</string>
+    <string name="discord_rich_presence_desc">Show launcher activity, Minecraft version, and elapsed time on Discord</string>
     <string name="crash_details_title">Crash details</string>
     <string name="crash_back_to_main">Back to Home</string>
     <string name="crash_share_log">Share Log</string>
@@ -616,6 +632,12 @@
     <string name="foreground_service_channel">Minecraft background protection</string>
     <string name="foreground_service_notification_title">Minecraft is being kept active</string>
     <string name="foreground_service_notification_text">Minecraft background mode is active. CPU and network access are being kept available for the current session.</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat: <b>live</b></string>
     <string name="logcat_paused">Logcat: paused</string>
     <!-- Logcat Overlay i18n -->
@@ -660,6 +682,9 @@
     <string name="zoom_keybind_tap_to_change">Tap to change</string>
     <string name="inbuilt_mod_fps_display">FPS Display</string>
     <string name="inbuilt_mod_fps_display_desc">Shows current frames per second</string>
+    <string name="inbuilt_mod_fps_unlocker">FPS Unlocker</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Unlocks frame rate beyond VSync.</string>
+    <string name="mod_config_target_fps">Target FPS (0 = unlimited)</string>
     <string name="inbuilt_mod_cps_display">CPS Display</string>
     <string name="inbuilt_mod_cps_display_desc">Shows clicks per second</string>
     <string name="inbuilt_mod_snaplook">Snaplook</string>
@@ -853,6 +878,7 @@
 
     <!-- Navigation Bar -->
     <string name="nav_launch">Launch</string>
+    <string name="nav_download">Download</string>
     <string name="nav_import">Import</string>
     <string name="nav_instances">Instances</string>
     <string name="nav_about">About</string>
@@ -897,6 +923,12 @@
         <item>Manage multiple Xbox accounts inside the launcher and switch between them seamlessly.</item>
         <item>CurseForge lets you browse and download community content directly.</item>
         <item>Import mods to extend or enhance Minecraft features and performance.</item>
+        <item>Animated GIFs work as launcher wallpapers too.</item>
+        <item>Change an instance’s icon from its settings.</item>
+        <item>Star modules in the mod menu to find them in Favorites.</item>
+        <item>Drag the mod-menu title to move it, or its bottom-right corner to resize it.</item>
+        <item>Use Compatible only in External Mods to filter for your Minecraft version.</item>
+        <item>Back up your world before editing its NBT data.</item>
     </string-array>
     <!-- Personalization -->
     <string name="theme_color_title">Theme Color</string>

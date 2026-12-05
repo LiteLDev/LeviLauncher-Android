@@ -32,7 +32,7 @@
     <string name="about_title">☕ Acerca de</string>
     <string name="copyright">©2024–2026 LeviMC. Todos los derechos reservados.</string>
     <string name="font_license">Esta aplicación usa la fuente Misans.</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLaunchroid</string>
+    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
     <string name="quick_actions_title">Acciones rápidas</string>
     <string name="content_mgmt_section_title">Gestión de contenido</string>
     <string name="misc_section_title">Miscelánea</string>
@@ -105,6 +105,12 @@
     <string name="settings_tab_personalize">Personalización</string>
     <string name="settings_tab_updates">Actualizaciones</string>
     <string name="settings_tab_about">Acerca de</string>
+    <string name="settings_tab_components">Gestión de paquetes</string>
+    <string name="settings_tab_others">Otros</string>
+    <string name="settings_tab_privacy">Privacidad</string>
+    <string name="settings_personalize_theme">Tema y colores</string>
+    <string name="settings_personalize_wallpaper">Fondo de pantalla</string>
+    <string name="settings_current_version">Versión actual</string>
     <string name="settings_theme_desc">Elige el tema de la aplicación</string>
 
 
@@ -174,7 +180,7 @@
 
     <string name="error_no_browser">No hay navegador disponible</string>
     <!-- License & Security -->
-    <string name="eula_title">Acuerdo de Licencia de LeviLauncher</string>
+    <string name="eula_title">Acuerdo de licencia de LeviLauncher</string>
     <string name="eula_message"><b>Bienvenido a LeviLauncher</b>\n\nAl usar este software aceptas que:\n\n• Este es un launcher <b>no oficial</b> de Minecraft\n• Debes poseer una copia <b>con licencia</b> de Minecraft\n• Se prohíbe cualquier forma de piratería o trampa\n• Los mods/packs se usan bajo tu propio riesgo\n• No está afiliado con Mojang/Microsoft\n\nEl uso continuo constituye un acuerdo</string>
     <string name="eula_agree">Aceptar</string>
     <string name="eula_exit">Rechazar</string>
@@ -189,9 +195,12 @@
     <string name="toast_delete_failed">Fallo al eliminar: %1$s</string>
     <string name="error_delete_builtin_version">No se puede eliminar la versión integrada</string>
     <string name="invalid_mod_file">Fallo</string>
-    <string name="invalid_mod_file_reason">Solo se permiten archivos .so, paquetes de mods .zip o paquetes de mods .levipack. El archivo seleccionado no es un paquete válido de mod nativo.</string>
+    <string name="invalid_mod_file_reason">Solo se permiten archivos .so, paquetes de mods .zip o paquetes de mods .levipack/.mcmod. El archivo seleccionado no es un paquete válido de mod nativo.</string>
     <string name="invalid_zip_mod_package_title">Paquete ZIP de mod no válido</string>
     <string name="invalid_zip_mod_package_message">El paquete ZIP de mod debe contener manifest.json y un archivo .so.</string>
+    <string name="invalid_mcmod_package_title">Paquete .mcmod no válido</string>
+    <string name="invalid_mcmod_package_message">Un .mcmod contiene exactamente el contenido de mods/&lt;name&gt;/: manifest.json en su raíz, con \"name\" igual al nombre de la carpeta, \"type\": \"preload-native\" y un archivo .so como \"entry\".</string>
+    <string name="mod_import_refused_by_packages">No se puede importar en mods/%1$s: %2$s. Actualízalo o elimínalo con el gestor de paquetes.</string>
     <string name="error_versions">Versiones con error</string>
 
     <string name="dialog_title_delete_mod">Eliminar Mod</string>
@@ -205,6 +214,7 @@
     <string name="instance_tab_general">General</string>
     <string name="instance_tab_launch_options">Opciones de Inicio</string>
     <string name="instance_tab_management">Gestión</string>
+    <string name="instance_tab_loader">Cargador</string>
     <string name="instance_new_name">Nuevo Nombre</string>
     <string name="instance_rename_hint">Solo renombra la carpeta. La versión y el tipo de juego no se ven afectados.</string>
     <string name="instance_custom_icon">Icono Personalizado (requiere cuadrado)</string>
@@ -262,6 +272,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">Idioma (Language)</string>
     <string name="english">Inglés (English)</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -322,7 +336,7 @@
     <string name="delete_world">Eliminar Mundo</string>
     <string name="backup_world">Respaldar Mundo</string>
     <string name="export">Exportar</string>
-    <string name="backup">Respaldar</string>
+    <string name="backup">Copia de seguridad</string>
     <string name="delete">Eliminar</string>
     <string name="delete_pack">Eliminar</string>
 
@@ -404,7 +418,7 @@
     <string name="invalid_license_detected_toast">Minecraft no original detectado. Asegúrate de tener Minecraft de Google Play Store</string>
 
     <string name="full_mods_title">Mods </string>
-    <string name="total_mods">Total de Mods:</string>
+    <string name="total_mods">Total de mods:</string>
     <string name="enabled_mods">Habilitados:</string>
     <string name="add_mod">Añadir Mod</string>
     <string name="external_mods">Mods externos</string>
@@ -594,6 +608,8 @@
     <!-- Crash & Diagnostics -->
     <string name="crash_title">La aplicación se bloqueó</string>
     <string name="crash_upload">Subir informe de bloqueo</string>
+    <string name="discord_rich_presence">Discord Rich Presence</string>
+    <string name="discord_rich_presence_desc">Mostrar la actividad del launcher, la versión de Minecraft y el tiempo transcurrido en Discord</string>
     <string name="crash_details_title">Detalles del bloqueo</string>
     <string name="crash_back_to_main">Volver al Inicio</string>
     <string name="crash_share_log">Compartir Registro</string>
@@ -609,13 +625,19 @@
     <string name="dialog_title_exit_app">Salir de la aplicación</string>
     <string name="dialog_message_exit_app">¿Estás seguro de que deseas salir?</string>
     <string name="dialog_positive_exit">Salir</string>
-    <string name="show_logcat_overlay">Superposición Logcat</string>
+    <string name="show_logcat_overlay">Panel de Logcat</string>
     <string name="foreground_service">Servicio en primer plano</string>
     <string name="foreground_service_desc">Mantén Minecraft en ejecución al cambiar de aplicación evitando que Bedrock suspenda la sesión activa y manteniendo activos el proceso, la CPU y el Wi-Fi.</string>
     <string name="foreground_service_warning">Nota: Puede hacer que tu teléfono se caliente más rápido y aumentar el consumo de batería.</string>
     <string name="foreground_service_channel">Protección de Minecraft en segundo plano</string>
     <string name="foreground_service_notification_title">Minecraft se mantiene activo</string>
     <string name="foreground_service_notification_text">El modo en segundo plano de Minecraft está activo. La CPU y el acceso a la red se mantienen disponibles para la sesión actual.</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat: <b>en vivo</b></string>
     <string name="logcat_paused">Logcat: en pausa</string>
     <!-- Logcat Overlay i18n -->
@@ -623,7 +645,7 @@
     <string name="logcat_blacklist_hint">Lista negra (separada por comas)</string>
     <string name="logcat_filter_clear">Borrar filtros</string>
     <string name="logcat_filter">Filtro</string>
-    <string name="logcat_autoscroll">Auto-scroll</string>
+    <string name="logcat_autoscroll">Desplazamiento automático</string>
     <string name="logcat_pause">Pausa</string>
     <string name="logcat_clear">Limpiar</string>
     <string name="logcat_close">Cerrar</string>
@@ -641,15 +663,16 @@
     <string name="remove">Quitar</string>
     
     <!-- Inbuilt Mods -->
-    <string name="inbuilt_mod_quick_drop">Dejar caer rápido</string>
+    <string name="inbuilt_mod_quick_drop">Soltar rápido</string>
     <string name="inbuilt_mod_quick_drop_desc">Suelta objetos rápidamente</string>
     <string name="inbuilt_mod_camera">Perspectiva Rápida</string>
     <string name="inbuilt_mod_camera_desc">Cambiar la vista de la cámara</string>
     <string name="inbuilt_mod_hud">Ocultar HUD</string>
     <string name="inbuilt_mod_hud_desc">Ocultar barra de acceso rápido y UI</string>
-    <string name="inbuilt_mod_autosprint">Auto Sprint</string>
+    <string name="mod_config_hide_launcher_hud">Ocultar también el HUD y los botones superpuestos del launcher</string>
+    <string name="inbuilt_mod_autosprint">Esprint automático</string>
     <string name="inbuilt_mod_autosprint_desc">Activar/desactivar el sprint automático</string>
-    <string name="inbuilt_mod_chick_pet">Mascota Pollito</string>
+    <string name="inbuilt_mod_chick_pet">Pollito mascota</string>
     <string name="inbuilt_mod_chick_pet_desc">¡Un lindo pollito pixelado que camina, duerme y corre al tocarlo!</string>
     <string name="inbuilt_mod_zoom">Zoom</string>
     <string name="inbuilt_mod_zoom_desc">Mantén pulsado para hacer zoom, tipo OptiFine</string>
@@ -659,6 +682,9 @@
     <string name="zoom_keybind_tap_to_change">Toca para cambiar</string>
     <string name="inbuilt_mod_fps_display">Mostrar FPS</string>
     <string name="inbuilt_mod_fps_display_desc">Muestra los cuadros por segundo actuales</string>
+    <string name="inbuilt_mod_fps_unlocker">Desbloqueador de FPS</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Permite superar el límite de FPS de VSync.</string>
+    <string name="mod_config_target_fps">FPS objetivo (0 = sin límite)</string>
     <string name="inbuilt_mod_cps_display">Mostrar CPS</string>
     <string name="inbuilt_mod_cps_display_desc">Muestra los clics por segundo</string>
     <string name="inbuilt_mod_snaplook">Snaplook</string>
@@ -721,6 +747,10 @@
     <string name="mod_menu_appearance">Apariencia</string>
     <string name="mod_menu_pause_menu_only">Solo en menú de pausa</string>
     <string name="mod_menu_pause_menu_only_desc">Mostrar el menú de mods solo en la pantalla de pausa</string>
+    <string name="mod_menu_keybind">Tecla del menú de mods</string>
+    <string name="mod_menu_keybind_desc">Pulsa para cambiar el atajo de teclado</string>
+    <string name="mod_menu_keybind_reset">Restablecer a M</string>
+    <string name="mod_menu_keybind_unbound">Sin asignar</string>
     <string name="mod_menu_default_percent" formatted="false">100%</string>
     <string name="mod_menu_percent_value">%1$d%%</string>
     <string name="mod_menu_settings_coming">Ajustes próximamente</string>
@@ -807,7 +837,7 @@
 
     <!-- Quick Launch Dialogs -->
     <string name="server_ip_hint">Dirección IP del Servidor</string>
-    <string name="server_port_hint">Puerto (por defecto: 19132)</string>
+    <string name="server_port_hint">Puerto (predeterminado: 19132)</string>
     <string name="server_name_hint">Nombre del Servidor</string>
     <string name="realm_invite_code_hint">Código Invitación Realm</string>
     <string name="world_name_hint">Nombre del Mundo</string>
@@ -848,6 +878,7 @@
 
     <!-- Navigation Bar -->
     <string name="nav_launch">Jugar</string>
+    <string name="nav_download">Descargar</string>
     <string name="nav_import">Importar</string>
     <string name="nav_instances">Instancias</string>
     <string name="nav_about">Acerca de</string>
@@ -877,8 +908,8 @@
     <string name="about_license_note">Consulta el archivo LICENSE en el repositorio.</string>
     <string name="about_contribute_title">Contribuir</string>
     <string name="about_contribute_desc">Contribuciones vía Issues o Pull Requests son bienvenidas.</string>
-    <string name="about_issues">Issue</string>
-    <string name="about_star_fork">Dar Estrella / Hacer Fork</string>
+    <string name="about_issues">Informar de un problema</string>
+    <string name="about_star_fork">Estrella / Fork</string>
 
     <string-array name="launcher_tips">
         <item>Los Ajustes te permiten cambiar el tema, color, fondo y otras opciones para adaptar tu launcher.</item>
@@ -892,6 +923,12 @@
         <item>Gestiona varias cuentas Xbox dentro del launcher y cambia entre ellas sin problemas.</item>
         <item>CurseForge te permite navegar y descargar contenido de la comunidad directamente.</item>
         <item>Carga módulos SO externos para extender o mejorar el rendimiento de Minecraft.</item>
+        <item>También puedes usar GIF animados como fondo del lanzador.</item>
+        <item>Cambia el icono de una instancia desde sus ajustes.</item>
+        <item>Marca módulos con una estrella en el menú de mods para encontrarlos en Favoritos.</item>
+        <item>Arrastra el título del menú de mods para moverlo o su esquina inferior derecha para cambiar su tamaño.</item>
+        <item>Usa Solo compatibles en Mods externos para filtrar por tu versión de Minecraft.</item>
+        <item>Haz una copia de tu mundo antes de editar sus datos NBT.</item>
     </string-array>
     <!-- Personalization -->
     <string name="theme_color_title">Color del Tema</string>
@@ -1081,4 +1118,17 @@
     <string name="batch_transferring">Transfiriendo %1$d de %2$d…</string>
     <string name="batch_result">%1$d completados, %2$d fallidos</string>
     <string name="choose_export_folder">Elegir carpeta de exportación</string>
+    <string name="mod_config_activation_keybind">Tecla de activación</string>
+    <string name="mod_config_edit_controls">Editar controles</string>
+    <string name="mod_config_display_size_dp">Tamaño de visualización (dp)</string>
+    <string name="mod_config_clear_keybind">Quitar tecla</string>
+    <string name="bg_media_title">Fondo</string>
+    <string name="bg_media_desc">Elige una foto o un GIF</string>
+    <string name="bg_media_select">Seleccionar fondo</string>
+    <string name="bg_media_none">No se ha seleccionado ningún fondo</string>
+    <string name="bg_media_importing">Importando fondo…</string>
+    <string name="bg_media_import_failed">No se pudo cargar este fondo. Elige una foto o un GIF compatible.</string>
+    <string name="bg_media_blur_unavailable">Android 12+</string>
+    <string name="screenshot_saved">Captura de pantalla guardada</string>
+    <string name="backup_select_downloads">Selecciona la carpeta Descargas para guardar las copias de seguridad en Downloads/LeviLauncher/Backups.</string>
 </resources>

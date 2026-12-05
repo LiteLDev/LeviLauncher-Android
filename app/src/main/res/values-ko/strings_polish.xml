@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="external_mods_results">모드 %2$d개 중 %1$d개 표시</string>
+    <string name="options_editor_subtitle">Minecraft 옵션을 편집하고 완료 후 저장하세요.</string>
+    <string name="options_editor_results">옵션 %2$d개 중 %1$d개 표시</string>
+    <string name="options_editor_value_for">%1$s의 값</string>
+    <string name="options_editor_saving">변경 사항 저장 중…</string>
+    <string name="options_editor_save_close">저장 후 닫기</string>
+    <string name="options_category_all">모든 카테고리</string>
+    <string name="options_category_graphics">그래픽</string>
+    <string name="options_category_audio">오디오</string>
+    <string name="options_category_controls">조작</string>
+    <string name="options_category_interface">인터페이스</string>
+    <string name="options_category_game">게임 플레이</string>
+    <string name="options_category_developer">개발자</string>
+    <string name="options_category_multiplayer">멀티플레이어</string>
+    <string name="options_category_vr">가상 현실</string>
+    <string name="options_category_other">기타</string>
+    <string name="splash_tagline">더 많은 가능성을 가진 Minecraft.</string>
+    <string name="splash_opening">런처를 여는 중…</string>
+    <string name="splash_version">v%1$s</string>
+</resources>

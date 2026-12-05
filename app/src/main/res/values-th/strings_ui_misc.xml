@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <!-- About -->
+    <string name="misc_about_subtitle">LeviLauncher - ตัวเปิด Minecraft Bedrock สมัยใหม่</string>
+    <string name="misc_about_authors">ผู้สร้างและผู้ดูแล</string>
+    <string name="misc_about_maintainer_role">ผู้ดูแล LeviLauncher</string>
+    <string name="misc_about_thanks">ขอบคุณเป็นพิเศษ</string>
+    <string name="misc_about_thanks_desc">ขอบคุณเป็นพิเศษสำหรับบุคคลและโครงการที่สนับสนุน LeviLauncher</string>
+    <string name="misc_about_rhymc">RhyMC</string>
+    <string name="misc_about_website">เว็บไซต์</string>
+    <string name="misc_about_sponsors">ผู้สนับสนุน (สปอนเซอร์)</string>
+    <string name="misc_about_sponsors_desc">ขอบคุณสปอนเซอร์และผู้สนับสนุนทุกคนที่ช่วยพัฒนาโครงการ!</string>
+    <string name="misc_about_github_org">องค์กร LiteLDev</string>
+    <string name="misc_about_license_tip">LeviLauncher สำหรับ Android ใช้สิทธิ์อนุญาต Apache-2.0 ดูข้อความฉบับเต็มใน LICENSE ของที่เก็บโค้ด</string>
+    <string name="misc_about_contribute_desc">ยินดีรับการร่วมพัฒนาผ่าน Issues หรือ Pull Requests เพื่อปรับปรุง LeviLauncher</string>
+
+    <!-- Accounts -->
+    <string name="misc_accounts_title">บัญชี Microsoft</string>
+    <string name="misc_accounts_subtitle">จัดการบัญชีที่ใช้ลงชื่อเข้าใช้ Minecraft</string>
+    <string name="misc_accounts_list">บัญชี</string>
+    <string name="misc_accounts_current">บัญชีปัจจุบัน</string>
+    <string name="misc_accounts_disabled_title">ปิดการจัดการบัญชีอยู่</string>
+    <string name="misc_accounts_disabled_desc">เปิด “ลงชื่อเข้าใช้ Minecraft ด้วย LeviLauncher” ในการตั้งค่าเพื่อจัดการบัญชี Microsoft</string>
+    <string name="misc_accounts_go_settings">ไปที่การตั้งค่า</string>
+</resources>

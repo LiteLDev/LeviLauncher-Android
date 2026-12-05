@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="download_ui_search_hint">البحث حسب الإصدار…</string>
+    <string name="download_ui_filter_all">الكل</string>
+    <string name="download_ui_col_version">الإصدار</string>
+    <string name="download_ui_col_type">النوع</string>
+    <string name="download_ui_col_status">الحالة</string>
+    <string name="download_ui_col_actions">الإجراءات</string>
+    <string name="download_ui_no_version_for_device">لا يوجد إصدار Minecraft لهذا الجهاز على Google Play. يحدث هذا مع المحاكيات والأجهزة التي لا تدعمها Minecraft. لا يزال بإمكانك التنزيل برمز الإصدار أو التثبيت من ملف.</string>
+</resources>

@@ -9,6 +9,9 @@
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
 
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
@@ -17,6 +20,12 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" tools:node="remove" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -31,6 +40,10 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"
         tools:ignore="RequestInstallPackagesPolicy" />
     <queries>
+        <package android:name="com.discord" />
+        <intent>
+            <action android:name="com.discord.socialsdk.rpc.IDiscordRpcService" />
+        </intent>
         <package android:name="com.mojang.minecraftpe" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -48,7 +61,12 @@
         android:label="@string/app_name"
         android:theme="@style/Base.Theme.FullScreen"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:supportsRtl="true">
+        android:supportsRtl="true"
+        android:appCategory="game"
+        android:isGame="true">
+
+        <activity android:name="com.discord.socialsdk.AuthenticationActivity" tools:node="remove" />
+        <service android:name="com.discord.socialsdk.ForegroundService" tools:node="remove" />
 
         <meta-data
             android:name="com.google.android.gms.games.APP_ID"
@@ -81,6 +99,7 @@
             android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
             tools:ignore="DiscouragedApi" />
 
+
         <service
             android:name="org.levimc.launcher.core.minecraft.MinecraftForegroundService"
             android:exported="false"
@@ -89,7 +108,6 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps the user-started Minecraft runtime at foreground-process priority while the game activity is backgrounded." />
         </service>
-
 
         <service
             android:name="org.levimc.launcher.core.news.LauncherNewsMessagingService"
@@ -176,6 +194,22 @@
             android:label="@string/accounts_title" />
 
         <activity
+            android:name="org.levimc.launcher.ui.activities.GameDownloadActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:windowSoftInputMode="adjustPan"
+            tools:ignore="DiscouragedApi" />
+
+        <activity
+            android:name="org.levimc.launcher.ui.activities.GoogleLoginActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:windowSoftInputMode="adjustResize"
+            tools:ignore="DiscouragedApi" />
+
+        <activity
             android:name="org.levimc.launcher.ui.activities.MsftLoginActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
@@ -219,6 +253,23 @@
 
         <activity
             android:name="org.levimc.launcher.ui.activities.CurseForgeActivity"
+            android:theme="@style/Base.Theme.FullScreen"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:exported="false"
+            tools:ignore="DiscouragedApi" />
+
+        <activity
+            android:name=".ui.packages.PackagesActivity"
+            android:theme="@style/Base.Theme.FullScreen"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:exported="false"
+            android:windowSoftInputMode="adjustPan"
+            tools:ignore="DiscouragedApi" />
+
+        <activity
+            android:name=".ui.packages.PackageActivity"
             android:theme="@style/Base.Theme.FullScreen"
             android:screenOrientation="sensorLandscape"
             android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
@@ -303,6 +354,11 @@
                 <data android:pathPattern="/.*\\..*\\..*\\.levipack" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\.levipack" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.levipack" />
+                <data android:pathPattern="/.*\\.mcmod" />
+                <data android:pathPattern="/.*\\..*\\.mcmod" />
+                <data android:pathPattern="/.*\\..*\\..*\\.mcmod" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.mcmod" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.mcmod" />
                 <data android:pathPattern="/.*\\.so" />
                 <data android:pathPattern="/.*\\..*\\.so" />
                 <data android:pathPattern="/.*\\..*\\..*\\.so" />
@@ -331,6 +387,7 @@
                 <data android:pathSuffix=".zip" />
                 <data android:pathSuffix=".levibackup" />
                 <data android:pathSuffix=".levipack" />
+                <data android:pathSuffix=".mcmod" />
                 <data android:pathSuffix=".so" />
                 <data android:pathSuffix=".mcworld" />
                 <data android:pathSuffix=".mcpack" />
@@ -362,6 +419,11 @@
                 <data android:pathPattern="/.*\\..*\\..*\\.levipack" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\.levipack" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.levipack" />
+                <data android:pathPattern="/.*\\.mcmod" />
+                <data android:pathPattern="/.*\\..*\\.mcmod" />
+                <data android:pathPattern="/.*\\..*\\..*\\.mcmod" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.mcmod" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.mcmod" />
                 <data android:pathPattern="/.*\\.so" />
                 <data android:pathPattern="/.*\\..*\\.so" />
                 <data android:pathPattern="/.*\\..*\\..*\\.so" />
@@ -390,6 +452,7 @@
                 <data android:pathSuffix=".zip" />
                 <data android:pathSuffix=".levibackup" />
                 <data android:pathSuffix=".levipack" />
+                <data android:pathSuffix=".mcmod" />
                 <data android:pathSuffix=".so" />
                 <data android:pathSuffix=".mcworld" />
                 <data android:pathSuffix=".mcpack" />

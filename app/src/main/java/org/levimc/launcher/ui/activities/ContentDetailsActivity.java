@@ -196,15 +196,7 @@ public class ContentDetailsActivity extends BaseActivity {
             info.append("  ·  ").append(content.dateModified, 0, 10);
         }
         metadata.setText(info.toString());
-        org.levimc.launcher.util.PersonalizationManager personalization =
-                new org.levimc.launcher.util.PersonalizationManager(this);
-        if (personalization.hasCustomAccent()) {
-            btnInstall.setBackgroundTintList(android.content.res.ColorStateList.valueOf(personalization.getAccentColor()));
-            int onAccent = android.graphics.Color.luminance(personalization.getAccentColor()) > 0.42f
-                    ? android.graphics.Color.BLACK : android.graphics.Color.WHITE;
-            btnInstall.setTextColor(onAccent);
-            btnInstall.setIconTint(android.content.res.ColorStateList.valueOf(onAccent));
-        }
+        org.levimc.launcher.ui.widget.UiKit.applyPrimary(btnInstall);
         if (content.logo != null && content.logo.thumbnailUrl != null) {
             Glide.with(this)
                     .load(content.logo.thumbnailUrl)
@@ -275,8 +267,11 @@ public class ContentDetailsActivity extends BaseActivity {
     }
 
     private void showFilesDialog(java.util.List<ContentFile> files) {
-        com.google.android.material.bottomsheet.BottomSheetDialog dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(this);
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_file_list);
+        org.levimc.launcher.ui.dialogs.LauncherDialogs.bind(dialog, 560);
+        dialog.findViewById(R.id.btn_cancel).setOnClickListener(v -> dialog.dismiss());
 
         org.levimc.launcher.util.PersonalizationManager pm = new org.levimc.launcher.util.PersonalizationManager(this);
         int accent = pm.hasCustomAccent() ? pm.getAccentColor() : androidx.core.content.ContextCompat.getColor(this, R.color.primary);
@@ -326,7 +321,7 @@ public class ContentDetailsActivity extends BaseActivity {
             dialog.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         }
 
-        dialog.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+        org.levimc.launcher.ui.dialogs.LauncherDialogs.style(dialog, 560);
     }
 
     private void onBrowserClick() {

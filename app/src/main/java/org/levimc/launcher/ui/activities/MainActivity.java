@@ -42,11 +42,15 @@ import org.levimc.launcher.ui.animation.DynamicAnim;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 
 import org.levimc.launcher.ui.views.MainViewModel;
+import org.levimc.launcher.ui.widget.UiKit;
+import org.levimc.launcher.ui.widget.LauncherPopup;
+import org.levimc.launcher.util.ThemePalette;
 import org.levimc.launcher.ui.views.MainViewModelFactory;
 import org.levimc.launcher.util.ApkImportManager;
 import org.levimc.launcher.util.GithubReleaseUpdater;
 import org.levimc.launcher.util.LanguageManager;
 import org.levimc.launcher.util.InstanceShortcutManager;
+import org.levimc.launcher.util.InstanceIcons;
 import org.levimc.launcher.util.LauncherStorage;
 import org.levimc.launcher.util.StorageAccess;
 import org.levimc.launcher.util.PermissionsHandler;
@@ -61,35 +65,25 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
- import android.widget.Button;
- import android.widget.ProgressBar;
- import android.graphics.Bitmap;
- import android.view.Gravity;
- import android.widget.PopupWindow;
- import android.view.LayoutInflater;
- import android.graphics.drawable.ColorDrawable;
- import android.util.TypedValue;
- import android.view.ViewGroup;
- import android.view.ViewTreeObserver;
- import androidx.core.content.ContextCompat;
+import android.widget.Button;
+import android.view.Gravity;
+import android.widget.PopupWindow;
+import android.view.LayoutInflater;
+import android.graphics.drawable.ColorDrawable;
+import android.util.TypedValue;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 
-import okhttp3.OkHttpClient;
- import okhttp3.Request;
- import okhttp3.Response;
+import static org.levimc.launcher.core.minecraft.MinecraftProcessRestarterKt.ACTION_MAIN_ACTIVITY_FIRST_DRAWN;
+import static org.levimc.launcher.core.minecraft.MinecraftProcessRestarterKt.EXTRA_CLOSE_RESTART_ACTIVITY_ON_FIRST_DRAW;
 
- import org.levimc.launcher.core.auth.MsftAccountStore;
- import org.levimc.launcher.core.auth.MsftAuthManager;
- import org.levimc.launcher.ui.dialogs.LoadingDialog;
- import org.levimc.launcher.util.AccountTextUtils;
- import org.levimc.launcher.util.DialogUtils;
-
- import static org.levimc.launcher.core.minecraft.MinecraftProcessRestarterKt.ACTION_MAIN_ACTIVITY_FIRST_DRAWN;
- import static org.levimc.launcher.core.minecraft.MinecraftProcessRestarterKt.EXTRA_CLOSE_RESTART_ACTIVITY_ON_FIRST_DRAW;
-
- public class MainActivity extends BaseActivity {
+public class MainActivity extends BaseActivity {
     private ActivityMainBinding binding;
     private MinecraftLauncher minecraftLauncher;
     private LanguageManager languageManager;
+    private final android.os.Handler tipHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private Runnable tipRotator;
+    private boolean tipsVisible;
     private PermissionsHandler permissionsHandler;
     private FileHandler fileHandler;
     private ApkImportManager apkImportManager;
@@ -102,17 +96,8 @@ import okhttp3.OkHttpClient;
     private ContentManager contentManager;
     private TextView worldsCountText;
     private TextView resourcePacksCountText;
-    private TextView behaviorPacksCountText;
+    private TextView skinPacksCountText;
 
-    private com.microsoft.xbox.idp.toolkit.CircleImageView accountAvatar;
-    private View accountAvatarContainer;
-    private ProgressBar avatarProgress;
-    private Button signInButton;
-    private String lastAvatarXuid;
-    private final OkHttpClient avatarClient = new OkHttpClient();
-    private ExecutorService accountExecutor = Executors.newSingleThreadExecutor();
-    private LoadingDialog accountLoadingDialog;
-    private ActivityResultLauncher<Intent> accountLoginLauncher;
     private OnBackPressedCallback onBackPressedCallback;
     private boolean launcherInitialized;
     private boolean postEulaFlowRunning;
@@ -126,23 +111,11 @@ import okhttp3.OkHttpClient;
         setupNavBar();
         setupManagersAndHandlers();
         if (!isInstanceShortcutIntent()) {
-            new GithubReleaseUpdater(this, "LiteLDev", "LeviLaunchroid", permissionResultLauncher).checkUpdateOnLaunch();
+            new GithubReleaseUpdater(this, "LiteLDev", "LeviLauncher-Android", permissionResultLauncher).checkUpdateOnLaunch();
         }
         showEulaIfNeeded();
         setupOnBackPressedCallback();
 
-        accountLoginLauncher = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), result -> {
-            if (result.getResultCode() == RESULT_OK && result.getData() != null
-                    && result.getData().getBooleanExtra(MsftLoginActivity.EXTRA_LOGIN_COMPLETED, false)) {
-                String name = result.getData().getStringExtra(MsftLoginActivity.EXTRA_LOGIN_NAME);
-                String statusName = name != null ? name : getString(R.string.not_signed_in);
-                Toast.makeText(this, getString(R.string.ms_login_success, statusName), Toast.LENGTH_SHORT).show();
-            }
-            refreshAccountHeaderUI();
-            refreshNavAccountUI();
-        });
-
-        initAccountHeader();
         binding.getRoot().post(this::showPostEulaFlow);
     }
 
@@ -177,39 +150,13 @@ import okhttp3.OkHttpClient;
         });
     }
 
-    private void initAccountHeader() {
-        signInButton = findViewById(R.id.nav_sign_in_button);
-        accountAvatar = findViewById(R.id.nav_account_avatar);
-        accountAvatarContainer = findViewById(R.id.nav_account_avatar_container);
-        avatarProgress = findViewById(R.id.nav_avatar_progress);
-
-        if (signInButton != null) {
-            signInButton.setOnClickListener(v -> {
-                Intent intent = new Intent(this, MsftLoginActivity.class);
-                accountLoginLauncher.launch(intent);
-            });
-            DynamicAnim.applyPressScale(signInButton);
-        }
-        if (accountAvatarContainer != null) {
-            accountAvatarContainer.setOnClickListener(this::showAccountSwitchPopup);
-            DynamicAnim.applyPressScale(accountAvatarContainer);
-        }
-
-        refreshAccountHeaderUI();
-    }
-
-    private MsftAccountStore.MsftAccount getActiveAccount() {
-        java.util.List<MsftAccountStore.MsftAccount> list = MsftAccountStore.list(this);
-        for (MsftAccountStore.MsftAccount a : list) if (a.active) return a;
-        return null;
-    }
-
      private void setupOnBackPressedCallback() {
          onBackPressedCallback = new OnBackPressedCallback(true) {
              @Override
              public void handleOnBackPressed() {
                  org.levimc.launcher.ui.dialogs.CustomAlertDialog exitDialog = new org.levimc.launcher.ui.dialogs.CustomAlertDialog(MainActivity.this);
                  exitDialog.setTitleText(getString(org.levimc.launcher.R.string.dialog_title_exit_app))
+                         .setIconResource(org.levimc.launcher.R.drawable.ic_dialog_exit)
                          .setMessage(getString(org.levimc.launcher.R.string.dialog_message_exit_app))
                          .setPositiveButton(getString(org.levimc.launcher.R.string.dialog_positive_exit), v -> {
                              exitDialog.dismissImmediately();
@@ -222,245 +169,6 @@ import okhttp3.OkHttpClient;
 
          getOnBackPressedDispatcher().addCallback(this, onBackPressedCallback);
      }
-
-    private void refreshAccountHeaderUI() {
-        MsftAccountStore.MsftAccount active = getActiveAccount();
-        if (active == null) {
-            if (signInButton != null) signInButton.setVisibility(View.VISIBLE);
-            if (accountAvatarContainer != null) accountAvatarContainer.setVisibility(View.GONE);
-            if (accountAvatar != null) accountAvatar.setImageDrawable(null);
-            lastAvatarXuid = null;
-            if (avatarProgress != null) avatarProgress.setVisibility(View.GONE);
-        } else {
-            if (signInButton != null) signInButton.setVisibility(View.GONE);
-            if (accountAvatarContainer != null) accountAvatarContainer.setVisibility(View.VISIBLE);
-            loadXboxAvatar(active);
-        }
-    }
-
-    private void loadXboxAvatar(MsftAccountStore.MsftAccount active) {
-        if (accountAvatar == null) return;
-        String url = AccountTextUtils.sanitizeUrl(active != null ? active.xboxAvatarUrl : null);
-        if (url == null) {
-            if (avatarProgress != null) avatarProgress.setVisibility(View.GONE);
-            accountAvatar.setImageDrawable(null);
-            lastAvatarXuid = null;
-            return;
-        }
-
-        Object currentUrl = accountAvatar.getTag(R.id.nav_account_avatar);
-        if (url.equals(currentUrl) && accountAvatar.getDrawable() != null) {
-            if (avatarProgress != null) avatarProgress.setVisibility(View.GONE);
-            return;
-        }
-
-        Bitmap cached = AccountTextUtils.getCachedAvatar(url);
-        if (cached != null) {
-            accountAvatar.setTag(R.id.nav_account_avatar, url);
-            accountAvatar.setImageBitmap(cached);
-            if (avatarProgress != null) avatarProgress.setVisibility(View.GONE);
-            return;
-        }
-
-        accountAvatar.setTag(R.id.nav_account_avatar, url);
-        accountAvatar.setImageDrawable(null);
-        if (avatarProgress != null) avatarProgress.setVisibility(View.VISIBLE);
-        accountExecutor.execute(() -> {
-            try {
-                try (Response imgResp = avatarClient.newCall(new Request.Builder().url(url).build()).execute()) {
-                    Bitmap bmp = (imgResp.isSuccessful() && imgResp.body() != null) ? android.graphics.BitmapFactory.decodeStream(imgResp.body().byteStream()) : null;
-                    runOnUiThread(() -> {
-                        if (!url.equals(accountAvatar.getTag(R.id.nav_account_avatar))) return;
-                        if (bmp != null) {
-                            AccountTextUtils.cacheAvatar(url, bmp);
-                            accountAvatar.setImageBitmap(bmp);
-                        }
-                        if (avatarProgress != null) avatarProgress.setVisibility(View.GONE);
-                    });
-                }
-            } catch (Exception e) {
-                runOnUiThread(() -> {
-                    if (avatarProgress != null) avatarProgress.setVisibility(View.GONE);
-                });
-            }
-        });
-    }
-
-    private void showAccountSwitchPopup(View anchor) {
-        java.util.List<MsftAccountStore.MsftAccount> list = MsftAccountStore.list(this);
-
-        View content = LayoutInflater.from(this).inflate(R.layout.popup_account_switch, null);
-        androidx.recyclerview.widget.RecyclerView recyclerAccounts = content.findViewById(R.id.recycler_accounts);
-        TextView manageAction = content.findViewById(R.id.manage_action);
-        com.microsoft.xbox.idp.toolkit.CircleImageView headerAvatar = content.findViewById(R.id.header_avatar);
-        View headerContainer = content.findViewById(R.id.header_container);
-        TextView headerName = content.findViewById(R.id.header_name);
-
-        TypedValue outValue = new TypedValue();
-        getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
-        int selectableRes = outValue.resourceId;
-
-        int paddingH = (int) (16 * getResources().getDisplayMetrics().density);
-        int paddingV = (int) (12 * getResources().getDisplayMetrics().density);
-        int paddingR = (int) (12 * getResources().getDisplayMetrics().density);
-
-        MsftAccountStore.MsftAccount active = getActiveAccount();
-        headerName.setText(AccountTextUtils.displayNameOrNotSigned(this, active));
-        if (accountAvatar != null && accountAvatar.getDrawable() != null) {
-            headerAvatar.setImageDrawable(accountAvatar.getDrawable());
-        } else if (active != null) {
-            final String url = AccountTextUtils.sanitizeUrl(active.xboxAvatarUrl);
-            if (url != null) {
-                accountExecutor.execute(() -> {
-                    try {
-                        okhttp3.OkHttpClient client = new okhttp3.OkHttpClient();
-                        okhttp3.Response imgResp = client.newCall(new okhttp3.Request.Builder().url(url).build()).execute();
-                        final android.graphics.Bitmap bmp = (imgResp.isSuccessful() && imgResp.body() != null) ? android.graphics.BitmapFactory.decodeStream(imgResp.body().byteStream()) : null;
-                        runOnUiThread(() -> { if (bmp != null) headerAvatar.setImageBitmap(bmp); });
-                    } catch (Exception ignored) {}
-                });
-            }
-        }
-
-        final PopupWindow popup = new PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        content.setAlpha(0f);
-        content.setTranslationY(24f);
-        float dens = getResources().getDisplayMetrics().density;
-        if (headerContainer != null) {
-            headerContainer.setAlpha(0f);
-            headerContainer.setTranslationY(8f * dens);
-        }
-        if (headerAvatar != null) {
-            headerAvatar.setAlpha(0f);
-            headerAvatar.setScaleX(0.94f);
-            headerAvatar.setScaleY(0.94f);
-        }
-        if (headerName != null) {
-            headerName.setAlpha(0f);
-            headerName.setTranslationY(6f * dens);
-        }
-        if (manageAction != null) {
-            manageAction.setAlpha(0f);
-            manageAction.setTranslationX(6f * dens);
-        }
-        popup.setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
-        popup.setOutsideTouchable(true);
-        if (android.os.Build.VERSION.SDK_INT >= 21) popup.setElevation(8f);
-
-        final ViewGroup root = findViewById(android.R.id.content);
-        final View scrim = new View(this);
-        scrim.setBackgroundColor(ContextCompat.getColor(this, R.color.scrim));
-        scrim.setClickable(true);
-        scrim.setOnClickListener(v -> popup.dismiss());
-        root.addView(scrim, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        scrim.setAlpha(0f);
-        scrim.animate().alpha(1f).setDuration(120).start();
-
-         final java.util.List<MsftAccountStore.MsftAccount> displayList = new java.util.ArrayList<>();
-        for (MsftAccountStore.MsftAccount a : list) {
-            if (active == null || !android.text.TextUtils.equals(a.id, active.id)) displayList.add(a);
-        }
-
-         class AccountRowViewHolder extends androidx.recyclerview.widget.RecyclerView.ViewHolder {
-             TextView tv;
-             AccountRowViewHolder(TextView t) { super(t); this.tv = t; }
-         }
-
-         recyclerAccounts.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(this));
-         recyclerAccounts.setAdapter(new androidx.recyclerview.widget.RecyclerView.Adapter<AccountRowViewHolder>() {
-             @Override
-             public AccountRowViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-                 TextView row = new TextView(parent.getContext());
-                 row.setLayoutParams(new androidx.recyclerview.widget.RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                 row.setTextColor(ContextCompat.getColor(parent.getContext(), R.color.on_surface));
-                 row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-                 row.setPadding(paddingH, paddingV, paddingR, paddingV);
-                 row.setBackgroundResource(selectableRes);
-                 return new AccountRowViewHolder(row);
-             }
-
-             @Override
-             public void onBindViewHolder(AccountRowViewHolder holder, int position) {
-                 MsftAccountStore.MsftAccount account = displayList.get(position);
-                 holder.tv.setText(AccountTextUtils.titleOrUnknown(account));
-                 holder.tv.setOnClickListener(v -> {
-                     popup.dismiss();
-
-                     accountLoadingDialog = DialogUtils.ensure(MainActivity.this, accountLoadingDialog);
-                     DialogUtils.showWithMessage(accountLoadingDialog, getString(R.string.ms_login_auth_xbox_device));
-
-                     accountExecutor.execute(() -> {
-                         try {
-                             MsftAccountStore.MsftAccount refreshed = MsftAuthManager.refreshAccountAndActivate(MainActivity.this, account.id);
-                             String minecraftUsername = AccountTextUtils.displayNameOrNotSigned(MainActivity.this, refreshed);
-
-                             runOnUiThread(() -> {
-                                 DialogUtils.dismissQuietly(accountLoadingDialog);
-                                 String statusName = minecraftUsername != null ? minecraftUsername : getString(R.string.not_signed_in);
-                                 Toast.makeText(MainActivity.this, getString(R.string.ms_login_success, statusName), Toast.LENGTH_SHORT).show();
-                                 refreshAccountHeaderUI();
-                             });
-                         } catch (Exception e) {
-                             runOnUiThread(() -> {
-                                 DialogUtils.dismissQuietly(accountLoadingDialog);
-                                 Toast.makeText(MainActivity.this, getString(R.string.ms_login_failed_detail, MsftAuthManager.describeError(e)), Toast.LENGTH_LONG).show();
-                                 refreshAccountHeaderUI();
-                             });
-                         }
-                     });
-                 });
-             }
-
-             @Override
-             public int getItemCount() { return displayList.size(); }
-         });
-
-         float density = getResources().getDisplayMetrics().density;
-         if (displayList.size() > 2) {
-             int limitHeight = (int) ((48 * 2 + 16) * density);
-             recyclerAccounts.getLayoutParams().height = limitHeight;
-         } else {
-             recyclerAccounts.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
-         }
-
-        manageAction.setOnClickListener(v -> {
-            popup.dismiss();
-            startActivity(new Intent(this, AccountsActivity.class));
-        });
-        DynamicAnim.applyPressScale(manageAction);
-
-        popup.setOnDismissListener(() -> {
-            if (root != null && scrim != null) {
-                scrim.animate().alpha(0f).setDuration(120).withEndAction(() -> {
-                    try { root.removeView(scrim); } catch (Exception ignored) {}
-                }).start();
-            }
-        });
-
-        int edgeMargin = (int) (4 * getResources().getDisplayMetrics().density);
-        popup.showAsDropDown(anchor, -edgeMargin, edgeMargin / 4, Gravity.END);
-
-        DynamicAnim.springAlphaTo(content, 1f).start();
-        DynamicAnim.springTranslationYTo(content, 0f).start();
-        recyclerAccounts.post(() -> DynamicAnim.staggerRecyclerChildren(recyclerAccounts));
-        if (headerContainer != null) {
-            DynamicAnim.springAlphaTo(headerContainer, 1f).start();
-            DynamicAnim.springTranslationYTo(headerContainer, 0f).start();
-        }
-        if (headerAvatar != null) {
-            DynamicAnim.springAlphaTo(headerAvatar, 1f).start();
-            DynamicAnim.springScaleXTo(headerAvatar, 1f).start();
-            DynamicAnim.springScaleYTo(headerAvatar, 1f).start();
-        }
-        if (headerName != null) {
-            DynamicAnim.springAlphaTo(headerName, 1f).start();
-            DynamicAnim.springTranslationYTo(headerName, 0f).start();
-        }
-        if (manageAction != null) {
-            DynamicAnim.springAlphaTo(manageAction, 1f).start();
-            DynamicAnim.springTranslationXTo(manageAction, 0f).start();
-        }
-    }
 
     private void setupManagersAndHandlers() {
         languageManager = new LanguageManager(this);
@@ -499,7 +207,7 @@ import okhttp3.OkHttpClient;
     }
 
     private void initializeVersionManager() {
-        binding.launchButton.setEnabled(false);
+        setLaunchEnabled(false);
         versionManager = VersionManager.getIfInitialized();
         if (versionManager != null) {
             onVersionManagerReady();
@@ -515,7 +223,7 @@ import okhttp3.OkHttpClient;
     private void onVersionManagerReady() {
         if (versionManager == null || binding == null) return;
         fileHandler = new FileHandler(this, viewModel, versionManager);
-        binding.launchButton.setEnabled(true);
+        setLaunchEnabled(true);
         if (!handleInstanceShortcutLaunch()) {
             setTextMinecraftVersion();
             updateViewModelVersion();
@@ -582,27 +290,22 @@ import okhttp3.OkHttpClient;
         if (viewModel == null) return;
         modsListContainer = binding.modsListContainer;
 
+        // The whole card opens the mods page; while mods are listed, the list itself is the touch target.
         binding.manageModsButton.setOnClickListener(v -> openModsFullscreen());
-        DynamicAnim.applyPressScale(binding.manageModsButton);
-
-        org.levimc.launcher.util.PersonalizationManager pm = new org.levimc.launcher.util.PersonalizationManager(this);
-        int accent = pm.getAccentColor();
-        if (accent != 0) {
-            binding.manageModsButton.setTextColor(accent);
-            android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
-            gd.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
-            gd.setColor(android.graphics.Color.argb(26, android.graphics.Color.red(accent), android.graphics.Color.green(accent), android.graphics.Color.blue(accent)));
-            gd.setCornerRadius(5 * getResources().getDisplayMetrics().density);
-            gd.setStroke((int)(1 * getResources().getDisplayMetrics().density),
-                    android.graphics.Color.argb(51, android.graphics.Color.red(accent), android.graphics.Color.green(accent), android.graphics.Color.blue(accent)));
-            binding.manageModsButton.setBackground(gd);
-
-            if (binding.minecraftTitleText != null) {
-                pm.applySolidAccentText(binding.minecraftTitleText, accent);
-            }
-        }
+        binding.modCard.setOnClickListener(v -> openModsFullscreen());
+        modsListContainer.setOnClickListener(v -> openModsFullscreen());
+        UiKit.tintSoftAccent(binding.loaderChip, 8);
 
         viewModel.getModsLiveData().observe(this, this::updateModsUI);
+        // An instance with LeviLamina installed shows it by the title (it is not listed among the mods).
+        binding.loaderChip.setOnClickListener(v -> org.levimc.launcher.ui.packages.PackageActions.openLoaderSettings(
+                this, versionManager != null ? versionManager.getSelectedVersion() : null));
+        viewModel.getLoaderLiveData().observe(this, llVersion -> {
+            boolean shown = llVersion != null;
+            binding.loaderChip.setVisibility(shown ? View.VISIBLE : View.GONE);
+            binding.loaderChip.setContentDescription(shown
+                    ? getString(R.string.pkg_loader_name) + " " + llVersion : null);
+        });
     }
 
     private void updateViewModelVersion() {
@@ -672,7 +375,11 @@ import okhttp3.OkHttpClient;
     @Override
     protected void onResume() {
         super.onResume();
-        refreshAccountHeaderUI();
+        tipsVisible = true;
+        if (tipRotator != null) {
+            tipHandler.removeCallbacks(tipRotator);
+            tipHandler.postDelayed(tipRotator, 8000L);
+        }
         if (!launcherInitialized) {
             showPostEulaFlow();
             return;
@@ -683,17 +390,31 @@ import okhttp3.OkHttpClient;
             refreshContentCounts();
         }
         if (binding != null && versionManager != null) {
-            binding.launchButton.setEnabled(true);
+            setLaunchEnabled(true);
         }
+    }
+
+    @Override
+    protected void onPause() {
+        tipsVisible = false;
+        if (tipRotator != null) tipHandler.removeCallbacks(tipRotator);
+        if (binding != null && binding.tipText != null) {
+            binding.tipText.animate().withEndAction(null).cancel();
+            binding.tipText.setAlpha(1f);
+        }
+        super.onPause();
     }
 
     @SuppressLint({"ClickableViewAccessibility", "UnsafeIntentLaunch"})
     private void initListeners() {
-        binding.launchButton.setEnabled(false);
+        setLaunchEnabled(false);
         binding.launchButton.setOnClickListener(v -> launchGame());
-        DynamicAnim.applyPressScale(binding.launchButton);
+        binding.homeLaunchMenuButton.setOnClickListener(this::showLaunchMenu);
         binding.selectVersionButton.setOnClickListener(v -> showVersionSelectDialog());
         DynamicAnim.applyPressScale(binding.selectVersionButton);
+        binding.homeInstanceSettingsButton.setOnClickListener(v -> openInstanceSettings());
+        DynamicAnim.applyPressScale(binding.homeInstanceSettingsButton);
+        styleHomeAccents();
 
         FeatureSettings.init(getApplicationContext());
         showRandomTip();
@@ -703,47 +424,40 @@ import okhttp3.OkHttpClient;
         String[] tips = getResources().getStringArray(R.array.launcher_tips);
         if (tips.length == 0 || binding.tipText == null) return;
         binding.tipText.setText(tips[new java.util.Random().nextInt(tips.length)]);
-        android.os.Handler handler = new android.os.Handler(getMainLooper());
-        Runnable rotateTip = new Runnable() {
+        if (tipRotator != null) tipHandler.removeCallbacks(tipRotator);
+        tipRotator = new Runnable() {
             @Override
             public void run() {
-                if (binding == null || binding.tipText == null) return;
+                if (!tipsVisible || binding == null || binding.tipText == null) return;
                 binding.tipText.animate().alpha(0f).setDuration(300).withEndAction(() -> {
-                    if (binding == null || binding.tipText == null) return;
+                    if (!tipsVisible || binding == null || binding.tipText == null) return;
                     binding.tipText.setText(tips[new java.util.Random().nextInt(tips.length)]);
                     binding.tipText.animate().alpha(1f).setDuration(300).start();
                 }).start();
-                handler.postDelayed(this, 8000);
+                tipHandler.postDelayed(this, 8000L);
             }
         };
-        handler.postDelayed(rotateTip, 8000);
+        if (tipsVisible) tipHandler.postDelayed(tipRotator, 8000L);
     }
 
     private void initContentManagementSection() {
         worldsCountText = binding.contentWorldsCount;
         resourcePacksCountText = binding.contentResourcePacksCount;
-        behaviorPacksCountText = binding.contentBehaviorPacksCount;
+        skinPacksCountText = binding.contentSkinPacksCount;
 
         contentManager = ContentManager.getInstance(this);
-        contentManager.getWorldsLiveData().observe(this, worlds -> {
-            if (worldsCountText != null)
-                worldsCountText.setText(String.valueOf(worlds != null ? worlds.size() : 0));
-        });
-        contentManager.getResourcePacksLiveData().observe(this, packs -> {
-            if (resourcePacksCountText != null)
-                resourcePacksCountText.setText(String.valueOf(packs != null ? packs.size() : 0));
-        });
-        contentManager.getBehaviorPacksLiveData().observe(this, packs -> {
-            if (behaviorPacksCountText != null)
-                behaviorPacksCountText.setText(String.valueOf(packs != null ? packs.size() : 0));
+        contentManager.getCountsLiveData().observe(this, counts -> {
+            if (counts == null) return;
+            worldsCountText.setText(String.valueOf(counts.worlds));
+            resourcePacksCountText.setText(String.valueOf(counts.resourcePacks));
+            skinPacksCountText.setText(String.valueOf(counts.skinPacks));
         });
 
         binding.contentViewAll.setOnClickListener(v -> openContentManagement());
-        DynamicAnim.applyPressScale(binding.contentViewAll);
 
         binding.contentWorldsRow.setOnClickListener(v -> openContentList(ContentListActivity.TYPE_WORLDS));
         binding.contentResourcePacksRow.setOnClickListener(v -> openContentList(ContentListActivity.TYPE_RESOURCE_PACKS));
-        binding.contentBehaviorPacksRow.setOnClickListener(v -> openContentList(ContentListActivity.TYPE_BEHAVIOR_PACKS));
+        binding.contentSkinPacksRow.setOnClickListener(v -> openContentList(ContentListActivity.TYPE_SKIN_PACKS));
 
         refreshContentCounts();
     }
@@ -772,13 +486,14 @@ import okhttp3.OkHttpClient;
                 storageType
         );
 
-        contentManager.setStorageDirectories(
+        contentManager.configureStorageDirectories(
                 new java.io.File(baseDir, "minecraftWorlds"),
                 new java.io.File(baseDir, "resource_packs"),
                 new java.io.File(baseDir, "behavior_packs"),
                 new java.io.File(baseDir, "skin_packs"),
                 new java.io.File(baseDir, "Screenshots"),
                 new java.io.File(baseDir, "minecraftpe"));
+        contentManager.refreshCounts();
     }
 
     private void openContentList(int contentType) {
@@ -794,8 +509,65 @@ import okhttp3.OkHttpClient;
 
     private void initMiscellaneousSection() {
         binding.miscCurseforgeRow.setOnClickListener(v -> startActivity(new Intent(this, CurseForgeActivity.class)));
-        binding.miscAccountsRow.setOnClickListener(v -> startActivity(new Intent(this, AccountsActivity.class)));
-        binding.miscQuickLaunchRow.setOnClickListener(v -> startActivity(new Intent(this, QuickLaunchActivity.class)));
+        binding.miscPkgRow.setOnClickListener(v -> startActivity(org.levimc.launcher.ui.packages.PackagesActivity.intent(
+                this, versionManager != null ? versionManager.getSelectedVersion() : null, null)));
+        binding.miscExternalModsRow.setOnClickListener(v -> startActivity(new Intent(this, ExternalModsActivity.class)));
+    }
+
+    /** Colors that depend on the chosen theme color, and the per-category icon chips. */
+    private void styleHomeAccents() {
+        int accent = UiKit.accent(this);
+        int onAccent = ThemePalette.onAccent(accent);
+        GradientDrawable launchFill = new GradientDrawable();
+        launchFill.setCornerRadius(UiKit.dp(this, 14));
+        launchFill.setColor(accent);
+        binding.homeLaunchGroup.setBackground(launchFill);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            binding.homeLaunchGroup.setOutlineSpotShadowColor(accent);
+            binding.homeLaunchGroup.setOutlineAmbientShadowColor(accent);
+        }
+        binding.launchButton.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+        binding.launchButton.setTextColor(onAccent);
+        binding.launchButton.setIconTint(ColorStateList.valueOf(onAccent));
+        binding.homeLaunchMenuButton.setImageTintList(ColorStateList.valueOf(onAccent));
+        binding.homeLaunchDivider.setBackgroundColor(onAccent);
+
+        UiKit.tintIconChip(binding.homeContentChip, binding.homeContentIcon, UiKit.PINK);
+        UiKit.tintIconChip(binding.homeDownloadChip, binding.homeDownloadIcon, UiKit.ORANGE);
+        UiKit.tintIconChip(binding.homeWorldsChip, binding.homeWorldsIcon, UiKit.BLUE);
+        UiKit.tintIconChip(binding.homeResourcePacksChip, binding.homeResourcePacksIcon, UiKit.PURPLE);
+        UiKit.tintIconChip(binding.homeSkinPacksChip, binding.homeSkinPacksIcon, UiKit.ORANGE);
+        // The CurseForge logo keeps its own colors; only its chip is tinted.
+        UiKit.tintIconChip(binding.homeCurseforgeChip, null, UiKit.ORANGE);
+        UiKit.tintIconChip(binding.homePkgChip, binding.homePkgIcon, UiKit.GREEN);
+        UiKit.tintIconChip(binding.homeExternalModsChip, binding.homeExternalModsIcon, UiKit.INDIGO);
+    }
+
+    private void setLaunchEnabled(boolean enabled) {
+        if (binding == null) return;
+        binding.launchButton.setEnabled(enabled);
+        binding.homeLaunchMenuButton.setEnabled(enabled);
+        binding.homeLaunchGroup.setAlpha(enabled ? 1f : 0.6f);
+    }
+
+    private void showLaunchMenu(View anchor) {
+        new LauncherPopup(anchor)
+                .width(240)
+                .action(1, getString(R.string.quick_launch), R.drawable.ic_qa_launch)
+                .onSelect(id -> startActivity(new Intent(this, QuickLaunchActivity.class)))
+                .show();
+    }
+
+    private void openInstanceSettings() {
+        if (!isVersionManagerReady()) return;
+        GameVersion currentVersion = versionManager.getSelectedVersion();
+        if (currentVersion == null) {
+            Toast.makeText(this, getString(R.string.not_found_version), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(this, InstanceSettingsActivity.class);
+        intent.putExtra("version", currentVersion);
+        startActivity(intent);
     }
 
     private void openModsFullscreen() {
@@ -808,7 +580,7 @@ import okhttp3.OkHttpClient;
         performActualLaunch();
     }
     private void performActualLaunch() {
-        binding.launchButton.setEnabled(false);
+        setLaunchEnabled(false);
         LaunchTrace trace = LaunchTrace.create(null);
         trace.milestone("Launch requested");
 
@@ -816,32 +588,13 @@ import okhttp3.OkHttpClient;
 
         if (version == null) {
             trace.warning("Launch cancelled", "No version selected");
-            binding.launchButton.setEnabled(true);
+            setLaunchEnabled(true);
             new CustomAlertDialog(this)
                     .setTitleText(getString(R.string.dialog_title_no_version))
                     .setMessage(getString(R.string.dialog_message_no_version))
                     .setPositiveButton(getString(R.string.dialog_positive_ok), null)
                     .show();
             return;
-        }
-
-        if (FeatureSettings.getInstance().isLauncherManagedMcLoginEnabled()) {
-            trace.mark("Checking launcher-managed login");
-            MsftAccountStore.MsftAccount active = getActiveAccount();
-            boolean loggedIn = active != null && active.minecraftUsername != null && !active.minecraftUsername.isEmpty();
-            if (!loggedIn) {
-                trace.warning("Launch cancelled", "Minecraft account is missing");
-                binding.launchButton.setEnabled(true);
-                new CustomAlertDialog(this)
-                        .setTitleText(getString(R.string.dialog_title_login_required))
-                        .setMessage(getString(R.string.dialog_message_login_required))
-                        .setPositiveButton(getString(R.string.go_to_accounts), v -> {
-                            startActivity(new Intent(this, AccountsActivity.class));
-                        })
-                        .setNegativeButton(getString(R.string.disable_launcher_login_and_continue), null)
-                        .show();
-                return;
-            }
         }
 
         trace.mark("Launch preflight completed", version.directoryName + " " + version.versionCode);
@@ -860,13 +613,13 @@ import okhttp3.OkHttpClient;
                 public void onLaunchFailed(Exception e) {
                     trace.error("Launch failed before loading screen", e.getMessage());
                     runOnUiThread(() -> {
-                        if (binding != null) binding.launchButton.setEnabled(true);
+                        setLaunchEnabled(true);
                     });
                 }
             });
         } catch (Exception e) {
             trace.error("Launch failed before activity start", e.getMessage());
-            binding.launchButton.setEnabled(true);
+            setLaunchEnabled(true);
             new CustomAlertDialog(this)
                     .setTitleText(getString(R.string.dialog_title_launch_failed))
                     .setMessage(getString(R.string.dialog_message_launch_failed, e.getMessage()))
@@ -1006,6 +759,7 @@ import okhttp3.OkHttpClient;
             holder.version.setText(versionText);
             holder.version.setVisibility(TextUtils.isEmpty(versionText) ? View.GONE : View.VISIBLE);
             holder.itemView.setActivated(isSelected);
+            InstanceIcons.bind(holder.icon, v);
             holder.check.setVisibility(isSelected ? View.VISIBLE : View.GONE);
             holder.tag.setVisibility(View.GONE);
             applyInstanceSelectionStyle(holder, isSelected);
@@ -1042,13 +796,14 @@ import okhttp3.OkHttpClient;
 
         static class VH extends RecyclerView.ViewHolder {
             TextView name, version, tag;
-            ImageView check;
+            ImageView check, icon;
             VH(View v) {
                 super(v);
                 name = v.findViewById(R.id.instance_name);
                 version = v.findViewById(R.id.instance_version);
                 tag = v.findViewById(R.id.instance_tag);
                 check = v.findViewById(R.id.instance_check);
+                icon = v.findViewById(R.id.instance_icon);
             }
         }
     }
@@ -1078,11 +833,13 @@ import okhttp3.OkHttpClient;
         if (binding == null) return;
         if (versionManager == null) {
             binding.textMinecraftVersion.setText(getString(R.string.not_found_version));
+            InstanceIcons.bind(binding.homeInstanceIcon, null);
             return;
         }
         GameVersion selectedVersion = versionManager.getSelectedVersion();
         String instanceName = selectedVersion != null ? getInstanceDisplayName(selectedVersion) : null;
         binding.textMinecraftVersion.setText(TextUtils.isEmpty(instanceName) ? getString(R.string.not_found_version) : instanceName);
+        InstanceIcons.bind(binding.homeInstanceIcon, selectedVersion);
     }
 
     private boolean isVersionManagerReady() {
@@ -1184,25 +941,29 @@ import okhttp3.OkHttpClient;
         if (binding == null || modsListContainer == null) return;
         modsListContainer.removeAllViews();
 
-        // Add enabled external mods
+        int shown = 0;
         if (mods != null) {
             for (Mod mod : mods) {
                 if (mod.isEnabled()) {
                     addModNameEntry(mod.getDisplayName());
+                    shown++;
                 }
             }
         }
-
+        binding.homeModsScroll.setVisibility(shown > 0 ? View.VISIBLE : View.GONE);
+        binding.homeModsEmpty.setVisibility(shown > 0 ? View.GONE : View.VISIBLE);
+        binding.homeModsEmptyText.setText(mods == null || mods.isEmpty()
+                ? R.string.home_mods_empty : R.string.home_mods_none_enabled);
     }
 
     private void addModNameEntry(String name) {
         TextView tv = new TextView(this);
         tv.setText(name);
-        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
-        tv.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.on_surface));
-        tv.setFontFeatureSettings(null);
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+        tv.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
         tv.setTypeface(getResources().getFont(R.font.misans));
-        tv.setPadding(0, (int)(3 * getResources().getDisplayMetrics().density), 0, (int)(3 * getResources().getDisplayMetrics().density));
+        tv.setGravity(Gravity.CENTER_VERTICAL);
+        tv.setMinHeight((int) UiKit.dp(this, 36));
         tv.setMaxLines(1);
         tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
         modsListContainer.addView(tv);

@@ -84,7 +84,6 @@ public class Interop {
     }
 
     public static void NotificationRegisterCallback(String str) {
-        Log.i(TAG, "NotificationRegisterCallback, token:" + str);
         notificiation_registration_callback(str);
     }
 

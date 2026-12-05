@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="instance_mod_menu_title">게임 내 모드 메뉴</string>
+    <string name="instance_mod_menu_description">이 인스턴스에서 런처의 게임 내 모드 메뉴를 활성화합니다.</string>
+    <string name="mod_detail_about">이 모드 정보</string>
+</resources>

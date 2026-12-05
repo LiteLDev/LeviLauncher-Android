@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="content_import_preparing">กำลังเตรียมนำเข้า Minecraft…</string>
+    <string name="content_import_failed">เตรียมการนำเข้าไม่ได้: %1$s</string>
+    <string name="world_workspace_title">ตัวแก้ไขโลก</string>
+    <string name="world_workspace_map">แผนที่</string>
+    <string name="world_workspace_nbt">NBT</string>
+    <string name="world_workspace_structures">โครงสร้าง</string>
+    <string name="world_workspace_tools">เครื่องมือ</string>
+    <string name="world_workspace_world_nbt">NBT โลก</string>
+    <string name="world_workspace_player_nbt">NBT ผู้เล่น</string>
+    <string name="flat_game_survival">เอาชีวิตรอด</string>
+    <string name="flat_game_creative">สร้างสรรค์</string>
+    <string name="flat_game_adventure">ผจญภัย</string>
+</resources>

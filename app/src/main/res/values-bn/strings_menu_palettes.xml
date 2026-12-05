@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="mm_color_mode">চেহারার মোড</string>
+    <string name="mm_color_mode_hint">ডার্ক, লাইট বা ডিভাইস অনুসরণ বেছে নিন।</string>
+    <string name="mm_palette_full_hint">পুরো মেনুর রং বেছে নিন।</string>
+    <string name="mm_palette_graphite">গ্রাফাইট</string>
+    <string name="mm_palette_midnight">মধ্যরাত</string>
+    <string name="mm_palette_ocean">সমুদ্র</string>
+    <string name="mm_palette_forest">বন</string>
+    <string name="mm_palette_amethyst">অ্যামেথিস্ট</string>
+    <string name="mm_palette_rose">গোলাপ</string>
+    <string name="mm_palette_ember">অঙ্গার</string>
+    <string name="mm_palette_sandstone">বেলেপাথর</string>
+    <string name="mm_palette_monokai">Monokai</string>
+</resources>

@@ -29,6 +29,7 @@ public final class InbuiltModuleProvider {
     private static final String CFG_EDIT_CONTROLS = "edit_controls";
     private static final String CFG_AUTO_SPRINT_KEYBIND = "auto_sprint_keybind";
     private static final String CFG_CURSOR_SENSITIVITY = "cursor_sensitivity";
+    private static final String CFG_TARGET_FPS = "target_fps";
     private static final String CFG_ZOOM_LEVEL = "zoom_level";
     private static final String CFG_ZOOM_TRANSITION = "zoom_transition";
     private static final String CFG_ZOOM_KEYBIND = "zoom_keybind";
@@ -74,6 +75,9 @@ public final class InbuiltModuleProvider {
                 groupName));
         mods.add(create(activity, manager, overlayManager, ModIds.FPS_DISPLAY,
                 R.string.inbuilt_mod_fps_display, R.string.inbuilt_mod_fps_display_desc,
+                groupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.FPS_UNLOCKER,
+                R.string.inbuilt_mod_fps_unlocker, R.string.inbuilt_mod_fps_unlocker_desc,
                 groupName));
         mods.add(create(activity, manager, overlayManager, ModIds.CPS_DISPLAY,
                 R.string.inbuilt_mod_cps_display, R.string.inbuilt_mod_cps_display_desc,
@@ -161,7 +165,7 @@ public final class InbuiltModuleProvider {
                 nodes.put(new JSONObject().put("id", "visible_slots").put("type", "toggle_group")
                         .put("category", "slots").put("title", context.getString(R.string.mod_config_visible_slots))
                         .put("options", slots));
-            } else if (!pojav) {
+            } else if (!pojav && !ModIds.FPS_UNLOCKER.equals(modId)) {
                 if (gyro || cursor || zoom) {
                     defaultCategory = gyro || cursor ? "motion" : "zoom";
                     categories.put(configCategory(context, defaultCategory,
@@ -224,6 +228,12 @@ public final class InbuiltModuleProvider {
                                                               InbuiltModManager manager,
                                                               String modId) {
         List<UnifiedMod.ConfigEntry> configs = new ArrayList<>();
+        if (ModIds.FPS_UNLOCKER.equals(modId)) {
+            configs.add(config(CFG_TARGET_FPS, context.getString(R.string.mod_config_target_fps),
+                    UnifiedMod.ConfigType.SLIDER_INT, "0", "0", String.valueOf(InbuiltModManager.MAX_TARGET_FPS),
+                    String.valueOf(manager.getFpsUnlockerTarget())));
+            return configs;
+        }
         if (ModIds.MORE_BUTTONS.equals(modId)) return configs;
         if (ModIds.POJAV_CONTROLS.equals(modId)) {
             configs.add(activationKeybind(context, manager, modId));
@@ -399,6 +409,9 @@ public final class InbuiltModuleProvider {
         InbuiltOverlayManager overlayManager = InbuiltOverlayManager.getInstance();
         if (overlayManager != null) {
             overlayManager.handleModToggle(mod.getId(), enabled);
+            if (enabled && ModIds.FPS_UNLOCKER.equals(mod.getId()) && !overlayManager.isModActive(mod.getId())) {
+                mod.applyEnabled(false);
+            }
         }
     }
 
@@ -435,6 +448,11 @@ public final class InbuiltModuleProvider {
                 break;
             case CFG_CURSOR_SENSITIVITY:
                 manager.setCursorSensitivity(parseInt(value, manager.getCursorSensitivity()));
+                break;
+            case CFG_TARGET_FPS:
+                manager.setFpsUnlockerTarget(parseInt(value, manager.getFpsUnlockerTarget()));
+                InbuiltOverlayManager fpsManager = InbuiltOverlayManager.getInstance();
+                if (fpsManager != null) fpsManager.applyConfigurationChanges(mod.getId());
                 break;
             case CFG_ZOOM_LEVEL:
                 manager.setZoomLevel(parseInt(value, manager.getZoomLevel()));

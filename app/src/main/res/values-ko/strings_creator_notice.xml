@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="creator_notice_label">녹화하기 전에</string>
+    <string name="creator_notice_title">콘텐츠 제작자를 위한 중요 안내</string>
+    <string name="creator_notice_headline">YouTube 영상에 다운로드 페이지를 노출하지 마세요.</string>
+    <string name="creator_notice_risk">이 페이지를 보여 주거나 Android에서 Minecraft Bedrock 버전을 전환하는 방법을 언급하면 Google Play API를 통해 합법적으로 다운로드했더라도 무단 다운로드로 오해받을 수 있습니다. 다운로드를 시연하지 않아도 영상이 삭제되거나 커뮤니티 가이드 위반 경고를 받을 수 있습니다.</string>
+    <string name="creator_notice_ownership">Google 계정에 Minecraft 구매 내역이 없으면 런처에서 다운로드하거나 설치할 수 없습니다.</string>
+    <string name="creator_notice_source_text">LeviLauncher는 Minecraft를 소유한 계정을 사용해 Google Play에서 직접 다운로드합니다. 아래 소스는 Google Play API를 통한 다운로드 방식을 보여 줍니다.</string>
+    <string name="creator_notice_source_link">Play API 소스 보기</string>
+    <string name="creator_notice_remember">다시 표시하지 않기</string>
+    <string name="creator_notice_acknowledge">확인했습니다</string>
+</resources>

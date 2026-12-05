@@ -11,8 +11,8 @@
     <string name="app_name">LeviLauncher</string>
     <string name="minecraft">Minecraft</string>
     <string name="launch">启动</string>
-    <string name="beta_badge">Beta</string>
-    <string name="debug_badge">Debug</string>
+    <string name="beta_badge">测试版</string>
+    <string name="debug_badge">调试</string>
     <string name="cursor">光标</string>
     <string name="bedrock_edition">基岩版</string>
     <string name="current_instance">当前实例</string>
@@ -32,7 +32,7 @@
     <string name="about_title">☕ 关于</string>
     <string name="copyright">©2024–2026 LeviMC. 保留所有权利</string>
     <string name="font_license">本软件使用 Misans 字体</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLaunchroid</string>
+    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
     <string name="quick_actions_title">快捷操作</string>
     <string name="content_mgmt_section_title">内容管理</string>
     <string name="misc_section_title">其他</string>
@@ -105,6 +105,12 @@
     <string name="settings_tab_personalize">个性化</string>
     <string name="settings_tab_updates">更新</string>
     <string name="settings_tab_about">关于</string>
+    <string name="settings_tab_components">包管理</string>
+    <string name="settings_tab_others">其他设置</string>
+    <string name="settings_tab_privacy">隐私</string>
+    <string name="settings_personalize_theme">主题与配色</string>
+    <string name="settings_personalize_wallpaper">壁纸</string>
+    <string name="settings_current_version">当前版本</string>
     <string name="settings_theme_desc">选择应用主题</string>
 
 
@@ -189,9 +195,12 @@
     <string name="toast_delete_failed">删除失败: %1$s</string>
     <string name="error_delete_builtin_version">不能删除内置版本</string>
     <string name="invalid_mod_file">失败</string>
-    <string name="invalid_mod_file_reason">仅允许导入 .so 文件、.zip 模组包或 .levipack 模组包。所选文件不是有效的原生模组导入包。</string>
+    <string name="invalid_mod_file_reason">仅允许导入 .so 文件、.zip 模组包或 .levipack/.mcmod 模组包。所选文件不是有效的原生模组导入包。</string>
     <string name="invalid_zip_mod_package_title">非法 ZIP 模组包</string>
     <string name="invalid_zip_mod_package_message">ZIP 模组包必须包含 manifest.json 与 .so 文件。</string>
+    <string name="invalid_mcmod_package_title">非法 .mcmod 模组包</string>
+    <string name="invalid_mcmod_package_message">.mcmod 的内容就是 mods/&lt;name&gt;/ 目录：根目录须有 manifest.json，其 \"name\" 即目录名，\"type\" 为 \"preload-native\"，\"entry\" 指向包内的 .so 文件。</string>
+    <string name="mod_import_refused_by_packages">无法导入到 mods/%1$s：%2$s。请改用包管理器更新或移除它。</string>
     <string name="error_versions">错误版本</string>
 
     <string name="dialog_title_delete_mod">删除 Mod</string>
@@ -202,9 +211,10 @@
     <string name="launch_vertically_desc">强制游戏以竖屏模式启动</string>
     <!-- Instance Management -->
     <string name="instance_settings_title">实例设置</string>
-    <string name="instance_tab_general">常规</string>
+    <string name="instance_tab_general">基础设置</string>
     <string name="instance_tab_launch_options">启动选项</string>
     <string name="instance_tab_management">管理</string>
+    <string name="instance_tab_loader">加载器</string>
     <string name="instance_new_name">新名称</string>
     <string name="instance_rename_hint">仅重命名文件夹。游戏版本和类型不受影响。</string>
     <string name="instance_custom_icon">自定义图标（需为正方形）</string>
@@ -262,6 +272,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">语言 (Language)</string>
     <string name="english">英语 (English)</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -453,7 +467,7 @@
     <string name="mod_filename_format">文件：%s</string>
     <string name="mod_enable_status">启用状态</string>
     <string name="mod_icon_content_description">模组图标</string>
-    <string name="mod_author_byline">by %s</string>
+    <string name="mod_author_byline">作者：%s</string>
     <string name="mod_version_chip">版本 %s</string>
     <string name="mod_metadata_title">信息</string>
     <string name="mod_actions_title">操作</string>
@@ -594,6 +608,8 @@
     <!-- Crash & Diagnostics -->
     <string name="crash_title">应用发生崩溃</string>
     <string name="crash_upload">上传崩溃报告</string>
+    <string name="discord_rich_presence">Discord 游戏状态</string>
+    <string name="discord_rich_presence_desc">在 Discord 上显示启动器动态、Minecraft 版本和已游玩时长</string>
     <string name="crash_details_title">崩溃详情</string>
     <string name="crash_back_to_main">返回主页面</string>
     <string name="crash_share_log">分享日志</string>
@@ -616,6 +632,12 @@
     <string name="foreground_service_channel">Minecraft 后台保护</string>
     <string name="foreground_service_notification_title">正在保持 Minecraft 活跃</string>
     <string name="foreground_service_notification_text">Minecraft 后台模式已启用。当前会话会持续保持 CPU 和网络访问可用。</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat：<b>实时</b></string>
     <string name="logcat_paused">Logcat：已暂停</string>
     <!-- Logcat Overlay i18n -->
@@ -647,6 +669,7 @@
     <string name="inbuilt_mod_camera_desc">切换相机视角</string>
     <string name="inbuilt_mod_hud">隐藏界面</string>
     <string name="inbuilt_mod_hud_desc">隐藏快捷栏和 UI</string>
+    <string name="mod_config_hide_launcher_hud">同时隐藏启动器 HUD 和悬浮按钮</string>
     <string name="inbuilt_mod_autosprint">自动疾跑</string>
     <string name="inbuilt_mod_autosprint_desc">切换疾跑开启/关闭</string>
     <string name="inbuilt_mod_chick_pet">小鸡宠物</string>
@@ -659,6 +682,9 @@
     <string name="zoom_keybind_tap_to_change">点击以更改</string>
     <string name="inbuilt_mod_fps_display">FPS 显示</string>
     <string name="inbuilt_mod_fps_display_desc">显示当前每秒帧数</string>
+    <string name="inbuilt_mod_fps_unlocker">FPS 解锁</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">解除垂直同步带来的帧率限制。</string>
+    <string name="mod_config_target_fps">目标 FPS（0 = 无限制）</string>
     <string name="inbuilt_mod_cps_display">CPS 显示</string>
     <string name="inbuilt_mod_cps_display_desc">显示每秒点击次数</string>
     <string name="inbuilt_mod_snaplook">快速回头</string>
@@ -721,6 +747,10 @@
     <string name="mod_menu_appearance">外观</string>
     <string name="mod_menu_pause_menu_only">仅暂停菜单显示</string>
     <string name="mod_menu_pause_menu_only_desc">只在暂停界面显示模组菜单</string>
+    <string name="mod_menu_keybind">模组菜单快捷键</string>
+    <string name="mod_menu_keybind_desc">点击以更改键盘快捷键</string>
+    <string name="mod_menu_keybind_reset">重置为 M</string>
+    <string name="mod_menu_keybind_unbound">未绑定</string>
     <string name="mod_menu_default_percent" formatted="false">100%</string>
     <string name="mod_menu_percent_value">%1$d%%</string>
     <string name="mod_menu_settings_coming">设置即将推出</string>
@@ -848,8 +878,9 @@
 
     <!-- Navigation Bar -->
     <string name="nav_launch">启动</string>
+    <string name="nav_download">下载</string>
     <string name="nav_import">导入</string>
-    <string name="nav_instances">实例</string>
+    <string name="nav_instances">实例列表</string>
     <string name="nav_about">关于</string>
     <string name="nav_settings">设置</string>
 
@@ -877,8 +908,8 @@
     <string name="about_license_note">许可证详情请参阅仓库中的 LICENSE。</string>
     <string name="about_contribute_title">参与贡献</string>
     <string name="about_contribute_desc">欢迎通过 Issues 或 Pull Requests 改进 LeviLauncher。</string>
-    <string name="about_issues">Issue</string>
-    <string name="about_star_fork">Star / Fork</string>
+    <string name="about_issues">反馈问题</string>
+    <string name="about_star_fork">加星 / 复刻</string>
 
     <string-array name="launcher_tips">
         <item>在设置中可以调整主题、颜色、背景和其他外观选项，让启动器更符合你的使用习惯。</item>
@@ -892,6 +923,12 @@
         <item>在启动器中管理多个 Xbox 账号，并在它们之间无缝切换。</item>
         <item>CurseForge 可以让你直接浏览并下载社区内容。</item>
         <item>导入模组以扩展或增强 Minecraft 功能和性能。</item>
+        <item>动态 GIF 也可以用作启动器壁纸。</item>
+        <item>可以在实例设置中更改实例图标。</item>
+        <item>在模组菜单中为模块加星，就能在收藏中快速找到它。</item>
+        <item>拖动模组菜单的标题可移动菜单，拖动右下角可调整大小。</item>
+        <item>在外部模组页面使用“仅显示兼容”，即可按当前 Minecraft 版本筛选。</item>
+        <item>编辑世界的 NBT 数据前，请先备份世界。</item>
     </string-array>
     <!-- Personalization -->
     <string name="theme_color_title">主题颜色</string>
@@ -1081,4 +1118,17 @@
     <string name="batch_transferring">正在传输 %1$d/%2$d…</string>
     <string name="batch_result">%1$d 个已完成，%2$d 个失败</string>
     <string name="choose_export_folder">选择导出文件夹</string>
+    <string name="mod_config_activation_keybind">激活快捷键</string>
+    <string name="mod_config_edit_controls">编辑控件</string>
+    <string name="mod_config_display_size_dp">显示大小 (dp)</string>
+    <string name="mod_config_clear_keybind">清除快捷键</string>
+    <string name="bg_media_title">背景</string>
+    <string name="bg_media_desc">选择一张图片或 GIF</string>
+    <string name="bg_media_select">选择背景</string>
+    <string name="bg_media_none">未选择背景</string>
+    <string name="bg_media_importing">正在导入背景…</string>
+    <string name="bg_media_import_failed">无法加载此背景，请选择受支持的图片或 GIF。</string>
+    <string name="bg_media_blur_unavailable">需要 Android 12+</string>
+    <string name="screenshot_saved">截图已保存</string>
+    <string name="backup_select_downloads">请选择“下载”文件夹，以便将备份保存到 Downloads/LeviLauncher/Backups。</string>
 </resources>

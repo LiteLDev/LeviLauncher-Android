@@ -4,28 +4,22 @@ import android.content.Context;
 import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.Pair;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -33,31 +27,57 @@ import androidx.core.widget.TextViewCompat;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.auth.MsftAccountStore;
+import org.levimc.launcher.core.auth.MsftAuthManager;
+import org.levimc.launcher.ui.widget.LauncherPopup;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestManager;
 import org.levimc.launcher.core.news.NewsFeed;
 import org.levimc.launcher.core.news.NewsRepository;
 import org.levimc.launcher.core.news.NewsState;
 import org.levimc.launcher.ui.animation.DynamicAnim;
 import org.levimc.launcher.util.AccountTextUtils;
+import org.levimc.launcher.util.LanguageManager;
 import org.levimc.launcher.util.PersonalizationManager;
 import org.levimc.launcher.util.LauncherBackgroundController;
 import org.levimc.launcher.util.ThemeManager;
+import org.levimc.launcher.util.WallpaperFolder;
+
+import android.graphics.Typeface;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+
+import java.util.HashSet;
+import java.util.Set;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.Locale;
 
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.Response;
 
 public class BaseActivity extends AppCompatActivity {
     private int appliedThemeGeneration = -1;
     private int appliedPersonalizationGeneration = -1;
     private int appliedBackgroundEffectGeneration = -1;
     private boolean navBarInjected = false;
-    private final OkHttpClient navAvatarClient = new OkHttpClient();
+    private final Handler scheduleHandler = new Handler(Looper.getMainLooper());
+    private final Runnable scheduleCheck = new Runnable() {
+        @Override
+        public void run() {
+            if (new ThemeManager(BaseActivity.this).refreshScheduledMode()) {
+                recreate();
+                return;
+            }
+            scheduleHandler.postDelayed(this, 60_000L);
+        }
+    };
+
+    /** Page classes alive in the task, so breadcrumbs only jump to pages that can be restored. */
+    private static final Set<Class<?>> sLivePages = new HashSet<>();
+    private boolean navAccountSwitching;
+    private RequestManager navAvatarRequests;
     private final ExecutorService navAccountExecutor = Executors.newSingleThreadExecutor();
-    private ActivityResultLauncher<Intent> navAccountLoginLauncher;
     private boolean newsReceiverRegistered;
     private final BroadcastReceiver newsReceiver = new BroadcastReceiver() {
         @Override
@@ -69,8 +89,7 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        SharedPreferences prefs = newBase.getSharedPreferences("settings", Context.MODE_PRIVATE);
-        String languageCode = prefs.getString("language", Locale.getDefault().toLanguageTag());
+        String languageCode = LanguageManager.getSavedLanguage(newBase);
         Locale locale = Locale.forLanguageTag(languageCode);
         Locale.setDefault(locale);
         Resources res = newBase.getResources();
@@ -88,9 +107,7 @@ public class BaseActivity extends AppCompatActivity {
         appliedPersonalizationGeneration = PersonalizationManager.getChangeGeneration();
         appliedBackgroundEffectGeneration = PersonalizationManager.getBackgroundEffectGeneration();
         super.onCreate(savedInstanceState);
-        navAccountLoginLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> handleNavAccountLoginResult(result.getResultCode(), result.getData()));
+        sLivePages.add(getClass());
         hideSystemUI();
         getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(
                 visibility -> getWindow().getDecorView().post(this::hideSystemUI));
@@ -115,33 +132,28 @@ public class BaseActivity extends AppCompatActivity {
     private void wrapWithNavBar(View contentView) {
         if (shouldSkipNavBar()) {
             super.setContentView(contentView);
+            if (avoidsCutoutWithoutShell()) org.levimc.launcher.ui.widget.CutoutAvoider.attachToPage(contentView);
             applyPersonalization();
             return;
         }
 
-        LinearLayout wrapper = new LinearLayout(this);
-        wrapper.setOrientation(LinearLayout.VERTICAL);
-        wrapper.setLayoutParams(new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-        ));
+        View shell = LayoutInflater.from(this).inflate(R.layout.shell_navbar, null, false);
+        FrameLayout holder = shell.findViewById(R.id.shell_content);
+        holder.addView(contentView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        View navBar = LayoutInflater.from(this).inflate(R.layout.nav_bar, wrapper, false);
-        wrapper.addView(navBar);
+        // The page fades in inside the static shell. Starting from partly visible avoids a blank
+        // page area for the first frames, which reads as a flash when switching pages.
+        contentView.setAlpha(0.4f);
+        contentView.setTranslationY(6f * getResources().getDisplayMetrics().density);
 
-        LinearLayout.LayoutParams contentParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        contentView.setLayoutParams(contentParams);
-        wrapper.addView(contentView);
-
-        contentView.setAlpha(0f);
-        contentView.setTranslationY(8f * getResources().getDisplayMetrics().density);
-
-        super.setContentView(wrapper);
+        super.setContentView(shell);
+        org.levimc.launcher.ui.widget.CutoutAvoider.attachToShell(shell);
         navBarInjected = true;
         setupBaseNavBar();
 
         applyPersonalization();
+        WallpaperFolder.rotateOnLaunch(this);
 
         contentView.post(() -> {
             DynamicAnim.springAlphaTo(contentView, 1f).start();
@@ -158,58 +170,65 @@ public class BaseActivity extends AppCompatActivity {
         return false;
     }
 
-    private void setupBaseNavBar() {
-        int[] tabIds = {
-            R.id.nav_tab_launch, R.id.nav_tab_instances,
+    /** Full-screen pages without the shell (splash, game loading) draw edge to edge on purpose. */
+    protected boolean avoidsCutoutWithoutShell() {
+        return !(this instanceof SplashActivity);
+    }
+
+    private static final int[] NAV_TAB_IDS = {
+            R.id.nav_tab_launch, R.id.nav_tab_download, R.id.nav_tab_instances,
             R.id.nav_tab_about, R.id.nav_tab_settings
-        };
+    };
 
+    private void setupBaseNavBar() {
         PersonalizationManager pm = new PersonalizationManager(this);
-        int accent = pm.getAccentColor();
 
-        for (int id : tabIds) {
-            TextView tab = findViewById(id);
-            if (tab == null) continue;
-            int color = getResources().getColor(R.color.text_secondary, getTheme());
-            tab.setTextColor(color);
-            tab.setTypeface(tab.getTypeface(), android.graphics.Typeface.NORMAL);
-            TextViewCompat.setCompoundDrawableTintList(tab, ColorStateList.valueOf(color));
-        }
-
+        // Over a wallpaper the chrome becomes translucent (Windows NAVBAR_BG) and the page area clear.
         if (pm.hasBackgroundImage()) {
-            View navRoot = findViewById(R.id.nav_bar_root);
-            if (navRoot != null) {
-                boolean isDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                        == Configuration.UI_MODE_NIGHT_YES;
-                navRoot.setBackgroundColor(isDark
-                        ? android.graphics.Color.argb(90, 25, 25, 25)
-                        : android.graphics.Color.argb(110, 255, 255, 255));
-            }
-            View navDivider = findViewById(R.id.nav_divider);
-            if (navDivider != null) {
-                boolean isDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                        == Configuration.UI_MODE_NIGHT_YES;
-                navDivider.setBackgroundColor(isDark
-                        ? android.graphics.Color.argb(40, 255, 255, 255)
-                        : android.graphics.Color.argb(40, 0, 0, 0));
+            int chrome = pm.getChromeGlassColor(this);
+            View root = findViewById(R.id.shell_root);
+            View bar = findViewById(R.id.nav_bar_root);
+            if (root != null) root.setBackgroundColor(Color.TRANSPARENT);
+            if (bar != null) bar.setBackgroundColor(chrome);
+            View divider = findViewById(R.id.nav_divider);
+            if (divider != null) {
+                divider.setBackgroundColor(pm.isDarkMode(this)
+                        ? Color.argb(40, 255, 255, 255) : Color.argb(40, 0, 0, 0));
             }
         }
+
+        for (int id : NAV_TAB_IDS) styleNavTab(findViewById(id), false);
 
         View backButton = findViewById(R.id.nav_back_button);
         if (backButton != null) {
             backButton.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
-            DynamicAnim.applyPressScale(backButton);
+        }
+        refreshHistoryButtons();
+
+        View themeToggle = findViewById(R.id.nav_theme_toggle);
+        if (themeToggle instanceof ImageView) {
+            ThemeManager tm = new ThemeManager(this);
+            if (tm.canQuickToggle()) {
+                boolean dark = tm.getCurrentMode() == ThemeManager.MODE_DARK;
+                ((ImageView) themeToggle).setImageResource(dark ? R.drawable.ic_moon : R.drawable.ic_sun);
+                themeToggle.setVisibility(View.VISIBLE);
+                themeToggle.setOnClickListener(v -> new ThemeManager(this).setThemeMode(
+                        dark ? ThemeManager.MODE_LIGHT : ThemeManager.MODE_DARK));
+            } else {
+                themeToggle.setVisibility(View.GONE);
+            }
         }
 
         View signIn = findViewById(R.id.nav_sign_in_button);
         if (signIn != null) {
-            signIn.setOnClickListener(v -> navAccountLoginLauncher.launch(new Intent(this, MsftLoginActivity.class)));
-            DynamicAnim.applyPressScale(signIn);
+            signIn.setOnClickListener(v -> {
+                if (!(this instanceof AccountsActivity)) startActivity(new Intent(this, AccountsActivity.class));
+            });
         }
 
         View avatarContainer = findViewById(R.id.nav_account_avatar_container);
         if (avatarContainer != null) {
-            avatarContainer.setOnClickListener(v -> startActivity(new Intent(this, AccountsActivity.class)));
+            avatarContainer.setOnClickListener(this::showNavAccountMenu);
             DynamicAnim.applyPressScale(avatarContainer);
         }
 
@@ -220,34 +239,59 @@ public class BaseActivity extends AppCompatActivity {
                     startActivity(new Intent(this, NewsActivity.class));
                 }
             });
-            DynamicAnim.applyPressScale(news);
         }
 
-        findViewById(R.id.nav_tab_launch).setOnClickListener(v -> {
-            if (!(this instanceof MainActivity)) {
-                Intent intent = new Intent(this, MainActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(intent);
-            }
-        });
-        findViewById(R.id.nav_tab_instances).setOnClickListener(v -> {
-            if (!(this instanceof InstancesActivity)) {
-                startActivity(new Intent(this, InstancesActivity.class));
-            }
-        });
-        findViewById(R.id.nav_tab_about).setOnClickListener(v -> {
-            if (!(this instanceof AboutActivity)) {
-                startActivity(new Intent(this, AboutActivity.class));
-            }
-        });
-        findViewById(R.id.nav_tab_settings).setOnClickListener(v -> {
-            if (!(this instanceof SettingsActivity)) {
-                startActivity(new Intent(this, SettingsActivity.class));
-            }
-        });
+        bindNavTab(R.id.nav_tab_launch, MainActivity.class);
+        bindNavTab(R.id.nav_tab_download, GameDownloadActivity.class);
+        bindNavTab(R.id.nav_tab_instances, InstancesActivity.class);
+        bindNavTab(R.id.nav_tab_about, AboutActivity.class);
+        bindNavTab(R.id.nav_tab_settings, SettingsActivity.class);
 
         refreshNavAccountUI();
         refreshNewsBadge();
+    }
+
+    /** Top-level pages are switched like tabs: reuse the page if it is open instead of stacking copies. */
+    private void bindNavTab(int id, Class<? extends android.app.Activity> page) {
+        View tab = findViewById(id);
+        if (tab == null) return;
+        tab.setOnClickListener(v -> {
+            if (page.isInstance(this)) return;
+            Intent intent = new Intent(this, page);
+            if (page == MainActivity.class || sLivePages.contains(page)) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            }
+            startActivity(intent);
+        });
+    }
+
+    private void refreshHistoryButtons() {
+        View back = findViewById(R.id.nav_back_button);
+        if (back != null) {
+            boolean canBack = !isTaskRoot();
+            back.setEnabled(canBack);
+            back.setAlpha(canBack ? 1f : 0.35f);
+        }
+    }
+
+    private void styleNavTab(@Nullable View view, boolean active) {
+        if (!(view instanceof TextView)) return;
+        TextView tab = (TextView) view;
+        int iconSize = getResources().getDimensionPixelSize(R.dimen.levi_navbar_icon_size);
+        android.graphics.drawable.Drawable[] icons = tab.getCompoundDrawablesRelative();
+        for (android.graphics.drawable.Drawable icon : icons) {
+            if (icon != null) icon.setBounds(0, 0, iconSize, iconSize);
+        }
+        tab.setCompoundDrawablesRelative(icons[0], icons[1], icons[2], icons[3]);
+        // As in v1.6.1: no pill behind the active tab; it is bold in the primary text color and
+        // the other tabs use the secondary text color.
+        int text = ContextCompat.getColor(this, active ? R.color.text_primary : R.color.text_secondary);
+        tab.setTextColor(text);
+        tab.setTypeface(Typeface.create(tab.getTypeface(), active ? Typeface.BOLD : Typeface.NORMAL));
+        TextViewCompat.setCompoundDrawableTintList(tab, ColorStateList.valueOf(text));
+        android.util.TypedValue ripple = new android.util.TypedValue();
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+        tab.setBackgroundResource(ripple.resourceId);
     }
 
     private void refreshNewsBadge() {
@@ -269,11 +313,16 @@ public class BaseActivity extends AppCompatActivity {
         }
     }
 
+    /** The wallpaper was replaced in place on this page; do not recreate it for that change on resume. */
+    public void markPersonalizationApplied() {
+        appliedPersonalizationGeneration = PersonalizationManager.getChangeGeneration();
+    }
+
     protected void onNewsChanged() {
     }
 
     protected void refreshNavAccountUI() {
-        if (!navBarInjected) return;
+        if (!navBarInjected || isFinishing() || isDestroyed()) return;
         java.util.List<MsftAccountStore.MsftAccount> list = MsftAccountStore.list(this);
         MsftAccountStore.MsftAccount active = null;
         for (MsftAccountStore.MsftAccount a : list) if (a.active) { active = a; break; }
@@ -293,71 +342,68 @@ public class BaseActivity extends AppCompatActivity {
     private void clearNavAvatar() {
         com.microsoft.xbox.idp.toolkit.CircleImageView avatar = findViewById(R.id.nav_account_avatar);
         ProgressBar progress = findViewById(R.id.nav_avatar_progress);
-        if (avatar != null) avatar.setImageResource(R.drawable.ic_minecraft_cube);
+        if (avatar != null) {
+            if (navAvatarRequests != null) navAvatarRequests.clear(avatar);
+            avatar.setTag(R.id.nav_account_avatar, null);
+            avatar.setImageResource(R.drawable.ic_minecraft_cube);
+        }
         if (progress != null) progress.setVisibility(View.GONE);
     }
 
     private void loadNavXboxAvatar(MsftAccountStore.MsftAccount active) {
-        com.microsoft.xbox.idp.toolkit.CircleImageView avatar = findViewById(R.id.nav_account_avatar);
+        ImageView avatar = findViewById(R.id.nav_account_avatar);
         ProgressBar progress = findViewById(R.id.nav_avatar_progress);
         if (avatar == null) return;
-
-        String url = AccountTextUtils.sanitizeUrl(active != null ? active.xboxAvatarUrl : null);
+        if (progress != null) progress.setVisibility(View.GONE);
+        String url = AccountTextUtils.sanitizeUrl(active == null ? null : active.xboxAvatarUrl);
         if (url == null) {
-            avatar.setImageResource(R.drawable.ic_minecraft_cube);
-            if (progress != null) progress.setVisibility(View.GONE);
+            clearNavAvatar();
             return;
         }
-
-        Object currentUrl = avatar.getTag(R.id.nav_account_avatar);
-        if (url.equals(currentUrl) && avatar.getDrawable() != null) {
-            if (progress != null) progress.setVisibility(View.GONE);
-            return;
-        }
-
-        Bitmap cached = AccountTextUtils.getCachedAvatar(url);
-        if (cached != null) {
-            avatar.setTag(R.id.nav_account_avatar, url);
-            avatar.setImageBitmap(cached);
-            if (progress != null) progress.setVisibility(View.GONE);
-            return;
-        }
-
         avatar.setTag(R.id.nav_account_avatar, url);
-        avatar.setImageResource(R.drawable.ic_minecraft_cube);
-        if (progress != null) progress.setVisibility(View.VISIBLE);
-        navAccountExecutor.execute(() -> {
-            Bitmap bmp = null;
-            try (Response imgResp = navAvatarClient.newCall(new Request.Builder().url(url).build()).execute()) {
-                if (imgResp.isSuccessful() && imgResp.body() != null) {
-                    bmp = android.graphics.BitmapFactory.decodeStream(imgResp.body().byteStream());
-                }
-            } catch (Exception ignored) {
-            }
-
-            final Bitmap loaded = bmp;
-            runOnUiThread(() -> {
-                if (!url.equals(avatar.getTag(R.id.nav_account_avatar))) return;
-                if (loaded != null) {
-                    AccountTextUtils.cacheAvatar(url, loaded);
-                    avatar.setImageBitmap(loaded);
-                }
-                if (progress != null) progress.setVisibility(View.GONE);
-            });
-        });
+        if (navAvatarRequests == null) navAvatarRequests = Glide.with(this);
+        navAvatarRequests.load(url)
+                .placeholder(R.drawable.ic_minecraft_cube).error(R.drawable.ic_minecraft_cube)
+                .circleCrop().into(avatar);
     }
 
-    private void handleNavAccountLoginResult(int resultCode, Intent data) {
-        if (resultCode == RESULT_OK && data != null
-                && data.getBooleanExtra(MsftLoginActivity.EXTRA_LOGIN_COMPLETED, false)) {
-            String name = data.getStringExtra(MsftLoginActivity.EXTRA_LOGIN_NAME);
-            String statusName = name != null ? name : getString(R.string.not_signed_in);
-            Toast.makeText(this, getString(R.string.ms_login_success, statusName), Toast.LENGTH_SHORT).show();
-            refreshNavAccountUI();
-            onNavAccountChanged();
-            return;
+    private void showNavAccountMenu(View anchor) {
+        if (navAccountSwitching) return;
+        java.util.List<MsftAccountStore.MsftAccount> accounts = MsftAccountStore.list(this);
+        LauncherPopup menu = new LauncherPopup(anchor).width(260).section(getString(R.string.accounts_page_title));
+        for (int i = 0; i < accounts.size(); i++) {
+            MsftAccountStore.MsftAccount account = accounts.get(i);
+            menu.choice(i, AccountTextUtils.displayNameOrNotSigned(this, account), account.active);
         }
-        refreshNavAccountUI();
+        menu.divider().action(-1, getString(R.string.go_to_accounts), R.drawable.ic_ui_person)
+                .action(-2, getString(R.string.ms_add_account), R.drawable.ic_ui_add)
+                .onSelect(index -> {
+                    if (index == -1) {
+                        if (!(this instanceof AccountsActivity)) startActivity(new Intent(this, AccountsActivity.class));
+                    } else if (index == -2) {
+                        if (!(this instanceof MsftLoginActivity)) startActivity(new Intent(this, MsftLoginActivity.class));
+                    } else if (index >= 0 && index < accounts.size() && !accounts.get(index).active) {
+                        navAccountSwitching = true;
+                        String id = accounts.get(index).id;
+                        navAccountExecutor.execute(() -> {
+                            Exception failure = null;
+                            try {
+                                MsftAccountStore.selectSavedAccount(getApplicationContext(), id);
+                            } catch (Exception error) {
+                                failure = error;
+                            }
+                            Exception result = failure;
+                            runOnUiThread(() -> {
+                                navAccountSwitching = false;
+                                if (isFinishing() || isDestroyed()) return;
+                                refreshNavAccountUI();
+                                onNavAccountChanged();
+                                if (result != null) Toast.makeText(this,
+                                        MsftAuthManager.describeError(this, result), Toast.LENGTH_LONG).show();
+                            });
+                        });
+                    }
+                }).show();
     }
 
     protected void onNavAccountChanged() {
@@ -365,28 +411,11 @@ public class BaseActivity extends AppCompatActivity {
 
     protected void setActiveNavTab(int activeTabId) {
         if (!navBarInjected) return;
-        int[] tabIds = {
-            R.id.nav_tab_launch, R.id.nav_tab_instances,
-            R.id.nav_tab_about, R.id.nav_tab_settings
-        };
-
-        PersonalizationManager pm = new PersonalizationManager(this);
-        int accent = pm.getAccentColor();
-
-        for (int id : tabIds) {
-            TextView tab = findViewById(id);
-            if (tab == null) continue;
-            int color;
-            if (id == activeTabId) {
-                color = accent != 0 ? accent : getResources().getColor(R.color.on_surface, getTheme());
-                tab.setTextColor(color);
-                tab.setTypeface(tab.getTypeface(), android.graphics.Typeface.BOLD);
-            } else {
-                color = getResources().getColor(R.color.text_secondary, getTheme());
-                tab.setTextColor(color);
-                tab.setTypeface(tab.getTypeface(), android.graphics.Typeface.NORMAL);
-            }
-            TextViewCompat.setCompoundDrawableTintList(tab, ColorStateList.valueOf(color));
+        for (int id : NAV_TAB_IDS) styleNavTab(findViewById(id), id == activeTabId);
+        View activeTab = findViewById(activeTabId);
+        if (activeTab != null) {
+            androidx.core.view.OneShotPreDrawListener.add(activeTab, () -> activeTab.requestRectangleOnScreen(
+                    new android.graphics.Rect(0, 0, activeTab.getWidth(), activeTab.getHeight()), true));
         }
     }
 
@@ -409,12 +438,16 @@ public class BaseActivity extends AppCompatActivity {
         super.onResume();
         int currentGen = ThemeManager.getThemeChangeGeneration();
         int currentPGen = PersonalizationManager.getChangeGeneration();
+        if (new ThemeManager(this).refreshScheduledMode()) currentGen = ThemeManager.getThemeChangeGeneration();
         if (appliedThemeGeneration != currentGen || appliedPersonalizationGeneration != currentPGen) {
             appliedThemeGeneration = currentGen;
             appliedPersonalizationGeneration = currentPGen;
             recreate();
             return;
         }
+        refreshHistoryButtons();
+        scheduleHandler.removeCallbacks(scheduleCheck);
+        scheduleHandler.postDelayed(scheduleCheck, 60_000L);
         getDelegate().applyDayNight();
         hideSystemUI();
         int currentEffects = PersonalizationManager.getBackgroundEffectGeneration();
@@ -439,6 +472,7 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
+        scheduleHandler.removeCallbacks(scheduleCheck);
         hideSystemUI();
         super.onPause();
     }
@@ -446,6 +480,7 @@ public class BaseActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         navAccountExecutor.shutdownNow();
+        if (isFinishing()) sLivePages.remove(getClass());
         super.onDestroy();
     }
 
@@ -510,7 +545,7 @@ public class BaseActivity extends AppCompatActivity {
     private boolean isLauncherNavigation(Intent intent) {
         return intent != null && intent.getComponent() != null
                 && getPackageName().equals(intent.getComponent().getPackageName())
-                && intent.getComponent().getClassName().startsWith("org.levimc.launcher.ui.activities.")
+                && intent.getComponent().getClassName().startsWith("org.levimc.launcher.ui.")
                 && !SplashActivity.class.getName().equals(intent.getComponent().getClassName());
     }
 
@@ -521,7 +556,7 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     public void finish() {
-        boolean keepBackground = !isTaskRoot() && hasLauncherBackground();
+        boolean keepBackground = !isTaskRoot() && (navBarInjected || hasLauncherBackground());
         if (!isTaskRoot()) LauncherBackgroundController.navigating(this);
         super.finish();
         applyExitTransition(keepBackground);
@@ -569,7 +604,7 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     public void finishAfterTransition() {
-        boolean keepBackground = !isTaskRoot() && hasLauncherBackground();
+        boolean keepBackground = !isTaskRoot() && (navBarInjected || hasLauncherBackground());
         if (!isTaskRoot()) LauncherBackgroundController.navigating(this);
         super.finishAfterTransition();
         applyExitTransition(keepBackground);
@@ -584,7 +619,7 @@ public class BaseActivity extends AppCompatActivity {
     private void prepareBackgroundNavigation(Intent intent) {
         if (isLauncherNavigation(intent)) {
             LauncherBackgroundController.navigating(this);
-            if (hasLauncherBackground()) intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            if (navBarInjected || hasLauncherBackground()) intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         }
     }
 }

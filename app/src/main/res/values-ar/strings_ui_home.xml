@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="home_manage">إدارة</string>
+    <string name="home_view_all">عرض الكل</string>
+    <string name="home_mods_empty">لا توجد مودات مثبتة بعد</string>
+    <string name="home_mods_none_enabled">لا توجد مودات مفعّلة</string>
+    <string name="home_content_download">تنزيل المحتوى</string>
+    <string name="home_launch_options">خيارات تشغيل إضافية</string>
+</resources>

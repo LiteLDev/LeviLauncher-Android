@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <!-- Mods page -->
+    <string name="mods_get_mods">الحصول على مودات</string>
+    <string name="mods_subtitle">%1$s · المودات: %2$d · المفعّلة: %3$d</string>
+    <string name="mods_subtitle_counts">المودات: %1$d · المفعّلة: %2$d</string>
+    <string name="mods_only_enabled">عرض المودات المفعّلة فقط</string>
+    <string name="mods_ingame_menu">قائمة المودات داخل اللعبة</string>
+    <string name="mods_filter_all">الكل</string>
+    <string name="mods_filter_normal">مودات عادية</string>
+    <string name="mods_col_name">الاسم</string>
+    <string name="mods_col_version">الإصدار</string>
+    <string name="mods_col_enabled">مفعّل</string>
+    <string name="mods_refresh">تحديث</string>
+    <string name="mods_empty">لا توجد مودات مثبتة</string>
+    <string name="mods_empty_filtered">لا توجد مودات تطابق المرشحات</string>
+    <string name="mods_sort_by_name">الترتيب حسب الاسم</string>
+    <!-- External mods page -->
+    <string name="mods_external_join">انضم إلى المجتمع</string>
+    <string name="mods_external_compatible">المتوافقة فقط</string>
+    <string name="mods_external_sort">الترتيب: %1$s</string>
+    <string name="mods_external_author">بواسطة %1$s</string>
+    <string name="mods_filter_packages">مودات الحزم</string>
+    <string name="mods_filters">المرشحات</string>
+    <string name="mods_filters_active">المرشحات (%1$d)</string>
+    <string name="mods_status">الحالة</string>
+    <string name="mods_status_all">الكل</string>
+    <string name="mods_status_enabled">مفعّل</string>
+    <string name="mods_status_disabled">معطّل</string>
+    <string name="mods_sort">ترتيب المودات</string>
+    <string name="mods_sort_load_order">ترتيب التحميل</string>
+    <string name="mods_sort_name_asc">الاسم: A–Z</string>
+    <string name="mods_sort_name_desc">الاسم: Z–A</string>
+    <string name="mods_ingame_menu_short">القائمة داخل اللعبة</string>
+    <string name="mods_search_hint">البحث عن المودات أو المؤلفين</string>
+    <string name="mods_loading">جارٍ تحميل المودات…</string>
+    <string name="mods_empty_help">أضف مودًا من جهازك أو تصفح الحصول على مودات.</string>
+    <string name="mods_empty_filter_help">جرّب بحثًا مختلفًا أو امسح المرشحات.</string>
+    <string name="mods_clear_filters">مسح المرشحات</string>
+    <string name="mods_enable_mod">تفعيل %1$s</string>
+    <plurals name="mods_visible_count">
+        <item quantity="zero">عدد التعديلات: %1$d</item>
+        <item quantity="one">عدد التعديلات: %1$d</item>
+        <item quantity="two">عدد التعديلات: %1$d</item>
+        <item quantity="few">عدد التعديلات: %1$d</item>
+        <item quantity="many">عدد التعديلات: %1$d</item>
+        <item quantity="other">عدد التعديلات: %1$d</item>
+    </plurals>
+</resources>

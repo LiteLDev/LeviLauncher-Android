@@ -1,103 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="horizontal"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:minHeight="56dp"
-    android:paddingHorizontal="4dp"
-    android:paddingVertical="8dp"
-    android:gravity="center_vertical">
-
-    <ImageView
-        android:id="@+id/drag_handle"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginEnd="12dp"
-        android:src="@drawable/ic_drag_handle"
-        android:contentDescription="@string/drag_to_reorder"
-        android:alpha="0.6"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:padding="4dp"/>
-
-    <LinearLayout
-        android:layout_width="220dp"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/mod_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/mod_name_placeholder"
-            android:ellipsize="end"
-            android:fontFamily="@font/misans"
-            android:maxLines="1"
-            android:textColor="@color/on_surface"
-            android:textSize="15sp"
-            android:textStyle="bold"/>
-
-        <TextView
-            android:id="@+id/mod_order"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/mod_load_order_placeholder"
-            android:textSize="12sp"
-            android:fontFamily="@font/misans"
-            android:textColor="@color/text_secondary"
-            android:visibility="gone"/>
-
-        <TextView
-            android:id="@+id/mod_config_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/bg_mod_page_badge"
-            android:fontFamily="@font/misans"
-            android:paddingHorizontal="7dp"
-            android:paddingVertical="2dp"
-            android:text="@string/mod_config_badge"
-            android:textColor="@color/primary"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_ui_row">
+    <View android:id="@+id/mod_divider" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:background="@color/divider" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:minHeight="56dp" android:paddingStart="8dp" android:paddingEnd="12dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+        <ImageView android:id="@+id/drag_handle" android:layout_width="28dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:padding="4dp" android:contentDescription="@string/drag_to_reorder" android:src="@drawable/ic_drag_handle" app:tint="@color/text_secondary" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@+id/mod_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:singleLine="true" android:ellipsize="end" android:textAppearance="@style/TextAppearance.Levi.Body" android:textSize="14sp" android:textStyle="bold" android:includeFontPadding="false" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Levi.Body" android:id="@+id/mod_config_badge" style="@style/Widget.Levi.Tag.Accent" android:text="@string/mod_config_badge" android:textSize="10sp" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:visibility="gone" android:layout_marginStart="6dp" />
+                <ImageView android:id="@+id/mod_pkg_badge" android:layout_width="24dp" android:layout_height="20dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:background="@drawable/bg_ui_tag_accent" android:src="@drawable/ic_pkg_package" android:contentDescription="@string/pkg_mod_badge" android:visibility="gone" app:tint="@color/accent_text" android:layout_marginStart="6dp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Levi.Body" android:id="@+id/mod_order" android:layout_marginStart="6dp" android:textSize="10sp" android:textColor="@color/text_secondary" android:singleLine="true" android:visibility="gone" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Levi.Body" android:id="@+id/mod_version" style="@style/Widget.Levi.Tag" android:textSize="10sp" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:maxWidth="112dp" android:singleLine="true" android:ellipsize="end" android:includeFontPadding="false" />
+                <TextView android:id="@+id/mod_author" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:singleLine="true" android:ellipsize="end" android:textAppearance="@style/TextAppearance.Levi.Caption" android:textSize="11sp" android:includeFontPadding="false" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/mod_badges" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="5dp" android:visibility="gone">
+                <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Levi.Body" android:id="@+id/mod_pkg_update" android:background="@drawable/bg_pkg_status_chip" android:backgroundTint="@color/pkg_status_success" android:textColor="@color/on_primary" android:textSize="11sp" android:textStyle="bold" android:maxWidth="180dp" android:singleLine="true" android:ellipsize="end" android:gravity="center" android:minHeight="24dp" android:paddingStart="8dp" android:paddingEnd="8dp" android:visibility="gone" />
+                </FrameLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/mod_switch" style="@style/Widget.Levi.Switch" android:layout_width="52dp" android:layout_height="40dp" android:minHeight="0dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/mod_more" style="@style/Widget.Levi.Button.Icon" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:contentDescription="@string/mod_actions_title" app:icon="@drawable/ic_more_vert" app:cornerRadius="20dp" app:backgroundTint="@android:color/transparent" />
     </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_weight="1"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/mod_author"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:fontFamily="@font/misans"
-            android:maxLines="1"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/mod_version"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:fontFamily="@font/misans"
-            android:maxLines="1"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <Switch
-        android:id="@+id/mod_switch"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"/>
 </LinearLayout>

@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="external_mods_results">แสดงม็อด %1$d จาก %2$d รายการ</string>
+    <string name="options_editor_subtitle">แก้ไขตัวเลือก Minecraft และบันทึกเมื่อเสร็จ</string>
+    <string name="options_editor_results">แสดงตัวเลือก %1$d จาก %2$d รายการ</string>
+    <string name="options_editor_value_for">ค่าสำหรับ %1$s</string>
+    <string name="options_editor_saving">กำลังบันทึกการเปลี่ยนแปลง…</string>
+    <string name="options_editor_save_close">บันทึกและปิด</string>
+    <string name="options_category_all">ทุกหมวดหมู่</string>
+    <string name="options_category_graphics">กราฟิก</string>
+    <string name="options_category_audio">เสียง</string>
+    <string name="options_category_controls">การควบคุม</string>
+    <string name="options_category_interface">อินเทอร์เฟซ</string>
+    <string name="options_category_game">การเล่นเกม</string>
+    <string name="options_category_developer">ผู้พัฒนา</string>
+    <string name="options_category_multiplayer">ผู้เล่นหลายคน</string>
+    <string name="options_category_vr">ความจริงเสมือน</string>
+    <string name="options_category_other">อื่น ๆ</string>
+    <string name="splash_tagline">Minecraft กับความเป็นไปได้ที่มากขึ้น</string>
+    <string name="splash_opening">กำลังเปิดตัวเปิดเกม…</string>
+    <string name="splash_version">v%1$s</string>
+</resources>

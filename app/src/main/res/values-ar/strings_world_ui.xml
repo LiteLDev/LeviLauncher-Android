@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="content_import_preparing">جارٍ تجهيز استيراد Minecraft…</string>
+    <string name="content_import_failed">تعذر تجهيز الاستيراد: %1$s</string>
+    <string name="world_workspace_title">محرر العالم</string>
+    <string name="world_workspace_map">الخريطة</string>
+    <string name="world_workspace_nbt">NBT</string>
+    <string name="world_workspace_structures">الهياكل</string>
+    <string name="world_workspace_tools">الأدوات</string>
+    <string name="world_workspace_world_nbt">NBT العالم</string>
+    <string name="world_workspace_player_nbt">NBT اللاعب</string>
+    <string name="flat_game_survival">البقاء</string>
+    <string name="flat_game_creative">الإبداع</string>
+    <string name="flat_game_adventure">المغامرة</string>
+</resources>

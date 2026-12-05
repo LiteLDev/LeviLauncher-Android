@@ -10,6 +10,9 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -23,7 +26,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.button.MaterialButton;
+import org.levimc.launcher.ui.dialogs.LauncherDialogBuilder;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.content.ContentManager;
@@ -35,7 +39,6 @@ import org.levimc.launcher.core.content.WorldItem;
 import org.levimc.launcher.core.content.WorldManager;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
-import org.levimc.launcher.databinding.ActivityContentListBinding;
 import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.launcher.ui.adapter.ResourcePacksAdapter;
 import org.levimc.launcher.ui.adapter.StructuresAdapter;
@@ -43,6 +46,9 @@ import org.levimc.launcher.ui.adapter.WorldsAdapter;
 import org.levimc.launcher.ui.animation.DynamicAnim;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 import org.levimc.launcher.util.LauncherStorage;
+import org.levimc.launcher.ui.widget.ContentStorageSelector;
+import org.levimc.launcher.ui.widget.LauncherPopup;
+import org.levimc.launcher.ui.widget.UiKit;
 
 import android.provider.MediaStore;
 import android.provider.DocumentsContract;
@@ -52,6 +58,8 @@ import android.graphics.BitmapFactory;
 import java.io.OutputStream;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -70,8 +78,10 @@ public class ContentListActivity extends BaseActivity {
     public static final int TYPE_SERVERS = 5;
     private static final String STATE_SELECTION_MODE = "selection_mode";
     private static final String STATE_SELECTED_PATHS = "selected_paths";
+    private static final int SORT_NAME = 0;
+    private static final int SORT_TIME = 1;
 
-    private ActivityContentListBinding binding;
+    private ContentListViews binding;
     private ContentManager contentManager;
     private VersionManager versionManager;
     private int contentType;
@@ -102,6 +112,8 @@ public class ContentListActivity extends BaseActivity {
     private List<WorldItem> allWorlds = new ArrayList<>();
     private List<ResourcePackItem> allPacks = new ArrayList<>();
     private List<ServerItem> allServers = new ArrayList<>();
+    private int sortField = SORT_NAME;
+    private boolean sortAscending = true;
     
     private org.levimc.launcher.ui.dialogs.LoadingDialog progressDialog;
 
@@ -122,8 +134,9 @@ public class ContentListActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = ActivityContentListBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
+        View root = getLayoutInflater().inflate(R.layout.activity_content_list, null);
+        binding = new ContentListViews(root);
+        setContentView(root);
 
         DynamicAnim.applyPressScaleRecursively(binding.getRoot());
 
@@ -140,7 +153,10 @@ public class ContentListActivity extends BaseActivity {
             currentStorageType = parseStorageType(savedType);
         }
 
-        if (savedInstanceState != null) pendingScreenshotPath = savedInstanceState.getString("pending_screenshot_path");
+        if (savedInstanceState != null) {
+            pendingScreenshotPath = savedInstanceState.getString("pending_screenshot_path");
+            currentStorageType = parseStorageType(savedInstanceState.getString("content_storage_type", currentStorageType.name()));
+        }
         setupActivityResultLaunchers();
         setupUI();
         restoreSelectionState(savedInstanceState);
@@ -248,7 +264,8 @@ public class ContentListActivity extends BaseActivity {
 
         switch (contentType) {
             case TYPE_WORLDS:
-                binding.titleText.setText(getString(R.string.worlds_title));
+                binding.titleText.setText(getString(R.string.content_ui_worlds_title));
+                binding.searchEditText.setHint(R.string.content_ui_search_worlds);
                 binding.customFlatButton.setVisibility(View.VISIBLE);
                 binding.selectButton.setVisibility(View.VISIBLE);
                 setupWorldsRecyclerView();
@@ -269,13 +286,13 @@ public class ContentListActivity extends BaseActivity {
                 setupPacksRecyclerView();
                 break;
             case TYPE_SCREENSHOTS:
-                binding.titleText.setText(getString(R.string.screenshots_category));
-                binding.searchEditText.setVisibility(View.GONE);
+                binding.titleText.setText(getString(R.string.content_ui_screenshots));
+                binding.searchRow.setVisibility(View.GONE);
                 setupScreenshotsRecyclerView();
                 break;
             case TYPE_SERVERS:
                 binding.titleText.setText(getString(R.string.servers_category));
-                binding.customFlatButton.setText(getString(R.string.quick_launch_add_server));
+                binding.customFlatButton.setText(getString(R.string.content_ui_add_server));
                 binding.customFlatButton.setVisibility(View.VISIBLE);
                 setupServersRecyclerView();
                 break;
@@ -286,13 +303,100 @@ public class ContentListActivity extends BaseActivity {
             else openCustomFlatWorld();
         });
         binding.selectButton.setOnClickListener(v -> enterSelectionMode());
+        binding.selectionCancelButton.setOnClickListener(v -> exitSelectionMode());
+        UiKit.applyPrimary(binding.customFlatButton);
+        binding.emptyStateAction.setOnClickListener(v -> binding.searchEditText.setText(""));
+        binding.stripStorageValue.setOnClickListener(v -> ContentStorageSelector.show(
+                binding.stripStorageValue, versionManager.getSelectedVersion(), currentStorageType, type -> {
+                    exitSelectionMode();
+                    currentStorageType = type;
+                    getSharedPreferences("content_management", MODE_PRIVATE).edit()
+                            .putString("storage_type", type.name()).apply();
+                    worldsDirectory = getWorldsDirectoryForType(type);
+                    configureContentDirectories();
+                    updateInfoStrip();
+                    binding.contentRecyclerView.stopScroll();
+                    binding.contentRecyclerView.scrollToPosition(0);
+                    loadContent();
+                }));
+        binding.sortButton.setOnClickListener(v -> showSortMenu());
         binding.selectAllButton.setOnClickListener(v -> selectAllVisible());
         binding.batchExportButton.setOnClickListener(v -> startBatchExport());
         binding.batchTransferButton.setOnClickListener(v -> showBatchTransferDialog());
         binding.batchDeleteButton.setOnClickListener(v -> showBatchDeleteDialog());
 
         setupSearchFilter();
+        loadSortPreference();
+        updateSortLabel();
+        updateInfoStrip();
         updateSelectionToolbar();
+    }
+
+    private void updateInfoStrip() {
+        GameVersion version = versionManager.getSelectedVersion();
+        binding.stripInstanceValue.setText(version != null
+                ? ContentManagementActivity.instanceName(version) : getString(R.string.not_found_version));
+        FeatureSettings.StorageType type = currentStorageType;
+        if (version != null) type = LauncherStorage.normalizeContentStorageType(type, version.versionIsolation);
+        String label = ContentStorageSelector.label(this, type);
+        binding.stripStorageValue.setText(label);
+        binding.stripStorageValue.setContentDescription(getString(R.string.content_ui_storage_location) + ": " + label);
+    }
+
+    private boolean supportsTimeSort() {
+        return contentType == TYPE_WORLDS || isPackType();
+    }
+
+    private void loadSortPreference() {
+        SharedPreferences prefs = getSharedPreferences("content_management", MODE_PRIVATE);
+        sortField = prefs.getInt("sort_field_" + contentType, SORT_NAME);
+        if (!supportsTimeSort()) sortField = SORT_NAME;
+        sortAscending = prefs.getBoolean("sort_asc_" + contentType, true);
+    }
+
+    private void updateSortLabel() {
+        binding.sortButton.setContentDescription(getString(R.string.content_ui_sort_format,
+                getString(sortField == SORT_TIME ? R.string.content_ui_sort_time : R.string.content_ui_sort_name),
+                getString(sortAscending ? R.string.content_ui_sort_asc : R.string.content_ui_sort_desc)));
+        binding.sortButton.setText(sortField == SORT_TIME ? R.string.content_ui_sort_time : R.string.content_ui_sort_name);
+    }
+
+    private void showSortMenu() {
+        LauncherPopup menu = new LauncherPopup(binding.sortButton).section(getString(R.string.mods_sort));
+        int fields = supportsTimeSort() ? 2 : 1;
+        for (int field = 0; field < fields; field++) {
+            for (int asc = 1; asc >= 0; asc--) {
+                int id = field * 2 + (1 - asc);
+                String label = getString(R.string.content_ui_sort_format,
+                        getString(field == SORT_TIME ? R.string.content_ui_sort_time : R.string.content_ui_sort_name),
+                        getString(asc == 1 ? R.string.content_ui_sort_asc : R.string.content_ui_sort_desc));
+                menu.choice(id, label, field == sortField && (asc == 1) == sortAscending);
+            }
+        }
+        menu.onSelect(id -> {
+            sortField = id / 2;
+            sortAscending = id % 2 == 0;
+            getSharedPreferences("content_management", MODE_PRIVATE).edit()
+                    .putInt("sort_field_" + contentType, sortField)
+                    .putBoolean("sort_asc_" + contentType, sortAscending)
+                    .apply();
+            updateSortLabel();
+            filterContent(binding.searchEditText.getText().toString());
+        }).show();
+    }
+
+    private <T> void applySort(List<T> items, java.util.function.Function<T, String> name, java.util.function.Function<T, File> file) {
+        Comparator<T> comparator;
+        if (sortField == SORT_TIME && file != null) {
+            comparator = Comparator.comparingLong(item -> {
+                File f = file.apply(item);
+                return f != null ? f.lastModified() : 0L;
+            });
+        } else {
+            comparator = (a, b) -> String.CASE_INSENSITIVE_ORDER.compare(
+                    name.apply(a) != null ? name.apply(a) : "", name.apply(b) != null ? name.apply(b) : "");
+        }
+        items.sort(sortAscending ? comparator : Collections.reverseOrder(comparator));
     }
 
     private void setupSearchFilter() {
@@ -312,25 +416,28 @@ public class ContentListActivity extends BaseActivity {
 
     private void filterContent(String query) {
         String rawQuery = query == null ? "" : query.trim();
-        String lowerQuery = rawQuery.toLowerCase();
+        String lowerQuery = rawQuery.toLowerCase(java.util.Locale.ROOT);
 
         if (contentType == TYPE_WORLDS && worldsAdapter != null) {
             List<WorldItem> filtered = lowerQuery.isEmpty() ? new ArrayList<>(allWorlds) : allWorlds.stream()
-                    .filter(world -> world.getWorldName() != null && world.getWorldName().toLowerCase().contains(lowerQuery))
+                    .filter(world -> world.getWorldName() != null && world.getWorldName().toLowerCase(java.util.Locale.ROOT).contains(lowerQuery))
                     .collect(Collectors.toList());
+            applySort(filtered, WorldItem::getWorldName, WorldItem::getFile);
             worldsAdapter.updateWorlds(filtered);
             updateListState(filtered.size(), allWorlds.size(), rawQuery);
         } else if (contentType == TYPE_SERVERS && serversAdapter != null) {
             List<ServerItem> filtered = lowerQuery.isEmpty() ? new ArrayList<>(allServers) : allServers.stream()
-                    .filter(server -> (server.name != null && server.name.toLowerCase().contains(lowerQuery)) ||
-                            (server.ip != null && server.ip.toLowerCase().contains(lowerQuery)))
+                    .filter(server -> (server.name != null && server.name.toLowerCase(java.util.Locale.ROOT).contains(lowerQuery)) ||
+                            (server.ip != null && server.ip.toLowerCase(java.util.Locale.ROOT).contains(lowerQuery)))
                     .collect(Collectors.toList());
+            applySort(filtered, server -> server.name, null);
             serversAdapter.updateData(filtered);
             updateListState(filtered.size(), allServers.size(), rawQuery);
         } else if (isPackType() && packsAdapter != null) {
             List<ResourcePackItem> filtered = lowerQuery.isEmpty() ? new ArrayList<>(allPacks) : allPacks.stream()
-                    .filter(pack -> pack.getPackName() != null && pack.getPackName().toLowerCase().contains(lowerQuery))
+                    .filter(pack -> pack.getPackName() != null && pack.getPackName().toLowerCase(java.util.Locale.ROOT).contains(lowerQuery))
                     .collect(Collectors.toList());
+            applySort(filtered, ResourcePackItem::getPackName, ResourcePackItem::getFile);
             packsAdapter.updateResourcePacks(filtered);
             updateListState(filtered.size(), allPacks.size(), rawQuery);
         }
@@ -864,7 +971,7 @@ public class ContentListActivity extends BaseActivity {
     }
 
     private void openCustomFlatWorld() {
-        if (worldsDirectory == null || !worldsDirectory.exists()) {
+        if (worldsDirectory == null || (!worldsDirectory.isDirectory() && !worldsDirectory.mkdirs())) {
             Toast.makeText(this, R.string.worlds_directory_unavailable, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -929,7 +1036,7 @@ public class ContentListActivity extends BaseActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
         
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new LauncherDialogBuilder(this)
             .setTitle(R.string.structures_found_title)
             .setView(dialogView)
             .setNegativeButton(R.string.cancel, null)
@@ -1002,7 +1109,7 @@ public class ContentListActivity extends BaseActivity {
             case VERSION_ISOLATION, VERSION_ISOLATION_EXTERNAL -> radioVersionIsolation.setEnabled(false);
         }
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new LauncherDialogBuilder(this)
             .setTitle(R.string.transfer_content)
             .setView(dialogView)
             .setPositiveButton(R.string.transfer, (d, which) -> {
@@ -1054,7 +1161,7 @@ public class ContentListActivity extends BaseActivity {
             case VERSION_ISOLATION, VERSION_ISOLATION_EXTERNAL -> radioVersionIsolation.setEnabled(false);
         }
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new LauncherDialogBuilder(this)
             .setTitle(R.string.transfer_content)
             .setView(dialogView)
             .setPositiveButton(R.string.transfer, (d, which) -> {
@@ -1162,6 +1269,7 @@ public class ContentListActivity extends BaseActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString("pending_screenshot_path", pendingScreenshotPath);
+        outState.putString("content_storage_type", currentStorageType.name());
         outState.putBoolean(STATE_SELECTION_MODE, isSelectionMode());
         if (contentType == TYPE_WORLDS && worldsAdapter != null) outState.putStringArrayList(STATE_SELECTED_PATHS, worldsAdapter.getSelectedPaths());
         else if (isPackType() && packsAdapter != null) outState.putStringArrayList(STATE_SELECTED_PATHS, packsAdapter.getSelectedPaths());
@@ -1243,10 +1351,13 @@ public class ContentListActivity extends BaseActivity {
 
     private void updateListState(int visibleCount, int totalCount, String query) {
         binding.itemCountText.setText(String.valueOf(totalCount));
+        binding.selectButton.setEnabled(totalCount > 0);
+        binding.emptyStateAction.setVisibility(query != null && !query.trim().isEmpty() ? View.VISIBLE : View.GONE);
         boolean empty = visibleCount == 0;
         binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.contentRecyclerView.setVisibility(empty ? View.GONE : View.VISIBLE);
         if (!empty) return;
+        binding.contentRecyclerView.stopScroll();
 
         if (query != null && !query.isEmpty()) {
             binding.emptyStateTitle.setText(getString(R.string.no_search_results, query));
@@ -1450,7 +1561,7 @@ public class ContentListActivity extends BaseActivity {
         radioVersionIsolation.setText(getString(R.string.storage_version_isolation) + " (" + getString(R.string.storage_external) + ")");
         disableCurrentStorageOption(radioInternal, radioExternal, radioVersionIsolationInternal, radioVersionIsolation);
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new LauncherDialogBuilder(this)
                 .setTitle(R.string.transfer_content)
                 .setView(dialogView)
                 .setPositiveButton(R.string.transfer, (d, which) -> {
@@ -1594,6 +1705,8 @@ public class ContentListActivity extends BaseActivity {
         if (skipInitialResumeRefresh) {
             skipInitialResumeRefresh = false;
         } else {
+            configureContentDirectories();
+            updateInfoStrip();
             loadContent();
         }
     }
@@ -1603,6 +1716,67 @@ public class ContentListActivity extends BaseActivity {
         super.onDestroy();
         if (structureExtractor != null) {
             structureExtractor.shutdown();
+        }
+        if (screenshotsAdapter != null) screenshotsAdapter.shutdown();
+    }
+
+    private static final class ContentListViews {
+        final View root;
+        final LinearLayout normalToolbar;
+        final TextView titleText;
+        final TextView itemCountText;
+        final MaterialButton customFlatButton;
+        final MaterialButton selectButton;
+        final LinearLayout selectionToolbar;
+        final MaterialButton selectionCancelButton;
+        final TextView selectionCountText;
+        final MaterialButton selectAllButton;
+        final MaterialButton batchExportButton;
+        final MaterialButton batchTransferButton;
+        final MaterialButton batchDeleteButton;
+        final LinearLayout searchRow;
+        final EditText searchEditText;
+        final MaterialButton sortButton;
+        final TextView stripInstanceValue;
+        final TextView stripStorageValue;
+        final RecyclerView contentRecyclerView;
+        final View emptyState;
+        final MaterialButton emptyStateAction;
+        final ImageView emptyStateIcon;
+        final TextView emptyStateTitle;
+        final TextView emptyStateMessage;
+        final FrameLayout loadingOverlay;
+
+        ContentListViews(View a) {
+            root = a;
+            normalToolbar = a.findViewById(R.id.normal_toolbar);
+            titleText = a.findViewById(R.id.title_text);
+            itemCountText = a.findViewById(R.id.item_count_text);
+            customFlatButton = a.findViewById(R.id.custom_flat_button);
+            selectButton = a.findViewById(R.id.select_button);
+            selectionToolbar = a.findViewById(R.id.selection_toolbar);
+            selectionCancelButton = a.findViewById(R.id.selection_cancel_button);
+            selectionCountText = a.findViewById(R.id.selection_count_text);
+            selectAllButton = a.findViewById(R.id.select_all_button);
+            batchExportButton = a.findViewById(R.id.batch_export_button);
+            batchTransferButton = a.findViewById(R.id.batch_transfer_button);
+            batchDeleteButton = a.findViewById(R.id.batch_delete_button);
+            searchRow = a.findViewById(R.id.search_row);
+            searchEditText = a.findViewById(R.id.search_edit_text);
+            sortButton = a.findViewById(R.id.sort_button);
+            stripInstanceValue = a.findViewById(R.id.strip_instance_value);
+            stripStorageValue = a.findViewById(R.id.strip_storage_value);
+            contentRecyclerView = a.findViewById(R.id.content_recycler_view);
+            emptyState = a.findViewById(R.id.empty_state);
+            emptyStateAction = a.findViewById(R.id.empty_state_action);
+            emptyStateIcon = a.findViewById(R.id.empty_state_icon);
+            emptyStateTitle = a.findViewById(R.id.empty_state_title);
+            emptyStateMessage = a.findViewById(R.id.empty_state_message);
+            loadingOverlay = a.findViewById(R.id.loading_overlay);
+        }
+
+        View getRoot() {
+            return root;
         }
     }
 }

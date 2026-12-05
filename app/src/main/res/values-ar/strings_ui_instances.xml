@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="instances_ui_sort_oldest">الإصدار (الأقدم أولًا)</string>
+    <string name="instances_ui_auto_saved">تُحفظ التغييرات تلقائيًا</string>
+    <string name="instances_ui_info_name">الاسم: %1$s</string>
+    <string name="instances_ui_icon_hint">تُستخدم الأيقونة أيضًا لاختصار الشاشة الرئيسية. اضغط عليها لتغييرها.</string>
+    <string name="instances_ui_icon_import_failed">تعذر استيراد هذه الصورة.</string>
+</resources>

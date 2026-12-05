@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="external_mods_results">%2$dটি মডের মধ্যে %1$dটি দেখানো হচ্ছে</string>
+    <string name="options_editor_subtitle">Minecraft অপশন সম্পাদনা করুন এবং শেষে সেভ করুন।</string>
+    <string name="options_editor_results">%2$dটি অপশনের মধ্যে %1$dটি দেখানো হচ্ছে</string>
+    <string name="options_editor_value_for">%1$s-এর মান</string>
+    <string name="options_editor_saving">পরিবর্তন সেভ হচ্ছে…</string>
+    <string name="options_editor_save_close">সেভ করে বন্ধ করুন</string>
+    <string name="options_category_all">সব বিভাগ</string>
+    <string name="options_category_graphics">গ্রাফিক্স</string>
+    <string name="options_category_audio">অডিও</string>
+    <string name="options_category_controls">নিয়ন্ত্রণ</string>
+    <string name="options_category_interface">ইন্টারফেস</string>
+    <string name="options_category_game">গেমপ্লে</string>
+    <string name="options_category_developer">ডেভেলপার</string>
+    <string name="options_category_multiplayer">মাল্টিপ্লেয়ার</string>
+    <string name="options_category_vr">ভার্চুয়াল রিয়েলিটি</string>
+    <string name="options_category_other">অন্যান্য</string>
+    <string name="splash_tagline">Minecraft, আরও সম্ভাবনা নিয়ে।</string>
+    <string name="splash_opening">লঞ্চার খোলা হচ্ছে…</string>
+    <string name="splash_version">v%1$s</string>
+</resources>

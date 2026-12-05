@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="download_ui_search_hint">ค้นหาตามเวอร์ชัน…</string>
+    <string name="download_ui_filter_all">ทั้งหมด</string>
+    <string name="download_ui_col_version">เวอร์ชัน</string>
+    <string name="download_ui_col_type">ประเภท</string>
+    <string name="download_ui_col_status">สถานะ</string>
+    <string name="download_ui_col_actions">การดำเนินการ</string>
+    <string name="download_ui_no_version_for_device">Google Play ไม่มีเวอร์ชัน Minecraft สำหรับอุปกรณ์นี้ ซึ่งเกิดขึ้นกับโปรแกรมจำลองและอุปกรณ์ที่ Minecraft ไม่รองรับ คุณยังสามารถดาวน์โหลดตามรหัสเวอร์ชันหรือติดตั้งจากไฟล์ได้</string>
+</resources>
