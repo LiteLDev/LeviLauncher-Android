@@ -147,6 +147,10 @@
         <item quantity="many">Показать %d результатов</item>
         <item quantity="other">Показать %d результата</item>
     </plurals>
+    <string name="pkg_filters_category">Категория</string>
+    <string name="pkg_category_mod">Моды</string>
+    <string name="pkg_category_modpack">Сборки</string>
+    <string name="pkg_modpack_mark">Сборка</string>
     <string name="pkg_filters_tags">Теги</string>
     <string name="pkg_filters_other_tags">Другие теги</string>
     <string name="pkg_filters_tags_hint">Нажмите на тег, чтобы включить его, ещё раз — чтобы исключить, и ещё раз — чтобы сбросить.</string>

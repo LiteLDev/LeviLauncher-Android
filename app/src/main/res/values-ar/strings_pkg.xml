@@ -150,6 +150,10 @@
         <item quantity="many">عرض النتائج (عددها: %d)</item>
         <item quantity="other">عرض النتائج (عددها: %d)</item>
     </plurals>
+    <string name="pkg_filters_category">الفئة</string>
+    <string name="pkg_category_mod">التعديلات</string>
+    <string name="pkg_category_modpack">حزم التعديلات</string>
+    <string name="pkg_modpack_mark">حزمة تعديلات</string>
     <string name="pkg_filters_tags">الوسوم</string>
     <string name="pkg_filters_other_tags">وسوم أخرى</string>
     <string name="pkg_filters_tags_hint">اضغط على وسم لتضمينه، ومجددًا لاستبعاده، ومرة أخرى لمسحه.</string>

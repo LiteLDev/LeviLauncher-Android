@@ -146,6 +146,10 @@
         <item quantity="one">%dটি ফলাফল দেখান</item>
         <item quantity="other">%dটি ফলাফল দেখান</item>
     </plurals>
+    <string name="pkg_filters_category">বিভাগ</string>
+    <string name="pkg_category_mod">মড</string>
+    <string name="pkg_category_modpack">মডপ্যাক</string>
+    <string name="pkg_modpack_mark">মডপ্যাক</string>
     <string name="pkg_filters_tags">ট্যাগ</string>
     <string name="pkg_filters_other_tags">অন্য ট্যাগ</string>
     <string name="pkg_filters_tags_hint">ট্যাগ অন্তর্ভুক্ত করতে ট্যাপ করুন, বাদ দিতে আবার এবং মুছতে আরেকবার ট্যাপ করুন।</string>

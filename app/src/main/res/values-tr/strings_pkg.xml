@@ -145,6 +145,10 @@
         <item quantity="one">%d sonucu göster</item>
         <item quantity="other">%d sonucu göster</item>
     </plurals>
+    <string name="pkg_filters_category">Kategori</string>
+    <string name="pkg_category_mod">Modlar</string>
+    <string name="pkg_category_modpack">Mod paketleri</string>
+    <string name="pkg_modpack_mark">Mod paketi</string>
     <string name="pkg_filters_tags">Etiketler</string>
     <string name="pkg_filters_other_tags">Diğer etiketler</string>
     <string name="pkg_filters_tags_hint">Bir etiketi dahil etmek için dokunun, hariç tutmak için tekrar dokunun, temizlemek için bir kez daha dokunun.</string>

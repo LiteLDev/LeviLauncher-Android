@@ -144,6 +144,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">%d 件の結果を表示</item>
     </plurals>
+    <string name="pkg_filters_category">カテゴリ</string>
+    <string name="pkg_category_mod">Mod</string>
+    <string name="pkg_category_modpack">Modパック</string>
+    <string name="pkg_modpack_mark">Modパック</string>
     <string name="pkg_filters_tags">タグ</string>
     <string name="pkg_filters_other_tags">その他のタグ</string>
     <string name="pkg_filters_tags_hint">タグをタップすると含め、もう一度タップすると除外し、さらにタップすると解除します。</string>

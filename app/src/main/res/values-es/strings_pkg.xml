@@ -145,6 +145,10 @@
         <item quantity="one">Mostrar %d resultado</item>
         <item quantity="other">Mostrar %d resultados</item>
     </plurals>
+    <string name="pkg_filters_category">Categoría</string>
+    <string name="pkg_category_mod">Mods</string>
+    <string name="pkg_category_modpack">Modpacks</string>
+    <string name="pkg_modpack_mark">Modpack</string>
     <string name="pkg_filters_tags">Etiquetas</string>
     <string name="pkg_filters_other_tags">Otras etiquetas</string>
     <string name="pkg_filters_tags_hint">Toca una etiqueta para incluirla, otra vez para excluirla y una vez más para quitarla.</string>

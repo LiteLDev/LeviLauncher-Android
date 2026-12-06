@@ -145,6 +145,10 @@
         <item quantity="one">%d परिणाम दिखाएँ</item>
         <item quantity="other">%d परिणाम दिखाएँ</item>
     </plurals>
+    <string name="pkg_filters_category">श्रेणी</string>
+    <string name="pkg_category_mod">मॉड</string>
+    <string name="pkg_category_modpack">मॉडपैक</string>
+    <string name="pkg_modpack_mark">मॉडपैक</string>
     <string name="pkg_filters_tags">टैग</string>
     <string name="pkg_filters_other_tags">अन्य टैग</string>
     <string name="pkg_filters_tags_hint">किसी टैग को शामिल करने के लिए टैप करें, बाहर करने के लिए फिर टैप करें, और साफ़ करने के लिए एक बार और टैप करें।</string>

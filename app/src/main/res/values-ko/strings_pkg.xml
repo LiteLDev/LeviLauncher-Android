@@ -145,6 +145,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">결과 %d개 표시</item>
     </plurals>
+    <string name="pkg_filters_category">카테고리</string>
+    <string name="pkg_category_mod">모드</string>
+    <string name="pkg_category_modpack">모드팩</string>
+    <string name="pkg_modpack_mark">모드팩</string>
     <string name="pkg_filters_tags">태그</string>
     <string name="pkg_filters_other_tags">기타 태그</string>
     <string name="pkg_filters_tags_hint">태그를 탭하여 포함하고 다시 탭하여 제외한 뒤 한 번 더 탭하여 해제하세요.</string>

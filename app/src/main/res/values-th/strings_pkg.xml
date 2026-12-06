@@ -145,6 +145,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">แสดงผลลัพธ์ %d รายการ</item>
     </plurals>
+    <string name="pkg_filters_category">หมวดหมู่</string>
+    <string name="pkg_category_mod">ม็อด</string>
+    <string name="pkg_category_modpack">ม็อดแพ็ก</string>
+    <string name="pkg_modpack_mark">ม็อดแพ็ก</string>
     <string name="pkg_filters_tags">แท็ก</string>
     <string name="pkg_filters_other_tags">แท็กอื่น</string>
     <string name="pkg_filters_tags_hint">แตะแท็กเพื่อรวม แตะอีกครั้งเพื่อยกเว้น และอีกครั้งเพื่อล้าง</string>

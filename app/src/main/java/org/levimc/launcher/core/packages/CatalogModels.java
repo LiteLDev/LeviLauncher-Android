@@ -49,6 +49,8 @@ public final class CatalogModels {
         /** The client variants for the device's platform, the preferred one first. */
         public final List<CatalogModels.Variant> variants;
         public final List<CatalogModels.PackageFile> files;
+        /** Whether the latest version is a modpack: as the catalogue index says, else an entry of it depends on "@modpack". */
+        public final boolean modpack;
 
         Pkg(Detail d, String identifier, String name, String description, String author, String license,
             Map<String, String> deps, CatalogModels.Variant preferred, List<CatalogModels.Variant> variants) {
@@ -75,6 +77,7 @@ public final class CatalogModels {
             this.preferredVariant = preferred.key;
             this.variants = Collections.unmodifiableList(new ArrayList<>(variants));
             this.files = preferred.files;
+            this.modpack = d.catalogModpack != null ? d.catalogModpack : Catalog.Index.latestModpack(d);
         }
 
         public CatalogModels.Variant defaultVariant() {
@@ -161,6 +164,8 @@ public final class CatalogModels {
         public List<Readme> readmes;
         /** Not in the document: the description the catalogue index lists. */
         public String catalogDescription;
+        /** Not in the document: whether the catalogue index marks the package a modpack; null when it was not listed. */
+        public Boolean catalogModpack;
 
         public static Detail parse(String json) {
             try {

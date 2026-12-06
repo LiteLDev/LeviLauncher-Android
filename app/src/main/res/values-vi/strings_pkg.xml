@@ -144,6 +144,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">Hiện %d kết quả</item>
     </plurals>
+    <string name="pkg_filters_category">Danh mục</string>
+    <string name="pkg_category_mod">Mod</string>
+    <string name="pkg_category_modpack">Modpack</string>
+    <string name="pkg_modpack_mark">Modpack</string>
     <string name="pkg_filters_tags">Thẻ</string>
     <string name="pkg_filters_other_tags">Thẻ khác</string>
     <string name="pkg_filters_tags_hint">Chạm vào thẻ để bao gồm, chạm lần nữa để loại trừ, và chạm thêm lần nữa để bỏ chọn.</string>

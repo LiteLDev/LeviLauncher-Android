@@ -146,6 +146,10 @@
         <item quantity="many">Afficher %d résultats</item>
         <item quantity="other">Afficher %d résultats</item>
     </plurals>
+    <string name="pkg_filters_category">Catégorie</string>
+    <string name="pkg_category_mod">Mods</string>
+    <string name="pkg_category_modpack">Modpacks</string>
+    <string name="pkg_modpack_mark">Modpack</string>
     <string name="pkg_filters_tags">Étiquettes</string>
     <string name="pkg_filters_other_tags">Autres étiquettes</string>
     <string name="pkg_filters_tags_hint">Touchez une étiquette pour l\'inclure, une deuxième fois pour l\'exclure et une troisième fois pour l\'effacer.</string>

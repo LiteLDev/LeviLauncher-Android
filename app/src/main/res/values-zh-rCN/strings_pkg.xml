@@ -144,6 +144,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">显示 %d 个结果</item>
     </plurals>
+    <string name="pkg_filters_category">类别</string>
+    <string name="pkg_category_mod">模组</string>
+    <string name="pkg_category_modpack">整合包</string>
+    <string name="pkg_modpack_mark">整合包</string>
     <string name="pkg_filters_tags">标签</string>
     <string name="pkg_filters_other_tags">其他标签</string>
     <string name="pkg_filters_tags_hint">点按标签以包含，再次点按以排除，第三次点按取消。</string>
