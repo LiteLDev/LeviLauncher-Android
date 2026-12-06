@@ -380,8 +380,8 @@ public class PackagesActivity extends BaseActivity {
     }
 
     public final static class Links {
-        /** The guide on creating packages (lip.toml's side and platform, the recommended tags). */
-        public static final String DEVELOPER_GUIDE_URL = "https://levimc.org/lip/guides/creating_packages.html";
+        /** LeviMC's tutorial on publishing a mod (writing lip.toml, releasing it). */
+        public static final String DEVELOPER_GUIDE_URL = "https://levimc.org/tutorials/develop/publish-a-package/";
 
         public static final String EXTRA_TAB = "tab";
         public static final String TAB_MANAGEMENT = "management";
