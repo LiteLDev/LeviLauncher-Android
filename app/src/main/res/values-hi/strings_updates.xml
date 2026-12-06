@@ -231,7 +231,6 @@
     <string name="catalog_cf_downloads">डाउनलोड: %1$s</string>
     <string name="catalog_cf_no_results">कोई परिणाम नहीं मिला</string>
     <string name="catalog_view">देखें</string>
-    <string name="catalog_order">क्रम</string>
     <string name="catalog_instance_tag">इंस्टेंस: %1$s</string>
     <string name="mods_empty_levimc">कोई LeviMC मॉड इंस्टॉल नहीं है</string>
     <string name="mods_empty_levimc_help">LeviMC से इंस्टॉल किए गए मॉड यहाँ दिखाई देते हैं। कैटलॉग देखने के लिए मॉड पाएँ का उपयोग करें।</string>
@@ -405,8 +404,6 @@
     <string name="catalog_cf_game_version">गेम का संस्करण</string>
     <string name="catalog_cf_all_versions">सभी संस्करण</string>
     <string name="catalog_cf_sort_name">नाम</string>
-    <string name="catalog_order_desc">अवरोही</string>
-    <string name="catalog_order_asc">आरोही</string>
     <string name="catalog_retry">फिर कोशिश करें</string>
     <string name="mods_ingame_menu">गेम के अंदर मॉड मेनू</string>
     <string name="mods_filter_all">सभी</string>

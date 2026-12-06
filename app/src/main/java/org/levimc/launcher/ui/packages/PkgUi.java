@@ -10,7 +10,9 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.style.DynamicDrawableSpan;
 import android.text.style.ForegroundColorSpan;
+import android.text.style.ImageSpan;
 import android.text.style.RelativeSizeSpan;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,16 +25,14 @@ import androidx.annotation.StringRes;
 import androidx.appcompat.content.res.AppCompatResources;
 
 import org.levimc.launcher.R;
-import org.levimc.launcher.core.packages.Catalog;
 import org.levimc.launcher.core.packages.CatalogFacets;
 import org.levimc.launcher.core.packages.CatalogModels;
 import org.levimc.launcher.core.packages.Readme;
+import org.levimc.launcher.util.CatalogFormat;
 import org.levimc.launcher.util.PersonalizationManager;
 
-import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -87,10 +87,6 @@ final class PkgUi {
     static int accent(Context ctx) {
         int accent = new PersonalizationManager(ctx).getAccentColor();
         return accent != 0 ? accent : ctx.getColor(R.color.primary);
-    }
-
-    private static Locale locale(Context ctx) {
-        return ctx.getResources().getConfiguration().getLocales().get(0);
     }
 
     /**
@@ -219,20 +215,47 @@ final class PkgUi {
         return "NOASSERTION".equals(p.license) ? family : ctx.getString(R.string.pkg_license_value, family, p.license);
     }
 
-    /** The non-empty parts joined with " · " (a meta line). */
-    static String metaLine(String... parts) {
-        List<String> out = new ArrayList<>();
-        for (String part : parts) if (part != null && !part.isEmpty()) out.add(part);
-        return String.join(" · ", out);
-    }
-
-    static String formatDate(Context ctx, String updated) {
-        long ms = Catalog.Search.updatedTime(updated);
-        if (ms <= 0) {
-            return "-";
+    /**
+     * A package's stats as every LeviMC client shows them: downloads · heat (a flame) · updated, without a zero or
+     * unknown count. A list row (detail false) has compact counts and a relative time; the package page full counts
+     * and a date. The text read aloud is set as target's content description.
+     */
+    static void bindStats(TextView target, CatalogModels.Pkg p, boolean detail) {
+        Context ctx = target.getContext();
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        List<String> spoken = new ArrayList<>();
+        if (p.downloads > 0) {
+            String n = detail ? CatalogFormat.full(ctx, p.downloads) : CatalogFormat.compact(ctx, p.downloads);
+            String s = ctx.getString(R.string.catalog_cf_downloads, n);
+            sb.append(s);
+            spoken.add(s);
         }
-        return DateFormat.getDateInstance(DateFormat.MEDIUM, locale(ctx))
-                .format(new Date(ms));
+        if (p.heat > 0) {
+            String n = detail ? CatalogFormat.full(ctx, p.heat) : CatalogFormat.compact(ctx, p.heat);
+            if (sb.length() > 0) sb.append(" · ");
+            Drawable flame = AppCompatResources.getDrawable(ctx, R.drawable.ic_ui_flame);
+            if (flame != null) {
+                flame = flame.mutate();
+                flame.setTint(target.getCurrentTextColor());
+                int px = Math.round(target.getTextSize());
+                flame.setBounds(0, 0, px, px);
+                int at = sb.length();
+                sb.append(" ");
+                sb.setSpan(new ImageSpan(flame, DynamicDrawableSpan.ALIGN_BASELINE), at, at + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            sb.append(n);
+            spoken.add(ctx.getString(R.string.pkg_heat_description, n));
+        }
+        String when = detail ? CatalogFormat.date(ctx, p.updatedMs) : CatalogFormat.relative(ctx, p.updatedMs);
+        if (!when.isEmpty()) {
+            String s = ctx.getString(R.string.pkg_updated, when);
+            if (sb.length() > 0) sb.append(" · ");
+            sb.append(s);
+            spoken.add(s);
+        }
+        target.setText(sb);
+        target.setContentDescription(String.join(", ", spoken));
+        target.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);
     }
 
     @SuppressLint("UnsafeImplicitIntentLaunch")

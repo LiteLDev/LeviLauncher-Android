@@ -15,9 +15,6 @@
     <string name="catalog_cf_downloads">%1$sটি ডাউনলোড</string>
     <string name="catalog_cf_no_results">কোনো ফলাফল পাওয়া যায়নি</string>
     <string name="catalog_view">ভিউ</string>
-    <string name="catalog_order">ক্রম</string>
-    <string name="catalog_order_desc">অবরোহী</string>
-    <string name="catalog_order_asc">আরোহী</string>
     <string name="catalog_instance_tag">ইনস্ট্যান্স: %1$s</string>
     <string name="catalog_retry">আবার চেষ্টা করুন</string>
 </resources>

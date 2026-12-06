@@ -37,7 +37,7 @@ import java.util.Objects;
 import java.util.concurrent.Callable;
 
 /**
- * "LeviMC Mods" (Windows LIP page): the Browse and Installed tabs. Packages go into the global current instance
+ * The Marketplace (Windows LIP page): the Browse and Installed tabs. Packages go into the global current instance
  * (the one selected on the home page), as on Windows; each tab's header shows it as a read-only tag.
  */
 public class PackagesActivity extends BaseActivity {

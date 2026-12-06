@@ -128,7 +128,6 @@
     <string name="pkg_ll_all_versions">كل إصدارات LeviLamina</string>
     <string name="pkg_sort_by">الترتيب حسب</string>
     <string name="pkg_sort_relevance">الصلة</string>
-    <string name="pkg_sort_stars">النجوم</string>
     <string name="pkg_sort_updated">محدّث</string>
     <string name="pkg_sort_newest">الأحدث</string>
     <string name="pkg_license_permissive">متساهل</string>
@@ -180,7 +179,6 @@
     <string name="pkg_no_description">لا يوجد وصف متاح</string>
     <string name="pkg_view_details">عرض تفاصيل %1$s</string>
     <string name="pkg_open_project">فتح صفحة المشروع</string>
-    <string name="pkg_page_of">الصفحة %1$d / %2$d</string>
     <string name="pkg_page_prev">السابق</string>
     <string name="pkg_page_next">التالي</string>
 

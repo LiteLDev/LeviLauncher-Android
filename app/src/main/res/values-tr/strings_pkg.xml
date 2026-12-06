@@ -127,7 +127,6 @@
     <string name="pkg_ll_all_versions">Tüm LeviLamina sürümleri</string>
     <string name="pkg_sort_by">Sırala</string>
     <string name="pkg_sort_relevance">İlgi düzeyi</string>
-    <string name="pkg_sort_stars">Yıldızlar</string>
     <string name="pkg_sort_updated">Güncelleme</string>
     <string name="pkg_sort_newest">En yeni</string>
     <string name="pkg_license_permissive">Serbest</string>
@@ -175,7 +174,6 @@
     <string name="pkg_no_description">Açıklama yok</string>
     <string name="pkg_view_details">%1$s ayrıntılarını görüntüle</string>
     <string name="pkg_open_project">Proje sayfasını aç</string>
-    <string name="pkg_page_of">Sayfa %1$d / %2$d</string>
     <string name="pkg_page_prev">Önceki</string>
     <string name="pkg_page_next">Sonraki</string>
 

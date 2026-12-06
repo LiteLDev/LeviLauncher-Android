@@ -14,7 +14,7 @@ import okhttp3.HttpUrl;
 
 /**
  * External mods are hosted on GitHub (release assets, raw icons), so their downloads go through the GitHub proxy
- * that LeviMC Mods use (the package settings' GitHub proxy), with a direct fallback.
+ * that the Marketplace uses (the package settings' GitHub proxy), with a direct fallback.
  */
 public final class GithubUrls {
     private static final String GITHUB_ORIGIN = "https://github.com";

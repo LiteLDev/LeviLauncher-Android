@@ -243,7 +243,7 @@ public final class InstallPlanner {
                 }
             } else {
                 for (String v : p.loaderOptions) {
-                    if (!CatalogModels.Versions.isReleaseCandidate(v)) {
+                    if (!CatalogModels.Versions.isPrerelease(v)) {
                         p.loaderVersion = v;
                         break;
                     }
