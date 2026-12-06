@@ -31,9 +31,9 @@ body:
   - type: input
     id: oem-version
     attributes:
-      label: OEM OS Version (Optional)
-      description: The vendor skin and its version, if your device ships one. Some issues only appear on a particular OEM build.
-      placeholder: e.g., One UI 7, HyperOS 2, OriginOS 6
+      label: OEM OS Version
+      description: Optional. The vendor skin and its version, if your device ships one — some issues only appear on a particular OEM build.
+      placeholder: Optional — e.g., One UI 7, HyperOS 2, OriginOS 6
     validations:
       required: false
   - type: input
@@ -47,9 +47,9 @@ body:
   - type: input
     id: minecraft-version
     attributes:
-      label: Minecraft Version (Optional)
-      description: What version of Minecraft Bedrock are you using? Leave blank if the bug is not game-related.
-      placeholder: e.g., 1.21.0
+      label: Minecraft Version
+      description: Optional. What version of Minecraft Bedrock are you using? Leave blank if the bug is not game-related.
+      placeholder: Optional — e.g., 1.21.0
     validations:
       required: false
   - type: textarea
