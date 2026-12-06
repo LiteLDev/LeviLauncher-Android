@@ -30,10 +30,16 @@ import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.CatalogModels;
 import org.levimc.launcher.core.packages.InstallPlanner;
 import org.levimc.launcher.core.packages.LeviLamina;
+import org.levimc.launcher.core.packages.ModpackSetup;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.launcher.core.play.GameRelease;
+import org.levimc.launcher.core.play.VersionCatalog;
 import org.levimc.launcher.core.versions.GameVersion;
+import org.levimc.launcher.ui.activities.GameDownloadActivity;
 import org.levimc.launcher.ui.activities.InstanceSettingsActivity;
+import org.levimc.launcher.ui.dialogs.InstallProgressDialog;
+import org.levimc.launcher.util.LauncherStorage;
 import org.levimc.launcher.ui.animation.DynamicAnim;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 
@@ -42,6 +48,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class InstallDialog extends Dialog implements DefaultLifecycleObserver {
     private static final List<String> METHODS = Arrays.asList("Install", "Update");
@@ -68,6 +75,8 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
     private GameVersion instance;
     private LeviLamina.Db db;
     private boolean dbLoading = true;
+    /** The game releases a new instance can be made of (the Download page's catalogue). */
+    private List<GameRelease> releases = Collections.emptyList();
     @Nullable
     private CatalogModels.InstallState loaderState;
     @Nullable
@@ -340,11 +349,30 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
         int request = ++queryRequest;
         GameVersion target = instance;
         if (target == null) {
-            // No instance to install to (all were removed): nothing to query, nothing stays "Checking…".
+            // No instance to install to (all were removed): nothing to query, nothing stays "Checking…". A modpack
+            // can still make one: the database and the releases are read for it.
             dbLoading = false;
             loaderState = CatalogModels.InstallState.failed(PackageService.ERR_TARGET_NOT_FOUND);
             packageState = loaderState;
             render();
+            PackageService.EXECUTOR.execute(() -> {
+                LeviLamina.Db d = null;
+                try {
+                    d = LeviLamina.DbClient.get().load(ctx, false).db;
+                } catch (PackageService.Failure | RuntimeException e) {
+                    PackageService.warn("install dialog: LeviLamina database unavailable: " + e.getMessage());
+                }
+                LeviLamina.Db loaded = d;
+                List<GameRelease> known = new VersionCatalog(activity).cached();
+                main.post(() -> {
+                    if (request != queryRequest || closed) {
+                        return;
+                    }
+                    db = loaded;
+                    releases = known;
+                    render();
+                });
+            });
             return;
         }
         String packageId = variant.packageIdentifier;
@@ -379,11 +407,13 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
                 PackageService.warn("install dialog: LeviLamina database unavailable: " + e.getMessage());
             }
             LeviLamina.Db loaded = d;
+            List<GameRelease> known = new VersionCatalog(activity).cached();
             main.post(() -> {
                 if (request != queryRequest || closed) {
                     return;
                 }
                 db = loaded;
+                releases = known;
                 dbLoading = false;
                 render();
             });
@@ -406,6 +436,7 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
         in.pkg = packageState;
         in.taskRunning = session != null && session.isRunning() && !ownSession;
         in.rid = PackageService.rid();
+        in.releases = releases;
         model = InstallDialog.Model.of(in);
 
         if (packageState == null) {
@@ -452,7 +483,8 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
         // a task found running on the instance only blocks installing there.
         boolean ownRunning = running && ownSession;
         primaryButton.setText(primaryLabel(model.primary));
-        boolean enabled = instance != null && model.primaryEnabled && !running;
+        boolean newInstance = model.primary == InstallDialog.Model.Primary.NEW_INSTANCE;
+        boolean enabled = (instance != null || newInstance) && model.primaryEnabled && !running;
         primaryButton.setEnabled(enabled);
         primaryButton.setAlpha(enabled ? 1f : 0.5f);
         instanceSpinner.setEnabled(!ownRunning);
@@ -493,6 +525,12 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
                 return c.getString(R.string.pkg_notice_package_state_failed, PkgUi.ErrorText.describe(c, n.code));
             case TASK_RUNNING:
                 return c.getString(R.string.pkg_notice_task_running);
+            case NEW_INSTANCE: {
+                InstallPlanner.SetupTarget t = m.setupTarget;
+                if (t == null) return "";
+                String text = c.getString(R.string.pkg_notice_new_instance, version, t.game.versionName, t.loaderVersion);
+                return ModpackSetup.canDownload(c) ? text : text + " " + c.getString(R.string.pkg_notice_new_instance_sign_in);
+            }
             default:
                 return "";
         }
@@ -510,6 +548,10 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
                 return getContext().getString(R.string.pkg_action_promote);
             case GO_TO_LOADER:
                 return getContext().getString(R.string.pkg_action_go_to_loader);
+            case NEW_INSTANCE: {
+                InstallPlanner.SetupTarget t = model == null ? null : model.setupTarget;
+                return getContext().getString(R.string.pkg_action_new_instance, t == null ? "" : t.game.versionName);
+            }
             default:
                 return getContext().getString(R.string.pkg_action_install);
         }
@@ -522,6 +564,11 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
     private void onPrimary() {
         InstallDialog.Model m = model;
         GameVersion target = instance;
+        if (m != null && m.primary == InstallDialog.Model.Primary.NEW_INSTANCE && m.primaryEnabled
+                && m.setupTarget != null && (session == null || !session.isRunning())) {
+            newInstance(m.setupTarget);
+            return;
+        }
         if (m == null || target == null || !m.primaryEnabled || (session != null && session.isRunning())) {
             return;
         }
@@ -539,6 +586,104 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
         dismiss();
         Toast.makeText(activity, R.string.pkg_ll_missing_redirect, Toast.LENGTH_SHORT).show();
         activity.startActivity(intent);
+    }
+
+    /**
+     * Makes a new instance of the game the modpack version runs on (downloading it from Google Play), then installs
+     * LeviLamina and the modpack on it, as lip sets up the game of a pack.
+     */
+    private void newInstance(InstallPlanner.SetupTarget t) {
+        Context c = getContext();
+        if (!ModpackSetup.canDownload(c)) {
+            dismiss();
+            Toast.makeText(activity, R.string.pkg_new_instance_sign_in_redirect, Toast.LENGTH_LONG).show();
+            activity.startActivity(new Intent(activity, GameDownloadActivity.class));
+            return;
+        }
+        Context app = activity.getApplicationContext();
+        String dirName = ModpackSetup.dirName(pkg.name, t.game.versionName,
+                n -> LauncherStorage.getVersionDir(app, n).exists() || LauncherStorage.getProfileMetadataDir(app, n).exists());
+        String identifier = variant.packageIdentifier;
+        String v = version;
+        Activity a = activity;
+        dismiss();
+
+        InstallProgressDialog progressDialog = new InstallProgressDialog(a);
+        AtomicBoolean cancelled = new AtomicBoolean();
+        progressDialog.setTitleText(a.getString(R.string.pkg_new_instance_title, t.game.versionName));
+        progressDialog.setStatusText(a.getString(R.string.pkg_new_instance_downloading));
+        progressDialog.setCancelable(true);
+        progressDialog.setOnCancelListener(d -> cancelled.set(true));
+        progressDialog.show();
+        Handler ui = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            GameVersion created = null;
+            String error = null;
+            boolean wasCancelled = false;
+            try {
+                created = ModpackSetup.prepare(app, t.game, dirName, (stage, percent) -> ui.post(() -> {
+                    progressDialog.setStatusText(a.getString(stage == ModpackSetup.Stage.DOWNLOAD
+                            ? R.string.pkg_new_instance_downloading : R.string.pkg_new_instance_importing));
+                    progressDialog.setProgress(percent);
+                }), cancelled::get);
+            } catch (ModpackSetup.Failure e) {
+                wasCancelled = e.cancelled;
+                error = e.getMessage();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                wasCancelled = true;
+            } catch (RuntimeException e) {
+                PackageService.warn("new instance for a modpack failed", e);
+                error = String.valueOf(e.getMessage());
+            }
+            GameVersion instanceMade = created;
+            String why = error;
+            boolean stopped = wasCancelled;
+            ui.post(() -> {
+                progressDialog.dismiss();
+                if (a.isFinishing() || a.isDestroyed()) {
+                    return;
+                }
+                if (instanceMade == null) {
+                    Toast.makeText(a, stopped ? a.getString(R.string.pkg_err_task_cancelled)
+                            : a.getString(R.string.pkg_new_instance_failed, why), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                installOnNewInstance(a, instanceMade, t.loaderVersion, identifier, v);
+            });
+        }, "ModpackSetup").start();
+    }
+
+    /** Installs LeviLamina and the modpack on the new instance; the instance stays when that fails. */
+    private static void installOnNewInstance(Activity a, GameVersion target, String loader, String identifier,
+                                             String version) {
+        TaskSession.Options options = TaskSession.Options
+                .builder(PackagesActivity.Instances.targetName(a, target))
+                .title(R.string.pkg_task_title_install)
+                .methods(METHODS)
+                .build();
+        Context app = a.getApplicationContext();
+        TaskDialog.start(a, options,
+                tools -> {
+                    tools.addLog(TaskSession.LogLevel.INFO, "LeviLamina@" + loader);
+                    String code = LeviLamina.install(tools.cancel(), tools.listener(), target, loader);
+                    if (code != null && !code.isEmpty()) {
+                        return code;
+                    }
+                    tools.addLog(TaskSession.LogLevel.INFO, identifier + "@" + version);
+                    return PackageService.get().installPackage(tools.cancel(), tools.listener(), target, identifier, version);
+                },
+                (finished, result) -> {
+                    Context c = a.isDestroyed() ? app : a;
+                    if (result.isSuccess()) {
+                        Toast.makeText(c, c.getString(R.string.pkg_new_instance_done,
+                                PackagesActivity.Instances.displayName(target)), Toast.LENGTH_LONG).show();
+                    } else if (!result.isCancelled()) {
+                        Toast.makeText(c, c.getString(R.string.pkg_new_instance_package_failed,
+                                PackagesActivity.Instances.displayName(target), PkgUi.ErrorText.describe(c, result)),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 
     private void confirmThenInstall(InstallDialog.Model m, GameVersion target) {
@@ -678,7 +823,9 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
     public final static class Model {
         public enum Primary {
             INSTALL, REINSTALL, UPGRADE, DOWNGRADE, PROMOTE,
-            GO_TO_LOADER
+            GO_TO_LOADER,
+            /** A modpack version for another game: a new instance of that game (InstallPlanner.setupTarget). */
+            NEW_INSTANCE
         }
 
         public enum Level {
@@ -696,7 +843,8 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
             PLATFORM_UNSPECIFIED,
             BLOCKED,
             PACKAGE_STATE_FAILED,
-            TASK_RUNNING
+            TASK_RUNNING,
+            NEW_INSTANCE
         }
 
         public static final class Notice {
@@ -726,6 +874,8 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
             public CatalogModels.InstallState pkg;
             public boolean taskRunning;
             public String rid;
+            /** The game releases a new instance can be made of. */
+            public List<GameRelease> releases = Collections.emptyList();
         }
 
         public final Primary primary;
@@ -734,12 +884,20 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
         public final InstallPlanner.Plan plan;
         public final boolean confirmUnspecified;
         public final boolean confirmDowngrade;
+        /** The new instance a modpack version for another game runs on, for NEW_INSTANCE; else null. */
+        public final InstallPlanner.SetupTarget setupTarget;
 
         private Model(Primary primary, boolean enabled, List<Notice> notices, InstallPlanner.Plan plan) {
+            this(primary, enabled, notices, plan, null);
+        }
+
+        private Model(Primary primary, boolean enabled, List<Notice> notices, InstallPlanner.Plan plan,
+                      InstallPlanner.SetupTarget setupTarget) {
             this.primary = primary;
             this.primaryEnabled = enabled;
             this.notices = Collections.unmodifiableList(notices);
             this.plan = plan;
+            this.setupTarget = setupTarget;
             this.confirmUnspecified = plan != null && plan.needsConfirm;
             this.confirmDowngrade = primary == Primary.DOWNGRADE;
         }
@@ -831,6 +989,15 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
             }
             if (in.taskRunning) {
                 notices.add(new Notice(NoticeType.TASK_RUNNING, Level.INFO, ""));
+            }
+            // A modpack version for another game (or another LeviLamina) runs on a new instance of that game, as lip
+            // sets up the game and the loader of a pack; any other version stays blocked.
+            boolean otherGame = InstallPlanner.BLOCK_GAME_UNSUPPORTED.equals(blocker) || plan.replacesLoader;
+            InstallPlanner.SetupTarget target = otherGame && !noAndroidBuild
+                    ? InstallPlanner.setupTarget(plan.file, in.db, in.releases) : null;
+            if (target != null) {
+                notices.add(new Notice(NoticeType.NEW_INSTANCE, Level.INFO, ""));
+                return new Model(Primary.NEW_INSTANCE, !in.taskRunning, notices, plan, target);
             }
             Primary primary = loaderMissing ? Primary.GO_TO_LOADER : primaryOf(plan.action);
             boolean enabled = blocker.isEmpty() && !plan.replacesLoader && !in.taskRunning && plan.file != null;

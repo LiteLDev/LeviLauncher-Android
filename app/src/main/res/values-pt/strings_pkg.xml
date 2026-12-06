@@ -145,6 +145,10 @@
         <item quantity="one">Mostrar %d resultado</item>
         <item quantity="other">Mostrar %d resultados</item>
     </plurals>
+    <string name="pkg_filters_category">Categoria</string>
+    <string name="pkg_category_mod">Mods</string>
+    <string name="pkg_category_modpack">Modpacks</string>
+    <string name="pkg_modpack_mark">Modpack</string>
     <string name="pkg_filters_tags">Tags</string>
     <string name="pkg_filters_other_tags">Outras tags</string>
     <string name="pkg_filters_tags_hint">Toque em uma tag para incluí-la, novamente para excluí-la e mais uma vez para limpá-la.</string>
@@ -234,6 +238,17 @@
     <string name="pkg_notice_ll_missing">O LeviLamina não está instalado nesta instância. Toque em Ir para o Carregador para abrir a seção Carregador nas Configurações da Instância e instale-o lá primeiro.</string>
     <string name="pkg_notice_ll_incompatible">A versão instalada do LeviLamina, %1$s, é incompatível com este pacote. Ajuste o LeviLamina manualmente primeiro.</string>
     <string name="pkg_notice_game_incompatible">A versão %1$s não é compatível com a versão do jogo %2$s.</string>
+    <string name="pkg_file_title_modpack">%1$s · Modpack</string>
+    <string name="pkg_notice_new_instance">%1$s funciona no Minecraft %2$s com LeviLamina %3$s. Uma nova instância desse jogo pode executá-lo.</string>
+    <string name="pkg_notice_new_instance_sign_in">Transferir o jogo requer sessão iniciada no Google Play.</string>
+    <string name="pkg_action_new_instance">Nova instância do Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">Inicie sessão no Google Play na página de transferências para transferir o jogo e tente novamente.</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s para o modpack</string>
+    <string name="pkg_new_instance_downloading">A transferir o jogo…</string>
+    <string name="pkg_new_instance_importing">A criar a instância…</string>
+    <string name="pkg_new_instance_failed">Não foi possível criar a instância: %1$s</string>
+    <string name="pkg_new_instance_done">Instância %1$s criada e modpack instalado.</string>
+    <string name="pkg_new_instance_package_failed">Instância %1$s criada, mas a instalação falhou: %2$s</string>
     <string name="pkg_notice_no_android_build">Esta versão não tem build para Android: ela é publicada apenas para %1$s.</string>
     <string name="pkg_notice_platform_unspecified">Esta versão não declara uma plataforma. Ela pode conter arquivos exclusivos do Windows que não funcionam no Android.</string>
     <string name="pkg_notice_package_state_failed">Não foi possível ler a versão instalada: %1$s</string>

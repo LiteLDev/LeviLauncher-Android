@@ -146,6 +146,10 @@
         <item quantity="one">Show %d result</item>
         <item quantity="other">Show %d results</item>
     </plurals>
+    <string name="pkg_filters_category">Category</string>
+    <string name="pkg_category_mod">Mods</string>
+    <string name="pkg_category_modpack">Modpacks</string>
+    <string name="pkg_modpack_mark">Modpack</string>
     <string name="pkg_filters_tags">Tags</string>
     <string name="pkg_filters_other_tags">Other tags</string>
     <string name="pkg_filters_tags_hint">Tap a tag to include it, again to exclude it, and once more to clear it.</string>
@@ -235,6 +239,17 @@
     <string name="pkg_notice_ll_missing">LeviLamina is not installed for this instance. Tap Go to Loader to open the Loader section in Instance Settings and install it there first.</string>
     <string name="pkg_notice_ll_incompatible">Installed LeviLamina version %1$s is incompatible with this package. Please adjust LeviLamina manually first.</string>
     <string name="pkg_notice_game_incompatible">Version %1$s is not compatible with game version %2$s.</string>
+    <string name="pkg_file_title_modpack">%1$s · Modpack</string>
+    <string name="pkg_notice_new_instance">%1$s runs on Minecraft %2$s with LeviLamina %3$s. A new instance of that game can run it.</string>
+    <string name="pkg_notice_new_instance_sign_in">Downloading the game needs a Google Play sign-in.</string>
+    <string name="pkg_action_new_instance">New instance for Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">Sign in to Google Play on the Download page to download the game, then try again.</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s for the modpack</string>
+    <string name="pkg_new_instance_downloading">Downloading the game…</string>
+    <string name="pkg_new_instance_importing">Making the instance…</string>
+    <string name="pkg_new_instance_failed">Could not make the instance: %1$s</string>
+    <string name="pkg_new_instance_done">Made the instance %1$s and installed the modpack on it.</string>
+    <string name="pkg_new_instance_package_failed">Made the instance %1$s, but installing on it failed: %2$s</string>
     <string name="pkg_notice_no_android_build">This version has no Android build: it is published only for %1$s.</string>
     <string name="pkg_notice_platform_unspecified">This version does not declare a platform. It may contain Windows-only files that do not work on Android.</string>
     <string name="pkg_notice_package_state_failed">Could not read the installed version: %1$s</string>
