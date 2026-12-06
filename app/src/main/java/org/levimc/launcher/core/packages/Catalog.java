@@ -658,6 +658,7 @@ public final class Catalog {
         /** The packages of details, in their (the index's) order. */
         public static Index build(List<CatalogModels.Detail> details, String rid) {
             Index idx = new Index();
+            Popularity.fillMissing(CatalogModels.Detail.list(details));
             for (CatalogModels.Detail d : CatalogModels.Detail.list(details)) {
                 CatalogModels.Pkg p = parsePackage(d, rid);
                 if (p != null && !idx.byId.containsKey(p.identifier)) {
@@ -754,6 +755,8 @@ public final class Catalog {
                 JsonElement description;
                 JsonElement side;
                 JsonElement platform;
+                JsonElement stars;
+                JsonElement downloads;
                 /** The id of the index before lip v0.40. */
                 JsonElement tooth;
             }
@@ -764,6 +767,26 @@ public final class Catalog {
         /** A JSON string's value; null for anything else. */
         private static String str(JsonElement v) {
             return v != null && v.isJsonPrimitive() && v.getAsJsonPrimitive().isString() ? v.getAsString() : null;
+        }
+
+        /** A JSON number's value (or a number given as text); 0 for anything else. */
+        private static double num(JsonElement v) {
+            if (v == null || !v.isJsonPrimitive()) return 0;
+            try {
+                return v.getAsDouble();
+            } catch (RuntimeException e) {
+                return 0;
+            }
+        }
+
+        /** Every entry's popularity over the whole index (before the side and platform filter), by id. */
+        static Map<String, Popularity.Stat> popularity(IndexDoc doc) {
+            List<Popularity.Entry> entries = new ArrayList<>();
+            for (IndexDoc.Mod m : CatalogModels.Detail.list(doc == null ? null : doc.mods)) {
+                String id = m == null ? null : str(m.id);
+                if (id != null) entries.add(new Popularity.Entry(PackageService.trim(id), num(m.stars), num(m.downloads)));
+            }
+            return Popularity.compute(entries);
         }
 
         /** Whether a JSON list has want among its strings (trimmed, ignoring case). */
@@ -798,8 +821,11 @@ public final class Catalog {
         public List<CatalogModels.Detail> fetchDetails(Cancel parent, Map<String, CatalogModels.Detail> previous) throws PackageService.Failure {
             Cancel ctx2 = PackageService.child(parent, TIMEOUT_MS);
             Map<String, String> descriptions;
+            Map<String, Popularity.Stat> ranks;
             try {
-                descriptions = clientPackages(getJson(ctx2, baseUrl.replaceAll("/+$", "") + "/index.json", IndexDoc.class), PackageService.rid());
+                IndexDoc doc = getJson(ctx2, baseUrl.replaceAll("/+$", "") + "/index.json", IndexDoc.class);
+                descriptions = clientPackages(doc, PackageService.rid());
+                ranks = popularity(doc);
             } catch (Exception e) {
                 // A missing index is an unavailable catalogue, not a missing package.
                 throw wrap(parent, ctx2, e instanceof PackageService.Failure ? new IOException(PackageService.message(e), e) : e);
@@ -829,6 +855,9 @@ public final class Catalog {
                             }
                             if (d != null) {
                                 d.catalogDescription = descriptions.get(id);
+                                Popularity.Stat rank = ranks.get(id);
+                                d.catalogPercentile = rank == null ? null : rank.percentile;
+                                d.catalogHeat = rank == null ? null : rank.heat;
                                 results[i] = d;
                             }
                         }
@@ -896,13 +925,14 @@ public final class Catalog {
     public final static class Search {
         /** The search score with a search, else the index's order. */
         public static final String SORT_RELEVANCE = "relevance";
-        public static final String SORT_STARS = "stars";
+        /** By {@link Popularity}'s percentile. */
+        public static final String SORT_POPULARITY = "popularity";
         public static final String SORT_UPDATED = "updated";
-        /** By repository creation. */
+        /** By the catalogue's "created" (the first release). */
         public static final String SORT_NEWEST = "newest";
         /** The sorts, in the order the screen lists them. */
         public static final List<String> SORTS = Collections.unmodifiableList(
-                Arrays.asList(SORT_RELEVANCE, SORT_STARS, SORT_UPDATED, SORT_NEWEST));
+                Arrays.asList(SORT_RELEVANCE, SORT_POPULARITY, SORT_UPDATED, SORT_NEWEST));
 
         private static final Set<String> HIDDEN = new HashSet<>(Arrays.asList("levilamina", "levilamina-loc", "crashlogger"));
         private static final Pattern LL_FILTER = Pattern.compile(
@@ -1202,17 +1232,21 @@ public final class Catalog {
             return 0;
         }
 
-        /** Most or latest first, ties by identifier; relevance is the score (with a search), else the catalogue's order. */
+        /**
+         * The shared sorts, ties by lower-case identifier: popularity is the percentile (most popular first), then
+         * updated; updated and newest are the latest first, then the percentile. Relevance is the score (with a
+         * search), else the catalogue's order.
+         */
         static void sortPackages(List<CatalogModels.Pkg> list, String key, Map<String, Integer> scores) {
-            Comparator<CatalogModels.Pkg> stars = (a, b) -> Double.compare(b.stars, a.stars);
+            Comparator<CatalogModels.Pkg> popular = Comparator.comparingDouble(p -> p.percentile);
             Comparator<CatalogModels.Pkg> updated = (a, b) -> Long.compare(b.updatedMs, a.updatedMs);
             Comparator<CatalogModels.Pkg> c;
-            if (SORT_STARS.equals(key)) {
-                c = stars.thenComparing(updated);
+            if (SORT_POPULARITY.equals(key)) {
+                c = popular.thenComparing(updated);
             } else if (SORT_UPDATED.equals(key)) {
-                c = updated.thenComparing(stars);
+                c = updated.thenComparing(popular);
             } else if (SORT_NEWEST.equals(key)) {
-                c = Comparator.<CatalogModels.Pkg>comparingLong(p -> -p.createdMs).thenComparing(stars);
+                c = Comparator.<CatalogModels.Pkg>comparingLong(p -> -p.createdMs).thenComparing(popular);
             } else {
                 // The sort is stable: without a search (or on a tie) the list keeps the catalogue's order.
                 list.sort(Comparator.comparingInt(p -> scores == null ? 0 : -scores.getOrDefault(p.identifier, 0)));

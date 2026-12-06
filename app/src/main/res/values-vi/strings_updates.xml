@@ -230,7 +230,6 @@
     <string name="catalog_cf_downloads">%1$s lượt tải</string>
     <string name="catalog_cf_no_results">Không tìm thấy kết quả</string>
     <string name="catalog_view">Xem</string>
-    <string name="catalog_order">Thứ tự</string>
     <string name="catalog_instance_tag">Bản cài: %1$s</string>
     <string name="mods_empty_levimc">Chưa cài mod LeviMC nào</string>
     <string name="mods_empty_levimc_help">Mod cài từ LeviMC sẽ xuất hiện ở đây. Dùng Tìm mod để duyệt danh mục.</string>
@@ -403,8 +402,6 @@
     <string name="catalog_cf_game_version">Phiên bản trò chơi</string>
     <string name="catalog_cf_all_versions">Tất cả phiên bản</string>
     <string name="catalog_cf_sort_name">Tên</string>
-    <string name="catalog_order_desc">Giảm dần</string>
-    <string name="catalog_order_asc">Tăng dần</string>
     <string name="catalog_retry">Thử lại</string>
     <string name="mods_ingame_menu">Menu mod trong trò chơi</string>
     <string name="mods_filter_all">Tất cả</string>

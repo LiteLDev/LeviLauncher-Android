@@ -230,7 +230,6 @@
     <string name="catalog_cf_downloads">%1$s unduhan</string>
     <string name="catalog_cf_no_results">Tidak ada hasil</string>
     <string name="catalog_view">Lihat</string>
-    <string name="catalog_order">Urutan</string>
     <string name="catalog_instance_tag">Instans: %1$s</string>
     <string name="mods_empty_levimc">Tidak ada mod LeviMC yang terpasang</string>
     <string name="mods_empty_levimc_help">Mod yang dipasang dari LeviMC muncul di sini. Gunakan Dapatkan mod untuk menjelajahi katalog.</string>
@@ -403,8 +402,6 @@
     <string name="catalog_cf_game_version">Versi game</string>
     <string name="catalog_cf_all_versions">Semua versi</string>
     <string name="catalog_cf_sort_name">Nama</string>
-    <string name="catalog_order_desc">Menurun</string>
-    <string name="catalog_order_asc">Menaik</string>
     <string name="catalog_retry">Coba lagi</string>
     <string name="mods_ingame_menu">Menu mod dalam game</string>
     <string name="mods_filter_all">Semua</string>

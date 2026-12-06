@@ -230,7 +230,6 @@
     <string name="catalog_cf_downloads">%1$s ダウンロード</string>
     <string name="catalog_cf_no_results">結果が見つかりません</string>
     <string name="catalog_view">表示</string>
-    <string name="catalog_order">順序</string>
     <string name="catalog_instance_tag">インスタンス: %1$s</string>
     <string name="mods_empty_levimc">LeviMC Modはインストールされていません</string>
     <string name="mods_empty_levimc_help">LeviMCからインストールしたModがここに表示されます。「Modを入手」からカタログを閲覧できます。</string>
@@ -403,8 +402,6 @@
     <string name="catalog_cf_game_version">ゲームバージョン</string>
     <string name="catalog_cf_all_versions">すべてのバージョン</string>
     <string name="catalog_cf_sort_name">名前</string>
-    <string name="catalog_order_desc">降順</string>
-    <string name="catalog_order_asc">昇順</string>
     <string name="catalog_retry">再試行</string>
     <string name="mods_ingame_menu">ゲーム内Modメニュー</string>
     <string name="mods_filter_all">すべて</string>

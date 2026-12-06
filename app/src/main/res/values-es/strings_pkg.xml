@@ -127,7 +127,6 @@
     <string name="pkg_ll_all_versions">Todas las versiones de LeviLamina</string>
     <string name="pkg_sort_by">Ordenar por</string>
     <string name="pkg_sort_relevance">Relevancia</string>
-    <string name="pkg_sort_stars">Estrellas</string>
     <string name="pkg_sort_updated">Actualizados</string>
     <string name="pkg_sort_newest">Más recientes</string>
     <string name="pkg_license_permissive">Permisiva</string>
@@ -175,7 +174,6 @@
     <string name="pkg_no_description">No hay descripción disponible</string>
     <string name="pkg_view_details">Ver detalles de %1$s</string>
     <string name="pkg_open_project">Abrir página del proyecto</string>
-    <string name="pkg_page_of">Página %1$d / %2$d</string>
     <string name="pkg_page_prev">Anterior</string>
     <string name="pkg_page_next">Siguiente</string>
 

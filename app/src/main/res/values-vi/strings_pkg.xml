@@ -127,7 +127,6 @@
     <string name="pkg_ll_all_versions">Tất cả phiên bản LeviLamina</string>
     <string name="pkg_sort_by">Sắp xếp theo</string>
     <string name="pkg_sort_relevance">Mức độ liên quan</string>
-    <string name="pkg_sort_stars">Số sao</string>
     <string name="pkg_sort_updated">Mới cập nhật</string>
     <string name="pkg_sort_newest">Mới nhất</string>
     <string name="pkg_license_permissive">Dễ dãi (permissive)</string>
@@ -174,7 +173,6 @@
     <string name="pkg_no_description">Chưa có mô tả</string>
     <string name="pkg_view_details">Xem chi tiết của %1$s</string>
     <string name="pkg_open_project">Mở trang dự án</string>
-    <string name="pkg_page_of">Trang %1$d / %2$d</string>
     <string name="pkg_page_prev">Trước</string>
     <string name="pkg_page_next">Tiếp</string>
 

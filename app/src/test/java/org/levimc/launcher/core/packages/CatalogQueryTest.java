@@ -119,7 +119,7 @@ public class CatalogQueryTest {
     public void testFiltersAndSortsMatchTheSite() {
         Catalog.Search.Query s = state();
         s.licenses = Collections.singletonList("permissive");
-        s.sort = Catalog.Search.SORT_STARS;
+        s.sort = Catalog.Search.SORT_POPULARITY;
         Catalog.Search.Result r = Catalog.Search.run(catalog, s);
         assertEquals(38, r.matched.size());
         assertEquals(Arrays.asList("ShrBox/BackupHelper", "copper-lamp/LitematicaBE", "yhzx233/CustomMap"),
@@ -131,7 +131,7 @@ public class CatalogQueryTest {
 
         s = state();
         s.gv = Collections.singletonList("1.21.50");
-        s.sort = Catalog.Search.SORT_STARS;
+        s.sort = Catalog.Search.SORT_POPULARITY;
         assertEquals(Arrays.asList("superx101/CALL", "zimuya4153/LSE_Waila", "GroupMountain/GMSidebar"),
                 ids(Catalog.Search.run(catalog, s).matched, 10));
 
@@ -153,7 +153,7 @@ public class CatalogQueryTest {
 
         s = state();
         s.authors = Arrays.asList("MiracleForest", "groupmountain");
-        s.sort = Catalog.Search.SORT_STARS;
+        s.sort = Catalog.Search.SORT_POPULARITY;
         r = Catalog.Search.run(catalog, s);
         assertEquals(33, r.matched.size());
         assertEquals(Arrays.asList("GroupMountain/GMLIB-Release", "GroupMountain/GMLIB-LegacyRemoteCallApi",

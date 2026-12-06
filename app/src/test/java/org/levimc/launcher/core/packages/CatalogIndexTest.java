@@ -460,7 +460,7 @@ public class CatalogIndexTest {
         // CrashLogger is hidden; relevance without a search is the catalogue's order.
         Catalog.Search.Query q = new Catalog.Search.Query();
         assertEquals(Arrays.asList("LegacyMoney", "LHolo", "LegacyScriptEngine"), run(idx, q));
-        q.sort = Catalog.Search.SORT_STARS;
+        q.sort = Catalog.Search.SORT_POPULARITY;
         assertEquals(Arrays.asList("LegacyScriptEngine", "LegacyMoney", "LHolo"), run(idx, q));
         q.sort = Catalog.Search.SORT_UPDATED;
         assertEquals("unknown dates last", Arrays.asList("LHolo", "LegacyMoney", "LegacyScriptEngine"), run(idx, q));
@@ -468,7 +468,7 @@ public class CatalogIndexTest {
         assertEquals(Arrays.asList("LHolo", "LegacyMoney", "LegacyScriptEngine"), run(idx, q));
         q.sort = "name";
         assertEquals("an unknown sort is relevance", Arrays.asList("LegacyMoney", "LHolo", "LegacyScriptEngine"), run(idx, q));
-        assertEquals(Arrays.asList("relevance", "stars", "updated", "newest"), Catalog.Search.SORTS);
+        assertEquals(Arrays.asList("relevance", "popularity", "updated", "newest"), Catalog.Search.SORTS);
         // Search: featured names in every language, the owner, every word.
         for (String text : new String[]{"ECONOMY", "经济", "經濟", "前置库", "Library / API"}) {
             q = new Catalog.Search.Query();

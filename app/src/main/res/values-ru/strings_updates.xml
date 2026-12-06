@@ -233,7 +233,6 @@
     <string name="catalog_cf_downloads">Скачиваний: %1$s</string>
     <string name="catalog_cf_no_results">Ничего не найдено</string>
     <string name="catalog_view">Открыть</string>
-    <string name="catalog_order">Порядок</string>
     <string name="catalog_instance_tag">Экземпляр: %1$s</string>
     <string name="mods_empty_levimc">Моды LeviMC не установлены</string>
     <string name="mods_empty_levimc_help">Здесь отображаются моды, установленные из LeviMC. Откройте «Найти моды» для просмотра каталога.</string>
@@ -409,8 +408,6 @@
     <string name="catalog_cf_game_version">Версия игры</string>
     <string name="catalog_cf_all_versions">Все версии</string>
     <string name="catalog_cf_sort_name">Название</string>
-    <string name="catalog_order_desc">По убыванию</string>
-    <string name="catalog_order_asc">По возрастанию</string>
     <string name="catalog_retry">Повторить</string>
     <string name="mods_ingame_menu">Внутриигровое меню модов</string>
     <string name="mods_filter_all">Все</string>

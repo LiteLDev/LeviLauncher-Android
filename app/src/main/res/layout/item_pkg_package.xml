@@ -11,7 +11,7 @@
             <TextView android:id="@+id/pkg_pkg_description" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textAppearance="@style/TextAppearance.Levi.Body" android:textColor="@color/text_secondary" android:textSize="12sp" ns1:text="Floating holograms" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="center_vertical" android:orientation="horizontal">
                 <TextView android:id="@+id/pkg_pkg_badge" style="@style/PkgChip" ns1:text="No Android build" />
-                <TextView android:id="@+id/pkg_pkg_meta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:ellipsize="end" android:maxLines="1" android:textAppearance="@style/TextAppearance.Levi.Caption" ns1:text="★ 23 · 2026-11-08 · Copyleft (GPL-3.0)" />
+                <TextView android:id="@+id/pkg_pkg_meta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:ellipsize="end" android:maxLines="1" android:textAppearance="@style/TextAppearance.Levi.Caption" ns1:text="15.7K downloads · 2.6K · Updated 3 days ago" />
             </LinearLayout>
             <com.google.android.material.chip.ChipGroup android:id="@+id/pkg_pkg_tags" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" app:chipSpacingHorizontal="6dp" app:chipSpacingVertical="4dp" />
         </LinearLayout>

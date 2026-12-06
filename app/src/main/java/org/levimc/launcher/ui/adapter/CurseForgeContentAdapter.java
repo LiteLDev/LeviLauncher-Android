@@ -14,11 +14,12 @@ import com.bumptech.glide.Glide;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.curseforge.models.Content;
+import org.levimc.launcher.core.packages.Catalog;
+import org.levimc.launcher.util.CatalogFormat;
 import org.levimc.launcher.util.PersonalizationManager;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class CurseForgeContentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
@@ -134,13 +135,13 @@ public class CurseForgeContentAdapter extends RecyclerView.Adapter<RecyclerView.
             } else {
                 categoryTag.setVisibility(View.GONE);
             }
-            downloadsTag.setText(context.getString(R.string.catalog_cf_downloads, formatCount(content.downloadCount)));
-            if (content.dateModified != null && content.dateModified.length() >= 10) {
-                metadata.setText(content.dateModified.substring(0, 10));
-                metadata.setVisibility(View.VISIBLE);
-            } else {
-                metadata.setVisibility(View.GONE);
-            }
+            // Downloads · updated, as the Marketplace shows them (CurseForge has no heat).
+            long downloads = Math.round(content.downloadCount);
+            downloadsTag.setText(context.getString(R.string.catalog_cf_downloads, CatalogFormat.compact(context, downloads)));
+            downloadsTag.setVisibility(downloads > 0 ? View.VISIBLE : View.GONE);
+            String updated = CatalogFormat.relative(context, Catalog.Search.updatedTime(content.dateModified));
+            metadata.setText(updated.isEmpty() ? "" : context.getString(R.string.pkg_updated, updated));
+            metadata.setVisibility(updated.isEmpty() ? View.GONE : View.VISIBLE);
 
             String url = content.logo != null ? content.logo.thumbnailUrl : null;
             if (url != null && !url.isEmpty()) {
@@ -158,15 +159,6 @@ public class CurseForgeContentAdapter extends RecyclerView.Adapter<RecyclerView.
             View.OnClickListener open = v -> listener.onContentClick(content);
             itemView.findViewById(R.id.cf_row).setOnClickListener(open);
             viewButton.setOnClickListener(open);
-        }
-
-        private static String formatCount(double count) {
-            if (count >= 1000000) {
-                return String.format(Locale.getDefault(), "%.1fM", count / 1000000.0);
-            } else if (count >= 1000) {
-                return String.format(Locale.getDefault(), "%.1fK", count / 1000.0);
-            }
-            return String.valueOf((long) count);
         }
     }
 

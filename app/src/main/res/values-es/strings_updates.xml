@@ -231,7 +231,6 @@
     <string name="catalog_cf_downloads">Descargas: %1$s</string>
     <string name="catalog_cf_no_results">No se encontraron resultados</string>
     <string name="catalog_view">Ver</string>
-    <string name="catalog_order">Orden</string>
     <string name="catalog_instance_tag">Instancia: %1$s</string>
     <string name="mods_empty_levimc">No hay mods de LeviMC instalados</string>
     <string name="mods_empty_levimc_help">Los mods instalados desde LeviMC aparecen aquí. Usa Obtener mods para explorar el catálogo.</string>
@@ -405,8 +404,6 @@
     <string name="catalog_cf_game_version">Versión del juego</string>
     <string name="catalog_cf_all_versions">Todas las versiones</string>
     <string name="catalog_cf_sort_name">Nombre</string>
-    <string name="catalog_order_desc">Descendente</string>
-    <string name="catalog_order_asc">Ascendente</string>
     <string name="catalog_retry">Reintentar</string>
     <string name="mods_ingame_menu">Menú de mods en el juego</string>
     <string name="mods_filter_all">Todo</string>

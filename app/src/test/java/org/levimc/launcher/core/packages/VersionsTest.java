@@ -74,7 +74,7 @@ public class VersionsTest {
         assertNull(CatalogModels.Versions.parseSemver("1.2"));
         assertEquals("lenient sorting reads 1.2 as 1.2.0", 1, CatalogModels.Versions.compare("1.2", "1.1.9"));
         assertTrue(CatalogModels.Versions.isPrerelease("1.8.0-rc.1"));
-        assertTrue(CatalogModels.Versions.isPrerelease("1.8.0rc1"));
+        assertFalse("only a \"-\" makes a pre-release", CatalogModels.Versions.isPrerelease("1.8.0rc1"));
         assertFalse(CatalogModels.Versions.isPrerelease("1.8.0"));
         assertEquals("1.0.0", CatalogModels.Versions.pickTargetVersion(Arrays.asList(" ", "1.1.0-rc.1", "1.0.0")));
         assertEquals("1.1.0-rc.1", CatalogModels.Versions.pickTargetVersion(Collections.singletonList("1.1.0-rc.1")));

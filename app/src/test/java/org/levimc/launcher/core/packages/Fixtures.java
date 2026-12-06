@@ -98,6 +98,9 @@ final class Fixtures {
      * entry per platform, depending on the entry's deps; parsed for win-x64 (every mod of the fixture has it).
      */
     static List<CatalogModels.Pkg> siteCatalog() {
+        // The popularity over the whole index, as the launcher's fetch attaches it.
+        Map<String, Popularity.Stat> ranks = Catalog.Client.popularity(
+                Catalog.GSON.fromJson(siteText("index.json"), Catalog.Client.IndexDoc.class));
         List<CatalogModels.Pkg> out = new ArrayList<>();
         for (JsonObject m : siteMods()) {
             JsonObject d = new JsonObject();
@@ -121,7 +124,11 @@ final class Fixtures {
             JsonArray versions = new JsonArray();
             versions.add(version);
             d.add("versions", versions);
-            CatalogModels.Pkg p = Catalog.Index.parsePackage(CatalogModels.Detail.parse(d.toString()), WIN);
+            CatalogModels.Detail detail = CatalogModels.Detail.parse(d.toString());
+            Popularity.Stat rank = ranks.get(detail.id);
+            detail.catalogPercentile = rank.percentile;
+            detail.catalogHeat = rank.heat;
+            CatalogModels.Pkg p = Catalog.Index.parsePackage(detail, WIN);
             if (p == null) throw new IllegalStateException(m.get("id") + " has no " + WIN + " entry");
             out.add(p);
         }

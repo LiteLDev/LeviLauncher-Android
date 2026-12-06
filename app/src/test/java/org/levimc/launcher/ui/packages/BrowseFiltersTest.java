@@ -168,7 +168,7 @@ public class BrowseFiltersTest {
         BrowseFragment.Filters f = filters(null, "", "");
         assertEquals(0, f.facetCount());
         f.setQuery("  land ");
-        f.setSort(Catalog.Search.SORT_STARS);
+        f.setSort(Catalog.Search.SORT_POPULARITY);
         f.cycleTag("money");
         f.cycleTag("lse");
         f.cycleTag("lse");
@@ -180,7 +180,7 @@ public class BrowseFiltersTest {
         assertEquals(5, f.facetCount());
         Catalog.Search.Query s = f.query();
         assertEquals("land", s.text);
-        assertEquals(Catalog.Search.SORT_STARS, s.sort);
+        assertEquals(Catalog.Search.SORT_POPULARITY, s.sort);
         assertEquals(Collections.singletonList("economy"), s.tags.inc);
         assertEquals(Collections.singletonList("lse"), s.tags.exc);
         assertEquals(Collections.singletonList("permissive"), s.licenses);
@@ -199,7 +199,7 @@ public class BrowseFiltersTest {
     public void testShowAuthor() {
         BrowseFragment.Filters f = filters(null, "", "");
         f.setQuery("land");
-        f.setSort(Catalog.Search.SORT_STARS);
+        f.setSort(Catalog.Search.SORT_POPULARITY);
         f.cycleTag("money");
         f.toggleLicense("permissive");
         f.toggleAuthor("MiracleForest");
@@ -207,7 +207,7 @@ public class BrowseFiltersTest {
         assertEquals(1, f.facetCount());
         assertEquals(Collections.singletonList("LiteLDev"), f.author());
         assertEquals("", f.searchText());
-        assertEquals(Catalog.Search.SORT_STARS, f.sort());
+        assertEquals(Catalog.Search.SORT_POPULARITY, f.sort());
         assertTrue(f.tags().inc.isEmpty());
         assertTrue(f.license().isEmpty());
     }
