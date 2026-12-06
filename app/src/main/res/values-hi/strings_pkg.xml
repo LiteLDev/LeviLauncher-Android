@@ -234,6 +234,17 @@
     <string name="pkg_notice_ll_missing">इस इंस्टेंस में LeviLamina इंस्टॉल नहीं है। इंस्टेंस सेटिंग्स में लोडर अनुभाग खोलने के लिए लोडर पर जाएँ पर टैप करें और पहले वहाँ इसे इंस्टॉल करें।</string>
     <string name="pkg_notice_ll_incompatible">इंस्टॉल किया गया LeviLamina संस्करण %1$s इस पैकेज के साथ असंगत है। कृपया पहले LeviLamina को मैन्युअल रूप से समायोजित करें।</string>
     <string name="pkg_notice_game_incompatible">संस्करण %1$s गेम संस्करण %2$s के साथ संगत नहीं है।</string>
+    <string name="pkg_file_title_modpack">%1$s · मॉडपैक</string>
+    <string name="pkg_notice_new_instance">%1$s LeviLamina %3$s के साथ Minecraft %2$s पर चलता है। उस गेम का नया इंस्टेंस इसे चला सकता है।</string>
+    <string name="pkg_notice_new_instance_sign_in">गेम डाउनलोड करने के लिए Google Play में साइन इन करना ज़रूरी है।</string>
+    <string name="pkg_action_new_instance">Minecraft %1$s के लिए नया इंस्टेंस</string>
+    <string name="pkg_new_instance_sign_in_redirect">गेम डाउनलोड करने के लिए डाउनलोड पेज पर Google Play में साइन इन करें, फिर दोबारा कोशिश करें।</string>
+    <string name="pkg_new_instance_title">मॉडपैक के लिए Minecraft %1$s</string>
+    <string name="pkg_new_instance_downloading">गेम डाउनलोड हो रहा है…</string>
+    <string name="pkg_new_instance_importing">इंस्टेंस बनाया जा रहा है…</string>
+    <string name="pkg_new_instance_failed">इंस्टेंस नहीं बन सका: %1$s</string>
+    <string name="pkg_new_instance_done">इंस्टेंस %1$s बनाया गया और उसमें मॉडपैक इंस्टॉल किया गया।</string>
+    <string name="pkg_new_instance_package_failed">इंस्टेंस %1$s बनाया गया, लेकिन इंस्टॉल विफल रहा: %2$s</string>
     <string name="pkg_notice_no_android_build">इस संस्करण का कोई Android बिल्ड नहीं है: यह केवल %1$s के लिए प्रकाशित है।</string>
     <string name="pkg_notice_platform_unspecified">यह संस्करण कोई प्लेटफ़ॉर्म घोषित नहीं करता। इसमें केवल-Windows फ़ाइलें हो सकती हैं जो Android पर काम नहीं करतीं।</string>
     <string name="pkg_notice_package_state_failed">इंस्टॉल किया गया संस्करण पढ़ा नहीं जा सका: %1$s</string>

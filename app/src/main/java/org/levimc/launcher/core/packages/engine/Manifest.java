@@ -39,8 +39,10 @@ final class Manifest {
     /** One entry of a variant. */
     static final class Entry {
         String side, platform;
-        /** Dependency key ("id" or "id#variant") to range. */
+        /** Dependency key ("id" or "id#variant") to range, without the virtual dependencies. */
         final Map<String, String> deps = new LinkedHashMap<>();
+        /** Whether "deps" has the virtual dependency "@modpack" (lip.toml(5), "Keys"). */
+        boolean modpack;
         final List<Asset> assets = new ArrayList<>();
         final List<String> preserve = new ArrayList<>(), purge = new ArrayList<>();
         final List<String> preInstall = new ArrayList<>(), postInstall = new ArrayList<>();
@@ -213,6 +215,12 @@ final class Manifest {
         if (deps != null) {
             for (String key : deps.keySet()) {
                 String range = string(deps, key, true);
+                if (isVirtualDependency(key)) {
+                    String problem = checkVirtualDependency(key, range);
+                    if (problem != null) throw new IllegalArgumentException("dependency '" + key + "': " + problem);
+                    e.modpack = true;
+                    continue;
+                }
                 String reason = checkDependencyKey(key);
                 if (reason != null) throw new IllegalArgumentException("dependency '" + key + "': " + reason);
                 if (SemVer.Range.parse(range) == null) throw new IllegalArgumentException("'" + range + "' is not a range");
@@ -256,6 +264,21 @@ final class Manifest {
             addAll(e.postUninstall, strings(hooks, "post_uninstall"));
         }
         return e;
+    }
+
+    /** The virtual dependency that marks the entry of a modpack, and its only value (lip.toml(5), "Keys"). */
+    public static final String MODPACK_KEY = "@modpack", MODPACK_RANGE = "*";
+
+    /** Whether a key of "deps" is a virtual dependency: it starts with "@" and names no package. */
+    public static boolean isVirtualDependency(String key) {
+        return key != null && key.startsWith("@");
+    }
+
+    /** Null when a member of "deps" with a virtual key is valid, else why not. */
+    static String checkVirtualDependency(String key, String range) {
+        if (!MODPACK_KEY.equals(key)) return "'" + key + "' is not a virtual dependency: the only one is '" + MODPACK_KEY + "'";
+        if (!MODPACK_RANGE.equals(range)) return "the value of '" + MODPACK_KEY + "' must be \"" + MODPACK_RANGE + "\", not '" + range + "'";
+        return null;
     }
 
     /** Null when "id" or "id#variant" is a valid dependency key, else the reason. */

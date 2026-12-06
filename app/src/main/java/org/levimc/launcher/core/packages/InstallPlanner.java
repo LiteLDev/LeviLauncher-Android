@@ -1,8 +1,12 @@
 package org.levimc.launcher.core.packages;
 
+import org.levimc.launcher.core.play.GameRelease;
+
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 public final class InstallPlanner {
     public static final String ACTION_INSTALL = "install";
@@ -154,6 +158,71 @@ public final class InstallPlanner {
             return true;
         }
         return CatalogModels.Versions.compatibleWithAny(f.llRanges, db.versions(game));
+    }
+
+    /** The game and the LeviLamina of a new instance on which a modpack version runs. */
+    public static final class SetupTarget {
+        /** The release of the game to download and import. */
+        public final GameRelease game;
+        /** The version-db key of that game ("1.21.132.01"). */
+        public final String gameKey;
+        public final String loaderVersion;
+
+        SetupTarget(GameRelease game, String gameKey, String loaderVersion) {
+            this.game = game;
+            this.gameKey = gameKey;
+            this.loaderVersion = loaderVersion;
+        }
+
+        @Override
+        public String toString() {
+            return "SetupTarget{" + game.versionName + ", ll=" + loaderVersion + "}";
+        }
+    }
+
+    /**
+     * The game and LeviLamina of a new instance for a modpack version, as lip sets up the game and the loader of a
+     * pack (lip-install(1), "Setting up"): the first pair found by searching the LeviLamina versions of db that
+     * satisfy the version's ranges, stable ones first and then newest first, and taking for each the newest game
+     * version db lists it for that is a release among releases. Null for a version that is no modpack, or when
+     * there is none.
+     */
+    public static SetupTarget setupTarget(CatalogModels.PackageFile f, LeviLamina.Db db, List<GameRelease> releases) {
+        if (f == null || !f.modpack || f.llRanges.isEmpty() || db == null || db.isEmpty() || releases == null) {
+            return null;
+        }
+        List<String> games = db.gameVersions();
+        Set<String> seen = new LinkedHashSet<>();
+        for (String g : games) {
+            for (String v : db.versions(g)) {
+                if (CatalogModels.Versions.compatible(v, f.llRanges)) seen.add(v);
+            }
+        }
+        List<String> loaders = new ArrayList<>(seen);
+        loaders.sort((a, b) -> {
+            boolean sa = CatalogModels.Versions.isStable(a), sb = CatalogModels.Versions.isStable(b);
+            if (sa != sb) return sa ? -1 : 1;
+            return -CatalogModels.Versions.compare(a, b);
+        });
+        for (String ll : loaders) {
+            for (String g : games) {
+                if (!db.versions(g).contains(ll)) continue;
+                GameRelease release = release(g, releases);
+                if (release != null) return new SetupTarget(release, g, ll);
+            }
+        }
+        return null;
+    }
+
+    /** The newest release (not a beta) among releases that is the game version-db key g. */
+    private static GameRelease release(String g, List<GameRelease> releases) {
+        GameRelease best = null;
+        for (GameRelease r : releases) {
+            if (r == null || r.versionName == null || r.isBeta() || GameRelease.channelOf(r.versionName).equals(GameRelease.CHANNEL_BETA)
+                    || !LeviLamina.Db.versionEqual(r.versionName, g)) continue;
+            if (best == null || r.versionCode > best.versionCode) best = r;
+        }
+        return best;
     }
 
     public static Plan decide(Input in) {

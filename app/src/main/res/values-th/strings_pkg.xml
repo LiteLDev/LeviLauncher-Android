@@ -232,6 +232,17 @@
     <string name="pkg_notice_ll_missing">ยังไม่ได้ติดตั้ง LeviLamina สำหรับอินสแตนซ์นี้ แตะไปยังตัวโหลดเพื่อเปิดส่วนตัวโหลดในการตั้งค่าอินสแตนซ์และติดตั้งก่อน</string>
     <string name="pkg_notice_ll_incompatible">LeviLamina เวอร์ชัน %1$s ที่ติดตั้งไม่เข้ากับแพ็กเกจนี้ โปรดปรับ LeviLamina ด้วยตนเองก่อน</string>
     <string name="pkg_notice_game_incompatible">เวอร์ชัน %1$s ไม่รองรับเกมเวอร์ชัน %2$s</string>
+    <string name="pkg_file_title_modpack">%1$s · ม็อดแพ็ก</string>
+    <string name="pkg_notice_new_instance">%1$s ทำงานบน Minecraft %2$s กับ LeviLamina %3$s อินสแตนซ์ใหม่ของเกมเวอร์ชันนั้นสามารถรันได้</string>
+    <string name="pkg_notice_new_instance_sign_in">การดาวน์โหลดเกมต้องลงชื่อเข้าใช้ Google Play</string>
+    <string name="pkg_action_new_instance">อินสแตนซ์ใหม่สำหรับ Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">ลงชื่อเข้าใช้ Google Play ในหน้าดาวน์โหลดเพื่อดาวน์โหลดเกม แล้วลองอีกครั้ง</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s สำหรับม็อดแพ็ก</string>
+    <string name="pkg_new_instance_downloading">กำลังดาวน์โหลดเกม…</string>
+    <string name="pkg_new_instance_importing">กำลังสร้างอินสแตนซ์…</string>
+    <string name="pkg_new_instance_failed">สร้างอินสแตนซ์ไม่ได้: %1$s</string>
+    <string name="pkg_new_instance_done">สร้างอินสแตนซ์ %1$s และติดตั้งม็อดแพ็กแล้ว</string>
+    <string name="pkg_new_instance_package_failed">สร้างอินสแตนซ์ %1$s แล้ว แต่การติดตั้งล้มเหลว: %2$s</string>
     <string name="pkg_notice_no_android_build">เวอร์ชันนี้ไม่มีบิลด์ Android: เผยแพร่สำหรับ %1$s เท่านั้น</string>
     <string name="pkg_notice_platform_unspecified">เวอร์ชันนี้ไม่ได้ระบุแพลตฟอร์ม อาจมีไฟล์สำหรับ Windows เท่านั้นที่ใช้บน Android ไม่ได้</string>
     <string name="pkg_notice_package_state_failed">อ่านเวอร์ชันที่ติดตั้งไม่ได้: %1$s</string>

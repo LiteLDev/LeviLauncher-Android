@@ -543,6 +543,7 @@ public final class Catalog {
             for (CatalogModels.Detail.Entry e : entries) {
                 for (Map.Entry<String, String> x : new TreeMap<>(e.deps == null ? Collections.<String, String>emptyMap() : e.deps).entrySet()) {
                     String nk = PackageService.trim(x.getKey()), rng = PackageService.trim(x.getValue());
+                    // A virtual dependency stays, for PackageFile to see whether the version is a modpack.
                     if (!nk.isEmpty() && !rng.isEmpty()) out.putIfAbsent(nk, rng);
                 }
             }
@@ -622,7 +623,7 @@ public final class Catalog {
                         if (e == null || e.deps == null) continue;
                         for (Map.Entry<String, String> x : e.deps.entrySet()) {
                             String bare = before(x.getKey(), '#');
-                            if (bare.trim().isEmpty()) continue;
+                            if (bare.trim().isEmpty() || CatalogModels.isVirtualDependency(bare)) continue;
                             String target = canonical.getOrDefault(PackageService.key(bare), bare);
                             if (target.equalsIgnoreCase(PackageService.trim(d.id))) continue;
                             List<String> list = ranges.computeIfAbsent(target, k -> new ArrayList<>());

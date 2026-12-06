@@ -231,6 +231,17 @@
     <string name="pkg_notice_ll_missing">このインスタンスには LeviLamina がインストールされていません。［ローダーへ移動］をタップするとインスタンスの設定のローダーセクションが開くので、先にそこで LeviLamina をインストールしてください。</string>
     <string name="pkg_notice_ll_incompatible">インストール済みの LeviLamina バージョン %1$s はこのパッケージと互換性がありません。先に LeviLamina を手動で調整してください。</string>
     <string name="pkg_notice_game_incompatible">バージョン %1$s はゲームバージョン %2$s と互換性がありません。</string>
+    <string name="pkg_file_title_modpack">%1$s · Modパック</string>
+    <string name="pkg_notice_new_instance">%1$s は Minecraft %2$s + LeviLamina %3$s で動作します。そのゲームバージョンの新しいインスタンスで実行できます。</string>
+    <string name="pkg_notice_new_instance_sign_in">ゲームのダウンロードには Google Play へのサインインが必要です。</string>
+    <string name="pkg_action_new_instance">Minecraft %1$s の新しいインスタンス</string>
+    <string name="pkg_new_instance_sign_in_redirect">ダウンロードページで Google Play にサインインしてゲームをダウンロードしてから、もう一度お試しください。</string>
+    <string name="pkg_new_instance_title">Modパック用の Minecraft %1$s</string>
+    <string name="pkg_new_instance_downloading">ゲームをダウンロードしています…</string>
+    <string name="pkg_new_instance_importing">インスタンスを作成しています…</string>
+    <string name="pkg_new_instance_failed">インスタンスを作成できませんでした: %1$s</string>
+    <string name="pkg_new_instance_done">インスタンス %1$s を作成し、Modパックをインストールしました。</string>
+    <string name="pkg_new_instance_package_failed">インスタンス %1$s を作成しましたが、インストールに失敗しました: %2$s</string>
     <string name="pkg_notice_no_android_build">このバージョンには Android 版がありません: %1$s 向けにのみ公開されています。</string>
     <string name="pkg_notice_platform_unspecified">このバージョンはプラットフォームを宣言していません。Android では動作しない Windows 専用のファイルが含まれている可能性があります。</string>
     <string name="pkg_notice_package_state_failed">インストール済みのバージョンを読み取れませんでした: %1$s</string>

@@ -182,11 +182,21 @@ public final class CatalogModels {
         }
     }
 
+    /** The virtual dependency that marks a modpack, and its only value (lip.toml(5), "Keys"). */
+    public static final String MODPACK_KEY = "@modpack", MODPACK_RANGE = "*";
+
+    /** Whether a key of "deps" is a virtual dependency: it starts with "@" and names no package. */
+    public static boolean isVirtualDependency(String key) {
+        return key != null && key.trim().startsWith("@");
+    }
+
     public final static class PackageFile {
         public final String version;
         public final Map<String, String> dependencies;
         public final List<String> llRanges;
         public final Map<String, String> otherDependencies;
+        /** Whether the version is a modpack: its deps have the virtual dependency "@modpack" (lip.toml(5), "Keys"). */
+        public final boolean modpack;
         /** The platforms of its client entries (none for a file built by hand: availability unknown). */
         private final Set<String> platforms;
 
@@ -196,10 +206,15 @@ public final class CatalogModels {
             Map<String, String> all = new LinkedHashMap<>();
             List<String> ll = new ArrayList<>();
             Map<String, String> other = new LinkedHashMap<>();
+            boolean modpack = false;
             for (Map.Entry<String, String> e : deps.entrySet()) {
                 String nk = PackageService.trim(e.getKey());
                 String rng = PackageService.trim(e.getValue());
                 if (nk.isEmpty() || rng.isEmpty()) {
+                    continue;
+                }
+                if (isVirtualDependency(nk)) {
+                    modpack |= MODPACK_KEY.equals(nk) && MODPACK_RANGE.equals(rng);
                     continue;
                 }
                 all.put(nk, rng);
@@ -214,6 +229,7 @@ public final class CatalogModels {
             this.dependencies = Collections.unmodifiableMap(all);
             this.llRanges = Collections.unmodifiableList(ll);
             this.otherDependencies = Collections.unmodifiableMap(other);
+            this.modpack = modpack;
             this.platforms = Collections.unmodifiableSet(new LinkedHashSet<>(platforms));
         }
 

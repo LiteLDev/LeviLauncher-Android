@@ -234,6 +234,17 @@
     <string name="pkg_notice_ll_missing">LeviLamina no está instalado en esta instancia. Toca Ir al cargador para abrir la sección Cargador en los Ajustes de la instancia e instálalo allí primero.</string>
     <string name="pkg_notice_ll_incompatible">La versión de LeviLamina instalada, %1$s, no es compatible con este paquete. Ajusta LeviLamina manualmente primero.</string>
     <string name="pkg_notice_game_incompatible">La versión %1$s no es compatible con la versión del juego %2$s.</string>
+    <string name="pkg_file_title_modpack">%1$s · Modpack</string>
+    <string name="pkg_notice_new_instance">%1$s funciona en Minecraft %2$s con LeviLamina %3$s. Una nueva instancia de ese juego puede ejecutarlo.</string>
+    <string name="pkg_notice_new_instance_sign_in">Descargar el juego requiere iniciar sesión en Google Play.</string>
+    <string name="pkg_action_new_instance">Nueva instancia de Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">Inicia sesión en Google Play en la página de descargas para descargar el juego y vuelve a intentarlo.</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s para el modpack</string>
+    <string name="pkg_new_instance_downloading">Descargando el juego…</string>
+    <string name="pkg_new_instance_importing">Creando la instancia…</string>
+    <string name="pkg_new_instance_failed">No se pudo crear la instancia: %1$s</string>
+    <string name="pkg_new_instance_done">Se creó la instancia %1$s y se instaló el modpack en ella.</string>
+    <string name="pkg_new_instance_package_failed">Se creó la instancia %1$s, pero la instalación falló: %2$s</string>
     <string name="pkg_notice_no_android_build">Esta versión no tiene versión para Android: solo se publica para %1$s.</string>
     <string name="pkg_notice_platform_unspecified">Esta versión no declara una plataforma. Puede contener archivos solo para Windows que no funcionan en Android.</string>
     <string name="pkg_notice_package_state_failed">No se pudo leer la versión instalada: %1$s</string>
