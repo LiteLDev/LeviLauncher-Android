@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: 📚 Documentation
-    url: https://levimc.org/LeviLauncher/?platform=android
+    url: https://levimc.org/LeviLauncher/
     about: Browse our documentation for guides and setup instructions.
   - name: 💬 Chat on leviMC Discord
     url: https://discord.gg/v5R5P4vRZk

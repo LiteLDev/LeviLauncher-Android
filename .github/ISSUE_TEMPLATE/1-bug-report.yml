@@ -29,6 +29,14 @@ body:
     validations:
       required: true
   - type: input
+    id: oem-version
+    attributes:
+      label: OEM OS Version (Optional)
+      description: The vendor skin and its version, if your device ships one. Some issues only appear on a particular OEM build.
+      placeholder: e.g., One UI 7, HyperOS 2, OriginOS 6
+    validations:
+      required: false
+  - type: input
     id: device-model
     attributes:
       label: Device Model
