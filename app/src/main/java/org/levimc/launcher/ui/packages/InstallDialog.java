@@ -36,10 +36,7 @@ import org.levimc.launcher.core.packages.engine.Cancel;
 import org.levimc.launcher.core.play.GameRelease;
 import org.levimc.launcher.core.play.VersionCatalog;
 import org.levimc.launcher.core.versions.GameVersion;
-import org.levimc.launcher.ui.activities.GameDownloadActivity;
 import org.levimc.launcher.ui.activities.InstanceSettingsActivity;
-import org.levimc.launcher.ui.dialogs.InstallProgressDialog;
-import org.levimc.launcher.util.LauncherStorage;
 import org.levimc.launcher.ui.animation.DynamicAnim;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 
@@ -48,7 +45,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class InstallDialog extends Dialog implements DefaultLifecycleObserver {
     private static final List<String> METHODS = Arrays.asList("Install", "Update");
@@ -593,97 +589,14 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
      * LeviLamina and the modpack on it, as lip sets up the game of a pack.
      */
     private void newInstance(InstallPlanner.SetupTarget t) {
-        Context c = getContext();
-        if (!ModpackSetup.canDownload(c)) {
-            dismiss();
-            Toast.makeText(activity, R.string.pkg_new_instance_sign_in_redirect, Toast.LENGTH_LONG).show();
-            activity.startActivity(new Intent(activity, GameDownloadActivity.class));
-            return;
-        }
-        Context app = activity.getApplicationContext();
-        String dirName = ModpackSetup.dirName(pkg.name, t.game.versionName,
-                n -> LauncherStorage.getVersionDir(app, n).exists() || LauncherStorage.getProfileMetadataDir(app, n).exists());
         String identifier = variant.packageIdentifier;
         String v = version;
         Activity a = activity;
         dismiss();
-
-        InstallProgressDialog progressDialog = new InstallProgressDialog(a);
-        AtomicBoolean cancelled = new AtomicBoolean();
-        progressDialog.setTitleText(a.getString(R.string.pkg_new_instance_title, t.game.versionName));
-        progressDialog.setStatusText(a.getString(R.string.pkg_new_instance_downloading));
-        progressDialog.setCancelable(true);
-        progressDialog.setOnCancelListener(d -> cancelled.set(true));
-        progressDialog.show();
-        Handler ui = new Handler(Looper.getMainLooper());
-        new Thread(() -> {
-            GameVersion created = null;
-            String error = null;
-            boolean wasCancelled = false;
-            try {
-                created = ModpackSetup.prepare(app, t.game, dirName, (stage, percent) -> ui.post(() -> {
-                    progressDialog.setStatusText(a.getString(stage == ModpackSetup.Stage.DOWNLOAD
-                            ? R.string.pkg_new_instance_downloading : R.string.pkg_new_instance_importing));
-                    progressDialog.setProgress(percent);
-                }), cancelled::get);
-            } catch (ModpackSetup.Failure e) {
-                wasCancelled = e.cancelled;
-                error = e.getMessage();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                wasCancelled = true;
-            } catch (RuntimeException e) {
-                PackageService.warn("new instance for a modpack failed", e);
-                error = String.valueOf(e.getMessage());
-            }
-            GameVersion instanceMade = created;
-            String why = error;
-            boolean stopped = wasCancelled;
-            ui.post(() -> {
-                progressDialog.dismiss();
-                if (a.isFinishing() || a.isDestroyed()) {
-                    return;
-                }
-                if (instanceMade == null) {
-                    Toast.makeText(a, stopped ? a.getString(R.string.pkg_err_task_cancelled)
-                            : a.getString(R.string.pkg_new_instance_failed, why), Toast.LENGTH_LONG).show();
-                    return;
-                }
-                installOnNewInstance(a, instanceMade, t.loaderVersion, identifier, v);
-            });
-        }, "ModpackSetup").start();
-    }
-
-    /** Installs LeviLamina and the modpack on the new instance; the instance stays when that fails. */
-    private static void installOnNewInstance(Activity a, GameVersion target, String loader, String identifier,
-                                             String version) {
-        TaskSession.Options options = TaskSession.Options
-                .builder(PackagesActivity.Instances.targetName(a, target))
-                .title(R.string.pkg_task_title_install)
-                .methods(METHODS)
-                .build();
-        Context app = a.getApplicationContext();
-        TaskDialog.start(a, options,
-                tools -> {
-                    tools.addLog(TaskSession.LogLevel.INFO, "LeviLamina@" + loader);
-                    String code = LeviLamina.install(tools.cancel(), tools.listener(), target, loader);
-                    if (code != null && !code.isEmpty()) {
-                        return code;
-                    }
-                    tools.addLog(TaskSession.LogLevel.INFO, identifier + "@" + version);
-                    return PackageService.get().installPackage(tools.cancel(), tools.listener(), target, identifier, version);
-                },
-                (finished, result) -> {
-                    Context c = a.isDestroyed() ? app : a;
-                    if (result.isSuccess()) {
-                        Toast.makeText(c, c.getString(R.string.pkg_new_instance_done,
-                                PackagesActivity.Instances.displayName(target)), Toast.LENGTH_LONG).show();
-                    } else if (!result.isCancelled()) {
-                        Toast.makeText(c, c.getString(R.string.pkg_new_instance_package_failed,
-                                PackagesActivity.Instances.displayName(target), PkgUi.ErrorText.describe(c, result)),
-                                Toast.LENGTH_LONG).show();
-                    }
-                });
+        ModpackFlow.newInstance(a, t, pkg.name, (tools, target) -> {
+            tools.addLog(TaskSession.LogLevel.INFO, identifier + "@" + v);
+            return PackageService.get().installPackage(tools.cancel(), tools.listener(), target, identifier, v);
+        });
     }
 
     private void confirmThenInstall(InstallDialog.Model m, GameVersion target) {

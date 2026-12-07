@@ -48,6 +48,12 @@ final class Manifest {
         final List<String> preInstall = new ArrayList<>(), postInstall = new ArrayList<>();
         final List<String> preUninstall = new ArrayList<>(), postUninstall = new ArrayList<>();
 
+        /** Whether it has an asset of the type "mcpack" or "mcaddon" (lip-workspace(7), "Bedrock content"). */
+        boolean hasPacks() {
+            for (Asset a : assets) if (a.type.equals("mcpack") || a.type.equals("mcaddon")) return true;
+            return false;
+        }
+
         /** The asset of type "mcmod", or null. */
         Asset mcmod() {
             for (Asset a : assets) if (a.type.equals("mcmod")) return a;
@@ -55,10 +61,30 @@ final class Manifest {
         }
     }
 
-    /** An asset: type "self", "zip" or "mcmod". */
+    /** The asset types whose archive is downloaded from {@code urls} or embedded by {@code src}. */
+    static final String TYPED = "mcmod|mcpack|mcaddon|mcworld";
+
+    /** An asset: type "self", "zip", "mcmod", "mcpack", "mcaddon" or "mcworld". */
     static final class Asset {
         String type;
         final List<String> urls = new ArrayList<>();
+        /** The file of the package's own archive that is the asset's ZIP archive (an embedded asset), or null. */
+        String src;
+
+        boolean embedded() {
+            return src != null;
+        }
+
+        /** Whether it is Bedrock content (lip-workspace(7), "Bedrock content"). */
+        boolean bedrock() {
+            return type.equals("mcpack") || type.equals("mcaddon") || type.equals("mcworld");
+        }
+
+        /** How messages name it: its type and where its archive comes from. */
+        String describe() {
+            return "type \"" + type + "\", " + (src != null ? "the file '" + src + "' of the archive of the package"
+                    : "from " + String.join(" or ", urls));
+        }
         final List<Place> place = new ArrayList<>();
     }
 
@@ -233,14 +259,28 @@ final class Manifest {
             JsonObject a = assets.get(i).getAsJsonObject();
             Asset asset = new Asset();
             asset.type = string(a, "type", true);
-            if (!asset.type.matches("self|zip|mcmod")) throw new IllegalArgumentException("asset type '" + asset.type + "'");
-            if (!asset.type.equals("self")) {
+            if (!asset.type.matches("self|zip|" + TYPED)) throw new IllegalArgumentException("asset type '" + asset.type + "'");
+            if (asset.type.matches(TYPED)) {
                 List<String> urls = strings(a, "urls");
-                if (urls == null || urls.isEmpty()) throw new IllegalArgumentException("a " + asset.type + " asset has no urls");
+                String src = string(a, "src", false);
+                if ((urls != null) == (src != null)) {
+                    throw new IllegalArgumentException("a " + asset.type + " asset must have exactly one of urls and src");
+                }
+                if (urls != null && urls.isEmpty()) throw new IllegalArgumentException("a " + asset.type + " asset has no urls");
+                if (src != null) {
+                    String reason = checkSrc(src);
+                    if (reason != null) throw new IllegalArgumentException("the src '" + src + "' of a " + asset.type + " asset: " + reason);
+                    asset.src = src;
+                } else {
+                    asset.urls.addAll(urls);
+                }
+            } else if (asset.type.equals("zip")) {
+                List<String> urls = strings(a, "urls");
+                if (urls == null || urls.isEmpty()) throw new IllegalArgumentException("a zip asset has no urls");
                 asset.urls.addAll(urls);
             }
             JsonArray place = array(a, "place");
-            if (place != null && asset.type.equals("mcmod")) throw new IllegalArgumentException("an mcmod asset has place");
+            if (place != null && asset.type.matches(TYPED)) throw new IllegalArgumentException("an " + asset.type + " asset has place");
             for (int k = 0; place != null && k < place.size(); k++) {
                 if (!place.get(k).isJsonObject()) throw new IllegalArgumentException("a member of place is not an object");
                 JsonObject p = place.get(k).getAsJsonObject();
@@ -286,6 +326,21 @@ final class Manifest {
         int hash = key.indexOf('#');
         if (hash >= 0 && !Source.isVariant(key.substring(hash + 1))) return "'" + key.substring(hash + 1) + "' is not a variant";
         return Source.checkModulePath(hash < 0 ? key : key.substring(0, hash));
+    }
+
+    /**
+     * Null when {@code src} is a valid {@code src} of an embedded asset: a path of the file form of "Places"
+     * (lip.toml(5)), with none of '*', '?' and '[', not empty and not ending with '/'; else why not.
+     */
+    static String checkSrc(String src) {
+        if (src.isEmpty()) return "it is empty";
+        if (src.endsWith("/")) return "it ends with '/'";
+        if (Glob.hasMeta(src) || src.indexOf('[') >= 0) return "it contains '*', '?' or '['";
+        if (src.startsWith("/") || src.matches("[A-Za-z]:.*") || src.contains("//") || src.indexOf('\\') >= 0
+                || ("/" + src + "/").contains("/../")) {
+            return "it is not a valid path";
+        }
+        return null;
     }
 
     /** Null when (src, dest) is a valid member of place (definitions.path and definitions.place), else why. */

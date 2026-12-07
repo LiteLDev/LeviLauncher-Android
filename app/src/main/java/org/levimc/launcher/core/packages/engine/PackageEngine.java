@@ -35,9 +35,19 @@ public final class PackageEngine {
     private final Config config;
     private final OkHttpClient client;
     private final String devicePlatform, defaultGithubProxy;
+    private final BedrockLayout layout;
+    /** Why a workspace without a layout holds no Bedrock content. */
+    static final String NO_LAYOUT = "this instance cannot hold, as where its game keeps its data is not known";
 
     /** {@code defaultGithubProxy} (or null) applies when config.toml sets no {@code github_proxy}. */
     public PackageEngine(File workspace, Config config, OkHttpClient client, String devicePlatform, String defaultGithubProxy) {
+        this(workspace, config, client, devicePlatform, defaultGithubProxy, null);
+    }
+
+    /** {@code layout} (or null for none) is where the Bedrock content of packages goes. */
+    public PackageEngine(File workspace, Config config, OkHttpClient client, String devicePlatform, String defaultGithubProxy,
+                         BedrockLayout layout) {
+        this.layout = layout != null ? layout : BedrockLayout.unavailable(NO_LAYOUT);
         this.root = workspace;
         this.config = config;
         this.client = client;
@@ -95,6 +105,54 @@ public final class PackageEngine {
         return new State(s == null ? new StateFile(SIDE, devicePlatform, Collections.<StateFile.Pkg>emptyList()) : s);
     }
 
+    /** Null when {@code data} is a valid {@code lip.toml}, else why not (as lip words it). */
+    public static String checkPackageFile(byte[] data) {
+        try {
+            Manifest.parseToml(data);
+            return null;
+        } catch (PackageException e) {
+            return e.getMessage();
+        }
+    }
+
+    /** What a package archive says about itself, read without installing it. */
+    public static final class PackageInfo {
+        public final String id, version, name, description;
+        /** Whether the archive has an entry of the default variant for (client, platform). */
+        public final boolean hasEntry;
+        /** Whether that entry has the virtual dependency "@modpack". */
+        public final boolean modpack;
+        /** The dependencies of that entry ("id" or "id#variant" to range), without virtual ones. */
+        public final Map<String, String> deps;
+
+        PackageInfo(Manifest m, Manifest.Entry e) {
+            id = m.id;
+            version = m.version;
+            com.google.gson.JsonObject info = m.json.has("info") && m.json.get("info").isJsonObject() ? m.json.getAsJsonObject("info") : null;
+            name = info != null && info.has("name") ? info.get("name").getAsString() : null;
+            description = info != null && info.has("description") ? info.get("description").getAsString() : null;
+            hasEntry = e != null;
+            modpack = e != null && e.modpack;
+            deps = Collections.unmodifiableMap(e == null ? Collections.<String, String>emptyMap() : new LinkedHashMap<>(e.deps));
+        }
+    }
+
+    /**
+     * Reads the package file of a ZIP archive or directory {@code archive} (lip.toml or tooth.json) and its entry of
+     * the default variant for (client, {@code platform}); an archive that is not a package is {@code INVALID_PACKAGE}.
+     */
+    public static PackageInfo readPackage(File archive, String platform) throws PackageException {
+        try (Archive a = Archive.local(archive)) {
+            Manifest m;
+            try {
+                m = Manifest.read(a.read(Manifest.FILE), a.read(ToothCompat.FILE), SIDE, platform, null);
+            } catch (IOException e) {
+                throw new PackageException(PackageException.Kind.INVALID_PACKAGE, null, "Cannot read " + archive + ": " + e.getMessage(), e);
+            }
+            return new PackageInfo(m, m.entry("", SIDE, platform));
+        }
+    }
+
     /** What an operation did. */
     public static final class Plan {
         public final List<Installed> install = new ArrayList<>(), uninstall = new ArrayList<>();
@@ -139,12 +197,12 @@ public final class PackageEngine {
                 List<StateFile.Pkg> removed = new ArrayList<>();
                 for (StateFile.Pkg p : old.packages) if (!kept.contains(Resolver.key(p.identity()))) removed.add(0, p);
                 listener.log(Listener.Level.INFO, "Uninstalling " + removed.size() + ", installing " + added.size() + " packages");
-                Map<String, List<String>> files = steps(new Workspace(root, old.packages, null, false, cancel, listener), r, removed, added, old);
+                Map<String, List<String>> files = steps(new Workspace(root, old.packages, null, false, cancel, listener, layout), r, removed, added, old);
                 cancel.check();
                 if (!removed.isEmpty() || !added.isEmpty()) {
                     journal.begin();
                     try {
-                        files = steps(new Workspace(root, old.packages, journal, !ignoreScripts, cancel, listener), r, removed, added, old);
+                        files = steps(new Workspace(root, old.packages, journal, !ignoreScripts, cancel, listener, layout), r, removed, added, old);
                         journal.commit(newState(old, members, byKey, files, plan).toJson());
                     } catch (PackageException | RuntimeException e) {
                         try {
@@ -175,6 +233,7 @@ public final class PackageEngine {
         for (StateFile.Pkg p : removed) w.uninstall(p, r.installed(p).entry);
         Map<String, List<String>> files = new HashMap<>();
         for (Resolver.Member m : added) files.put(Resolver.key(m.candidate.identity), w.install(r, m.candidate));
+        w.activatePacks();
         return files;
     }
 
@@ -326,6 +385,8 @@ public final class PackageEngine {
     public static final class Installed {
         public final String identity, id, variant, version, source, commit;
         public final boolean explicit;
+        /** Whether its source is a remote repository (a GitHub id, curseforge.com/*, LeviLamina), not a file or URL. */
+        public final boolean remote;
         public final List<String> files;
         public final JsonObject manifest;
         private final Map<String, String> deps;
@@ -338,6 +399,13 @@ public final class PackageEngine {
             source = p.ref;
             commit = p.commit;
             explicit = p.explicit;
+            boolean repo;
+            try {
+                repo = Source.parse(p.ref).kind == Source.Kind.REPO;
+            } catch (PackageException e) {
+                repo = false;
+            }
+            remote = repo;
             files = p.files;
             manifest = p.manifest.json;
             Manifest.Entry e = p.manifest.entry(p.variant, side, platform);

@@ -138,9 +138,33 @@ final class Resolver implements Closeable {
         return null;
     }
 
-    /** The archive of an asset: the package's own for "self", else the first of its urls that can be obtained. */
+    /**
+     * The archive of an asset: the package's own for "self"; for an embedded asset, the file {@code src} of the
+     * package's own archive read as a ZIP archive; else the first of its urls that can be obtained.
+     */
     Archive asset(Candidate c, Manifest.Asset a) throws PackageException {
         if (a.type.equals("self")) return c.archive();
+        if (a.embedded()) {
+            Archive own = c.archive();
+            String k = "src " + System.identityHashCode(own) + " " + a.src;
+            Archive cached = assets.get(k);
+            if (cached != null) return cached;
+            if (!own.isFile(a.src)) {
+                throw new PackageException(PackageException.Kind.INVALID_PACKAGE, c.source.toString(), "Cannot install "
+                        + c.identity + ": its asset (" + a.describe() + ") is missing, as the archive of the package has no"
+                        + " file '" + a.src + "'. Report this to the author of the package.");
+            }
+            Archive z;
+            try {
+                z = Archive.nested(own, a.src, "The file '" + a.src + "' of the archive of " + c.identity);
+            } catch (PackageException e) {
+                throw new PackageException(e.kind, c.source.toString(), "Cannot install " + c.identity + ": " + e.getMessage()
+                        + ". Report this to the author of the package.", e);
+            }
+            opened.add(z);
+            assets.put(k, z);
+            return z;
+        }
         PackageException failure = null;
         for (String url : a.urls) {
             Archive cached = assets.get(url);
@@ -204,6 +228,11 @@ final class Resolver implements Closeable {
         }
         reads.put(k, r);
         return r;
+    }
+
+    /** Keeps an archive open until the resolver closes (the .mcpack files of an .mcaddon). */
+    void hold(Archive a) {
+        opened.add(a);
     }
 
     /** The archives that reads still hold (tests: resolving many tags keeps memory bounded). */

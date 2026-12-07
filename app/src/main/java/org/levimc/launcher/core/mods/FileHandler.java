@@ -1,5 +1,6 @@
 package org.levimc.launcher.core.mods;
 
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -18,6 +19,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.levimc.launcher.R;
+import org.levimc.launcher.ui.packages.ModpackImport;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
@@ -135,8 +137,15 @@ public class FileHandler {
             List<Uri> bareUris = new ArrayList<>();
             List<String> invalidZipNames = new ArrayList<>();
             List<String> invalidMcmods = new ArrayList<>();
+            List<Uri> packageUris = new ArrayList<>();
             for (Uri uri : supportedUris) {
                 String fileName = resolveImportFileName(uri);
+                // A package archive (lip.toml at its root), such as an exported modpack, is imported as a package.
+                if (!isMcmodFile(fileName) && !needsMetadataInput(fileName) && context instanceof Activity
+                        && ModpackImport.isPackage(context, uri)) {
+                    packageUris.add(uri);
+                    continue;
+                }
                 if (isMcmodFile(fileName)) {
                     McmodCheck check = checkMcmod(uri);
                     if (check.problem != null) {
@@ -157,6 +166,7 @@ public class FileHandler {
             }
 
             new Handler(Looper.getMainLooper()).post(() -> {
+                for (Uri uri : packageUris) ModpackImport.start((Activity) context, uri);
                 Runnable showImportDialogs = () -> {
                     if (!packagedUris.isEmpty()) {
                         new CustomAlertDialog(context)

@@ -142,6 +142,49 @@ abstract class Archive implements Closeable {
         };
     }
 
+    /**
+     * The ZIP archive that the file {@code path} of {@code outer} is (an embedded asset, or an .mcpack of an
+     * .mcaddon), copied to a temporary file that closing deletes. {@code what} names the file in the message
+     * when it is not a ZIP archive ({@code INVALID_PACKAGE}).
+     */
+    static Archive nested(Archive outer, String path, String what) throws PackageException {
+        File tmp = null;
+        try {
+            tmp = File.createTempFile("lip-asset", ".zip");
+            try (InputStream in = outer.open(path)) {
+                Files.copy(in, tmp.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException e) {
+            if (tmp != null) tmp.delete();
+            throw new PackageException(PackageException.Kind.IO, null, "Cannot read " + what + ": " + e.getMessage(), e);
+        }
+        Archive z;
+        try {
+            z = zip(tmp);
+        } catch (PackageException e) {
+            tmp.delete();
+            throw new PackageException(PackageException.Kind.INVALID_PACKAGE, null, what + " is not a ZIP archive", e);
+        }
+        File file = tmp;
+        return new Archive() {
+            @Override
+            List<String> files() {
+                return z.files();
+            }
+
+            @Override
+            InputStream open(String p) throws IOException, PackageException {
+                return z.open(p);
+            }
+
+            @Override
+            public void close() {
+                z.close();
+                file.delete();
+            }
+        };
+    }
+
     /** Reads the central directory: the regular files, or IOException when the archive is invalid. */
     private static List<String> scan(File file) throws IOException {
         try (RandomAccessFile f = new RandomAccessFile(file, "r")) {

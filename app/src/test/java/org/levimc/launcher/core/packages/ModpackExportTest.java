@@ -1,0 +1,240 @@
+package org.levimc.launcher.core.packages;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.levimc.launcher.core.packages.engine.BedrockLayout;
+import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.launcher.core.packages.engine.Config;
+import org.levimc.launcher.core.packages.engine.Listener;
+import org.levimc.launcher.core.packages.engine.PackageEngine;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+
+import okhttp3.OkHttpClient;
+
+/** Exporting an instance as a modpack (LiteLDev/LeviLauncher#311, LiteLDev/lip#513). */
+public class ModpackExportTest {
+    private static final String GAME = "internal/games/com.mojang";
+    private static final String LL = "github.com/LiteLDev/LeviLamina";
+    private static final String PACK_UUID = "11111111-2222-4333-8444-555555555555";
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
+    private static void write(File root, String path, String content) throws Exception {
+        File f = new File(root, path);
+        f.getParentFile().mkdirs();
+        Files.write(f.toPath(), content.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String read(File root, String path) throws Exception {
+        return new String(Files.readAllBytes(new File(root, path).toPath()), StandardCharsets.UTF_8);
+    }
+
+    /** An instance with LeviLamina, a remote mod (with config), a hand-added mod, a local package, a pack and a world. */
+    private File instance(List<ModpackExport.Pkg> pkgs) throws Exception {
+        File ws = tmp.newFolder("instance");
+        write(ws, "mods/LeviLamina/LeviLamina.so", "ll");
+        write(ws, "mods/Remote/remote.so", "r");
+        write(ws, "mods/Remote/config/settings.json", "{\"a\": 1}");
+        write(ws, "mods/Remote/config/sub/x.toml", "x = 1");
+        write(ws, "mods/Remote/data/config.json", "not configuration");
+        write(ws, "mods/Hand/hand.so", "h");
+        write(ws, "mods/Hand/manifest.json", "{\"name\": \"Hand\", \"version\": \"0.3.0\"}");
+        write(ws, "mods/Hand/config.toml", "y = 2");
+        write(ws, "local/readme.txt", "local");
+        write(ws, ".lip/state.json", "{}");
+        write(ws, GAME + "/behavior_packs/mine/manifest.json", "{\"header\": {\"name\": \"My Pack\", \"uuid\": \"" + PACK_UUID
+                + "\", \"version\": [1, 0, 0]}, \"modules\": [{\"type\": \"data\"}]}");
+        write(ws, GAME + "/behavior_packs/mine/main.js", "js");
+        write(ws, GAME + "/behavior_packs/theirs/manifest.json", "{\"header\": {\"uuid\": \"" + PACK_UUID.replace('1', '9')
+                + "\", \"version\": [1, 0, 0]}, \"modules\": [{\"type\": \"data\"}]}");
+        write(ws, GAME + "/minecraftWorlds/AbC=/level.dat", "level");
+        write(ws, GAME + "/minecraftWorlds/AbC=/levelname.txt", "My World\n");
+        write(ws, GAME + "/minecraftWorlds/AbC=/db/CURRENT", "db");
+        write(ws, GAME + "/minecraftWorlds/notaworld/x.txt", "x");
+        pkgs.add(new ModpackExport.Pkg(LL, "1.4.0+abc", false, true, Arrays.asList("mods/LeviLamina/LeviLamina.so"),
+                Collections.emptyList()));
+        pkgs.add(new ModpackExport.Pkg("github.com/a/remote", "2.0.0", true, true,
+                Arrays.asList("mods/Remote/remote.so", GAME + "/behavior_packs/theirs/manifest.json"), Arrays.asList(LL)));
+        pkgs.add(new ModpackExport.Pkg("github.com/a/implicit", "0.1.0", false, true, Collections.emptyList(), Collections.emptyList()));
+        pkgs.add(new ModpackExport.Pkg("example.com/local", "1.0.0", true, false, Arrays.asList("local/readme.txt", "local/gone.txt"),
+                Arrays.asList("github.com/a/implicit")));
+        return ws;
+    }
+
+    private static ModpackExport.Item item(ModpackExport.Plan plan, String id) {
+        for (ModpackExport.Item it : plan.items) if (it.id.equals(id)) return it;
+        return null;
+    }
+
+    @Test
+    public void plansWhatIsShared() throws Exception {
+        List<ModpackExport.Pkg> pkgs = new ArrayList<>();
+        File ws = instance(pkgs);
+        ModpackExport.Plan plan = ModpackExport.plan(ws, pkgs, "android-arm64", new File(ws, GAME));
+        assertTrue(plan.modpack);
+        assertEquals("1.4.0", plan.leviLamina);
+        assertEquals("dependency:" + LL, plan.items.get(0).id);
+        assertTrue(plan.items.get(0).required);
+        assertEquals("1.4.0", plan.items.get(0).detail);
+        assertTrue(item(plan, "dependency:github.com/a/remote") != null);
+        assertTrue(item(plan, "dependency:github.com/a/implicit") != null); // a dependency of a bundled package
+        assertNull(item(plan, "mod:Remote"));
+        assertNull(item(plan, "mod:LeviLamina"));
+
+        ModpackExport.Item config = item(plan, "config:Remote");
+        assertEquals(Arrays.asList("mods/Remote/config/settings.json", "mods/Remote/config/sub/x.toml"), config.files);
+        assertEquals("dependency:github.com/a/remote", config.owner);
+        ModpackExport.Item hand = item(plan, "mod:Hand");
+        assertEquals("0.3.0", hand.detail);
+        assertEquals(Arrays.asList("mods/Hand/hand.so", "mods/Hand/manifest.json"), hand.files);
+        assertEquals("mod:Hand", item(plan, "config:Hand").owner);
+        assertEquals(Collections.singletonList("local/readme.txt"), item(plan, "localPackage:example.com/local").files);
+
+        ModpackExport.Item pack = item(plan, "pack:" + PACK_UUID);
+        assertEquals("My Pack", pack.name);
+        assertEquals("content/packs/" + PACK_UUID + ".mcpack", pack.archivePath);
+        assertEquals(1, countKind(plan, ModpackExport.Kind.PACK)); // the remote one is not shared
+        ModpackExport.Item world = item(plan, "world:AbC=");
+        assertEquals("My World", world.name);
+        assertEquals("content/worlds/AbC=.mcworld", world.archivePath);
+        assertEquals(1, countKind(plan, ModpackExport.Kind.WORLD));
+
+        // Leaving out a dependency leaves out its configuration; LeviLamina cannot be left out.
+        Set<String> excluded = new HashSet<>(Arrays.asList("dependency:github.com/a/remote", "dependency:" + LL));
+        List<ModpackExport.Item> chosen = plan.chosen(excluded);
+        assertTrue(chosen.contains(plan.items.get(0)));
+        assertFalse(chosen.contains(config));
+    }
+
+    private static int countKind(ModpackExport.Plan plan, ModpackExport.Kind kind) {
+        int n = 0;
+        for (ModpackExport.Item it : plan.items) if (it.kind == kind) n++;
+        return n;
+    }
+
+    @Test
+    public void writesThePackageFile() throws Exception {
+        List<ModpackExport.Pkg> pkgs = new ArrayList<>();
+        File ws = instance(pkgs);
+        ModpackExport.Plan plan = ModpackExport.plan(ws, pkgs, "android-arm64", new File(ws, GAME));
+        String toml = new String(ModpackExport.manifest(plan, Collections.emptySet(),
+                new ModpackExport.Meta("modpack.local/my-pack", "1.0.0", "My {{Pack}}")), StandardCharsets.UTF_8);
+        assertTrue(toml, toml.contains("side = \"client\"\nplatform = \"android-arm64\""));
+        assertTrue(toml, toml.contains("\"@modpack\" = \"*\"\n\"" + LL + "\" = \"1.4.0\""));
+        assertTrue(toml, toml.contains("\"github.com/a/remote\" = \"2.0.0\""));
+        assertTrue(toml, toml.contains("type = \"mcpack\"\nsrc = \"content/packs/" + PACK_UUID + ".mcpack\""));
+        assertTrue(toml, toml.contains("type = \"mcworld\"\nsrc = \"content/worlds/AbC=.mcworld\""));
+        assertTrue(toml, toml.contains("place = [{ src = \"files/\", dest = \"\" }, { src = \"config/mods/\", dest = \"mods/\" }]"));
+        assertTrue(toml, toml.contains("\"mods/Hand/config.toml\","));
+        assertTrue(toml, toml.contains("name = \"My {{\\\"{{\\\"}}Pack}}\""));
+        assertEquals("[*]a[?][[]b]", ModpackExport.literalGlob("*a?[b]"));
+        assertEquals("my-pack-2", ModpackExport.slug(" My Pack 2! "));
+        assertEquals("modpack", ModpackExport.slug("我的"));
+
+        // Without LeviLamina it is a content-only pack: no @modpack.
+        List<ModpackExport.Pkg> none = new ArrayList<>();
+        ModpackExport.Plan content = ModpackExport.plan(ws, none, "android-arm64", new File(ws, GAME));
+        assertFalse(content.modpack);
+        assertFalse(new String(ModpackExport.manifest(content, Collections.emptySet(), ModpackExport.Meta.defaults("x")),
+                StandardCharsets.UTF_8).contains("@modpack"));
+        try {
+            ModpackExport.manifest(content, Collections.emptySet(), new ModpackExport.Meta("not a module path", "1.0.0", "x"));
+            fail("accepted a bad id");
+        } catch (IllegalArgumentException expected) {
+            // lip's words
+        }
+    }
+
+    @Test
+    public void exportsAndInstallsAgain() throws Exception {
+        List<ModpackExport.Pkg> pkgs = new ArrayList<>();
+        File ws = instance(pkgs);
+        // A content-only export (no remote packages), so that it installs offline.
+        List<ModpackExport.Pkg> local = new ArrayList<>();
+        local.add(pkgs.get(3));
+        ModpackExport.Plan plan = ModpackExport.plan(ws, local, "android-arm64", new File(ws, GAME));
+        File zip = new File(tmp.getRoot(), "pack.zip");
+        long[] last = {0};
+        Set<String> excluded = new HashSet<>(Arrays.asList("mod:LeviLamina", "mod:Remote"));
+        try (OutputStream out = new FileOutputStream(zip)) {
+            ModpackExport.write(plan, excluded, ModpackExport.Meta.defaults("My Pack"), out, tmp.getRoot(),
+                    (done, total) -> last[0] = done, () -> false);
+        }
+        assertEquals(plan.size(excluded), last[0]);
+        try (ZipFile z = new ZipFile(zip)) {
+            assertEquals("lip.toml", z.entries().nextElement().getName());
+            ZipEntry world = z.getEntry("content/worlds/AbC=.mcworld");
+            assertEquals(ZipEntry.STORED, world.getMethod());
+            assertTrue(z.getEntry("files/mods/Hand/hand.so") != null);
+            assertNull(z.getEntry("files/mods/Hand/config.toml"));
+            assertTrue(z.getEntry("config/mods/Hand/config.toml") != null);
+            assertNull(z.getEntry("config/mods/Remote/config/settings.json")); // left out with its mod
+            assertNull(z.getEntry("files/mods/Remote/remote.so"));
+            assertNull(z.getEntry("files/mods/Remote/data/config.json"));
+            assertTrue(z.getEntry("files/local/readme.txt") != null);
+            for (java.util.Enumeration<? extends ZipEntry> e = z.entries(); e.hasMoreElements(); ) {
+                String name = e.nextElement().getName();
+                assertFalse(name, name.contains(".lip/") || name.contains("LeviLamina"));
+            }
+        }
+        PackageEngine.PackageInfo info = PackageEngine.readPackage(zip, "android-arm64");
+        assertEquals("modpack.local/my-pack", info.id);
+        assertEquals("My Pack", info.name);
+        assertFalse(info.modpack);
+
+        File target = tmp.newFolder("target");
+        PackageEngine engine = new PackageEngine(target, new Config(tmp.newFolder("cfg"), new File(tmp.getRoot(), "cache")),
+                new OkHttpClient(), "android-arm64", null, BedrockLayout.gameData(GAME));
+        engine.install(Collections.singletonList(zip.getPath()), false, new Cancel(), new Listener() {
+            @Override
+            public void log(Level level, String message) {
+            }
+
+            @Override
+            public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
+            }
+        });
+        assertEquals("h", read(target, "mods/Hand/hand.so"));
+        assertEquals("y = 2", read(target, "mods/Hand/config.toml"));
+        assertFalse(new File(target, "mods/Remote").exists());
+        assertEquals("local", read(target, "local/readme.txt"));
+        assertEquals("js", read(target, GAME + "/behavior_packs/" + PACK_UUID + "/main.js"));
+        assertEquals("db", read(target, GAME + "/minecraftWorlds/My World/db/CURRENT"));
+        assertTrue(read(target, GAME + "/minecraftWorlds/My World/world_behavior_packs.json").contains(PACK_UUID));
+    }
+
+    @Test
+    public void readsModConfigurationAsLipDoes() throws Exception {
+        File mod = tmp.newFolder("m");
+        write(mod, "config/a.json", "");
+        write(mod, "config/b/c.TOML", "");
+        write(mod, "config/readme.md", "");
+        write(mod, "config.toml", "");
+        write(mod, "data/config.json", "");
+        assertEquals(Arrays.asList("config/a.json", "config/b/c.TOML", "config.toml"), ModpackExport.modConfigFiles(mod));
+        assertTrue(ModpackExport.isConfigPath("mods/m/config/x/y.json"));
+        assertTrue(ModpackExport.isConfigPath("mods/m/config.json"));
+        assertFalse(ModpackExport.isConfigPath("mods/m/data/config.json"));
+        assertFalse(ModpackExport.isConfigPath("mods/m/config/readme.md"));
+    }
+}

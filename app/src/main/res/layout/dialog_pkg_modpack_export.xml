@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Body of ModpackExportDialog (a CustomAlertDialog custom view): the meta, then what is shared. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/pkg_modpack_export_kind"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/misans"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp" />
+
+    <TextView
+        style="@style/PkgModpackExportLabel"
+        android:text="@string/pkg_modpack_export_name" />
+
+    <EditText
+        android:id="@+id/pkg_modpack_export_name"
+        style="@style/PkgModpackExportInput"
+        android:inputType="text" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/PkgModpackExportLabel"
+                android:text="@string/pkg_modpack_export_id" />
+
+            <EditText
+                android:id="@+id/pkg_modpack_export_id"
+                style="@style/PkgModpackExportInput"
+                android:inputType="textUri" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/PkgModpackExportLabel"
+                android:text="@string/pkg_modpack_export_version" />
+
+            <EditText
+                android:id="@+id/pkg_modpack_export_version"
+                style="@style/PkgModpackExportInput"
+                android:inputType="text" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/pkg_modpack_export_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fadeScrollbars="false">
+
+        <LinearLayout
+            android:id="@+id/pkg_modpack_export_items"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/pkg_modpack_export_total"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/misans"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/pkg_modpack_export_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="@font/misans"
+        android:textColor="@color/error"
+        android:textSize="12sp"
+        android:visibility="gone" />
+</LinearLayout>

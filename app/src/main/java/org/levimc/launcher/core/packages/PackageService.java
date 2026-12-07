@@ -197,7 +197,8 @@ public final class PackageService {
     public PackageEngine engine(File workspace) {
         // Completes a bare proxy saved by an earlier version before the engine reads config.toml.
         configuredGithubProxy();
-        return new PackageEngine(workspace, config(), http(), rid(), mirrorEnabled() ? DEFAULT_GITHUB_PROXY : null);
+        return new PackageEngine(workspace, config(), http(), rid(), mirrorEnabled() ? DEFAULT_GITHUB_PROXY : null,
+                InstanceContent.layout(context, workspace));
     }
 
     /** The GitHub proxy operations use: config.toml's, else the mirror default when mirroring; null for none. */
