@@ -1,6 +1,12 @@
 package org.levimc.launcher.core.packages.engine;
 
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -9,10 +15,15 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The steps of installing and uninstalling packages (workspace 2, 4). It runs twice per operation: first
@@ -34,8 +45,21 @@ final class Workspace {
     private final Map<String, String> owners = new HashMap<>();
     /** Planning: what the earlier steps made of a path (it overrides the disk). */
     private final Map<String, Integer> simulated = new HashMap<>();
+    private final BedrockLayout layout;
+    /** The packs of each package the operation installs, in installation order: lowercase identity to packs. */
+    private final Map<String, List<Bedrock.Pack>> installedPacks = new LinkedHashMap<>();
+    /** The packs of each package the operation uninstalls: lowercase identity to {pack id, "b" or "r"}. */
+    private final Map<String, List<String[]>> removedPacks = new LinkedHashMap<>();
+    /** The world directories of the "mcworld" assets of the operation. */
+    private final Set<String> assetWorlds = new LinkedHashSet<>();
 
     Workspace(File root, List<StateFile.Pkg> installed, Journal journal, boolean runHooks, Cancel cancel, Listener listener) {
+        this(root, installed, journal, runHooks, cancel, listener, BedrockLayout.unavailable(PackageEngine.NO_LAYOUT));
+    }
+
+    Workspace(File root, List<StateFile.Pkg> installed, Journal journal, boolean runHooks, Cancel cancel, Listener listener,
+              BedrockLayout layout) {
+        this.layout = layout;
         this.root = root;
         this.journal = journal;
         this.runHooks = runHooks && journal != null;
@@ -57,6 +81,17 @@ final class Workspace {
     /** Uninstalls an installed package (workspace 4). */
     void uninstall(StateFile.Pkg p, Manifest.Entry e) throws PackageException {
         String me = Resolver.key(p.identity());
+        if (e.hasPacks() && layout.unavailable == null) {
+            List<String[]> packs = new ArrayList<>();
+            for (String f : p.files) {
+                String[] parts = f.split("/");
+                if (parts.length < 2 || !parts[parts.length - 1].equalsIgnoreCase(Bedrock.MANIFEST)) continue;
+                String dir = Bedrock.parent(f), parent = Bedrock.parent(dir), id = dir.substring(dir.lastIndexOf('/') + 1);
+                if (parent.equalsIgnoreCase(layout.behaviorPacks)) packs.add(new String[] {id, "b"});
+                if (parent.equalsIgnoreCase(layout.resourcePacks)) packs.add(new String[] {id, "r"});
+            }
+            removedPacks.put(me, packs);
+        }
         hooks(e.preUninstall, p.identity(), "pre_uninstall");
         for (String f : p.files) if (me.equals(owners.get(f))) owners.remove(f);
         int done = 0;
@@ -105,9 +140,19 @@ final class Workspace {
     List<String> install(Resolver r, Resolver.Candidate c) throws PackageException {
         String me = Resolver.key(c.identity);
         Manifest.Entry e = c.entry;
-        Map<String, Object[]> writes = new LinkedHashMap<>(); // destination -> {archive, path in it}
-        for (Manifest.Asset a : e.assets) {
+        Map<String, Object[]> writes = new LinkedHashMap<>(); // destination -> {archive, path in it, owned}
+        List<Bedrock.Pack> packs = new ArrayList<>();
+        for (int ai = 0; ai < e.assets.size(); ai++) {
+            Manifest.Asset a = e.assets.get(ai);
+            if (a.bedrock() && layout.unavailable != null) {
+                throw new PackageException(PackageException.Kind.INVALID_WORKSPACE, c.source.toString(), "Cannot install "
+                        + c.identity + ": its asset " + ai + " (" + a.describe() + ") is Bedrock content, which " + layout.unavailable + ".");
+            }
             Archive archive = r.asset(c, a);
+            if (a.bedrock()) {
+                bedrock(r, c, ai, a, archive, writes, packs);
+                continue;
+            }
             if (a.type.equals("mcmod")) {
                 for (String f : archive.files()) put(writes, MODS + "/" + c.modName() + "/" + f, archive, f);
                 continue;
@@ -143,14 +188,20 @@ final class Workspace {
             cancel.check();
             listener.progress("place:" + c.identity, Listener.Stage.PLACE, c.identity, owned.size(), writes.size(), false);
             String dest = w.getKey();
-            checkWrite(dest, me);
+            boolean own = (Boolean) w.getValue()[2];
+            checkWrite(dest, own ? me : null);
             if (kind(dest) == FILE && matchesAny(e.preserve, dest)) continue;
             for (int i = dest.indexOf('/'); i >= 0; i = dest.indexOf('/', i + 1)) {
                 if (kind(dest.substring(0, i)) == NONE) mkdir(dest.substring(0, i));
             }
             write(dest, (Archive) w.getValue()[0], (String) w.getValue()[1]);
+            if (!own) continue;
             owners.put(dest, me);
             owned.add(dest);
+        }
+        if (e.hasPacks()) {
+            packs.sort((x, y) -> x.id.compareTo(y.id));
+            installedPacks.put(me, packs);
         }
         listener.progress("place:" + c.identity, Listener.Stage.PLACE, c.identity, writes.size(), writes.size(), false);
         hooks(e.postInstall, c.identity, "post_install");
@@ -159,19 +210,201 @@ final class Workspace {
 
     /** Adds a write, the later one winning; '.'-segments and empty segments of archive paths are dropped. */
     private static void put(Map<String, Object[]> writes, String dest, Archive a, String src) {
+        put(writes, dest, a, src, true);
+    }
+
+    private static void put(Map<String, Object[]> writes, String dest, Archive a, String src, boolean owned) {
         StringBuilder b = new StringBuilder();
         for (String s : dest.split("/")) if (!s.isEmpty() && !s.equals(".")) b.append(b.length() == 0 ? "" : "/").append(s);
         if (b.length() == 0) return;
         writes.remove(b.toString());
-        writes.put(b.toString(), new Object[] {a, src});
+        writes.put(b.toString(), new Object[] {a, src, owned});
     }
 
-    /** The write rules of workspace 4, and a file never replaces a directory or goes below a file. */
+    /** Plans the writes of the Bedrock content asset i (lip-workspace(7), "Bedrock content"). */
+    private void bedrock(Resolver r, Resolver.Candidate c, int i, Manifest.Asset a, Archive archive,
+                         Map<String, Object[]> writes, List<Bedrock.Pack> packs) throws PackageException {
+        List<String> files = archive.files();
+        switch (a.type) {
+            case "mcpack": {
+                String dir = Bedrock.shallowest(Bedrock.dirsOf(files, Bedrock.MANIFEST));
+                Bedrock.Pack pack = dir == null ? null : readPack(archive, dir);
+                if (pack == null) throw notBedrock(c, i, a, "has no manifest.json of a pack (a JSON object with header.uuid, a UUID, and header.version)");
+                addPack(archive, pack, writes, packs);
+                break;
+            }
+            case "mcaddon": {
+                int found = 0;
+                List<String> nested = new ArrayList<>();
+                for (String f : files) if (f.toLowerCase(Locale.ROOT).endsWith(".mcpack")) nested.add(f);
+                Collections.sort(nested);
+                for (String name : nested) {
+                    Archive n;
+                    try {
+                        n = Archive.nested(archive, name, "The file '" + name + "' of asset " + i + " (" + a.describe() + ") of " + c.identity);
+                    } catch (PackageException e) {
+                        throw new PackageException(e.kind, c.source.toString(), "Cannot install " + c.identity + ": " + e.getMessage()
+                                + ". Report this to the author of the package.", e);
+                    }
+                    r.hold(n);
+                    String dir = Bedrock.shallowest(Bedrock.dirsOf(n.files(), Bedrock.MANIFEST));
+                    Bedrock.Pack pack = dir == null ? null : readPack(n, dir);
+                    if (pack == null) throw notBedrock(c, i, a, "holds '" + name + "', which has no manifest.json of a pack");
+                    addPack(n, pack, writes, packs);
+                    found++;
+                }
+                List<String> dirs = Bedrock.dirsOf(files, Bedrock.MANIFEST);
+                dirs.sort((x, y) -> Bedrock.depth(x) != Bedrock.depth(y) ? Bedrock.depth(x) - Bedrock.depth(y) : x.compareTo(y));
+                List<String> packDirs = new ArrayList<>();
+                for (String dir : dirs) {
+                    if (dir.isEmpty()) continue;
+                    boolean below = false;
+                    for (String pd : packDirs) below |= dir.startsWith(pd + "/");
+                    if (below) continue;
+                    Bedrock.Pack pack = readPack(archive, dir);
+                    if (pack == null) continue;
+                    packDirs.add(dir);
+                    addPack(archive, pack, writes, packs);
+                    found++;
+                }
+                if (found == 0) throw notBedrock(c, i, a, "holds no pack (a .mcpack file, or a directory with the manifest.json of a pack)");
+                break;
+            }
+            default: { // mcworld
+                String world = Bedrock.shallowest(Bedrock.dirsOf(files, Bedrock.LEVEL_DAT));
+                if (world == null) throw notBedrock(c, i, a, "has no level.dat of a world");
+                String prefix = world.isEmpty() ? "" : world + "/";
+                String levelName = "";
+                if (archive.isFile(prefix + Bedrock.LEVEL_NAME)) {
+                    try {
+                        levelName = Bedrock.firstLine(archive.open(prefix + Bedrock.LEVEL_NAME));
+                    } catch (IOException e) {
+                        throw Journal.io("Cannot read " + prefix + Bedrock.LEVEL_NAME + " of an archive", e);
+                    }
+                }
+                String directory = layout.worlds + "/" + Bedrock.worldName(levelName, a.embedded() ? a.src : a.urls.get(0));
+                assetWorlds.add(directory);
+                if (kind(directory) != NONE) return;
+                for (String f : files) {
+                    if (f.startsWith(prefix)) put(writes, directory + "/" + f.substring(prefix.length()), archive, f, false);
+                }
+            }
+        }
+    }
+
+    private static Bedrock.Pack readPack(Archive archive, String dir) throws PackageException {
+        try {
+            byte[] m = archive.read(dir.isEmpty() ? Bedrock.MANIFEST : dir + "/" + Bedrock.MANIFEST);
+            return m == null ? null : Bedrock.pack(m, dir);
+        } catch (IOException e) {
+            throw Journal.io("Cannot read the manifest.json of a pack", e);
+        }
+    }
+
+    /** Writes a pack into each of its pack directories; behavior and resource packs become packs of the package. */
+    private void addPack(Archive archive, Bedrock.Pack pack, Map<String, Object[]> writes, List<Bedrock.Pack> packs) {
+        String prefix = pack.dir.isEmpty() ? "" : pack.dir + "/";
+        List<String> targets = new ArrayList<>();
+        if (pack.behavior) targets.add(layout.behaviorPacks + "/" + pack.id + "/");
+        if (pack.resource) targets.add(layout.resourcePacks + "/" + pack.id + "/");
+        if (pack.skin && layout.skinPacks != null) targets.add(layout.skinPacks + "/" + pack.id + "/");
+        for (String t : targets) {
+            for (String f : archive.files()) if (f.startsWith(prefix)) put(writes, t + f.substring(prefix.length()), archive, f);
+        }
+        if (pack.behavior || pack.resource) {
+            packs.removeIf(q -> q.id.equals(pack.id));
+            packs.add(pack);
+        }
+    }
+
+    private static PackageException notBedrock(Resolver.Candidate c, int i, Manifest.Asset a, String reason) {
+        return new PackageException(PackageException.Kind.INVALID_PACKAGE, c.source.toString(), "Cannot install " + c.identity
+                + ": asset " + i + " (" + a.describe() + ") " + reason + ", so nothing was changed. Report this to the"
+                + " author of the package.");
+    }
+
+    /**
+     * Activating packs (lip-workspace(7), "Bedrock content"), once per operation after its uninstalls and installs:
+     * the pack lists of every world of the layout and of each world of an "mcworld" asset drop the packs of
+     * packages uninstalled and not installed again, and list the packs of the packages installed.
+     */
+    void activatePacks() throws PackageException {
+        if (layout.unavailable != null || installedPacks.isEmpty() && removedPacks.isEmpty()) return;
+        Set<String> targets = new LinkedHashSet<>();
+        if (kind(layout.worlds) == DIR) for (String name : list(layout.worlds)) if (kind(layout.worlds + "/" + name) == DIR) targets.add(layout.worlds + "/" + name);
+        targets.addAll(assetWorlds);
+        Set<String> gone = new HashSet<>();
+        for (Map.Entry<String, List<String[]>> p : removedPacks.entrySet()) {
+            if (installedPacks.containsKey(p.getKey())) continue;
+            for (String[] pack : p.getValue()) gone.add(pack[1] + Resolver.key(pack[0]));
+        }
+        for (String world : targets) {
+            for (boolean behavior : new boolean[] {true, false}) {
+                cancel.check();
+                String file = world + "/" + (behavior ? Bedrock.WORLD_BEHAVIOR_PACKS : Bedrock.WORLD_RESOURCE_PACKS);
+                int k = kind(file);
+                if (k == DIR) throw conflict(file + " is a directory in the workspace");
+                if (k == FILE && journal == null && simulated.containsKey(file)) continue; // written by this operation
+                JsonArray list = new JsonArray();
+                if (k == FILE) {
+                    try {
+                        list = Bedrock.lenientArray(Files.readAllBytes(new File(root, file).toPath()));
+                    } catch (IOException e) {
+                        throw Journal.io("Cannot read " + file, e);
+                    }
+                    if (list == null) {
+                        throw new PackageException(PackageException.Kind.INVALID_WORKSPACE, null, "Cannot activate packs: " + file
+                                + " is not a JSON array");
+                    }
+                }
+                JsonArray old = list.deepCopy();
+                String kindKey = behavior ? "b" : "r";
+                for (int i = list.size() - 1; i >= 0; i--) {
+                    String id = packId(list.get(i));
+                    if (id != null && gone.contains(kindKey + Resolver.key(id))) list.remove(i);
+                }
+                for (List<Bedrock.Pack> packs : installedPacks.values()) {
+                    for (Bedrock.Pack pack : packs) {
+                        if (behavior ? !pack.behavior : !pack.resource) continue;
+                        JsonObject member = null;
+                        for (JsonElement m : list) {
+                            String id = packId(m);
+                            if (id != null && id.equalsIgnoreCase(pack.id)) {
+                                member = m.getAsJsonObject();
+                                break;
+                            }
+                        }
+                        if (member == null) {
+                            member = new JsonObject();
+                            member.addProperty("pack_id", pack.id);
+                            list.add(member);
+                        }
+                        member.add("version", pack.version.deepCopy());
+                    }
+                }
+                if (list.equals(old)) continue;
+                for (int i = file.indexOf('/'); i >= 0; i = file.indexOf('/', i + 1)) {
+                    if (kind(file.substring(0, i)) == NONE) mkdir(file.substring(0, i));
+                }
+                byte[] data = new GsonBuilder().setPrettyPrinting().create().toJson(list).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                if (journal == null) simulated.put(file, FILE);
+                else journal.writeFile(file, new ByteArrayInputStream(data));
+            }
+        }
+    }
+
+    private static String packId(JsonElement m) {
+        if (m == null || !m.isJsonObject()) return null;
+        JsonElement id = m.getAsJsonObject().get("pack_id");
+        return id != null && id.isJsonPrimitive() && id.getAsJsonPrimitive().isString() ? id.getAsString() : null;
+    }
+
+    /** The write rules of workspace 4, and a file never replaces a directory or goes below a file; me is null for a file no package owns. */
     private void checkWrite(String dest, String me) throws PackageException {
         String low = Resolver.key(dest); // .LIP names .lip on a case-insensitive file system (shared storage)
         if (low.equals(Journal.DIR) || low.startsWith(Journal.DIR + "/")) throw conflict("A package cannot write " + dest);
         String owner = owners.get(dest);
-        if (owner != null && !owner.equals(me)) throw conflict(dest + " is owned by " + owner);
+        if (owner != null && me != null && !owner.equals(me)) throw conflict(dest + " is owned by " + owner);
         if (kind(dest) == DIR) throw conflict(dest + " is a directory in the workspace");
         for (int i = dest.indexOf('/'); i >= 0; i = dest.indexOf('/', i + 1)) {
             if (kind(dest.substring(0, i)) == FILE) throw conflict(dest.substring(0, i) + " is not a directory in the workspace");

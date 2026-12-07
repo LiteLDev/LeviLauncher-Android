@@ -35,9 +35,19 @@ public final class PackageEngine {
     private final Config config;
     private final OkHttpClient client;
     private final String devicePlatform, defaultGithubProxy;
+    private final BedrockLayout layout;
+    /** Why a workspace without a layout holds no Bedrock content. */
+    static final String NO_LAYOUT = "this instance cannot hold, as where its game keeps its data is not known";
 
     /** {@code defaultGithubProxy} (or null) applies when config.toml sets no {@code github_proxy}. */
     public PackageEngine(File workspace, Config config, OkHttpClient client, String devicePlatform, String defaultGithubProxy) {
+        this(workspace, config, client, devicePlatform, defaultGithubProxy, null);
+    }
+
+    /** {@code layout} (or null for none) is where the Bedrock content of packages goes. */
+    public PackageEngine(File workspace, Config config, OkHttpClient client, String devicePlatform, String defaultGithubProxy,
+                         BedrockLayout layout) {
+        this.layout = layout != null ? layout : BedrockLayout.unavailable(NO_LAYOUT);
         this.root = workspace;
         this.config = config;
         this.client = client;
@@ -139,12 +149,12 @@ public final class PackageEngine {
                 List<StateFile.Pkg> removed = new ArrayList<>();
                 for (StateFile.Pkg p : old.packages) if (!kept.contains(Resolver.key(p.identity()))) removed.add(0, p);
                 listener.log(Listener.Level.INFO, "Uninstalling " + removed.size() + ", installing " + added.size() + " packages");
-                Map<String, List<String>> files = steps(new Workspace(root, old.packages, null, false, cancel, listener), r, removed, added, old);
+                Map<String, List<String>> files = steps(new Workspace(root, old.packages, null, false, cancel, listener, layout), r, removed, added, old);
                 cancel.check();
                 if (!removed.isEmpty() || !added.isEmpty()) {
                     journal.begin();
                     try {
-                        files = steps(new Workspace(root, old.packages, journal, !ignoreScripts, cancel, listener), r, removed, added, old);
+                        files = steps(new Workspace(root, old.packages, journal, !ignoreScripts, cancel, listener, layout), r, removed, added, old);
                         journal.commit(newState(old, members, byKey, files, plan).toJson());
                     } catch (PackageException | RuntimeException e) {
                         try {
@@ -175,6 +185,7 @@ public final class PackageEngine {
         for (StateFile.Pkg p : removed) w.uninstall(p, r.installed(p).entry);
         Map<String, List<String>> files = new HashMap<>();
         for (Resolver.Member m : added) files.put(Resolver.key(m.candidate.identity), w.install(r, m.candidate));
+        w.activatePacks();
         return files;
     }
 
