@@ -196,6 +196,24 @@ public class BrowseFiltersTest {
     }
 
     @Test
+    public void testCategory() {
+        BrowseFragment.Filters f = filters(null, "", "");
+        assertTrue("none selected: all", f.query().categories.isEmpty());
+        f.toggleCategory(Catalog.Search.CATEGORY_MODPACK);
+        f.toggleCategory("plugin");
+        assertEquals("an unknown category is ignored", Collections.singletonList("modpack"), f.category());
+        assertEquals(1, f.facetCount());
+        assertEquals(Collections.singletonList("modpack"), f.query().categories);
+        f.toggleCategory(Catalog.Search.CATEGORY_MOD);
+        assertEquals(Arrays.asList("modpack", "mod"), f.query().categories);
+        f.toggleCategory(Catalog.Search.CATEGORY_MODPACK);
+        assertEquals(Collections.singletonList("mod"), f.category());
+        f.clearFacets();
+        assertTrue(f.category().isEmpty());
+        assertEquals(0, f.facetCount());
+    }
+
+    @Test
     public void testShowAuthor() {
         BrowseFragment.Filters f = filters(null, "", "");
         f.setQuery("land");

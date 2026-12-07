@@ -144,6 +144,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">显示 %d 个结果</item>
     </plurals>
+    <string name="pkg_filters_category">类别</string>
+    <string name="pkg_category_mod">模组</string>
+    <string name="pkg_category_modpack">整合包</string>
+    <string name="pkg_modpack_mark">整合包</string>
     <string name="pkg_filters_tags">标签</string>
     <string name="pkg_filters_other_tags">其他标签</string>
     <string name="pkg_filters_tags_hint">点按标签以包含，再次点按以排除，第三次点按取消。</string>
@@ -257,6 +261,17 @@
     <string name="pkg_notice_ll_missing">该实例尚未安装 LeviLamina。点击“前往加载器”会打开实例设置中的加载器部分，请先在那里安装 LeviLamina。</string>
     <string name="pkg_notice_ll_incompatible">已安装的 LeviLamina 版本 %1$s 与此包不兼容，请先手动调整 LeviLamina。</string>
     <string name="pkg_notice_game_incompatible">版本 %1$s 与游戏版本 %2$s 不兼容。</string>
+    <string name="pkg_file_title_modpack">%1$s · 整合包</string>
+    <string name="pkg_notice_new_instance">%1$s 可在 Minecraft %2$s + LeviLamina %3$s 上运行，可以为它新建一个该游戏版本的实例。</string>
+    <string name="pkg_notice_new_instance_sign_in">下载游戏需要登录 Google Play。</string>
+    <string name="pkg_action_new_instance">新建 Minecraft %1$s 实例</string>
+    <string name="pkg_new_instance_sign_in_redirect">请在下载页登录 Google Play 以下载游戏，然后重试。</string>
+    <string name="pkg_new_instance_title">为整合包准备 Minecraft %1$s</string>
+    <string name="pkg_new_instance_downloading">正在下载游戏…</string>
+    <string name="pkg_new_instance_importing">正在创建实例…</string>
+    <string name="pkg_new_instance_failed">无法创建实例：%1$s</string>
+    <string name="pkg_new_instance_done">已创建实例 %1$s 并在其中安装了整合包。</string>
+    <string name="pkg_new_instance_package_failed">已创建实例 %1$s，但在其中安装失败：%2$s</string>
     <string name="pkg_notice_no_android_build">此版本没有 Android 版本：它只为 %1$s 发布。</string>
     <string name="pkg_notice_platform_unspecified">此版本没有声明平台，可能包含在 Android 上无法使用的仅限 Windows 的文件。</string>
     <string name="pkg_notice_package_state_failed">无法读取已安装版本：%1$s</string>

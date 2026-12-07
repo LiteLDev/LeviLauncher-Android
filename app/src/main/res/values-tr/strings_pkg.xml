@@ -144,6 +144,10 @@
         <item quantity="one">%d sonucu göster</item>
         <item quantity="other">%d sonucu göster</item>
     </plurals>
+    <string name="pkg_filters_category">Kategori</string>
+    <string name="pkg_category_mod">Modlar</string>
+    <string name="pkg_category_modpack">Mod paketleri</string>
+    <string name="pkg_modpack_mark">Mod paketi</string>
     <string name="pkg_filters_tags">Etiketler</string>
     <string name="pkg_filters_other_tags">Diğer etiketler</string>
     <string name="pkg_filters_tags_hint">Bir etiketi dahil etmek için dokunun, hariç tutmak için tekrar dokunun, temizlemek için bir kez daha dokunun.</string>
@@ -232,6 +236,17 @@
     <string name="pkg_notice_ll_missing">Bu örnekte LeviLamina yüklü değil. Örnek Ayarları\'ndaki Yükleyici bölümünü açmak için Yükleyiciye Git\'e dokunun ve önce orada yükleyin.</string>
     <string name="pkg_notice_ll_incompatible">Yüklü LeviLamina sürümü %1$s bu paketle uyumlu değil. Lütfen önce LeviLamina\'yı elle ayarlayın.</string>
     <string name="pkg_notice_game_incompatible">%1$s sürümü %2$s oyun sürümüyle uyumlu değil.</string>
+    <string name="pkg_file_title_modpack">%1$s · Mod paketi</string>
+    <string name="pkg_notice_new_instance">%1$s, LeviLamina %3$s ile Minecraft %2$s üzerinde çalışır. O oyun sürümünün yeni bir örneği onu çalıştırabilir.</string>
+    <string name="pkg_notice_new_instance_sign_in">Oyunu indirmek için Google Play oturumu gerekir.</string>
+    <string name="pkg_action_new_instance">Minecraft %1$s için yeni örnek</string>
+    <string name="pkg_new_instance_sign_in_redirect">Oyunu indirmek için İndirme sayfasında Google Play\'de oturum açın ve tekrar deneyin.</string>
+    <string name="pkg_new_instance_title">Mod paketi için Minecraft %1$s</string>
+    <string name="pkg_new_instance_downloading">Oyun indiriliyor…</string>
+    <string name="pkg_new_instance_importing">Örnek oluşturuluyor…</string>
+    <string name="pkg_new_instance_failed">Örnek oluşturulamadı: %1$s</string>
+    <string name="pkg_new_instance_done">%1$s örneği oluşturuldu ve mod paketi kuruldu.</string>
+    <string name="pkg_new_instance_package_failed">%1$s örneği oluşturuldu ancak kurulum başarısız oldu: %2$s</string>
     <string name="pkg_notice_no_android_build">Bu sürümün Android sürümü yok: yalnızca %1$s için yayımlanmış.</string>
     <string name="pkg_notice_platform_unspecified">Bu sürüm bir platform belirtmiyor. Android\'de çalışmayan, yalnızca Windows\'a özel dosyalar içerebilir.</string>
     <string name="pkg_notice_package_state_failed">Yüklü sürüm okunamadı: %1$s</string>

@@ -144,6 +144,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">결과 %d개 표시</item>
     </plurals>
+    <string name="pkg_filters_category">카테고리</string>
+    <string name="pkg_category_mod">모드</string>
+    <string name="pkg_category_modpack">모드팩</string>
+    <string name="pkg_modpack_mark">모드팩</string>
     <string name="pkg_filters_tags">태그</string>
     <string name="pkg_filters_other_tags">기타 태그</string>
     <string name="pkg_filters_tags_hint">태그를 탭하여 포함하고 다시 탭하여 제외한 뒤 한 번 더 탭하여 해제하세요.</string>
@@ -230,6 +234,17 @@
     <string name="pkg_notice_ll_missing">이 인스턴스에 LeviLamina가 설치되지 않았습니다. 로더로 이동을 눌러 인스턴스 설정의 로더에서 먼저 설치하세요.</string>
     <string name="pkg_notice_ll_incompatible">설치된 LeviLamina 버전 %1$s은(는) 이 패키지와 호환되지 않습니다. 먼저 수동으로 LeviLamina를 조정하세요.</string>
     <string name="pkg_notice_game_incompatible">버전 %1$s은(는) 게임 버전 %2$s과(와) 호환되지 않습니다.</string>
+    <string name="pkg_file_title_modpack">%1$s · 모드팩</string>
+    <string name="pkg_notice_new_instance">%1$s은(는) Minecraft %2$s + LeviLamina %3$s에서 실행됩니다. 해당 게임 버전의 새 인스턴스에서 실행할 수 있습니다.</string>
+    <string name="pkg_notice_new_instance_sign_in">게임을 다운로드하려면 Google Play 로그인이 필요합니다.</string>
+    <string name="pkg_action_new_instance">Minecraft %1$s 새 인스턴스</string>
+    <string name="pkg_new_instance_sign_in_redirect">다운로드 페이지에서 Google Play에 로그인해 게임을 다운로드한 뒤 다시 시도하세요.</string>
+    <string name="pkg_new_instance_title">모드팩용 Minecraft %1$s</string>
+    <string name="pkg_new_instance_downloading">게임을 다운로드하는 중…</string>
+    <string name="pkg_new_instance_importing">인스턴스를 만드는 중…</string>
+    <string name="pkg_new_instance_failed">인스턴스를 만들 수 없습니다: %1$s</string>
+    <string name="pkg_new_instance_done">인스턴스 %1$s을(를) 만들고 모드팩을 설치했습니다.</string>
+    <string name="pkg_new_instance_package_failed">인스턴스 %1$s을(를) 만들었지만 설치에 실패했습니다: %2$s</string>
     <string name="pkg_notice_no_android_build">이 버전에는 Android 빌드가 없으며 %1$s용으로만 게시되었습니다.</string>
     <string name="pkg_notice_platform_unspecified">이 버전은 플랫폼을 명시하지 않습니다. Android에서 작동하지 않는 Windows 전용 파일이 포함될 수 있습니다.</string>
     <string name="pkg_notice_package_state_failed">설치된 버전을 읽을 수 없습니다: %1$s</string>

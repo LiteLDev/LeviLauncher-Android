@@ -143,6 +143,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">Tampilkan %d hasil</item>
     </plurals>
+    <string name="pkg_filters_category">Kategori</string>
+    <string name="pkg_category_mod">Mod</string>
+    <string name="pkg_category_modpack">Modpack</string>
+    <string name="pkg_modpack_mark">Modpack</string>
     <string name="pkg_filters_tags">Tag</string>
     <string name="pkg_filters_other_tags">Tag lainnya</string>
     <string name="pkg_filters_tags_hint">Ketuk tag untuk menyertakannya, ketuk lagi untuk mengecualikannya, dan ketuk sekali lagi untuk menghapusnya.</string>
@@ -229,6 +233,17 @@
     <string name="pkg_notice_ll_missing">LeviLamina belum terinstal untuk instans ini. Ketuk Buka Pemuat untuk membuka bagian Pemuat di Pengaturan Instans dan instal di sana terlebih dahulu.</string>
     <string name="pkg_notice_ll_incompatible">Versi LeviLamina terinstal %1$s tidak kompatibel dengan paket ini. Harap sesuaikan LeviLamina secara manual terlebih dahulu.</string>
     <string name="pkg_notice_game_incompatible">Versi %1$s tidak kompatibel dengan versi game %2$s.</string>
+    <string name="pkg_file_title_modpack">%1$s · Modpack</string>
+    <string name="pkg_notice_new_instance">%1$s berjalan di Minecraft %2$s dengan LeviLamina %3$s. Instans baru dari game itu dapat menjalankannya.</string>
+    <string name="pkg_notice_new_instance_sign_in">Mengunduh game memerlukan masuk ke Google Play.</string>
+    <string name="pkg_action_new_instance">Instans baru untuk Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">Masuk ke Google Play di halaman Unduh untuk mengunduh game, lalu coba lagi.</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s untuk modpack</string>
+    <string name="pkg_new_instance_downloading">Mengunduh game…</string>
+    <string name="pkg_new_instance_importing">Membuat instans…</string>
+    <string name="pkg_new_instance_failed">Tidak dapat membuat instans: %1$s</string>
+    <string name="pkg_new_instance_done">Instans %1$s dibuat dan modpack dipasang di dalamnya.</string>
+    <string name="pkg_new_instance_package_failed">Instans %1$s dibuat, tetapi pemasangan gagal: %2$s</string>
     <string name="pkg_notice_no_android_build">Versi ini tidak memiliki build Android: hanya diterbitkan untuk %1$s.</string>
     <string name="pkg_notice_platform_unspecified">Versi ini tidak menyatakan platform. Versi ini mungkin berisi file khusus Windows yang tidak berfungsi di Android.</string>
     <string name="pkg_notice_package_state_failed">Tidak dapat membaca versi yang terinstal: %1$s</string>

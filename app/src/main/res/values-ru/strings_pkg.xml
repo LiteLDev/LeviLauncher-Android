@@ -146,6 +146,10 @@
         <item quantity="many">Показать %d результатов</item>
         <item quantity="other">Показать %d результата</item>
     </plurals>
+    <string name="pkg_filters_category">Категория</string>
+    <string name="pkg_category_mod">Моды</string>
+    <string name="pkg_category_modpack">Сборки</string>
+    <string name="pkg_modpack_mark">Сборка</string>
     <string name="pkg_filters_tags">Теги</string>
     <string name="pkg_filters_other_tags">Другие теги</string>
     <string name="pkg_filters_tags_hint">Нажмите на тег, чтобы включить его, ещё раз — чтобы исключить, и ещё раз — чтобы сбросить.</string>
@@ -238,6 +242,17 @@
     <string name="pkg_notice_ll_missing">LeviLamina не установлена в этом экземпляре. Нажмите «Перейти к загрузчику», чтобы открыть раздел «Загрузчик» в настройках экземпляра, и сначала установите её там.</string>
     <string name="pkg_notice_ll_incompatible">Установленная версия LeviLamina %1$s несовместима с этим пакетом. Сначала измените версию LeviLamina вручную.</string>
     <string name="pkg_notice_game_incompatible">Версия %1$s несовместима с версией игры %2$s.</string>
+    <string name="pkg_file_title_modpack">%1$s · Сборка</string>
+    <string name="pkg_notice_new_instance">%1$s работает на Minecraft %2$s с LeviLamina %3$s. Её можно запустить в новом экземпляре этой версии игры.</string>
+    <string name="pkg_notice_new_instance_sign_in">Для загрузки игры нужен вход в Google Play.</string>
+    <string name="pkg_action_new_instance">Новый экземпляр Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">Войдите в Google Play на странице загрузок, чтобы скачать игру, и повторите попытку.</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s для сборки</string>
+    <string name="pkg_new_instance_downloading">Загрузка игры…</string>
+    <string name="pkg_new_instance_importing">Создание экземпляра…</string>
+    <string name="pkg_new_instance_failed">Не удалось создать экземпляр: %1$s</string>
+    <string name="pkg_new_instance_done">Создан экземпляр %1$s, сборка установлена.</string>
+    <string name="pkg_new_instance_package_failed">Экземпляр %1$s создан, но установка не удалась: %2$s</string>
     <string name="pkg_notice_no_android_build">У этой версии нет сборки для Android: она опубликована только для %1$s.</string>
     <string name="pkg_notice_platform_unspecified">Эта версия не указывает платформу. Она может содержать файлы только для Windows, которые не работают на Android.</string>
     <string name="pkg_notice_package_state_failed">Не удалось прочитать установленную версию: %1$s</string>

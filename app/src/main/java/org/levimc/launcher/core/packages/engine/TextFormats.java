@@ -37,7 +37,7 @@ public final class TextFormats {
     }
 
     /** Decodes strict UTF-8 (a leading byte order mark is dropped). */
-    static String utf8(byte[] data) {
+    public static String utf8(byte[] data) {
         try {
             String s = StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                     .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(data)).toString();
@@ -48,7 +48,7 @@ public final class TextFormats {
     }
 
     /** Reads a JSON file. */
-    static JsonElement parseJson(byte[] data) {
+    public static JsonElement parseJson(byte[] data) {
         try (JsonReader r = new JsonReader(new StringReader(utf8(data)))) {
             r.setStrictness(Strictness.STRICT);
             JsonElement v = readJson(r);
@@ -100,31 +100,13 @@ public final class TextFormats {
         Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
-    /** Writes a flat object of strings, numbers and booleans as TOML. */
-    static byte[] writeToml(JsonObject o) {
-        StringBuilder b = new StringBuilder();
-        for (Map.Entry<String, JsonElement> e : o.entrySet()) {
-            String k = e.getKey();
-            b.append(k.matches("[A-Za-z0-9_-]+") ? k : quote(k)).append(" = ");
-            JsonPrimitive v = e.getValue().getAsJsonPrimitive();
-            b.append(v.isString() ? quote(v.getAsString()) : v.toString()).append('\n');
-        }
-        return b.toString().getBytes(StandardCharsets.UTF_8);
-    }
-
-    private static String quote(String s) {
-        StringBuilder b = new StringBuilder("\"");
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (c == '"' || c == '\\') b.append('\\').append(c);
-            else if (c < 0x20 || c == 0x7f) b.append(String.format("\\u%04X", (int) c));
-            else b.append(c);
-        }
-        return b.append('"').toString();
+    /** Writes an object as a TOML document (see {@link TomlWriter}); null is not allowed. */
+    public static byte[] writeToml(JsonObject o) {
+        return TomlWriter.document(o).getBytes(StandardCharsets.UTF_8);
     }
 
     /** Reads a TOML file. */
-    static JsonObject parseToml(byte[] data) {
+    public static JsonObject parseToml(byte[] data) {
         return new Toml(utf8(data)).document();
     }
 

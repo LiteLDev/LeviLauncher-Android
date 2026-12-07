@@ -60,6 +60,16 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/mod_config_notice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="@font/misans"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -73,6 +83,22 @@
                 android:clipToPadding="false"
                 android:descendantFocusability="afterDescendants"
                 android:padding="0dp" />
+
+            <ScrollView
+                android:id="@+id/mod_config_raw_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/mod_config_raw_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:textColor="@color/on_surface"
+                    android:textIsSelectable="true"
+                    android:textSize="12sp" />
+            </ScrollView>
 
             <ProgressBar
                 android:id="@+id/mod_config_loading"

@@ -612,6 +612,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
 
         private String query = "";
         private String sort = Catalog.Search.SORT_RELEVANCE;
+        private List<String> category = new ArrayList<>();
         private Catalog.Search.Facet tags = Catalog.Search.Facet.EMPTY;
         private List<String> license = new ArrayList<>();
         private List<String> dep = new ArrayList<>();
@@ -798,6 +799,15 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
             sort = Catalog.Search.SORTS.contains(key) ? key : Catalog.Search.SORT_RELEVANCE;
         }
 
+        /** Categories ({@link Catalog.Search#CATEGORIES}); none is all. */
+        public List<String> category() {
+            return Collections.unmodifiableList(category);
+        }
+
+        public void toggleCategory(String value) {
+            if (Catalog.Search.CATEGORIES.contains(value)) category = Catalog.Search.toggle(category, value);
+        }
+
         public Catalog.Search.Facet tags() {
             return tags;
         }
@@ -850,13 +860,14 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
             author.add(owner);
         }
 
-        /** How many facet filters are on (tags, license, dependencies, author; the Filters button's count). */
+        /** How many facet filters are on (category, tags, license, dependencies, author; the Filters button's count). */
         public int facetCount() {
-            return tags.inc.size() + tags.exc.size() + license.size() + dep.size() + author.size();
+            return category.size() + tags.inc.size() + tags.exc.size() + license.size() + dep.size() + author.size();
         }
 
         /** Clears the facet filters (the version filters, search and sort stay). */
         public void clearFacets() {
+            category = new ArrayList<>();
             tags = Catalog.Search.Facet.EMPTY;
             license = new ArrayList<>();
             dep = new ArrayList<>();
@@ -868,6 +879,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
             Catalog.Search.Query q = new Catalog.Search.Query();
             q.text = query;
             q.sort = sort;
+            q.categories = new ArrayList<>(category);
             if (!ALL.equals(selectedGame)) {
                 q.gv = new ArrayList<>(Collections.singletonList(selectedGame));
             }
@@ -988,6 +1000,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
             final ImageView open;
             final TextView description;
             final TextView badge;
+            final TextView modpack;
             final TextView meta;
             final ViewGroup tags;
             final View install;
@@ -1001,6 +1014,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
                 open = v.findViewById(R.id.pkg_pkg_open);
                 description = v.findViewById(R.id.pkg_pkg_description);
                 badge = v.findViewById(R.id.pkg_pkg_badge);
+                modpack = v.findViewById(R.id.pkg_pkg_modpack);
                 meta = v.findViewById(R.id.pkg_pkg_meta);
                 tags = v.findViewById(R.id.pkg_pkg_tags);
                 install = v.findViewById(R.id.pkg_pkg_install);
@@ -1020,6 +1034,12 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
                         ? ctx.getString(R.string.pkg_no_description) : pkg.description);
                 PkgUi.bindBadge(badge, pkg.availability(rid));
                 PkgUi.bindStats(meta, pkg, false);
+                modpack.setVisibility(pkg.modpack ? View.VISIBLE : View.GONE);
+                if (pkg.modpack) {
+                    int accent = PkgUi.accent(ctx);
+                    modpack.setTextColor(accent);
+                    modpack.setBackgroundTintList(ColorStateList.valueOf(PkgUi.withAlpha(accent, 38)));
+                }
                 PkgUi.bindTags(ctx, tags, pkg.tags, MAX_TAGS);
 
                 if (!pkg.avatarUrl.isEmpty()) {
@@ -1105,7 +1125,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
     }
 
     /**
-     * The Filters sheet (levimc.org's filter groups on a phone): Tags (the featured ones with their sprites, then
+     * The Filters sheet (levimc.org's filter groups on a phone): Category (mods, modpacks), Tags (the featured ones with their sprites, then
      * the others; a tap includes, a second excludes, a third clears), License (each family with its SPDX ids),
      * Dependencies and Author, every option with the number of results it would give. Each change applies at once.
      */
@@ -1118,6 +1138,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
         private final BrowseFragment host;
         private final Filters filters;
         private final BottomSheetDialog dialog;
+        private final LinearLayout categoryBox;
         private final LinearLayout body;
         private final MaterialButton showResults;
         private final int accent;
@@ -1176,6 +1197,10 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
             scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
             LinearLayout content = new LinearLayout(ctx);
             content.setOrientation(LinearLayout.VERTICAL);
+            // Category is the first filter group, above the version and sort controls.
+            categoryBox = new LinearLayout(ctx);
+            categoryBox.setOrientation(LinearLayout.VERTICAL);
+            content.addView(categoryBox);
             View controls = LayoutInflater.from(ctx).inflate(R.layout.view_pkg_browse_filters, content, false);
             content.addView(controls);
             host.bindFilterControls(controls);
@@ -1238,9 +1263,25 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
 
         private void rebuild() {
             Catalog.Search.Result r = host.result();
+            categoryBox.removeAllViews();
             body.removeAllViews();
             int n = r.matched.size();
             showResults.setText(ctx.getResources().getQuantityString(R.plurals.pkg_filters_show_results, n, n));
+
+            // Category: mods or modpacks, any of them (none is all).
+            categoryBox.addView(sectionTitle(R.string.pkg_filters_category, 0));
+            ChipGroup categories = group();
+            for (String c : r.options.categories) {
+                Chip chip = chip(ctx.getString(Catalog.Search.CATEGORY_MODPACK.equals(c) ? R.string.pkg_category_modpack
+                        : R.string.pkg_category_mod), r.categoryCounts.getOrDefault(c, 0), on(filters.category(), c) ? INCLUDED : OFF, null);
+                chip.setOnClickListener(v -> {
+                    filters.toggleCategory(c);
+                    changed();
+                });
+                categories.addView(chip);
+            }
+            categoryBox.addView(categories, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
 
             // Tags: the featured ones offered while they match something (or are picked), then the others.
             section(R.string.pkg_filters_tags);
@@ -1363,13 +1404,18 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
         }
 
         private void section(int title) {
+            body.addView(sectionTitle(title, 14));
+        }
+
+        private TextView sectionTitle(int title, int topMarginDp) {
             TextView t = text(ctx.getString(title), 13, R.color.on_surface);
             t.setTypeface(t.getTypeface(), Typeface.BOLD);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = dp(14);
+            lp.topMargin = dp(topMarginDp);
             lp.bottomMargin = dp(4);
-            body.addView(t, lp);
+            t.setLayoutParams(lp);
+            return t;
         }
 
         private ChipGroup group() {
