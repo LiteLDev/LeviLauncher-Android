@@ -207,7 +207,7 @@ public class ModManager {
      * that instance (same mods directory), else a detached manager of that
      * instance (no file observer; its change notifications reach nobody
      * else). Screens that work on another instance than the launcher's
-     * selected one (the Installed tab of LeviMC Mods) read and toggle its mods
+     * selected one (the Installed tab of the Marketplace) read and toggle its mods
      * through it without rebinding the app's manager. There is one detached manager
      * per mods directory, so concurrent callers (switch toggles, list
      * reloads, load-order fixes on worker threads) are serialized by its

@@ -28,9 +28,11 @@ import org.levimc.launcher.core.content.ContentImporter;
 import org.levimc.launcher.core.curseforge.CurseForgeClient;
 import org.levimc.launcher.core.curseforge.models.Content;
 import org.levimc.launcher.core.curseforge.models.ContentFile;
+import org.levimc.launcher.core.packages.Catalog;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.settings.FeatureSettings;
+import org.levimc.launcher.util.CatalogFormat;
 import org.levimc.launcher.util.LauncherStorage;
 
 
@@ -179,23 +181,21 @@ public class ContentDetailsActivity extends BaseActivity {
             author.setVisibility(View.GONE);
         }
 
-        StringBuilder info = new StringBuilder();
-        double count = content.downloadCount;
-        if (count >= 1000000) {
-            info.append(String.format(java.util.Locale.getDefault(), "%.1fM", count / 1000000.0));
-        } else if (count >= 1000) {
-            info.append(String.format(java.util.Locale.getDefault(), "%.1fK", count / 1000.0));
-        } else {
-            info.append((long) count);
+        // Downloads · updated as the Marketplace's detail page shows them (full count, date), then the category.
+        java.util.List<String> info = new java.util.ArrayList<>();
+        long downloads = Math.round(content.downloadCount);
+        if (downloads > 0) {
+            info.add(getString(R.string.catalog_cf_downloads, CatalogFormat.full(this, downloads)));
         }
-        info.append(" downloads");
-        if (content.categories != null && !content.categories.isEmpty() && content.categories.get(0) != null) {
-            info.append("  ·  ").append(content.categories.get(0).name);
+        String updated = CatalogFormat.date(this, Catalog.Search.updatedTime(content.dateModified));
+        if (!updated.isEmpty()) {
+            info.add(getString(R.string.pkg_updated, updated));
         }
-        if (content.dateModified != null && content.dateModified.length() >= 10) {
-            info.append("  ·  ").append(content.dateModified, 0, 10);
+        if (content.categories != null && !content.categories.isEmpty() && content.categories.get(0) != null
+                && content.categories.get(0).name != null) {
+            info.add(content.categories.get(0).name);
         }
-        metadata.setText(info.toString());
+        metadata.setText(String.join(" · ", info));
         org.levimc.launcher.ui.widget.UiKit.applyPrimary(btnInstall);
         if (content.logo != null && content.logo.thumbnailUrl != null) {
             Glide.with(this)

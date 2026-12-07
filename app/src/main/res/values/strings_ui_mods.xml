@@ -19,7 +19,7 @@
     <string name="mods_external_join">Join community</string>
     <string name="mods_external_compatible">Compatible only</string>
     <string name="mods_external_sort">Sort: %1$s</string>
-    <string name="mods_external_author">by %1$s</string>
+    <string name="mods_external_author">By %1$s</string>
     <string name="mods_filter_packages">Package Mods</string>
     <string name="mods_filters">Filters</string>
     <string name="mods_filters_active">Filters (%1$d)</string>

@@ -359,10 +359,14 @@ public class PackageActivity extends BaseActivity {
                 finish();
             });
         }
-        meta.setText(PkgUi.metaLine(PkgUi.formatDate(this, p.updated),
-                String.format(Locale.getDefault(), "★ %d", (long) p.stars), PkgUi.license(this, p)));
+        PkgUi.bindStats(meta, p, true);
         PkgUi.bindBadge(availability, p.availability(PackageService.rid()));
         idChip.setText(getString(R.string.pkg_identifier, p.identifier));
+        // The license is a field of the page, not one of the stats.
+        TextView license = findViewById(R.id.pkg_pkg_license);
+        String licenseText = PkgUi.license(this, p);
+        license.setText(getString(R.string.pkg_license_label, licenseText));
+        license.setVisibility(licenseText.isEmpty() ? View.GONE : View.VISIBLE);
         idChip.setOnLongClickListener(v -> {
             copyToClipboard(p.identifier);
             return true;

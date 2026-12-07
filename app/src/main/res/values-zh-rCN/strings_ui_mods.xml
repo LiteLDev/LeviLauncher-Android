@@ -19,7 +19,7 @@
     <string name="mods_external_join">加入社区</string>
     <string name="mods_external_compatible">仅显示兼容</string>
     <string name="mods_external_sort">排序：%1$s</string>
-    <string name="mods_external_author">作者 %1$s</string>
+    <string name="mods_external_author">作者：%1$s</string>
     <string name="mods_filter_packages">包管理模组</string>
     <string name="mods_filters">筛选</string>
     <string name="mods_filters_active">筛选（%1$d）</string>

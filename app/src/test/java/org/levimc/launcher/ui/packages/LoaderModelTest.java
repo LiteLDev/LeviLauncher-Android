@@ -114,7 +114,7 @@ public class LoaderModelTest {
     public void testPrereleaseWarning() {
         assertTrue(LoaderCard.Model.needsPrereleaseWarning("26.60.5-rc.1"));
         assertTrue(LoaderCard.Model.needsPrereleaseWarning("1.0.0-beta.1"));
-        assertTrue(LoaderCard.Model.needsPrereleaseWarning("1.0.0rc1"));
+        assertFalse("only a \"-\" makes a pre-release", LoaderCard.Model.needsPrereleaseWarning("1.0.0rc1"));
         assertFalse(LoaderCard.Model.needsPrereleaseWarning("26.60.4"));
         assertFalse(LoaderCard.Model.needsPrereleaseWarning(""));
         assertTrue(LoaderCard.Model.isNoAndroidBuild(PackageService.ERR_PKG_NO_ANDROID_BUILD));

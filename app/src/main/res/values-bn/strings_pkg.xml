@@ -128,7 +128,6 @@
     <string name="pkg_ll_all_versions">সব LeviLamina সংস্করণ</string>
     <string name="pkg_sort_by">সাজানোর ভিত্তি</string>
     <string name="pkg_sort_relevance">প্রাসঙ্গিকতা</string>
-    <string name="pkg_sort_stars">স্টার</string>
     <string name="pkg_sort_updated">আপডেট হয়েছে</string>
     <string name="pkg_sort_newest">নতুনতম</string>
     <string name="pkg_license_permissive">পারমিসিভ</string>
@@ -180,7 +179,6 @@
     <string name="pkg_no_description">বিবরণ নেই</string>
     <string name="pkg_view_details">%1$s-এর বিবরণ দেখুন</string>
     <string name="pkg_open_project">প্রজেক্ট পেজ খুলুন</string>
-    <string name="pkg_page_of">পৃষ্ঠা %1$d / %2$d</string>
     <string name="pkg_page_prev">আগের</string>
     <string name="pkg_page_next">পরের</string>
 

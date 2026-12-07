@@ -15,9 +15,6 @@
     <string name="catalog_cf_downloads">ดาวน์โหลด %1$s ครั้ง</string>
     <string name="catalog_cf_no_results">ไม่พบผลลัพธ์</string>
     <string name="catalog_view">มุมมอง</string>
-    <string name="catalog_order">ลำดับ</string>
-    <string name="catalog_order_desc">จากมากไปน้อย</string>
-    <string name="catalog_order_asc">จากน้อยไปมาก</string>
     <string name="catalog_instance_tag">อินสแตนซ์: %1$s</string>
     <string name="catalog_retry">ลองอีกครั้ง</string>
 </resources>

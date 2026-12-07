@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PackagesActivity: "LeviMC Mods". Each tab fragment draws its own header card (catalog_pkg_header_lead) and
+<!-- PackagesActivity: the Marketplace. Each tab fragment draws its own header card (catalog_pkg_header_lead) and
      results card; the activity only hosts them. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/pkg_fragment_container"

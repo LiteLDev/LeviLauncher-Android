@@ -127,7 +127,6 @@
     <string name="pkg_ll_all_versions">Semua versi LeviLamina</string>
     <string name="pkg_sort_by">Urutkan</string>
     <string name="pkg_sort_relevance">Relevansi</string>
-    <string name="pkg_sort_stars">Bintang</string>
     <string name="pkg_sort_updated">Diperbarui</string>
     <string name="pkg_sort_newest">Terbaru</string>
     <string name="pkg_license_permissive">Permisif</string>
@@ -178,7 +177,6 @@
     <string name="pkg_no_description">Tidak ada deskripsi</string>
     <string name="pkg_view_details">Lihat detail untuk %1$s</string>
     <string name="pkg_open_project">Buka halaman proyek</string>
-    <string name="pkg_page_of">Halaman %1$d / %2$d</string>
     <string name="pkg_page_prev">Sebelumnya</string>
     <string name="pkg_page_next">Berikutnya</string>
 

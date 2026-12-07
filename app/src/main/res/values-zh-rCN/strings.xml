@@ -467,7 +467,7 @@
     <string name="mod_filename_format">文件：%s</string>
     <string name="mod_enable_status">启用状态</string>
     <string name="mod_icon_content_description">模组图标</string>
-    <string name="mod_author_byline">作者：%s</string>
+    <string name="mod_author_byline">作者：%1$s</string>
     <string name="mod_version_chip">版本 %s</string>
     <string name="mod_metadata_title">信息</string>
     <string name="mod_actions_title">操作</string>

@@ -68,7 +68,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 public class BrowseFragment extends Fragment implements PackagesActivity.TargetListener {
@@ -83,7 +82,6 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
     private CatalogSelect gameSelect;
     private CatalogSelect loaderSelect;
     private CatalogSelect sortSelect;
-    private CatalogSelect orderSelect;
     private MaterialButton filtersButton;
     private View activeFiltersScroll;
     private ChipGroup activeFilters;
@@ -236,7 +234,6 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
         gameSelect = new CatalogSelect(controls.findViewById(R.id.pkg_spinner_game), getString(R.string.pkg_game_version_label));
         loaderSelect = new CatalogSelect(controls.findViewById(R.id.pkg_spinner_ll), getString(R.string.pkg_ll_version_label));
         sortSelect = new CatalogSelect(controls.findViewById(R.id.pkg_spinner_sort), getString(R.string.pkg_sort_by));
-        orderSelect = new CatalogSelect(controls.findViewById(R.id.pkg_spinner_order), getString(R.string.catalog_order));
         mappingHint = controls.findViewById(R.id.pkg_mapping_hint);
         setupSortSpinner();
         setupVersionSpinners();
@@ -274,7 +271,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
 
     private void setupSortSpinner() {
         List<String> sortLabels = java.util.Arrays.asList(getString(R.string.pkg_sort_relevance),
-                getString(R.string.pkg_sort_stars), getString(R.string.pkg_sort_updated),
+                getString(R.string.pkg_sort_popularity), getString(R.string.pkg_sort_updated),
                 getString(R.string.pkg_sort_newest));
         sortSelect.setItems(sortLabels, Math.max(0, SORT_KEYS.indexOf(filters.sort())));
         sortSelect.setOnPick(position -> {
@@ -283,13 +280,6 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
                 return;
             }
             filters.setSort(key);
-            page = 1;
-            render();
-        });
-        orderSelect.setItems(java.util.Arrays.asList(getString(R.string.catalog_order_desc),
-                getString(R.string.catalog_order_asc)), filters.descending() ? 0 : 1);
-        orderSelect.setOnPick(position -> {
-            filters.setDescending(position == 0);
             page = 1;
             render();
         });
@@ -459,10 +449,6 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
         }
         result = Catalog.Search.run(packages, filters.query());
         List<CatalogModels.Pkg> sorted = result.matched;
-        if (!filters.descending()) {
-            sorted = new ArrayList<>(sorted);
-            Collections.reverse(sorted);
-        }
         int pages = BrowseFragment.Filters.pageCount(sorted.size());
         page = BrowseFragment.Filters.clampPage(page, sorted.size());
         List<CatalogModels.Pkg> items = BrowseFragment.Filters.page(sorted, page);
@@ -626,7 +612,6 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
 
         private String query = "";
         private String sort = Catalog.Search.SORT_RELEVANCE;
-        private boolean descending = true;
         private List<String> category = new ArrayList<>();
         private Catalog.Search.Facet tags = Catalog.Search.Facet.EMPTY;
         private List<String> license = new ArrayList<>();
@@ -812,15 +797,6 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
         /** One of {@link Catalog.Search#SORTS}; anything else is relevance. */
         public void setSort(String key) {
             sort = Catalog.Search.SORTS.contains(key) ? key : Catalog.Search.SORT_RELEVANCE;
-        }
-
-        /** Descending is the catalogue's order for the sort (most, latest or best match first); ascending reverses it. */
-        public boolean descending() {
-            return descending;
-        }
-
-        public void setDescending(boolean descending) {
-            this.descending = descending;
         }
 
         /** Categories ({@link Catalog.Search#CATEGORIES}); none is all. */
@@ -1057,14 +1033,13 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
                 description.setText(pkg.description.trim().isEmpty()
                         ? ctx.getString(R.string.pkg_no_description) : pkg.description);
                 PkgUi.bindBadge(badge, pkg.availability(rid));
+                PkgUi.bindStats(meta, pkg, false);
                 modpack.setVisibility(pkg.modpack ? View.VISIBLE : View.GONE);
                 if (pkg.modpack) {
                     int accent = PkgUi.accent(ctx);
                     modpack.setTextColor(accent);
                     modpack.setBackgroundTintList(ColorStateList.valueOf(PkgUi.withAlpha(accent, 38)));
                 }
-                meta.setText(PkgUi.metaLine(String.format(Locale.getDefault(), "★ %d", (long) pkg.stars),
-                        PkgUi.formatDate(ctx, pkg.updated), PkgUi.license(ctx, pkg)));
                 PkgUi.bindTags(ctx, tags, pkg.tags, MAX_TAGS);
 
                 if (!pkg.avatarUrl.isEmpty()) {
@@ -1106,7 +1081,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
 
             void bind() {
                 Context ctx = itemView.getContext();
-                info.setText(ctx.getString(R.string.pkg_page_of, page, pages));
+                info.setText(ctx.getString(R.string.pagination_page_of, page, String.valueOf(pages)));
                 itemView.setContentDescription(info.getText());
                 boolean hasPrev = page > 1;
                 boolean hasNext = page < pages;
@@ -1260,7 +1235,6 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
                 host.gameSelect = null;
                 host.loaderSelect = null;
                 host.sortSelect = null;
-                host.orderSelect = null;
                 host.mappingHint = null;
             });
             s.rebuild();

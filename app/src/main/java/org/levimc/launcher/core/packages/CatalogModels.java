@@ -34,6 +34,15 @@ public final class CatalogModels {
         public final String license;
         public final String licenseFamily;
         public final double stars;
+        /** Downloads as the catalogue counts them; 0 when unknown. */
+        public final long downloads;
+        /**
+         * The share of the whole catalogue index ranked above this package ({@link Popularity}): 0 is the most
+         * popular; 1 when unknown (a package fetched on its own).
+         */
+        public final double percentile;
+        /** The heat value shown with a flame ({@link Popularity}); -1 when unknown. */
+        public final long heat;
         public final String updated;
         /** {@link #updated} in epoch milliseconds; 0 when unknown. */
         public final long updatedMs;
@@ -67,6 +76,9 @@ public final class CatalogModels {
             this.license = license;
             this.licenseFamily = CatalogFacets.licenseFamily(license);
             this.stars = d.stars;
+            this.downloads = Math.max(0, Math.round(d.downloads));
+            this.percentile = d.catalogPercentile != null ? d.catalogPercentile : 1.0;
+            this.heat = d.catalogHeat != null ? d.catalogHeat : -1;
             this.updated = PackageService.trim(d.updated);
             this.updatedMs = Catalog.Search.updatedTime(updated);
             this.createdMs = Catalog.Search.updatedTime(d.created);
@@ -154,6 +166,7 @@ public final class CatalogModels {
         public String updated;
         public String created;
         public double stars;
+        public double downloads;
         public List<String> tags;
         public List<String> gameVersions;
         public Latest latest;
@@ -164,6 +177,10 @@ public final class CatalogModels {
         public List<Readme> readmes;
         /** Not in the document: the description the catalogue index lists. */
         public String catalogDescription;
+        /** Not in the document: the package's percentile over the catalogue index ({@link Popularity}); null when unknown. */
+        public Double catalogPercentile;
+        /** Not in the document: the package's heat value over the catalogue index ({@link Popularity}); null when unknown. */
+        public Long catalogHeat;
         /** Not in the document: whether the catalogue index marks the package a modpack; null when it was not listed. */
         public Boolean catalogModpack;
 
@@ -497,17 +514,13 @@ public final class CatalogModels {
             return !target.isEmpty() && !normalizeSemverInput(modVersion).equalsIgnoreCase(normalizeSemverInput(target));
         }
 
+        /** A pre-release is a version with a "-" (a SemVer pre-release), as every LeviMC client reads it. */
         public static boolean isPrerelease(String v) {
-            SemVer s = parseSemver(v);
-            return s != null && s.isPrerelease() || isReleaseCandidate(v);
+            return PackageService.trim(v).contains("-");
         }
 
         public static boolean isStable(String v) {
-            return !PackageService.trim(v).contains("-");
-        }
-
-        public static boolean isReleaseCandidate(String v) {
-            return PackageService.key(v).contains("rc");
+            return !isPrerelease(v);
         }
     }
 

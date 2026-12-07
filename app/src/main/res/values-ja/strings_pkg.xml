@@ -127,7 +127,6 @@
     <string name="pkg_ll_all_versions">すべての LeviLamina バージョン</string>
     <string name="pkg_sort_by">並べ替え</string>
     <string name="pkg_sort_relevance">関連度</string>
-    <string name="pkg_sort_stars">スター数</string>
     <string name="pkg_sort_updated">更新日</string>
     <string name="pkg_sort_newest">新着</string>
     <string name="pkg_license_permissive">寛容型</string>
@@ -178,7 +177,6 @@
     <string name="pkg_no_description">説明はありません</string>
     <string name="pkg_view_details">%1$s の詳細を表示</string>
     <string name="pkg_open_project">プロジェクトページを開く</string>
-    <string name="pkg_page_of">%1$d / %2$d ページ</string>
     <string name="pkg_page_prev">前へ</string>
     <string name="pkg_page_next">次へ</string>
 

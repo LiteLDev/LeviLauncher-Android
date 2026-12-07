@@ -128,7 +128,6 @@
     <string name="pkg_ll_all_versions">ทุกเวอร์ชัน LeviLamina</string>
     <string name="pkg_sort_by">จัดเรียงตาม</string>
     <string name="pkg_sort_relevance">ความเกี่ยวข้อง</string>
-    <string name="pkg_sort_stars">ดาว</string>
     <string name="pkg_sort_updated">อัปเดตแล้ว</string>
     <string name="pkg_sort_newest">ใหม่ล่าสุด</string>
     <string name="pkg_license_permissive">แบบอนุญาตกว้าง</string>
@@ -179,7 +178,6 @@
     <string name="pkg_no_description">ไม่มีคำอธิบาย</string>
     <string name="pkg_view_details">ดูรายละเอียดของ %1$s</string>
     <string name="pkg_open_project">เปิดหน้าโครงการ</string>
-    <string name="pkg_page_of">หน้า %1$d / %2$d</string>
     <string name="pkg_page_prev">ก่อนหน้า</string>
     <string name="pkg_page_next">ถัดไป</string>
 

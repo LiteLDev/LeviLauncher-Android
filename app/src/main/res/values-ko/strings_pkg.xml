@@ -128,7 +128,6 @@
     <string name="pkg_ll_all_versions">모든 LeviLamina 버전</string>
     <string name="pkg_sort_by">정렬 기준</string>
     <string name="pkg_sort_relevance">관련성</string>
-    <string name="pkg_sort_stars">스타</string>
     <string name="pkg_sort_updated">업데이트됨</string>
     <string name="pkg_sort_newest">최신순</string>
     <string name="pkg_license_permissive">허용적 라이선스</string>
@@ -179,7 +178,6 @@
     <string name="pkg_no_description">설명 없음</string>
     <string name="pkg_view_details">%1$s 세부 정보 보기</string>
     <string name="pkg_open_project">프로젝트 페이지 열기</string>
-    <string name="pkg_page_of">%1$d / %2$d 페이지</string>
     <string name="pkg_page_prev">이전</string>
     <string name="pkg_page_next">다음</string>
 
