@@ -59,7 +59,6 @@ public class ModManager {
             .setPrettyPrinting()
             .disableHtmlEscaping()
             .create();
-    private final ModConfigManager modConfigManager = new ModConfigManager();
     private List<ModDescriptor> descriptorCache = new ArrayList<>();
     private boolean descriptorCacheDirty = true;
 
@@ -700,7 +699,7 @@ public class ModManager {
             }
 
             File configDir = new File(modDirectory, ModConfigManager.CONFIG_DIR_NAME);
-            int configFileCount = modConfigManager.scanConfigFiles(modDirectory).size();
+            int configFileCount = ModConfigManager.listFiles(modDirectory).size();
             File iconFile = resolveSafeIconFile(modDirectory, parseOptionalString(manifest, "icon", DEFAULT_MOD_ICON));
             String description = parseOptionalString(manifest, "description", null);
 
