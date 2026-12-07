@@ -53,6 +53,16 @@ public class ModpackSetupTest {
     }
 
     @Test
+    public void setsUpAnImportedModpackByItsExactLoaderVersion() {
+        // An exported modpack pins LeviLamina exactly (ModpackExport); the game is the newest release it runs on.
+        InstallPlanner.SetupTarget t = InstallPlanner.setupTarget(Arrays.asList("26.51.0"), db(), RELEASES);
+        assertEquals("26.51.0", t.loaderVersion);
+        assertEquals(951, t.game.versionCode);
+        assertNull(InstallPlanner.setupTarget(Arrays.asList("9.9.9"), db(), RELEASES));
+        assertNull(InstallPlanner.setupTarget(Collections.<String>emptyList(), db(), RELEASES));
+    }
+
+    @Test
     public void picksTheStableLoaderNewestFirstAndItsNewestReleasedGame() {
         CatalogModels.PackageFile f = CatalogModels.PackageFile.of("1.0.0", deps("@modpack", "*", LL, "26.60.*"));
         InstallPlanner.SetupTarget t = InstallPlanner.setupTarget(f, db(), RELEASES);

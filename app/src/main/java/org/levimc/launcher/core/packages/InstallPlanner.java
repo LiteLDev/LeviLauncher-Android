@@ -188,14 +188,20 @@ public final class InstallPlanner {
      * there is none.
      */
     public static SetupTarget setupTarget(CatalogModels.PackageFile f, LeviLamina.Db db, List<GameRelease> releases) {
-        if (f == null || !f.modpack || f.llRanges.isEmpty() || db == null || db.isEmpty() || releases == null) {
+        if (f == null || !f.modpack) return null;
+        return setupTarget(f.llRanges, db, releases);
+    }
+
+    /** The setup target of a modpack whose LeviLamina dependencies have the ranges llRanges (a modpack file imported). */
+    public static SetupTarget setupTarget(List<String> llRanges, LeviLamina.Db db, List<GameRelease> releases) {
+        if (llRanges == null || llRanges.isEmpty() || db == null || db.isEmpty() || releases == null) {
             return null;
         }
         List<String> games = db.gameVersions();
         Set<String> seen = new LinkedHashSet<>();
         for (String g : games) {
             for (String v : db.versions(g)) {
-                if (CatalogModels.Versions.compatible(v, f.llRanges)) seen.add(v);
+                if (CatalogModels.Versions.compatible(v, llRanges)) seen.add(v);
             }
         }
         List<String> loaders = new ArrayList<>(seen);

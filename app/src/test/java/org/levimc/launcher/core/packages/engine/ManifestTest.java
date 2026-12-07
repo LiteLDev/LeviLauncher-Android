@@ -135,6 +135,36 @@ public class ManifestTest {
     }
 
     @Test
+    public void readsEmbeddedAssets() throws Exception {
+        String head = "format = 4\nid = \"modpack.local/p\"\nversion = \"1.0.0\"\n[[variants.\"\"]]\nside = \"client\"\nplatform = \"android-arm64\"\n";
+        Manifest.Entry e = parse(head + "assets = [{ type = \"mcpack\", src = \"content/packs/a.mcpack\" },"
+                + " { type = \"mcworld\", urls = [\"https://example.com/w.mcworld\"] }, { type = \"mcaddon\", src = \"a.mcaddon\" },"
+                + " { type = \"mcmod\", src = \"mods/m.zip\" }]").entry("", "client", "android-arm64");
+        assertEquals("content/packs/a.mcpack", e.assets.get(0).src);
+        assertTrue(e.assets.get(0).embedded() && e.assets.get(0).bedrock() && e.assets.get(0).urls.isEmpty());
+        assertFalse(e.assets.get(1).embedded());
+        assertEquals("https://example.com/w.mcworld", e.assets.get(1).urls.get(0));
+        assertTrue(e.hasPacks());
+        assertEquals("mods/m.zip", e.mcmod().src);
+        String[] bad = {
+                "{ type = \"mcpack\" }", // neither
+                "{ type = \"mcpack\", src = \"a.mcpack\", urls = [\"https://example.com/a\"] }", // both
+                "{ type = \"mcworld\", src = \"worlds/\" }", "{ type = \"mcworld\", src = \"w/*.mcworld\" }",
+                "{ type = \"mcworld\", src = \"w[1].mcworld\" }", "{ type = \"mcworld\", src = \"\" }",
+                "{ type = \"mcworld\", src = \"/w.mcworld\" }", "{ type = \"mcworld\", src = \"../w.mcworld\" }",
+                "{ type = \"mcpack\", src = \"a.mcpack\", place = [{ src = \"a\", dest = \"b\" }] }",
+                "{ type = \"zip\", src = \"a.zip\" }", "{ type = \"skin\", urls = [\"https://example.com/a\"] }"};
+        for (String asset : bad) {
+            try {
+                parse(head + "assets = [" + asset + "]");
+                fail("accepted " + asset);
+            } catch (PackageException ex) {
+                assertEquals(PackageException.Kind.INVALID_PACKAGE, ex.kind);
+            }
+        }
+    }
+
+    @Test
     public void rejectsKeysBeforeV040() throws Exception {
         String head = "format = 4\nid = \"github.com/a/b\"\nversion = \"1.0.0\"\n[[variants.client]]\nside = \"client\"\nplatform = \"win-x64\"\n";
         String[] old = {"platform = \"client\"\nruntime = \"android-arm64\"", "platform = \"server\"",
