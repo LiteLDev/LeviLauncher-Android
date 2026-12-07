@@ -150,6 +150,10 @@
         <item quantity="many">عرض النتائج (عددها: %d)</item>
         <item quantity="other">عرض النتائج (عددها: %d)</item>
     </plurals>
+    <string name="pkg_filters_category">الفئة</string>
+    <string name="pkg_category_mod">التعديلات</string>
+    <string name="pkg_category_modpack">حزم التعديلات</string>
+    <string name="pkg_modpack_mark">حزمة تعديلات</string>
     <string name="pkg_filters_tags">الوسوم</string>
     <string name="pkg_filters_other_tags">وسوم أخرى</string>
     <string name="pkg_filters_tags_hint">اضغط على وسم لتضمينه، ومجددًا لاستبعاده، ومرة أخرى لمسحه.</string>
@@ -247,6 +251,17 @@
     <string name="pkg_notice_ll_missing">LeviLamina غير مثبت لهذا المثيل. اضغط على الانتقال إلى المحمّل لفتح قسم المحمّل في إعدادات المثيل وثبّته أولًا.</string>
     <string name="pkg_notice_ll_incompatible">إصدار LeviLamina المثبت %1$s غير متوافق مع هذه الحزمة. اضبط LeviLamina يدويًا أولًا.</string>
     <string name="pkg_notice_game_incompatible">الإصدار %1$s غير متوافق مع إصدار اللعبة %2$s.</string>
+    <string name="pkg_file_title_modpack">%1$s · حزمة تعديلات</string>
+    <string name="pkg_notice_new_instance">يعمل %1$s على Minecraft %2$s مع LeviLamina %3$s. يمكن لنسخة جديدة من تلك اللعبة تشغيله.</string>
+    <string name="pkg_notice_new_instance_sign_in">يتطلب تنزيل اللعبة تسجيل الدخول إلى Google Play.</string>
+    <string name="pkg_action_new_instance">نسخة جديدة لـ Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">سجّل الدخول إلى Google Play في صفحة التنزيل لتنزيل اللعبة، ثم أعد المحاولة.</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s لحزمة التعديلات</string>
+    <string name="pkg_new_instance_downloading">جارٍ تنزيل اللعبة…</string>
+    <string name="pkg_new_instance_importing">جارٍ إنشاء النسخة…</string>
+    <string name="pkg_new_instance_failed">تعذّر إنشاء النسخة: %1$s</string>
+    <string name="pkg_new_instance_done">تم إنشاء النسخة %1$s وتثبيت حزمة التعديلات فيها.</string>
+    <string name="pkg_new_instance_package_failed">تم إنشاء النسخة %1$s، لكن فشل التثبيت فيها: %2$s</string>
     <string name="pkg_notice_no_android_build">لا توجد بنية Android لهذا الإصدار؛ نُشر لـ %1$s فقط.</string>
     <string name="pkg_notice_platform_unspecified">لا يحدد هذا الإصدار منصة. قد يحتوي على ملفات خاصة بـ Windows لا تعمل على Android.</string>
     <string name="pkg_notice_package_state_failed">تعذرت قراءة الإصدار المثبت: %1$s</string>

@@ -144,6 +144,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">Hiện %d kết quả</item>
     </plurals>
+    <string name="pkg_filters_category">Danh mục</string>
+    <string name="pkg_category_mod">Mod</string>
+    <string name="pkg_category_modpack">Modpack</string>
+    <string name="pkg_modpack_mark">Modpack</string>
     <string name="pkg_filters_tags">Thẻ</string>
     <string name="pkg_filters_other_tags">Thẻ khác</string>
     <string name="pkg_filters_tags_hint">Chạm vào thẻ để bao gồm, chạm lần nữa để loại trừ, và chạm thêm lần nữa để bỏ chọn.</string>
@@ -231,6 +235,17 @@
     <string name="pkg_notice_ll_missing">Phiên bản này chưa cài LeviLamina. Nhấn Đến Trình tải để mở mục Trình tải trong Cài đặt cho phiên bản và cài đặt LeviLamina ở đó trước.</string>
     <string name="pkg_notice_ll_incompatible">Phiên bản LeviLamina đã cài %1$s không tương thích với gói này. Vui lòng điều chỉnh LeviLamina thủ công trước.</string>
     <string name="pkg_notice_game_incompatible">Phiên bản %1$s không tương thích với phiên bản trò chơi %2$s.</string>
+    <string name="pkg_file_title_modpack">%1$s · Modpack</string>
+    <string name="pkg_notice_new_instance">%1$s chạy trên Minecraft %2$s với LeviLamina %3$s. Một phiên bản mới của trò chơi đó có thể chạy nó.</string>
+    <string name="pkg_notice_new_instance_sign_in">Tải trò chơi cần đăng nhập Google Play.</string>
+    <string name="pkg_action_new_instance">Phiên bản mới cho Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">Hãy đăng nhập Google Play ở trang Tải xuống để tải trò chơi, rồi thử lại.</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s cho modpack</string>
+    <string name="pkg_new_instance_downloading">Đang tải trò chơi…</string>
+    <string name="pkg_new_instance_importing">Đang tạo phiên bản…</string>
+    <string name="pkg_new_instance_failed">Không thể tạo phiên bản: %1$s</string>
+    <string name="pkg_new_instance_done">Đã tạo phiên bản %1$s và cài modpack vào đó.</string>
+    <string name="pkg_new_instance_package_failed">Đã tạo phiên bản %1$s nhưng cài đặt thất bại: %2$s</string>
     <string name="pkg_notice_no_android_build">Phiên bản này không có bản dựng cho Android: nó chỉ được phát hành cho %1$s.</string>
     <string name="pkg_notice_platform_unspecified">Phiên bản này không khai báo nền tảng. Nó có thể chứa các tệp chỉ dành cho Windows và không hoạt động trên Android.</string>
     <string name="pkg_notice_package_state_failed">Không thể đọc phiên bản đã cài đặt: %1$s</string>

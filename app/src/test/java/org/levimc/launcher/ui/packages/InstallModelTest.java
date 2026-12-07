@@ -154,6 +154,34 @@ public class InstallModelTest {
     }
 
     @Test
+    public void testModpackForAnotherGameOffersANewInstance() {
+        InstallDialog.Model.Input in = input("3.0.0");
+        in.variant = VersionGroupingTest.variant(
+                CatalogModels.PackageFile.of("3.0.0", VersionGroupingTest.deps("@modpack", "*", LL, "26.51.*"), RID));
+        in.releases = java.util.Collections.singletonList(
+                new org.levimc.launcher.core.play.GameRelease(951, "1.26.51.1", 0, 0));
+        InstallDialog.Model m = InstallDialog.Model.of(in);
+        assertEquals(InstallDialog.Model.Primary.NEW_INSTANCE, m.primary);
+        assertTrue(m.primaryEnabled);
+        assertNotNull(m.setupTarget);
+        assertEquals("26.51.1", m.setupTarget.loaderVersion);
+        assertTrue(types(m).contains(InstallDialog.Model.NoticeType.NEW_INSTANCE));
+    }
+
+    @Test
+    public void testModForAnotherGameStaysBlocked() {
+        InstallDialog.Model.Input in = input("3.0.0");
+        in.variant = VersionGroupingTest.variant(
+                CatalogModels.PackageFile.of("3.0.0", VersionGroupingTest.deps(LL, "26.51.*"), RID));
+        in.releases = java.util.Collections.singletonList(
+                new org.levimc.launcher.core.play.GameRelease(951, "1.26.51.1", 0, 0));
+        InstallDialog.Model m = InstallDialog.Model.of(in);
+        assertFalse(m.primary == InstallDialog.Model.Primary.NEW_INSTANCE);
+        assertFalse(m.primaryEnabled);
+        assertNull(m.setupTarget);
+    }
+
+    @Test
     public void testNoInstance() {
         // The dialog's states when no instance is left to install to.
         InstallDialog.Model.Input in = input("2.0.0");

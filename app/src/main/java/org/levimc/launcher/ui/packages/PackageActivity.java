@@ -877,7 +877,8 @@ public class PackageActivity extends BaseActivity {
             void bind(Row row) {
                 Context ctx = itemView.getContext();
                 CatalogModels.PackageFile f = row.state.file;
-                title.setText(ctx.getString(R.string.pkg_file_title, packageName, f.version));
+                String fileTitle = ctx.getString(R.string.pkg_file_title, packageName, f.version);
+                title.setText(f.modpack ? ctx.getString(R.string.pkg_file_title_modpack, fileTitle) : fileTitle);
                 PkgUi.bindBadge(badge, f.availability(rid));
                 ranges.setText(f.llRanges.isEmpty()
                         ? ctx.getString(R.string.pkg_game_versions_unrestricted)
@@ -911,7 +912,8 @@ public class PackageActivity extends BaseActivity {
                         }
                     });
                 }
-                boolean disabled = installDisabled || (row.state.hasLLRequirement && !mappingAvailable);
+                // A modpack can make the instance it runs on, so it is installable without one.
+                boolean disabled = (installDisabled && !f.modpack) || (row.state.hasLLRequirement && !mappingAvailable);
                 install.setEnabled(!disabled);
                 install.setAlpha(disabled ? 0.5f : 1f);
                 install.setContentDescription(ctx.getString(R.string.pkg_install) + " " + packageName + " " + f.version);

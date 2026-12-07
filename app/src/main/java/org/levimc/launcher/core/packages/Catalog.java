@@ -543,6 +543,7 @@ public final class Catalog {
             for (CatalogModels.Detail.Entry e : entries) {
                 for (Map.Entry<String, String> x : new TreeMap<>(e.deps == null ? Collections.<String, String>emptyMap() : e.deps).entrySet()) {
                     String nk = PackageService.trim(x.getKey()), rng = PackageService.trim(x.getValue());
+                    // A virtual dependency stays, for PackageFile to see whether the version is a modpack.
                     if (!nk.isEmpty() && !rng.isEmpty()) out.putIfAbsent(nk, rng);
                 }
             }
@@ -592,8 +593,8 @@ public final class Catalog {
             return out;
         }
 
-        /** The site's depsOf for the latest version: bare ids as the catalogue names them, the package left out. */
-        static Map<String, String> latestDeps(CatalogModels.Detail d) {
+        /** The version "latest" names, else the first one listed (the newest); null when none is. */
+        private static CatalogModels.Detail.Version latestVersion(CatalogModels.Detail d) {
             CatalogModels.Detail.Version latest = null;
             String want = d.latest == null ? "" : PackageService.trim(d.latest.version);
             for (CatalogModels.Detail.Version v : CatalogModels.Detail.list(d.versions)) {
@@ -601,10 +602,30 @@ public final class Catalog {
                 if (s.isEmpty()) continue;
                 if (latest == null) latest = v;
                 if (!want.isEmpty() && s.equals(want)) {
-                    latest = v;
-                    break;
+                    return v;
                 }
             }
+            return latest;
+        }
+
+        /** Whether the latest version (as {@link #latestDeps} picks it) is a modpack: an entry of it depends on "@modpack". */
+        static boolean latestModpack(CatalogModels.Detail d) {
+            CatalogModels.Detail.Version latest = latestVersion(d);
+            if (latest == null || latest.variants == null) return false;
+            for (List<CatalogModels.Detail.Entry> entries : latest.variants.values()) {
+                for (CatalogModels.Detail.Entry e : CatalogModels.Detail.list(entries)) {
+                    if (e == null || e.deps == null) continue;
+                    for (String k : e.deps.keySet()) {
+                        if (CatalogModels.MODPACK_KEY.equals(PackageService.trim(k))) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /** The site's depsOf for the latest version: bare ids as the catalogue names them, the package left out. */
+        static Map<String, String> latestDeps(CatalogModels.Detail d) {
+            CatalogModels.Detail.Version latest = latestVersion(d);
             Map<String, String> canonical = new HashMap<>();
             if (d.dependencies != null) {
                 for (Map.Entry<String, CatalogModels.Detail.Ref> e : d.dependencies.entrySet()) {
@@ -622,7 +643,7 @@ public final class Catalog {
                         if (e == null || e.deps == null) continue;
                         for (Map.Entry<String, String> x : e.deps.entrySet()) {
                             String bare = before(x.getKey(), '#');
-                            if (bare.trim().isEmpty()) continue;
+                            if (bare.trim().isEmpty() || CatalogModels.isVirtualDependency(bare)) continue;
                             String target = canonical.getOrDefault(PackageService.key(bare), bare);
                             if (target.equalsIgnoreCase(PackageService.trim(d.id))) continue;
                             List<String> list = ranges.computeIfAbsent(target, k -> new ArrayList<>());
@@ -754,6 +775,8 @@ public final class Catalog {
                 JsonElement description;
                 JsonElement side;
                 JsonElement platform;
+                /** true when the mod's latest version is a modpack (an entry depends on "@modpack"); absent otherwise. */
+                JsonElement modpack;
                 /** The id of the index before lip v0.40. */
                 JsonElement tooth;
             }
@@ -795,11 +818,25 @@ public final class Catalog {
             return out;
         }
 
+        /** The ids the index marks as modpacks ("modpack": true; anything else is a mod). */
+        static Set<String> modpacks(IndexDoc doc) {
+            Set<String> out = new HashSet<>();
+            for (IndexDoc.Mod m : CatalogModels.Detail.list(doc == null ? null : doc.mods)) {
+                if (m == null || m.modpack == null || !m.modpack.isJsonPrimitive() || !m.modpack.getAsJsonPrimitive().isBoolean()) continue;
+                String id = PackageService.trim(str(m.id));
+                if (!id.isEmpty() && m.modpack.getAsBoolean()) out.add(id);
+            }
+            return out;
+        }
+
         public List<CatalogModels.Detail> fetchDetails(Cancel parent, Map<String, CatalogModels.Detail> previous) throws PackageService.Failure {
             Cancel ctx2 = PackageService.child(parent, TIMEOUT_MS);
             Map<String, String> descriptions;
+            Set<String> modpacks;
             try {
-                descriptions = clientPackages(getJson(ctx2, baseUrl.replaceAll("/+$", "") + "/index.json", IndexDoc.class), PackageService.rid());
+                IndexDoc index = getJson(ctx2, baseUrl.replaceAll("/+$", "") + "/index.json", IndexDoc.class);
+                descriptions = clientPackages(index, PackageService.rid());
+                modpacks = modpacks(index);
             } catch (Exception e) {
                 // A missing index is an unavailable catalogue, not a missing package.
                 throw wrap(parent, ctx2, e instanceof PackageService.Failure ? new IOException(PackageService.message(e), e) : e);
@@ -829,6 +866,7 @@ public final class Catalog {
                             }
                             if (d != null) {
                                 d.catalogDescription = descriptions.get(id);
+                                d.catalogModpack = modpacks.contains(id);
                                 results[i] = d;
                             }
                         }
@@ -904,6 +942,12 @@ public final class Catalog {
         public static final List<String> SORTS = Collections.unmodifiableList(
                 Arrays.asList(SORT_RELEVANCE, SORT_STARS, SORT_UPDATED, SORT_NEWEST));
 
+        /** Categories (query key "category"): a mod, or a modpack (its latest version is one). */
+        public static final String CATEGORY_MOD = "mod";
+        public static final String CATEGORY_MODPACK = "modpack";
+        /** The categories, in the order the screen lists them. */
+        public static final List<String> CATEGORIES = Collections.unmodifiableList(Arrays.asList(CATEGORY_MOD, CATEGORY_MODPACK));
+
         private static final Set<String> HIDDEN = new HashSet<>(Arrays.asList("levilamina", "levilamina-loc", "crashlogger"));
         private static final Pattern LL_FILTER = Pattern.compile(
                 "(\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?)");
@@ -927,6 +971,8 @@ public final class Catalog {
         /** The search, the filters (the site's catalog-query.ts, plus the LeviLamina version) and the sort. */
         public static final class Query {
             public String text = "";
+            /** Categories ({@link #CATEGORIES}), any of them; none is all. */
+            public List<String> categories = new ArrayList<>();
             /** Catalogue game versions, any of them. */
             public List<String> gv = new ArrayList<>();
             /** Tag keys ({@link CatalogFacets#tagKey}): every included one, none of the excluded. */
@@ -945,6 +991,7 @@ public final class Catalog {
             public Query copy() {
                 Query q = new Query();
                 q.text = text;
+                q.categories = new ArrayList<>(categories);
                 q.gv = new ArrayList<>(gv);
                 q.tags = tags;
                 q.licenses = new ArrayList<>(licenses);
@@ -959,12 +1006,13 @@ public final class Catalog {
 
         /** How many filters are on (the search, sort and LeviLamina version do not count). */
         public static int filterCount(Query q) {
-            return q.gv.size() + q.tags.inc.size() + q.tags.exc.size() + q.licenses.size() + q.deps.size() + q.authors.size();
+            return q.categories.size() + q.gv.size() + q.tags.inc.size() + q.tags.exc.size() + q.licenses.size() + q.deps.size() + q.authors.size();
         }
 
         /** q without the facet filters: the search, sort and LeviLamina version stay. */
         public static Query clearFilters(Query q) {
             Query out = q.copy();
+            out.categories = new ArrayList<>();
             out.gv = new ArrayList<>();
             out.tags = Facet.EMPTY;
             out.licenses = new ArrayList<>();
@@ -994,6 +1042,11 @@ public final class Catalog {
             List<String> out = new ArrayList<>(values);
             if (!out.removeIf(v -> v.equalsIgnoreCase(value))) out.add(value);
             return out;
+        }
+
+        /** p's category: {@link #CATEGORY_MODPACK} for a modpack, else {@link #CATEGORY_MOD}. */
+        public static String category(CatalogModels.Pkg p) {
+            return p.modpack ? CATEGORY_MODPACK : CATEGORY_MOD;
         }
 
         public static boolean hidden(CatalogModels.Pkg p) {
@@ -1081,6 +1134,9 @@ public final class Catalog {
 
         /** Whether p passes q's filters (the search apart). */
         static boolean matchesFilters(CatalogModels.Pkg p, Query q) {
+            if (!q.categories.isEmpty() && !q.categories.contains(category(p))) {
+                return false;
+            }
             if (!q.gv.isEmpty() && Collections.disjoint(q.gv, p.gameVersions)) {
                 return false;
             }
@@ -1108,11 +1164,11 @@ public final class Catalog {
             public final List<CatalogModels.Pkg> matched;
             public final Options options;
             /**
-             * By option: an option of an OR group (game version, license, author) counted as the group's only
+             * By option: an option of an OR group (category, game version, license, author) counted as the group's only
              * value, one of an AND group (tags, dependencies) as added to it (an excluded tag as included instead);
              * the other groups as they are. The options and the query's own values are counted.
              */
-            public final Map<String, Integer> gvCounts = new HashMap<>(), tagCounts = new HashMap<>(),
+            public final Map<String, Integer> categoryCounts = new HashMap<>(), gvCounts = new HashMap<>(), tagCounts = new HashMap<>(),
                     licenseCounts = new HashMap<>(), depCounts = new HashMap<>(), authorCounts = new HashMap<>();
 
             Result(List<CatalogModels.Pkg> matched, Options options) {
@@ -1138,6 +1194,11 @@ public final class Catalog {
             }
             sortPackages(out, SORTS.contains(q.sort) ? q.sort : SORT_RELEVANCE, scores);
             Result r = new Result(out, options(listed));
+            for (String c : withExtra(r.options.categories, q.categories)) {
+                Query f = q.copy();
+                f.categories = Collections.singletonList(c);
+                r.categoryCounts.put(c, count(base, f));
+            }
             for (String v : withExtra(r.options.gv, q.gv)) {
                 Query f = q.copy();
                 f.gv = Collections.singletonList(v);
@@ -1234,6 +1295,8 @@ public final class Catalog {
 
         /** What each filter offers for pkgs. */
         public static final class Options {
+            /** The categories, always all of them ({@link #CATEGORIES}). */
+            public final List<String> categories = CATEGORIES;
             /** The catalogue's game versions, newest first. */
             public final List<String> gv;
             /** Featured tags some package has (in their order), then the other tag keys by frequency. */

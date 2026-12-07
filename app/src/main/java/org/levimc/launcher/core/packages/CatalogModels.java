@@ -49,6 +49,8 @@ public final class CatalogModels {
         /** The client variants for the device's platform, the preferred one first. */
         public final List<CatalogModels.Variant> variants;
         public final List<CatalogModels.PackageFile> files;
+        /** Whether the latest version is a modpack: as the catalogue index says, else an entry of it depends on "@modpack". */
+        public final boolean modpack;
 
         Pkg(Detail d, String identifier, String name, String description, String author, String license,
             Map<String, String> deps, CatalogModels.Variant preferred, List<CatalogModels.Variant> variants) {
@@ -75,6 +77,7 @@ public final class CatalogModels {
             this.preferredVariant = preferred.key;
             this.variants = Collections.unmodifiableList(new ArrayList<>(variants));
             this.files = preferred.files;
+            this.modpack = d.catalogModpack != null ? d.catalogModpack : Catalog.Index.latestModpack(d);
         }
 
         public CatalogModels.Variant defaultVariant() {
@@ -161,6 +164,8 @@ public final class CatalogModels {
         public List<Readme> readmes;
         /** Not in the document: the description the catalogue index lists. */
         public String catalogDescription;
+        /** Not in the document: whether the catalogue index marks the package a modpack; null when it was not listed. */
+        public Boolean catalogModpack;
 
         public static Detail parse(String json) {
             try {
@@ -182,11 +187,21 @@ public final class CatalogModels {
         }
     }
 
+    /** The virtual dependency that marks a modpack, and its only value (lip.toml(5), "Keys"). */
+    public static final String MODPACK_KEY = "@modpack", MODPACK_RANGE = "*";
+
+    /** Whether a key of "deps" is a virtual dependency: it starts with "@" and names no package. */
+    public static boolean isVirtualDependency(String key) {
+        return key != null && key.trim().startsWith("@");
+    }
+
     public final static class PackageFile {
         public final String version;
         public final Map<String, String> dependencies;
         public final List<String> llRanges;
         public final Map<String, String> otherDependencies;
+        /** Whether the version is a modpack: its deps have the virtual dependency "@modpack" (lip.toml(5), "Keys"). */
+        public final boolean modpack;
         /** The platforms of its client entries (none for a file built by hand: availability unknown). */
         private final Set<String> platforms;
 
@@ -196,10 +211,15 @@ public final class CatalogModels {
             Map<String, String> all = new LinkedHashMap<>();
             List<String> ll = new ArrayList<>();
             Map<String, String> other = new LinkedHashMap<>();
+            boolean modpack = false;
             for (Map.Entry<String, String> e : deps.entrySet()) {
                 String nk = PackageService.trim(e.getKey());
                 String rng = PackageService.trim(e.getValue());
                 if (nk.isEmpty() || rng.isEmpty()) {
+                    continue;
+                }
+                if (isVirtualDependency(nk)) {
+                    modpack |= MODPACK_KEY.equals(nk) && MODPACK_RANGE.equals(rng);
                     continue;
                 }
                 all.put(nk, rng);
@@ -214,6 +234,7 @@ public final class CatalogModels {
             this.dependencies = Collections.unmodifiableMap(all);
             this.llRanges = Collections.unmodifiableList(ll);
             this.otherDependencies = Collections.unmodifiableMap(other);
+            this.modpack = modpack;
             this.platforms = Collections.unmodifiableSet(new LinkedHashSet<>(platforms));
         }
 

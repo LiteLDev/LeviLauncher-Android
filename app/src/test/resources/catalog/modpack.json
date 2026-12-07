@@ -1,0 +1,14 @@
+{
+  "id": "github.com/example/SkyPack", "name": "SkyPack", "owner": "example", "stars": 7,
+  "updated": "2026-11-01T00:00:00Z", "created": "2026-01-01T00:00:00Z",
+  "description": "A modpack for skyblock", "tags": ["category:Modpack"], "license": "MIT",
+  "side": ["client"], "platform": ["android-arm64"], "gameVersions": ["1.26.60"],
+  "latest": {"variant": "", "version": "2.0.0", "install": "lip install github.com/example/SkyPack@2.0.0"},
+  "versions": [
+    {"version": "1.0.0", "variants": {"": [
+      {"side": "client", "platform": "android-arm64", "deps": {"github.com/LiteLDev/LeviLamina#client": "26.51.*"}}]}},
+    {"version": "2.0.0", "variants": {"": [
+      {"side": "client", "platform": "win-x64", "deps": {"github.com/LiteLDev/LeviLamina#client": "26.60.*"}},
+      {"side": "client", "platform": "android-arm64", "deps": {"@modpack": "*", "github.com/LiteLDev/LeviLamina#client": "26.60.*", "github.com/MarmieQi/LHolo": "1.*"}}]}}
+  ]
+}
