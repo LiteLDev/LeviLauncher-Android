@@ -1288,13 +1288,15 @@ public class SettingsActivity extends BaseActivity {
             preloaderSigsUpdateButton.setText(R.string.preloader_sigs_update);
             refreshPreloaderSigsLastUpdateUi();
 
-            if (result.success) {
-                Toast.makeText(this, R.string.preloader_sigs_update_success, Toast.LENGTH_SHORT).show();
-            } else {
+            if (!result.success) {
                 String detail = result.message.isEmpty()
                         ? getString(R.string.unknown_error)
                         : result.message;
                 Toast.makeText(this, getString(R.string.preloader_sigs_update_failed, detail), Toast.LENGTH_LONG).show();
+            } else if (result.updated) {
+                Toast.makeText(this, R.string.preloader_sigs_update_success, Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, R.string.preloader_sigs_already_current, Toast.LENGTH_SHORT).show();
             }
         });
     }
