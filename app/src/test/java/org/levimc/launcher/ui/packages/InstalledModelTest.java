@@ -158,9 +158,9 @@ public class InstalledModelTest {
             assertEquals(r.toString(), InstalledFragment.Model.UpdateState.NO_SOURCE, r.update);
             assertNull(r.catalog);
         }
-        // One loadable mod names its package; several (foo) leave the identity.
+        // One loadable mod names its package; several (foo) leave the identity, a legacy client variant folded.
         assertEquals("App", row(rows, "github.com/a/app#client").name);
-        assertEquals("github.com/a/foo#client", row(rows, "github.com/a/foo#client").name);
+        assertEquals("github.com/a/foo", row(rows, "github.com/a/foo#client").name);
         // Without mods every package is "not loadable".
         for (InstalledFragment.Model.Row r : InstalledFragment.Model.build(ws, null, null, RID)) {
             assertTrue(r.notLoadable());
