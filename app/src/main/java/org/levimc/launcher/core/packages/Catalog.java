@@ -738,7 +738,7 @@ public final class Catalog {
     }
 
     public final static class Client {
-        public static final String DEFAULT_BASE_URL = "https://levimc.org/api/v4/mods/";
+        public static final String DEFAULT_BASE_URL = "https://levimc.org/api/v5/mods/";
         public static final int WORKERS = 8;
         public static final long TIMEOUT_MS = 30_000;
         public static final long REQUEST_TIMEOUT_MS = 20_000;
@@ -946,7 +946,7 @@ public final class Catalog {
             if (d == null || PackageService.trim(d.id).isEmpty()) {
                 throw notFound(u + " has no package id");
             }
-            return d;
+            return d.normalize();
         }
 
         public CatalogModels.Detail fetchDetail(Cancel parent, String identifier) throws PackageService.Failure {

@@ -130,11 +130,19 @@ public class PackageIntegrationTest {
         r = PackageService.Request.parse("github.com/a/b#");
         assertEquals("github.com/a/b", r.requestRef);
         assertEquals("", r.fallbackRef);
+        // a variant of the catalogue asks for the legacy client variant first (where a tooth.json keeps the client
+        // build), then for itself; one named as a legacy client variant is asked for as it is
         r = PackageService.Request.parse("a/b#lua@1.0.0");
         assertEquals("a/b#lua", r.identifier);
-        assertEquals("github.com/a/b#lua", r.requestRef);
+        assertEquals("lua", r.variant);
+        assertEquals("github.com/a/b#client_lua", r.requestRef);
+        assertEquals("github.com/a/b#lua", r.fallbackRef);
+        r = PackageService.Request.parse("a/b#client_lua");
+        assertEquals("github.com/a/b#client_lua", r.requestRef);
+        assertEquals("", r.fallbackRef);
         assertNull(PackageService.Request.parse("gitee.com/a/b/c"));
         assertEquals("LiteLDev/LHolo", PackageService.frontendIdentifier("github.com/LiteLDev/LHolo", "client"));
+        assertEquals("LiteLDev/LSE#lua", PackageService.frontendIdentifier("github.com/LiteLDev/LSE", "client_lua"));
         assertNull(PackageService.frontendIdentifier("example.com/a/b", ""));
     }
 

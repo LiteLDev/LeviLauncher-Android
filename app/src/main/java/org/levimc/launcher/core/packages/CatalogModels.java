@@ -125,7 +125,10 @@ public final class CatalogModels {
         }
     }
 
-    /** A catalogue document (levimc.org/api/v4/mods/&lt;id&gt;/index.json), bound by Gson. */
+    /**
+     * A catalogue document (levimc.org/api/v5/mods/&lt;id&gt;/index.json), bound by Gson, with a tooth.json
+     * version's legacy client variants folded ({@link #normalize}, {@link LegacyVariants}).
+     */
     public final static class Detail {
         /** An entry of a variant: its side ("server" or "client"), platform (a RID) and dependencies. */
         public static final class Entry {
@@ -136,6 +139,8 @@ public final class CatalogModels {
 
         public static final class Version {
             public String version;
+            /** 4 for a version read from a lip.toml; null for one read from a tooth.json (format 3 and older). */
+            public Integer format;
             /** Variant name ("" is the default variant) to its entries, in the document's order. */
             public Map<String, List<Entry>> variants;
         }
@@ -193,10 +198,21 @@ public final class CatalogModels {
                 if (d.id == null) {
                     d.id = "";
                 }
-                return d;
+                return d.normalize();
             } catch (RuntimeException e) {
                 throw new IllegalArgumentException("invalid catalogue document: " + e.getMessage(), e);
             }
+        }
+
+        /**
+         * Folds the legacy client variants of every version read from a tooth.json, as version 5 of the
+         * catalogue has them (version 4 does not; folding again changes nothing). Returns this.
+         */
+        public Detail normalize() {
+            for (Version v : list(versions)) {
+                if (v != null) v.variants = LegacyVariants.fold(v.format, v.variants);
+            }
+            return this;
         }
 
         static <T> List<T> list(List<T> l) {

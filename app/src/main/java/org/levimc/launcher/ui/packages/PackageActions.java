@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.mods.Mod;
 import org.levimc.launcher.core.packages.Catalog;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.CatalogModels;
 import org.levimc.launcher.core.packages.InstallPlanner;
 import org.levimc.launcher.core.packages.InstalledPackages;
@@ -155,7 +156,7 @@ public final class PackageActions {
 
     public static void showFiles(Activity a, InstalledFragment.Model.Row row) {
         StringBuilder b = new StringBuilder();
-        b.append(row.pkg.identity).append(" @ ").append(row.pkg.version).append('\n');
+        b.append(LegacyVariants.displayIdentity(row.pkg.identity)).append(" @ ").append(row.pkg.version).append('\n');
         b.append(row.folders.isEmpty() ? a.getString(R.string.pkg_installed_no_folders)
                 : a.getString(R.string.pkg_files_folders, String.join(", ", row.folders))).append('\n');
         if (!row.pkg.ref.isEmpty()) {
@@ -412,7 +413,7 @@ public final class PackageActions {
             return;
         }
         if (owner != null && !owner.explicit) {
-            showRequiredBy(a, owner.identity, identities(ws.explicitDependentsOf(owner)));
+            showRequiredBy(a, LegacyVariants.displayIdentity(owner.identity), identities(ws.explicitDependentsOf(owner)));
             once.onDone(false);
             return;
         }
@@ -437,10 +438,10 @@ public final class PackageActions {
             return;
         }
         confirm(a, a.getString(R.string.pkg_confirm_uninstall_title),
-                a.getString(R.string.pkg_confirm_delete_owned, owner.identity, instanceName(v)),
+                a.getString(R.string.pkg_confirm_delete_owned, LegacyVariants.displayIdentity(owner.identity), instanceName(v)),
                 a.getString(R.string.pkg_menu_uninstall), () -> {
                     InstalledPackages.RemoveResult[] out = new InstalledPackages.RemoveResult[1];
-                    String logUninstall = a.getString(R.string.pkg_log_uninstall, owner.identity);
+                    String logUninstall = a.getString(R.string.pkg_log_uninstall, LegacyVariants.displayIdentity(owner.identity));
                     Supplier<Context> texts = texts(a);
                     start(a, v, R.string.pkg_task_title_uninstall, UNINSTALL_METHODS, true, t -> {
                         t.addLog(TaskSession.LogLevel.INFO, logUninstall);
@@ -448,23 +449,23 @@ public final class PackageActions {
                         out[0] = r;
                         if (PackageService.ERR_PACKAGE_DEMOTED_TO_DEPENDENCY.equals(r.code)
                                 || PackageService.ERR_PACKAGE_REQUIRED_BY_DEPENDENTS.equals(r.code)) {
-                            t.addLog(TaskSession.LogLevel.WARNING, owner.identity + ": " + r.code);
+                            t.addLog(TaskSession.LogLevel.WARNING, LegacyVariants.displayIdentity(owner.identity) + ": " + r.code);
                             return "";
                         }
                         if (r.ok() && !r.keptFolders.isEmpty()) {
-                            t.addLog(TaskSession.LogLevel.WARNING, Batch.keptUserData(texts, owner.identity, r.keptFolders));
+                            t.addLog(TaskSession.LogLevel.WARNING, Batch.keptUserData(texts, LegacyVariants.displayIdentity(owner.identity), r.keptFolders));
                         }
                         return r.code;
                     }, (ctx, live, result) -> {
                         InstalledPackages.RemoveResult r = out[0];
                         if (result.isSuccess() && r != null
                                 && PackageService.ERR_PACKAGE_DEMOTED_TO_DEPENDENCY.equals(r.code) && live != null) {
-                            showDemoted(live, Collections.singletonList(owner.identity));
+                            showDemoted(live, Collections.singletonList(LegacyVariants.displayIdentity(owner.identity)));
                         } else if (result.isSuccess() && r != null
                                 && PackageService.ERR_PACKAGE_REQUIRED_BY_DEPENDENTS.equals(r.code) && live != null) {
-                            showRequiredBy(live, owner.identity, identities(r.dependents));
+                            showRequiredBy(live, LegacyVariants.displayIdentity(owner.identity), identities(r.dependents));
                         } else if (result.isSuccess()) {
-                            toast(ctx, ctx.getString(R.string.pkg_uninstall_done, owner.identity));
+                            toast(ctx, ctx.getString(R.string.pkg_uninstall_done, LegacyVariants.displayIdentity(owner.identity)));
                         } else {
                             toastResult(ctx, result);
                         }
@@ -584,7 +585,7 @@ public final class PackageActions {
     private static List<String> identities(List<InstalledPackages.Pkg> pkgs) {
         List<String> out = new ArrayList<>();
         for (InstalledPackages.Pkg p : pkgs) {
-            out.add(p.identity);
+            out.add(LegacyVariants.displayIdentity(p.identity));
         }
         return out;
     }

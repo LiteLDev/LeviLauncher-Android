@@ -1,5 +1,6 @@
 // Catalogue fixtures (port of upstream fixtures_test.go): documents
-// shaped like levimc.org/api/v4/mods/<id>/index.json under src/test/resources/catalog.
+// shaped like levimc.org/api/v4/mods/<id>/index.json (and one of /api/v5/mods/, site/v5/) under
+// src/test/resources/catalog.
 package org.levimc.launcher.core.packages;
 
 import com.google.gson.JsonArray;

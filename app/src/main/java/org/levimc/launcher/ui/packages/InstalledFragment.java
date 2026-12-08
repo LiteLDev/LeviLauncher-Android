@@ -37,6 +37,7 @@ import org.levimc.launcher.ui.dialogs.SimpleTextWatcher;
 import org.levimc.launcher.core.mods.Mod;
 import org.levimc.launcher.core.mods.ModManager;
 import org.levimc.launcher.core.packages.Catalog;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.CatalogModels;
 import org.levimc.launcher.core.packages.InstallPlanner;
 import org.levimc.launcher.core.packages.InstalledPackages;
@@ -944,8 +945,10 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
 
         @Nullable
         static CatalogModels.Variant updateVariant(CatalogModels.Pkg c, String variant) {
-            CatalogModels.Variant v = c.findVariant(variant);
-            if (v == null && (variant.isEmpty() || variant.equalsIgnoreCase(PackageService.CLIENT_VARIANT))) {
+            // An installed legacy client variant ("client_lua") is the catalogue's variant it is folded into.
+            String folded = LegacyVariants.foldName(variant);
+            CatalogModels.Variant v = c.findVariant(folded);
+            if (v == null && folded.isEmpty()) {
                 v = c.defaultVariant();
             }
             return v;
@@ -976,7 +979,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
                     v = c.defaultVariant();
                 }
             } else {
-                v = c.findVariant(req.variant);
+                v = c.findVariant(LegacyVariants.foldName(req.variant));
             }
             CatalogModels.PackageFile file = v == null ? null : v.findFile(version);
             return file == null ? null : file.availability(rid);
@@ -999,7 +1002,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
             if (count == 1 && !only.name.trim().isEmpty()) {
                 return only.name.trim();
             }
-            return p.identity;
+            return LegacyVariants.displayIdentity(p.identity);
         }
 
         public static List<Row> filter(List<Row> rows, Filter filter, boolean onlyEnabled, String query) {
@@ -1106,7 +1109,8 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
             h.kind.setTextColor(kindColor);
             h.kind.setBackgroundTintList(ColorStateList.valueOf(PkgUi.withAlpha(kindColor, 38)));
             h.local.setVisibility(row.pkg.isLocal() ? View.VISIBLE : View.GONE);
-            h.identity.setText(c.getString(R.string.pkg_installed_identity_version, row.pkg.identity, row.pkg.version));
+            h.identity.setText(c.getString(R.string.pkg_installed_identity_version,
+                    LegacyVariants.displayIdentity(row.pkg.identity), row.pkg.version));
 
             if (row.folders.isEmpty()) {
                 h.includes.setText(R.string.pkg_installed_no_folders);
