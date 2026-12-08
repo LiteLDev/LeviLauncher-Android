@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">İndirilen dosya hasarlı veya eksik. Paket yöneticisi ayarlarında paket önbelleğini temizleyin ve tekrar deneyin.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">LeviMC Modları</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">Göz At</string>
     <string name="pkg_tab_installed">Yüklü</string>
     <string name="pkg_tab_details">Ayrıntılar</string>

@@ -38,8 +38,8 @@ final class PojavControlOverlay extends ViewGroup {
     private boolean virtualMouse;
     private float virtualCursorX = Float.NaN;
     private float virtualCursorY = Float.NaN;
-    private boolean virtualTouchDown;
-    private long virtualTouchDownAt;
+    private boolean menuMode;
+    private boolean modeKnown;
     private boolean receiverRegistered;
 
     private final BroadcastReceiver profileReceiver = new BroadcastReceiver() {
@@ -52,7 +52,7 @@ final class PojavControlOverlay extends ViewGroup {
     PojavControlOverlay(Activity activity, PojavControlsHost host) {
         super(activity);
         this.activity = activity;
-        this.host = host;
+        this.host = new InputHost(host);
         repository = new ControlRepository(activity);
         runtimeSurface = new RuntimeSurface(activity);
         cursorView = new VirtualMouseCursor(activity);
@@ -82,7 +82,7 @@ final class PojavControlOverlay extends ViewGroup {
         }
         for (ControlDrawerData data : profile.mDrawerDataList) addDrawer(data);
         addView(cursorView);
-        cursorView.setVisibility(virtualMouse ? VISIBLE : GONE);
+        cursorView.setVisibility(virtualMouse && menuMode ? VISIBLE : GONE);
         updateVirtualMouseButtons();
         requestLayout();
         invalidate();
@@ -92,7 +92,12 @@ final class PojavControlOverlay extends ViewGroup {
         for (RuntimeButton button : buttons) button.release();
         for (RuntimeJoystick joystick : joysticks) joystick.release();
         runtimeSurface.release();
-        releaseVirtualTouch();
+        releaseInputHolds();
+    }
+
+    void prepareForInput() {
+        modeKnown = false;
+        updateVisibility();
     }
 
     void dispose() {
@@ -148,8 +153,8 @@ final class PojavControlOverlay extends ViewGroup {
                     virtualCursorX = width / 2f;
                     virtualCursorY = height / 2f;
                 }
-                int x = Math.round(virtualCursorX);
-                int y = Math.round(virtualCursorY);
+                int x = Math.round(virtualCursorX - 2f * getResources().getDisplayMetrics().density);
+                int y = Math.round(virtualCursorY - 2f * getResources().getDisplayMetrics().density);
                 child.layout(x, y, x + child.getMeasuredWidth(), y + child.getMeasuredHeight());
                 continue;
             }
@@ -168,6 +173,12 @@ final class PojavControlOverlay extends ViewGroup {
     }
 
     @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        updateVisibility();
+        return super.dispatchTouchEvent(event);
+    }
+
+    @Override
     protected void dispatchDraw(Canvas canvas) {
         updateVisibility();
         super.dispatchDraw(canvas);
@@ -182,7 +193,6 @@ final class PojavControlOverlay extends ViewGroup {
     private void setVirtualMouse(boolean enabled) {
         if (virtualMouse == enabled) return;
         runtimeSurface.release();
-        releaseVirtualTouch();
         virtualMouse = enabled;
         if (enabled) {
             if (Float.isNaN(virtualCursorX) || Float.isNaN(virtualCursorY)) {
@@ -190,8 +200,9 @@ final class PojavControlOverlay extends ViewGroup {
                 virtualCursorY = getHeight() / 2f;
             }
             clampVirtualCursor();
+            if (menuMode) host.pojavSendPointer(virtualCursorX, virtualCursorY);
         }
-        cursorView.setVisibility(enabled ? VISIBLE : GONE);
+        cursorView.setVisibility(enabled && menuMode ? VISIBLE : GONE);
         updateVirtualMouseButtons();
         requestLayout();
     }
@@ -204,10 +215,11 @@ final class PojavControlOverlay extends ViewGroup {
         virtualCursorX += deltaX;
         virtualCursorY += deltaY;
         clampVirtualCursor();
-        int x = Math.round(virtualCursorX);
-        int y = Math.round(virtualCursorY);
+        int x = Math.round(virtualCursorX - 2f * getResources().getDisplayMetrics().density);
+        int y = Math.round(virtualCursorY - 2f * getResources().getDisplayMetrics().density);
         cursorView.layout(x, y, x + cursorView.getMeasuredWidth(), y + cursorView.getMeasuredHeight());
         cursorView.invalidate();
+        host.pojavSendPointer(virtualCursorX, virtualCursorY);
     }
 
     private void clampVirtualCursor() {
@@ -220,159 +232,93 @@ final class PojavControlOverlay extends ViewGroup {
     }
 
     private final class RuntimeSurface extends View {
-        private int cameraPointer = -1;
-        private float cameraX;
-        private float cameraY;
-        private float cameraDownX;
-        private float cameraDownY;
-        private long cameraDownAt;
-        private boolean cameraMoved;
-        private boolean menuGesture;
+        private final PointerGesture gesture;
 
         RuntimeSurface(Context context) {
             super(context);
             setClickable(true);
+            gesture = new PointerGesture(new PointerGesture.Sink() {
+                @Override public void pointer(float x, float y) { host.pojavSendPointer(x, y); }
+                @Override public void look(float dx, float dy) {
+                    float sensitivity = cameraSensitivity();
+                    host.pojavSendLookDelta(dx * sensitivity, dy * sensitivity);
+                }
+                @Override public void cursor(float dx, float dy) { moveVirtualCursor(dx, dy); }
+                @Override public void button(int button, boolean down) {
+                    if (down && virtualMouse && menuMode) sendCursorPosition();
+                    host.pojavSendMouseButton(button, down);
+                }
+            }, new PointerGesture.Scheduler() {
+                @Override public long now() { return SystemClock.uptimeMillis(); }
+                @Override public void post(Runnable task, long delay) { postDelayed(task, delay); }
+                @Override public void cancel(Runnable task) { removeCallbacks(task); }
+            }, android.view.ViewConfiguration.get(context).getScaledTouchSlop());
         }
 
         @Override
         public boolean onTouchEvent(MotionEvent event) {
             int action = event.getActionMasked();
-            int actionIndex = event.getActionIndex();
-            if (!virtualMouse) {
-                return handleGameplayTouch(event);
-            }
+            int index = event.getActionIndex();
             if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
-                if (cameraPointer == -1) {
-                    cameraPointer = event.getPointerId(actionIndex);
-                    cameraX = event.getX(actionIndex);
-                    cameraY = event.getY(actionIndex);
-                    cameraDownX = cameraX;
-                    cameraDownY = cameraY;
-                    cameraDownAt = SystemClock.uptimeMillis();
-                    cameraMoved = false;
-                }
-                return true;
-            }
-            if (action == MotionEvent.ACTION_MOVE && cameraPointer != -1) {
-                int pointerIndex = event.findPointerIndex(cameraPointer);
-                if (pointerIndex >= 0) {
-                    float x = event.getX(pointerIndex);
-                    float y = event.getY(pointerIndex);
-                    float downDeltaX = x - cameraDownX;
-                    float downDeltaY = y - cameraDownY;
-                    float threshold = 9f * getResources().getDisplayMetrics().density;
-                    if (downDeltaX * downDeltaX + downDeltaY * downDeltaY > threshold * threshold) {
-                        cameraMoved = true;
-                    }
-                    moveVirtualCursor(x - cameraX, y - cameraY);
-                    cameraX = x;
-                    cameraY = y;
-                }
-                return true;
-            }
-            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL ||
-                    (action == MotionEvent.ACTION_POINTER_UP &&
-                            event.getPointerId(actionIndex) == cameraPointer)) {
-                if (action != MotionEvent.ACTION_CANCEL && !cameraMoved) {
-                    long elapsed = SystemClock.uptimeMillis() - cameraDownAt;
-                    if (elapsed < 200L) sendVirtualTouchTap(event.getEventTime());
-                }
-                release();
-                return true;
-            }
+                if (action == MotionEvent.ACTION_DOWN) gesture.cancel();
+                int mode = !menuMode ? PointerGesture.GAME : virtualMouse ? PointerGesture.CURSOR : PointerGesture.MENU;
+                gesture.down(event.getPointerId(index), event.getX(index), event.getY(index), mode);
+            } else if (action == MotionEvent.ACTION_MOVE) {
+                int active = event.findPointerIndex(gesture.pointer());
+                if (active >= 0) gesture.move(gesture.pointer(), event.getX(active), event.getY(active));
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP) {
+                gesture.up(event.getPointerId(index), event.getX(index), event.getY(index));
+            } else if (action == MotionEvent.ACTION_CANCEL) gesture.cancel();
             return true;
         }
 
-        private boolean handleGameplayTouch(MotionEvent event) {
-            int action = event.getActionMasked();
-            int actionIndex = event.getActionIndex();
-            if (action == MotionEvent.ACTION_DOWN) {
-                release();
-                menuGesture = host.pojavIsMenuOpen();
-            }
-            if (menuGesture) {
-                host.pojavSendTouch(event);
-                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) release();
-                return true;
-            }
-            if (host.pojavIsMenuOpen()) {
-                release();
-                return true;
-            }
-            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
-                if (cameraPointer == -1) {
-                    cameraPointer = event.getPointerId(actionIndex);
-                    cameraX = event.getX(actionIndex);
-                    cameraY = event.getY(actionIndex);
-                }
-                return true;
-            }
-            if (action == MotionEvent.ACTION_MOVE && cameraPointer != -1) {
-                int index = event.findPointerIndex(cameraPointer);
-                if (index >= 0) {
-                    float x = event.getX(index);
-                    float y = event.getY(index);
-                    float sensitivity = cameraSensitivity();
-                    host.pojavSendLookDelta((x - cameraX) * sensitivity,
-                            (y - cameraY) * sensitivity);
-                    cameraX = x;
-                    cameraY = y;
-                }
-                return true;
-            }
-            if (action == MotionEvent.ACTION_POINTER_UP &&
-                    event.getPointerId(actionIndex) == cameraPointer) {
-                cameraPointer = -1;
-                for (int i = 0; i < event.getPointerCount(); i++) {
-                    if (i == actionIndex) continue;
-                    cameraPointer = event.getPointerId(i);
-                    cameraX = event.getX(i);
-                    cameraY = event.getY(i);
-                    break;
-                }
-                return true;
-            }
-            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) release();
-            return true;
+        void release() { gesture.cancel(); }
+    }
+
+    private void sendCursorPosition() {
+        if (Float.isNaN(virtualCursorX) || Float.isNaN(virtualCursorY)) {
+            virtualCursorX = getWidth() / 2f;
+            virtualCursorY = getHeight() / 2f;
+        }
+        clampVirtualCursor();
+        host.pojavSendPointer(virtualCursorX, virtualCursorY);
+    }
+
+    private void releaseInputHolds() {
+        ((InputHost) host).releaseAll();
+    }
+
+    private final class InputHost implements PojavControlsHost {
+        private final PojavControlsHost delegate;
+        private final InputHolds mouse;
+        private final InputHolds keys;
+
+        InputHost(PojavControlsHost delegate) {
+            this.delegate = delegate;
+            android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+            PointerGesture.Scheduler scheduler = new PointerGesture.Scheduler() {
+                @Override public long now() { return SystemClock.uptimeMillis(); }
+                @Override public void post(Runnable task, long delay) { handler.postDelayed(task, delay); }
+                @Override public void cancel(Runnable task) { handler.removeCallbacks(task); }
+            };
+            mouse = new InputHolds(scheduler, delegate::pojavSendMouseButton);
+            keys = new InputHolds(scheduler, delegate::pojavSendKey);
         }
 
-        void release() {
-            cameraPointer = -1;
-            cameraMoved = false;
-            menuGesture = false;
+        void releaseAll() {
+            mouse.releaseAll();
+            keys.releaseAll();
         }
-    }
 
-    private void sendVirtualTouchTap(long eventTime) {
-        sendVirtualTouch(MotionEvent.ACTION_DOWN, eventTime, eventTime);
-        sendVirtualTouch(MotionEvent.ACTION_UP, eventTime, eventTime + 10L);
-    }
-
-    private void setVirtualTouchPressed(boolean down) {
-        long now = SystemClock.uptimeMillis();
-        if (down) {
-            if (virtualTouchDown) return;
-            virtualTouchDown = true;
-            virtualTouchDownAt = now;
-            sendVirtualTouch(MotionEvent.ACTION_DOWN, now, now);
-        } else {
-            releaseVirtualTouch();
-        }
-    }
-
-    private void releaseVirtualTouch() {
-        if (!virtualTouchDown) return;
-        long now = SystemClock.uptimeMillis();
-        sendVirtualTouch(MotionEvent.ACTION_UP, virtualTouchDownAt, now);
-        virtualTouchDown = false;
-    }
-
-    private void sendVirtualTouch(int action, long downTime, long eventTime) {
-        MotionEvent event = MotionEvent.obtain(downTime, eventTime, action,
-                virtualCursorX, virtualCursorY, 0);
-        event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
-        host.pojavSendTouch(event);
-        event.recycle();
+        @Override public void pojavSendKey(int code, boolean down) { keys.send(code, down); }
+        @Override public void pojavSendMouseButton(int button, boolean down) { mouse.send(button, down); }
+        @Override public void pojavSendScroll(float vertical) { delegate.pojavSendScroll(vertical); }
+        @Override public void pojavSendLookDelta(float dx, float dy) { delegate.pojavSendLookDelta(dx, dy); }
+        @Override public void pojavSendPointer(float x, float y) { delegate.pojavSendPointer(x, y); }
+        @Override public boolean pojavSendTouch(MotionEvent event) { return false; }
+        @Override public void pojavShowKeyboard() { delegate.pojavShowKeyboard(); }
+        @Override public boolean pojavIsMenuOpen() { return menuMode; }
+        @Override public void pojavSetInputActive(boolean active) { delegate.pojavSetInputActive(active); }
     }
 
     private void addRuntimeButton(ControlData data) {
@@ -407,17 +353,15 @@ final class PojavControlOverlay extends ViewGroup {
             controlsVisible = !controlsVisible;
             updateVisibility();
         } else if (code == ControlData.SPECIALBTN_VIRTUALMOUSE && down) setVirtualMouse(!virtualMouse);
-        else if (code == ControlData.SPECIALBTN_MOUSEPRI && virtualMouse) {
-            setVirtualTouchPressed(down);
+        else if (code == ControlData.SPECIALBTN_MOUSEPRI || code == ControlData.SPECIALBTN_MOUSESEC ||
+                code == ControlData.SPECIALBTN_MOUSEMID) {
+            if (down && menuMode && virtualMouse) sendCursorPosition();
+            int button = code == ControlData.SPECIALBTN_MOUSEPRI ? MotionEvent.BUTTON_PRIMARY :
+                    code == ControlData.SPECIALBTN_MOUSESEC ? MotionEvent.BUTTON_SECONDARY : MotionEvent.BUTTON_TERTIARY;
+            host.pojavSendMouseButton(button, down);
         }
-        else if (code == ControlData.SPECIALBTN_MOUSESEC && virtualMouse) {
-            setVirtualTouchPressed(down);
-        }
-        else if (code == ControlData.SPECIALBTN_MOUSEPRI) host.pojavSendMouseButton(MotionEvent.BUTTON_PRIMARY, down);
-        else if (code == ControlData.SPECIALBTN_MOUSESEC) host.pojavSendMouseButton(MotionEvent.BUTTON_SECONDARY, down);
-        else if (code == ControlData.SPECIALBTN_MOUSEMID) host.pojavSendMouseButton(MotionEvent.BUTTON_TERTIARY, down);
-        else if (code == ControlData.SPECIALBTN_SCROLLUP && !down) host.pojavSendScroll(1f);
-        else if (code == ControlData.SPECIALBTN_SCROLLDOWN && !down) host.pojavSendScroll(-1f);
+        else if (code == ControlData.SPECIALBTN_SCROLLUP && down) host.pojavSendScroll(1f);
+        else if (code == ControlData.SPECIALBTN_SCROLLDOWN && down) host.pojavSendScroll(-1f);
         else if (code == ControlData.SPECIALBTN_MENU && down) {
             host.pojavSendKey(KeyMapper.toBedrock(KeyMapper.GLFW_KEY_ESCAPE), true);
             host.pojavSendKey(KeyMapper.toBedrock(KeyMapper.GLFW_KEY_ESCAPE), false);
@@ -425,18 +369,26 @@ final class PojavControlOverlay extends ViewGroup {
     }
 
     private void updateVisibility() {
-        boolean menu = host.pojavIsMenuOpen();
+        boolean menu = ((InputHost) host).delegate.pojavIsMenuOpen();
+        if (!modeKnown || menuMode != menu) {
+            if (modeKnown) releaseAll();
+            menuMode = menu;
+            modeKnown = true;
+            cursorView.setVisibility(virtualMouse && menu ? VISIBLE : GONE);
+            if (virtualMouse && menu && getWidth() > 0) sendCursorPosition();
+        }
         for (RuntimeButton button : buttons) {
             boolean specialToggle = button.data.keycodes[0] == ControlData.SPECIALBTN_TOGGLECTRL;
             boolean visible = specialToggle || (controlsVisible && button.isVisibleForMode(menu));
             DrawerPlacement placement = drawerPlacements.get(button);
             if (placement != null) visible &= placement.runtime.open;
+            if (!visible && button.getVisibility() == VISIBLE) button.release();
             button.setVisibility(visible ? VISIBLE : GONE);
         }
         for (RuntimeJoystick joystick : joysticks) {
             boolean visible = controlsVisible && joystick.isVisibleForMode(menu);
+            if (!visible && joystick.getVisibility() == VISIBLE) joystick.release();
             joystick.setVisibility(visible ? VISIBLE : GONE);
-            if (!visible) joystick.release();
         }
     }
 
@@ -562,6 +514,7 @@ final class PojavControlOverlay extends ViewGroup {
         private boolean toggled;
         private boolean outside;
         private boolean rawPassThrough;
+        private int activePointer = -1;
         private boolean virtualMouseButton;
         private boolean virtualMouseActive;
         private float passThroughX;
@@ -591,19 +544,23 @@ final class PojavControlOverlay extends ViewGroup {
         public boolean onTouchEvent(MotionEvent event) {
             int action = event.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
+                if (activePointer != -1) return true;
+                activePointer = event.getPointerId(event.getActionIndex());
                 outside = false;
                 passThroughX = event.getX();
                 passThroughY = event.getY();
                 rawPassThrough = data.passThruEnabled && host.pojavIsMenuOpen();
-                if (rawPassThrough) sendTouchToGame(event);
+                if (rawPassThrough) sendMousePassThrough(event);
                 if (!data.isToggle || virtualMouseButton) press(true);
                 return true;
             }
             if (action == MotionEvent.ACTION_MOVE) {
+                int index = event.findPointerIndex(activePointer);
+                if (index < 0) return true;
                 if (data.passThruEnabled) {
-                    float x = event.getX();
-                    float y = event.getY();
-                    if (rawPassThrough) sendTouchToGame(event);
+                    float x = event.getX(index);
+                    float y = event.getY(index);
+                    if (rawPassThrough) sendMousePassThrough(event);
                     else {
                         float sensitivity = cameraSensitivity();
                         host.pojavSendLookDelta((x - passThroughX) * sensitivity,
@@ -612,15 +569,17 @@ final class PojavControlOverlay extends ViewGroup {
                     passThroughX = x;
                     passThroughY = y;
                 }
-                boolean nowOutside = event.getX() < 0 || event.getY() < 0 ||
-                        event.getX() > getWidth() || event.getY() > getHeight();
+                boolean nowOutside = event.getX(index) < 0 || event.getY(index) < 0 ||
+                        event.getX(index) > getWidth() || event.getY(index) > getHeight();
                 if (data.isSwipeable && nowOutside != outside &&
                         (!data.isToggle || virtualMouseButton)) press(!nowOutside);
                 outside = nowOutside;
                 return true;
             }
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP) {
-                if (rawPassThrough) sendTouchToGame(event);
+                if (activePointer != event.getPointerId(event.getActionIndex())) return true;
+                activePointer = -1;
+                if (rawPassThrough) sendMousePassThrough(event);
                 if (data.isToggle && !virtualMouseButton && !outside) {
                     toggled = !toggled;
                     press(toggled);
@@ -631,7 +590,8 @@ final class PojavControlOverlay extends ViewGroup {
                 return true;
             }
             if (action == MotionEvent.ACTION_CANCEL) {
-                if (rawPassThrough) sendTouchToGame(event);
+                activePointer = -1;
+                if (rawPassThrough) sendMousePassThrough(event);
                 if (!data.isToggle || virtualMouseButton) press(false);
                 outside = false;
                 rawPassThrough = false;
@@ -647,12 +607,14 @@ final class PojavControlOverlay extends ViewGroup {
         }
 
         void release() {
+            activePointer = -1;
             if (pressed) send(false);
             pressed = false;
             toggled = false;
             refreshState();
             setScaleX(1f);
             setScaleY(1f);
+            if (rawPassThrough) host.pojavSendMouseButton(MotionEvent.BUTTON_PRIMARY, false);
             rawPassThrough = false;
         }
 
@@ -669,11 +631,18 @@ final class PojavControlOverlay extends ViewGroup {
             return height > 0 ? 1.4f * 1080f / height : 1.4f;
         }
 
-        private void sendTouchToGame(MotionEvent event) {
-            MotionEvent copy = MotionEvent.obtain(event);
-            copy.offsetLocation(getLeft(), getTop());
-            host.pojavSendTouch(copy);
-            copy.recycle();
+        private void sendMousePassThrough(MotionEvent event) {
+            int action = event.getActionMasked();
+            if (action != MotionEvent.ACTION_CANCEL) {
+                int index = action == MotionEvent.ACTION_MOVE ? event.findPointerIndex(activePointer) : event.getActionIndex();
+                if (index >= 0) host.pojavSendPointer(getLeft() + event.getX(index), getTop() + event.getY(index));
+            }
+            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
+                host.pojavSendMouseButton(MotionEvent.BUTTON_PRIMARY, true);
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP ||
+                    action == MotionEvent.ACTION_CANCEL) {
+                host.pojavSendMouseButton(MotionEvent.BUTTON_PRIMARY, false);
+            }
         }
 
         private void press(boolean down) {

@@ -105,7 +105,7 @@
     <string name="pkg_err_cause_corrupt">الملف المنزّل تالف أو غير مكتمل. امسح ذاكرة الحزم المؤقتة في إعدادات مدير الحزم وأعد المحاولة.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">مودات LeviMC</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">تصفح</string>
     <string name="pkg_tab_installed">مثبت</string>
     <string name="pkg_tab_details">التفاصيل</string>

@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">Mod (%d)</string>
     <string name="mods_section_title">Mod</string>
-    <string name="external_mods_label">Mods Eksternal</string>
     <string name="inbuilt_mods_label">Mods Bawaan</string>
     <string name="manage_mods">Kelola Mods</string>
     <string name="no_mods_found">Tidak Ada Mods Yang ditemukan</string>
@@ -421,42 +420,6 @@
     <string name="total_mods">Total mod:</string>
     <string name="enabled_mods">Aktif:</string>
     <string name="add_mod">Tambahkan Mod</string>
-    <string name="external_mods">Mod Eksternal</string>
-    <string name="external_mods_subtitle">Mod komunitas untuk Minecraft %1$s</string>
-    <string name="external_mods_no_version">Pilih versi Minecraft sebelum memasang mod</string>
-    <string name="external_mods_search_hint">Cari mod, pembuat, atau versi…</string>
-    <string name="external_mods_compatible_only">Hanya yang kompatibel</string>
-    <string name="external_mods_all_versions">Semua versi Minecraft</string>
-    <string name="external_mods_sort_newest">Terbaru</string>
-    <string name="external_mods_sort_name">Nama A–Z</string>
-    <string name="external_mods_empty">Tidak ada mod yang cocok dengan filter ini</string>
-    <string name="external_mods_load_failed">Tidak dapat menyegarkan katalog. Menampilkan salinan yang tersimpan.</string>
-    <string name="external_mods_refresh">Segarkan katalog</string>
-    <string name="external_mods_refreshed">Katalog disegarkan</string>
-    <string name="external_mods_join_discord">Gabung Discord Komunitas</string>
-    <string name="external_mods_discord_open_failed">Tidak ada aplikasi yang dapat membuka undangan Discord</string>
-    <string name="external_mods_download">Mengunduh %1$s</string>
-    <string name="external_mods_choose_download">Pilih unduhan</string>
-    <string name="external_mods_download_file">Mod %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">Verifikasi unduhan gagal</string>
-    <string name="external_mods_importing">Mengimpor mod…</string>
-    <string name="external_mods_installed">%1$s terpasang</string>
-    <string name="external_mods_install_failed">Tidak dapat memasang %1$s: %2$s</string>
-    <string name="external_mods_open_failed">Tidak ada browser yang dapat membuka unduhan ini</string>
-    <string name="external_mods_direct_download">Unduhan langsung</string>
-    <string name="external_mods_ad_download">Unduhan dengan iklan</string>
-    <string name="external_mods_external_link">Tautan eksternal</string>
-    <string name="external_mods_open_link">Buka Tautan</string>
-    <string name="external_mods_external_dialog_title">Unduhan Eksternal</string>
-    <string name="external_mods_ad_dialog_title">Unduhan dengan Iklan</string>
-    <string name="external_mods_external_dialog_message">%1$s menggunakan halaman unduhan di luar LeviLauncher.\n\n1. Ketuk Buka Tautan dan unduh file .levipack atau .so.\n2. Kembali ke LeviLauncher dan buka Mod.\n3. Ketuk Pindai.\n4. Ketuk Tambah di sebelah mod yang ingin Anda impor.\n\nPemindaian hanya memeriksa folder utama Unduhan. Pindahkan file ke sana jika browser menyimpannya di tempat lain.</string>
-    <string name="external_mods_ad_dialog_message">%1$s menggunakan halaman unduhan dengan iklan yang dipilih oleh pengembangnya. LeviLauncher tidak mengontrol halaman tersebut atau iklannya.\n\n1. Ketuk Buka Tautan dan unduh file .levipack atau .so.\n2. Kembali ke LeviLauncher dan buka Mod.\n3. Ketuk Pindai.\n4. Ketuk Tambah di sebelah mod yang ingin Anda impor.\n\nPemindaian hanya memeriksa folder utama Unduhan. Unduh hanya file mod; jangan memasang aplikasi yang tidak terkait atau mengizinkan notifikasi.</string>
-    <string name="external_mods_by_author">oleh %1$s</string>
-    <string name="external_mods_version">Mod %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">Perbarui</string>
-    <string name="external_mods_installed_button">Terpasang</string>
-    <string name="external_mods_incompatible">Tidak kompatibel</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">Detail Mod</string>
@@ -937,7 +900,6 @@
         <item>Ubah ikon instans dari pengaturannya.</item>
         <item>Beri bintang pada modul di menu mod agar mudah ditemukan di Favorit.</item>
         <item>Seret judul menu mod untuk memindahkannya, atau sudut kanan bawahnya untuk mengubah ukuran.</item>
-        <item>Gunakan Hanya yang kompatibel di Mod eksternal untuk memfilter versi Minecraft Anda.</item>
         <item>Cadangkan dunia Anda sebelum mengedit data NBT-nya.</item>
     </string-array>
     <!-- Personalization -->

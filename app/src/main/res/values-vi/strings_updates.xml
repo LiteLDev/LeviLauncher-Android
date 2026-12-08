@@ -17,7 +17,7 @@
     <string name="home_view_all">Xem tất cả</string>
     <string name="home_mods_empty">Chưa cài đặt mod nào</string>
     <string name="home_mods_none_enabled">Không có mod nào được bật</string>
-    <string name="home_content_download">Tải nội dung</string>
+    <string name="home_content_download">Trung tâm tài nguyên</string>
     <string name="home_launch_options">Tùy chọn khởi chạy khác</string>
     <string name="content_import_preparing">Đang chuẩn bị nhập vào Minecraft…</string>
     <string name="content_import_failed">Không thể chuẩn bị nhập: %1$s</string>
@@ -149,8 +149,7 @@
     <string name="crumb_instance_settings">Cài đặt bản cài</string>
     <string name="crumb_content">Quản lý nội dung</string>
     <string name="crumb_mods">Mod</string>
-    <string name="crumb_levimc_mods">Mod LeviMC</string>
-    <string name="crumb_external_mods">Mod bên ngoài</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">Cài đặt</string>
     <string name="crumb_about">Giới thiệu</string>
     <string name="crumb_news">Tin tức trình khởi chạy</string>
@@ -251,10 +250,6 @@
     <string name="mods_empty">Chưa cài mod nào</string>
     <string name="mods_empty_filtered">Không có mod phù hợp với bộ lọc</string>
     <string name="mods_sort_by_name">Sắp xếp theo tên</string>
-    <string name="mods_external_join">Tham gia cộng đồng</string>
-    <string name="mods_external_compatible">Chỉ tương thích</string>
-    <string name="mods_external_sort">Sắp xếp: %1$s</string>
-    <string name="mods_external_author">bởi %1$s</string>
     <string name="mods_status_disabled">Đang tắt</string>
     <string name="mods_sort">Sắp xếp mod</string>
     <string name="mods_sort_load_order">Thứ tự tải</string>
@@ -362,7 +357,6 @@
     <string name="mw_count_enabled">Đang bật: %1$d</string>
     <string name="mw_module_config_hint">Chạm vào mô-đun để cấu hình</string>
     <string name="mw_menu_size_hint">Kéo tiêu đề để di chuyển · Kéo góc để đổi kích thước</string>
-    <string name="external_mods_results">Hiển thị %1$d trên %2$d mod</string>
     <string name="options_editor_subtitle">Chỉnh sửa tùy chọn Minecraft rồi lưu khi hoàn tất.</string>
     <string name="options_editor_results">Hiển thị %1$d trên %2$d tùy chọn</string>
     <string name="options_editor_value_for">Giá trị của %1$s</string>

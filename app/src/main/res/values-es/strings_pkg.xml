@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">El archivo descargado está dañado o incompleto. Limpia la caché de paquetes en los ajustes del Gestor de paquetes e inténtalo de nuevo.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">Mods de LeviMC</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">Explorar</string>
     <string name="pkg_tab_installed">Instalados</string>
     <string name="pkg_tab_details">Detalles</string>

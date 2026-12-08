@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">المودات (%d)</string>
     <string name="mods_section_title">المودات</string>
-    <string name="external_mods_label">المودات الخارجية</string>
     <string name="inbuilt_mods_label">المودات المدمجة</string>
     <string name="manage_mods">إدارة المودات</string>
     <string name="no_mods_found">لم يتم العثور على مودات</string>
@@ -425,42 +424,6 @@
     <string name="total_mods">إجمالي المودات:</string>
     <string name="enabled_mods">المفعّلة:</string>
     <string name="add_mod">إضافة مود</string>
-    <string name="external_mods">المودات الخارجية</string>
-    <string name="external_mods_subtitle">مودات المجتمع للعبة Minecraft %1$s</string>
-    <string name="external_mods_no_version">اختر إصدار Minecraft قبل تثبيت المودات</string>
-    <string name="external_mods_search_hint">ابحث عن المودات أو المؤلفين أو الإصدارات…</string>
-    <string name="external_mods_compatible_only">المتوافقة فقط</string>
-    <string name="external_mods_all_versions">كل إصدارات Minecraft</string>
-    <string name="external_mods_sort_newest">الأحدث</string>
-    <string name="external_mods_sort_name">الاسم A–Z</string>
-    <string name="external_mods_empty">لا توجد مودات تطابق هذه المرشحات</string>
-    <string name="external_mods_load_failed">تعذر تحديث الفهرس. يتم عرض النسخة المحفوظة.</string>
-    <string name="external_mods_refresh">تحديث الفهرس</string>
-    <string name="external_mods_refreshed">تم تحديث الفهرس</string>
-    <string name="external_mods_join_discord">انضم إلى Discord الخاص بالمجتمع</string>
-    <string name="external_mods_discord_open_failed">لا يوجد تطبيق لفتح دعوة Discord</string>
-    <string name="external_mods_download">جارٍ تنزيل %1$s</string>
-    <string name="external_mods_choose_download">اختر التنزيل</string>
-    <string name="external_mods_download_file">مود %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">فشل التحقق من التنزيل</string>
-    <string name="external_mods_importing">جارٍ استيراد المود…</string>
-    <string name="external_mods_installed">تم تثبيت %1$s</string>
-    <string name="external_mods_install_failed">تعذر تثبيت %1$s: %2$s</string>
-    <string name="external_mods_open_failed">لا يوجد متصفح لفتح هذا التنزيل</string>
-    <string name="external_mods_direct_download">تنزيل مباشر</string>
-    <string name="external_mods_ad_download">تنزيل عبر إعلان</string>
-    <string name="external_mods_external_link">رابط خارجي</string>
-    <string name="external_mods_open_link">فتح الرابط</string>
-    <string name="external_mods_external_dialog_title">تنزيل خارجي</string>
-    <string name="external_mods_ad_dialog_title">تنزيل مدعوم بالإعلانات</string>
-    <string name="external_mods_external_dialog_message">يستخدم %1$s صفحة تنزيل خارج LeviLauncher.\n\n1. اضغط على فتح الرابط ونزّل ملف .levipack أو .so.\n2. عد إلى LeviLauncher وافتح المودات.\n3. اضغط على فحص.\n4. اضغط على إضافة بجوار المود الذي تريد استيراده.\n\nيفحص البحث مجلد Downloads الرئيسي فقط. انقل الملف إليه إذا حفظه المتصفح في مكان آخر.</string>
-    <string name="external_mods_ad_dialog_message">يستخدم %1$s صفحة تنزيل مدعومة بالإعلانات اختارها المطور. لا يتحكم LeviLauncher في الصفحة أو إعلاناتها.\n\n1. اضغط على فتح الرابط ونزّل ملف .levipack أو .so.\n2. عد إلى LeviLauncher وافتح المودات.\n3. اضغط على فحص.\n4. اضغط على إضافة بجوار المود المراد استيراده.\n\nيفحص البحث مجلد Downloads الرئيسي فقط. نزّل ملف المود وحده؛ لا تثبّت تطبيقات غير مرتبطة ولا تسمح بالإشعارات.</string>
-    <string name="external_mods_by_author">بواسطة %1$s</string>
-    <string name="external_mods_version">مود %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">تحديث</string>
-    <string name="external_mods_installed_button">مثبت</string>
-    <string name="external_mods_incompatible">غير متوافق</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">تفاصيل المود</string>
@@ -949,7 +912,6 @@
         <item>غيّر أيقونة النسخة المثبتة من إعداداتها.</item>
         <item>أضف نجمة للوحدات في قائمة التعديلات لتجدها ضمن المفضلة.</item>
         <item>اسحب عنوان قائمة التعديلات لنقلها، أو اسحب زاويتها السفلية اليمنى لتغيير حجمها.</item>
-        <item>استخدم خيار المتوافقة فقط في التعديلات الخارجية لتصفية التعديلات حسب إصدار Minecraft لديك.</item>
         <item>أنشئ نسخة احتياطية من عالمك قبل تعديل بيانات NBT الخاصة به.</item>
     </string-array>
     <!-- Personalization -->

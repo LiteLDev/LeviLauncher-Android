@@ -105,7 +105,7 @@
     <string name="pkg_err_cause_corrupt">다운로드 파일이 손상되었거나 불완전합니다. 패키지 관리자 설정에서 캐시를 지우고 다시 시도하세요.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">LeviMC 모드</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">탐색</string>
     <string name="pkg_tab_installed">설치됨</string>
     <string name="pkg_tab_details">세부 정보</string>

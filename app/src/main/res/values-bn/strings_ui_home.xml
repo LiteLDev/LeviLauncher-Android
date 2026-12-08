@@ -4,6 +4,6 @@
     <string name="home_view_all">সব দেখুন</string>
     <string name="home_mods_empty">এখনো কোনো মড ইনস্টল নেই</string>
     <string name="home_mods_none_enabled">কোনো মড চালু নেই</string>
-    <string name="home_content_download">কনটেন্ট ডাউনলোড</string>
+    <string name="home_content_download">রিসোর্স হাব</string>
     <string name="home_launch_options">আরও লঞ্চ অপশন</string>
 </resources>

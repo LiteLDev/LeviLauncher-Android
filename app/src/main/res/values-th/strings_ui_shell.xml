@@ -12,8 +12,7 @@
     <string name="crumb_content">จัดการเนื้อหา</string>
     <string name="crumb_mods">ม็อด</string>
     <string name="crumb_curseforge">CurseForge</string>
-    <string name="crumb_levimc_mods">ม็อด LeviMC</string>
-    <string name="crumb_external_mods">ม็อดภายนอก</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">การตั้งค่า</string>
     <string name="crumb_about">เกี่ยวกับ</string>
     <string name="crumb_accounts">บัญชี</string>

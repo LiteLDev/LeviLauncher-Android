@@ -1,5 +1,4 @@
 <resources>
-    <string name="external_mods_results">Showing %1$d of %2$d mods</string>
     <string name="options_editor_subtitle">Edit Minecraft options and save when finished.</string>
     <string name="options_editor_results">Showing %1$d of %2$d options</string>
     <string name="options_editor_value_for">Value for %1$s</string>

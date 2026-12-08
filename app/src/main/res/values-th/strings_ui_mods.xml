@@ -15,11 +15,6 @@
     <string name="mods_empty">ยังไม่ได้ติดตั้งม็อด</string>
     <string name="mods_empty_filtered">ไม่มีม็อดตรงกับตัวกรอง</string>
     <string name="mods_sort_by_name">จัดเรียงตามชื่อ</string>
-    <!-- External mods page -->
-    <string name="mods_external_join">เข้าร่วมชุมชน</string>
-    <string name="mods_external_compatible">เฉพาะที่เข้ากันได้</string>
-    <string name="mods_external_sort">จัดเรียง: %1$s</string>
-    <string name="mods_external_author">โดย %1$s</string>
     <string name="mods_filter_packages">ม็อดแพ็กเกจ</string>
     <string name="mods_filters">ตัวกรอง</string>
     <string name="mods_filters_active">ตัวกรอง (%1$d)</string>

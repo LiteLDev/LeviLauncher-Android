@@ -15,11 +15,6 @@
     <string name="mods_empty">কোনো মড ইনস্টল নেই</string>
     <string name="mods_empty_filtered">ফিল্টারের সঙ্গে কোনো মড মেলেনি</string>
     <string name="mods_sort_by_name">নাম অনুযায়ী সাজান</string>
-    <!-- External mods page -->
-    <string name="mods_external_join">কমিউনিটিতে যোগ দিন</string>
-    <string name="mods_external_compatible">শুধু সামঞ্জস্যপূর্ণ</string>
-    <string name="mods_external_sort">সাজান: %1$s</string>
-    <string name="mods_external_author">নির্মাতা: %1$s</string>
     <string name="mods_filter_packages">প্যাকেজ মড</string>
     <string name="mods_filters">ফিল্টার</string>
     <string name="mods_filters_active">ফিল্টার (%1$d)</string>

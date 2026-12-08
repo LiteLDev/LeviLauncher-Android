@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
-    <string name="external_mods_results">عرض %1$d من أصل %2$d من المودات</string>
     <string name="options_editor_subtitle">حرّر خيارات Minecraft واحفظها عند الانتهاء.</string>
     <string name="options_editor_results">عرض %1$d من أصل %2$d من الخيارات</string>
     <string name="options_editor_value_for">قيمة %1$s</string>

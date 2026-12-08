@@ -1,46 +1,32 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher v1.7.2",
-  "summary": "Restored foreground service support, added a built-in FPS Unlocker, a tree editor for mod configuration files (JSON and TOML, with JSON Schema), Thai, Korean, Bangla, and Arabic translations, added support for Minecraft 1.27.0.20 Beta, and fixed World Map image exports.",
+  "headline": "LeviLauncher v1.7.3",
+  "summary": "Added Minecraft 26.70 support for inbuilt mods, fixed PojavControls, and reorganized content downloads into the Resource Hub with LeviMC and CurseForge. Native mods, including upcoming LeviLamina mods, will be published on LeviMC.",
   "sections": [
     {
-      "title": "v1.7.2 - New Features",
+      "title": "v1.7.3 - New Features",
       "items": [
         {
-          "text": "Added FPSUnlocker Inbuilt Module"
-        },
-        {
-          "text": "Mod configuration files are now edited as a tree: .json and .toml files at any depth below a mod's config folder (and its config.json or config.toml) can be viewed and edited, with titles, descriptions and error checks from a JSON Schema, and TOML comments are kept when saving."
-        },
-        {
-          "text": "Restored foreground service support to keep Minecraft running when switching apps.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/10f4ff96464c245528cd7877259c50bfd2bc285e"
-        },
-        {
-          "text": "Added Thai, Korean, Bangla, and Modern Standard Arabic translations.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/60f47e0d463f84c2d0b5a97d6d7f29bea9c7aa1a"
-        },
-        {
-          "text": "Added support for Minecraft 1.27.0.20 Beta.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/05a22300c2b0ad4decb881a8fa409d008e81ab8d"
+          "text": "Added Minecraft 26.70 support for inbuilt mods."
         }
       ]
     },
     {
-      "title": "v1.7.2 - Improvements",
+      "title": "v1.7.3 - Improvements",
       "items": [
         {
-          "text": "Added Android app category and game flags to identify LeviLauncher as a game.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/971b6aa32c05fb4dfbad6e8c3971e7ef10b56973"
+          "text": "Renamed Content Download to Resource Hub and Marketplace to LeviMC, with LeviMC listed first, followed by CurseForge."
+        },
+        {
+          "text": "Removed the External Mods download catalog. Native mods will now be published on LeviMC, including upcoming LeviLamina mods."
         }
       ]
     },
     {
-      "title": "v1.7.2 - Fixes",
+      "title": "v1.7.3 - Fixes",
       "items": [
         {
-          "text": "Fixed World Map screenshot and selection image exports generating empty PNG files. (#486)",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/da69feb0ab42de8e78b949fd2cbabf9244f55a6e"
+          "text": "Fixed PojavControls touch issues"
         }
       ]
     }

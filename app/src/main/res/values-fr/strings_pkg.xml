@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">Le fichier téléchargé est endommagé ou incomplet. Videz le cache des paquets dans les paramètres du gestionnaire de paquets et réessayez.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">Mods LeviMC</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">Parcourir</string>
     <string name="pkg_tab_installed">Installés</string>
     <string name="pkg_tab_details">Détails</string>

@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">Моды (%d)</string>
     <string name="mods_section_title">Моды</string>
-    <string name="external_mods_label">Внешние моды</string>
     <string name="inbuilt_mods_label">Встроенные моды</string>
     <string name="manage_mods">Управление модами</string>
     <string name="no_mods_found">Моды не найдены</string>
@@ -423,42 +422,6 @@
     <string name="total_mods">Всего модов:</string>
     <string name="enabled_mods">Включено:</string>
     <string name="add_mod">Добавить мод</string>
-    <string name="external_mods">Внешние моды</string>
-    <string name="external_mods_subtitle">Моды сообщества для Minecraft %1$s</string>
-    <string name="external_mods_no_version">Выберите версию Minecraft перед установкой модов</string>
-    <string name="external_mods_search_hint">Поиск модов, авторов или версий…</string>
-    <string name="external_mods_compatible_only">Только совместимые</string>
-    <string name="external_mods_all_versions">Все версии Minecraft</string>
-    <string name="external_mods_sort_newest">Сначала новые</string>
-    <string name="external_mods_sort_name">Название А–Я</string>
-    <string name="external_mods_empty">Нет модов, соответствующих этим фильтрам</string>
-    <string name="external_mods_load_failed">Не удалось обновить каталог. Показана сохранённая копия.</string>
-    <string name="external_mods_refresh">Обновить каталог</string>
-    <string name="external_mods_refreshed">Каталог обновлён</string>
-    <string name="external_mods_join_discord">Присоединиться к Discord сообщества</string>
-    <string name="external_mods_discord_open_failed">Нет приложения, которое может открыть приглашение Discord</string>
-    <string name="external_mods_download">Загрузка %1$s</string>
-    <string name="external_mods_choose_download">Выбор загрузки</string>
-    <string name="external_mods_download_file">Мод %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">Не удалось проверить загрузку</string>
-    <string name="external_mods_importing">Импорт мода…</string>
-    <string name="external_mods_installed">%1$s установлен</string>
-    <string name="external_mods_install_failed">Не удалось установить %1$s: %2$s</string>
-    <string name="external_mods_open_failed">Нет браузера, который может открыть эту загрузку</string>
-    <string name="external_mods_direct_download">Прямая загрузка</string>
-    <string name="external_mods_ad_download">Загрузка с рекламой</string>
-    <string name="external_mods_external_link">Внешняя ссылка</string>
-    <string name="external_mods_open_link">Открыть ссылку</string>
-    <string name="external_mods_external_dialog_title">Внешняя загрузка</string>
-    <string name="external_mods_ad_dialog_title">Загрузка с рекламой</string>
-    <string name="external_mods_external_dialog_message">%1$s использует страницу загрузки вне LeviLauncher.\n\n1. Нажмите «Открыть ссылку» и скачайте файл .levipack или .so.\n2. Вернитесь в LeviLauncher и откройте «Моды».\n3. Нажмите «Сканировать».\n4. Нажмите «Добавить» рядом с модом, который хотите импортировать.\n\nСканирование проверяет только основную папку «Загрузки». Переместите файл туда, если браузер сохранил его в другом месте.</string>
-    <string name="external_mods_ad_dialog_message">%1$s использует страницу загрузки с рекламой, выбранную разработчиком. LeviLauncher не контролирует эту страницу или размещённую на ней рекламу.\n\n1. Нажмите «Открыть ссылку» и скачайте файл .levipack или .so.\n2. Вернитесь в LeviLauncher и откройте «Моды».\n3. Нажмите «Сканировать».\n4. Нажмите «Добавить» рядом с модом, который хотите импортировать.\n\nСканирование проверяет только основную папку «Загрузки». Скачивайте только файл мода; не устанавливайте посторонние приложения и не разрешайте уведомления.</string>
-    <string name="external_mods_by_author">от %1$s</string>
-    <string name="external_mods_version">Мод %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">Обновить</string>
-    <string name="external_mods_installed_button">Установлено</string>
-    <string name="external_mods_incompatible">Несовместимо</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">Детали мода</string>
@@ -943,7 +906,6 @@
         <item>Значок экземпляра можно изменить в его настройках.</item>
         <item>Отмечайте модули звёздочкой в меню модов, чтобы находить их в Избранном.</item>
         <item>Перемещайте меню модов за заголовок, меняйте размер за правый нижний угол.</item>
-        <item>Включите Только совместимые во Внешних модах, чтобы отобрать моды для вашей версии Minecraft.</item>
         <item>Создайте резервную копию мира перед редактированием его NBT-данных.</item>
     </string-array>
     <!-- Personalization -->

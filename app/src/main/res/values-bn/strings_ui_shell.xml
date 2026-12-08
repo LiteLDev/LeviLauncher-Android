@@ -12,8 +12,7 @@
     <string name="crumb_content">কনটেন্ট পরিচালনা</string>
     <string name="crumb_mods">মড</string>
     <string name="crumb_curseforge">CurseForge</string>
-    <string name="crumb_levimc_mods">LeviMC মড</string>
-    <string name="crumb_external_mods">বাহ্যিক মড</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">সেটিংস</string>
     <string name="crumb_about">পরিচিতি</string>
     <string name="crumb_accounts">অ্যাকাউন্ট</string>

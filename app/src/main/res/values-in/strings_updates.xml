@@ -17,7 +17,7 @@
     <string name="home_view_all">Lihat semua</string>
     <string name="home_mods_empty">Belum ada mod yang terpasang</string>
     <string name="home_mods_none_enabled">Tidak ada mod yang diaktifkan</string>
-    <string name="home_content_download">Unduh konten</string>
+    <string name="home_content_download">Pusat sumber daya</string>
     <string name="home_launch_options">Opsi peluncuran lainnya</string>
     <string name="content_import_preparing">Menyiapkan impor ke Minecraft…</string>
     <string name="content_import_failed">Tidak dapat menyiapkan impor: %1$s</string>
@@ -149,8 +149,7 @@
     <string name="crumb_instance_settings">Pengaturan instans</string>
     <string name="crumb_content">Pengelolaan konten</string>
     <string name="crumb_mods">Mod</string>
-    <string name="crumb_levimc_mods">Mod LeviMC</string>
-    <string name="crumb_external_mods">Mod eksternal</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">Pengaturan</string>
     <string name="crumb_about">Tentang</string>
     <string name="crumb_news">Berita peluncur</string>
@@ -251,10 +250,6 @@
     <string name="mods_empty">Tidak ada mod yang terpasang</string>
     <string name="mods_empty_filtered">Tidak ada mod yang cocok dengan filter</string>
     <string name="mods_sort_by_name">Urutkan berdasarkan nama</string>
-    <string name="mods_external_join">Bergabung dengan komunitas</string>
-    <string name="mods_external_compatible">Hanya yang kompatibel</string>
-    <string name="mods_external_sort">Urutkan: %1$s</string>
-    <string name="mods_external_author">oleh %1$s</string>
     <string name="mods_status_disabled">Nonaktif</string>
     <string name="mods_sort">Urutkan mod</string>
     <string name="mods_sort_load_order">Urutan pemuatan</string>
@@ -362,7 +357,6 @@
     <string name="mw_count_enabled">%1$d aktif</string>
     <string name="mw_module_config_hint">Ketuk modul untuk mengonfigurasinya</string>
     <string name="mw_menu_size_hint">Seret judul untuk memindahkan · Sudut untuk mengubah ukuran</string>
-    <string name="external_mods_results">Menampilkan %1$d dari %2$d mod</string>
     <string name="options_editor_subtitle">Edit opsi Minecraft lalu simpan setelah selesai.</string>
     <string name="options_editor_results">Menampilkan %1$d dari %2$d opsi</string>
     <string name="options_editor_value_for">Nilai untuk %1$s</string>

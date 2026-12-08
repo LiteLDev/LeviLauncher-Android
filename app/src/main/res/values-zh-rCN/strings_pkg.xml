@@ -74,9 +74,9 @@
     <string name="pkg_err_cache_clean_failed">清理包缓存失败</string>
     <string name="pkg_err_invalid_github_proxy">请输入有效的 HTTP(S) URL</string>
     <string name="pkg_err_write_file">写入文件失败</string>
-    <string name="pkg_err_index_timeout">资源市场响应超时</string>
-    <string name="pkg_err_index_unavailable">无法连接资源市场（levimc.org）</string>
-    <string name="pkg_err_package_not_found">资源市场中未找到该资源</string>
+    <string name="pkg_err_index_timeout">LeviMC响应超时</string>
+    <string name="pkg_err_index_unavailable">无法连接LeviMC（levimc.org）</string>
+    <string name="pkg_err_package_not_found">LeviMC中未找到该资源</string>
     <string name="pkg_err_fetch_ll_db">获取 LeviLamina 版本数据失败</string>
     <string name="pkg_err_invalid_version_format">游戏版本格式无效</string>
     <string name="pkg_err_ll_not_supported">当前游戏版本不支持 LeviLamina</string>
@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">下载的文件已损坏或不完整。请在包管理器设置中清理包缓存后重试。</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">资源市场</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">浏览</string>
     <string name="pkg_tab_installed">已安装</string>
     <string name="pkg_tab_details">详情</string>
@@ -210,8 +210,8 @@
 
     <!-- Developer guide -->
     <string name="pkg_guide_open">开发者指南</string>
-    <string name="pkg_guide_title">资源市场开发者指南</string>
-    <string name="pkg_guide_description">如果你希望自己的资源出现在资源市场中，请按照文档在仓库中提供 lip.toml 并发布。</string>
+    <string name="pkg_guide_title">LeviMC开发者指南</string>
+    <string name="pkg_guide_description">如果你希望自己的资源出现在LeviMC中，请按照文档在仓库中提供 lip.toml 并发布。</string>
     <string name="pkg_guide_manifest_hint">这个弹窗只提供面向开发者的快速说明。字段命名、必填项、示例与校验细则请以官方文档为准。</string>
     <string name="pkg_guide_variant_hint">只有当包最新版本的 lip.toml 中有在本设备平台的客户端上运行的条目（side = \"client\" 且 platform = \"android-arm64\"）时，启动器才会收录它。客户端条目全部面向其他平台（如 \"win-x64\"）的包不会被收录。启动器优先安装名为 \"client\" 的变体，其次是默认变体 \"\"，再按字母顺序选择其他变体。</string>
     <string name="pkg_guide_android_hint">旧版本同样如此：只有 lip.toml 中有本设备平台的客户端条目的版本才能安装。面向其他平台的条目无法在此安装。</string>
@@ -458,12 +458,12 @@
     <string name="pkg_settings_cache_clean">清理缓存</string>
     <string name="pkg_settings_cache_cleaning">正在清理缓存…</string>
     <string name="pkg_settings_cache_cleaned">缓存清理完成（释放了 %1$s）</string>
-    <string name="pkg_settings_catalog_title">资源市场</string>
+    <string name="pkg_settings_catalog_title">LeviMC</string>
     <string name="pkg_settings_catalog_age">更新于 %1$s</string>
     <string name="pkg_settings_catalog_never">尚未下载</string>
-    <string name="pkg_settings_catalog_refresh">立即刷新资源市场</string>
+    <string name="pkg_settings_catalog_refresh">立即刷新LeviMC</string>
     <string name="pkg_settings_catalog_refreshing">正在刷新…</string>
-    <string name="pkg_settings_catalog_refreshed">资源市场已刷新：%1$d 个资源</string>
+    <string name="pkg_settings_catalog_refreshed">LeviMC已刷新：%1$d 个资源</string>
     <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
     <string name="pkg_modpack_export_title">导出为整合包</string>
     <string name="pkg_modpack_export_desc">将此实例分享为一个 ZIP 文件：模组版本、配置、资源包和世界，不含游戏文件。</string>

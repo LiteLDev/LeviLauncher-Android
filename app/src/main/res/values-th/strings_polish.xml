@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
-    <string name="external_mods_results">แสดงม็อด %1$d จาก %2$d รายการ</string>
     <string name="options_editor_subtitle">แก้ไขตัวเลือก Minecraft และบันทึกเมื่อเสร็จ</string>
     <string name="options_editor_results">แสดงตัวเลือก %1$d จาก %2$d รายการ</string>
     <string name="options_editor_value_for">ค่าสำหรับ %1$s</string>

@@ -15,11 +15,6 @@
     <string name="mods_empty">설치된 모드 없음</string>
     <string name="mods_empty_filtered">필터와 일치하는 모드 없음</string>
     <string name="mods_sort_by_name">이름순 정렬</string>
-    <!-- External mods page -->
-    <string name="mods_external_join">커뮤니티 참여</string>
-    <string name="mods_external_compatible">호환되는 항목만</string>
-    <string name="mods_external_sort">정렬: %1$s</string>
-    <string name="mods_external_author">제작: %1$s</string>
     <string name="mods_filter_packages">패키지 모드</string>
     <string name="mods_filters">필터</string>
     <string name="mods_filters_active">필터 (%1$d)</string>

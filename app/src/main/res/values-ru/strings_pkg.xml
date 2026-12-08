@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">Загруженный файл повреждён или неполон. Очистите кэш пакетов в настройках менеджера пакетов и повторите попытку.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">Моды LeviMC</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">Обзор</string>
     <string name="pkg_tab_installed">Установленные</string>
     <string name="pkg_tab_details">Подробности</string>

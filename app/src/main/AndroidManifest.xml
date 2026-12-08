@@ -226,14 +226,6 @@
             tools:ignore="DiscouragedApi" />
 
         <activity
-            android:name=".ui.activities.ExternalModsActivity"
-            android:theme="@style/Base.Theme.FullScreen"
-            android:screenOrientation="sensorLandscape"
-            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
-            android:exported="false"
-            tools:ignore="DiscouragedApi" />
-
-        <activity
             android:name=".ui.activities.ModDetailActivity"
             android:theme="@style/Base.Theme.FullScreen"
             android:screenOrientation="sensorLandscape"

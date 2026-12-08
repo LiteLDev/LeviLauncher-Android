@@ -386,7 +386,7 @@ public class InbuiltOverlayManager {
                 refreshHotbarSlots();
                 break;
             case ModIds.POJAV_CONTROLS:
-                if (activity instanceof PojavControlsHost && PojavControlsMod.setEnabled(true)) {
+                if (activity instanceof PojavControlsHost && PojavControlsMod.initialize()) {
                     PojavControls.setEnabled(activity, (PojavControlsHost) activity, true);
                 }
                 break;
@@ -744,6 +744,7 @@ public class InbuiltOverlayManager {
         modActiveStates.clear();
         modPositionMap.clear();
         launcherHudHidden = false;
+        PojavControls.setWorldAvailable(false);
         PojavControls.setHudVisible(true);
         LogcatOverlayManager logcatManager = LogcatOverlayManager.getInstance();
         if (logcatManager != null) logcatManager.setGameHudHidden(false);
@@ -1191,6 +1192,7 @@ public class InbuiltOverlayManager {
         boolean isShowingMenu = org.levimc.launcher.preloader.PreloaderInput.isShowingMenu();
         boolean isFloatingModMenuButtonHidden = ExternalModBridge.isFloatingModMenuButtonHidden();
         boolean showGameOverlays = isHudScreenOpen && !isShowingMenu && !isPauseOpen;
+        PojavControls.setWorldAvailable(isHudScreenOpen || isPauseOpen);
         boolean hideLauncherOverlays = launcherHudHidden && manager.isLauncherHudHideEnabled();
         if (!showGameOverlays && hasPressedKeybinds) activity.runOnUiThread(this::releaseKeybinds);
         boolean inbuiltVisible = hudEditorMode || showGameOverlays;

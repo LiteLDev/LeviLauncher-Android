@@ -75,9 +75,9 @@
     <string name="pkg_err_cache_clean_failed">Failed to clean the package cache</string>
     <string name="pkg_err_invalid_github_proxy">Enter a valid HTTP(S) URL</string>
     <string name="pkg_err_write_file">Failed to write the file</string>
-    <string name="pkg_err_index_timeout">The Marketplace did not respond in time</string>
-    <string name="pkg_err_index_unavailable">Cannot reach the Marketplace (levimc.org)</string>
-    <string name="pkg_err_package_not_found">The resource was not found in the Marketplace</string>
+    <string name="pkg_err_index_timeout">LeviMC did not respond in time</string>
+    <string name="pkg_err_index_unavailable">Cannot reach LeviMC (levimc.org)</string>
+    <string name="pkg_err_package_not_found">The resource was not found in LeviMC</string>
     <string name="pkg_err_fetch_ll_db">Failed to fetch LeviLamina version database</string>
     <string name="pkg_err_invalid_version_format">Invalid game version format</string>
     <string name="pkg_err_ll_not_supported">LeviLamina is not supported for this game version</string>
@@ -105,7 +105,7 @@
     <string name="pkg_err_cause_corrupt">The downloaded file is damaged or incomplete. Clear the package cache in the Package manager settings and try again.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">Marketplace</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">Browse</string>
     <string name="pkg_tab_installed">Installed</string>
     <string name="pkg_tab_details">Details</string>
@@ -219,8 +219,8 @@
 
     <!-- Developer guide -->
     <string name="pkg_guide_open">Developer Guide</string>
-    <string name="pkg_guide_title">Marketplace Developer Guide</string>
-    <string name="pkg_guide_description">If you want your resource to appear in the Marketplace, publish it with a lip.toml as described in the documentation.</string>
+    <string name="pkg_guide_title">LeviMC Developer Guide</string>
+    <string name="pkg_guide_description">If you want your resource to appear in LeviMC, publish it with a lip.toml as described in the documentation.</string>
     <string name="pkg_guide_manifest_hint">This dialog is only a quick overview for developers. Field names, required entries, examples and validation rules are defined in the official documentation.</string>
     <string name="pkg_guide_variant_hint">The launcher lists a package only when the latest version in its lip.toml has an entry that runs on the client on this device\'s platform: side = \"client\" and platform = \"android-arm64\". A package whose client entries are all for other platforms (such as \"win-x64\") is not listed. The launcher installs the variant named \"client\" first, then the default variant \"\", then the others in alphabetical order.</string>
     <string name="pkg_guide_android_hint">Older versions follow the same rule: a version is installable only when its lip.toml has a client entry for this device\'s platform. Entries for other platforms cannot be installed here.</string>
@@ -475,12 +475,12 @@
     <string name="pkg_settings_cache_clean">Clean Cache</string>
     <string name="pkg_settings_cache_cleaning">Cleaning Cache…</string>
     <string name="pkg_settings_cache_cleaned">Cache cleaned (%1$s freed)</string>
-    <string name="pkg_settings_catalog_title">Marketplace</string>
+    <string name="pkg_settings_catalog_title">LeviMC</string>
     <string name="pkg_settings_catalog_age">Updated %1$s</string>
     <string name="pkg_settings_catalog_never">Not downloaded yet</string>
-    <string name="pkg_settings_catalog_refresh">Refresh the Marketplace now</string>
+    <string name="pkg_settings_catalog_refresh">Refresh LeviMC now</string>
     <string name="pkg_settings_catalog_refreshing">Refreshing…</string>
-    <string name="pkg_settings_catalog_refreshed">Marketplace refreshed: %1$d resources</string>
+    <string name="pkg_settings_catalog_refreshed">LeviMC refreshed: %1$d resources</string>
     <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
     <string name="pkg_modpack_export_title">Export as modpack</string>
     <string name="pkg_modpack_export_desc">Share this instance as one ZIP file: mod versions, configuration, packs and worlds, without game files.</string>

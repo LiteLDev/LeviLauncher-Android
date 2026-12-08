@@ -17,7 +17,7 @@
     <string name="home_view_all">Ver todo</string>
     <string name="home_mods_empty">Aún no hay mods instalados</string>
     <string name="home_mods_none_enabled">Ningún mod activado</string>
-    <string name="home_content_download">Descarga de contenido</string>
+    <string name="home_content_download">Centro de recursos</string>
     <string name="home_launch_options">Más opciones de inicio</string>
     <string name="content_import_preparing">Preparando la importación a Minecraft…</string>
     <string name="content_import_failed">No se pudo preparar la importación: %1$s</string>
@@ -150,8 +150,7 @@
     <string name="crumb_instance_settings">Ajustes de la instancia</string>
     <string name="crumb_content">Gestión de contenido</string>
     <string name="crumb_mods">Mods</string>
-    <string name="crumb_levimc_mods">Mods de LeviMC</string>
-    <string name="crumb_external_mods">Mods externos</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">Ajustes</string>
     <string name="crumb_about">Acerca de</string>
     <string name="crumb_news">Noticias del lanzador</string>
@@ -252,10 +251,6 @@
     <string name="mods_empty">No hay mods instalados</string>
     <string name="mods_empty_filtered">Ningún mod coincide con los filtros</string>
     <string name="mods_sort_by_name">Ordenar por nombre</string>
-    <string name="mods_external_join">Unirse a la comunidad</string>
-    <string name="mods_external_compatible">Solo compatibles</string>
-    <string name="mods_external_sort">Orden: %1$s</string>
-    <string name="mods_external_author">por %1$s</string>
     <string name="mods_status_disabled">Desactivado</string>
     <string name="mods_sort">Ordenar mods</string>
     <string name="mods_sort_load_order">Orden de carga</string>
@@ -364,7 +359,6 @@
     <string name="mw_count_enabled">Activados: %1$d</string>
     <string name="mw_module_config_hint">Toca un módulo para configurarlo</string>
     <string name="mw_menu_size_hint">Arrastra el título para mover · Esquina para redimensionar</string>
-    <string name="external_mods_results">Mostrando %1$d de %2$d mods</string>
     <string name="options_editor_subtitle">Edita las opciones de Minecraft y guarda al terminar.</string>
     <string name="options_editor_results">Mostrando %1$d de %2$d opciones</string>
     <string name="options_editor_value_for">Valor de %1$s</string>

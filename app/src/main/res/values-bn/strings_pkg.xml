@@ -105,7 +105,7 @@
     <string name="pkg_err_cause_corrupt">ডাউনলোড করা ফাইল ক্ষতিগ্রস্ত বা অসম্পূর্ণ। প্যাকেজ ম্যানেজার সেটিংসে ক্যাশ পরিষ্কার করে আবার চেষ্টা করুন।</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">LeviMC মড</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">ব্রাউজ করুন</string>
     <string name="pkg_tab_installed">ইনস্টল করা হয়েছে</string>
     <string name="pkg_tab_details">বিবরণ</string>

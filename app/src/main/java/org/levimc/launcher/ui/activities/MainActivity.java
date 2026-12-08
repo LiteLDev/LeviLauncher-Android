@@ -511,7 +511,6 @@ public class MainActivity extends BaseActivity {
         binding.miscCurseforgeRow.setOnClickListener(v -> startActivity(new Intent(this, CurseForgeActivity.class)));
         binding.miscPkgRow.setOnClickListener(v -> startActivity(org.levimc.launcher.ui.packages.PackagesActivity.intent(
                 this, versionManager != null ? versionManager.getSelectedVersion() : null, null)));
-        binding.miscExternalModsRow.setOnClickListener(v -> startActivity(new Intent(this, ExternalModsActivity.class)));
     }
 
     /** Colors that depend on the chosen theme color, and the per-category icon chips. */
@@ -540,7 +539,6 @@ public class MainActivity extends BaseActivity {
         // The CurseForge logo keeps its own colors; only its chip is tinted.
         UiKit.tintIconChip(binding.homeCurseforgeChip, null, UiKit.ORANGE);
         UiKit.tintIconChip(binding.homePkgChip, binding.homePkgIcon, UiKit.GREEN);
-        UiKit.tintIconChip(binding.homeExternalModsChip, binding.homeExternalModsIcon, UiKit.INDIGO);
     }
 
     private void setLaunchEnabled(boolean enabled) {

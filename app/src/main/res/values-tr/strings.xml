@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">Modlar (%d)</string>
     <string name="mods_section_title">Modlar</string>
-    <string name="external_mods_label">Harici Modlar</string>
     <string name="inbuilt_mods_label">Yerleşik Modlar</string>
     <string name="manage_mods">Modları Yönet</string>
     <string name="no_mods_found">Mod Bulunamadı</string>
@@ -421,42 +420,6 @@
     <string name="total_mods">Toplam mod:</string>
     <string name="enabled_mods">Etkin:</string>
     <string name="add_mod">Mod Ekle</string>
-    <string name="external_mods">Harici Modlar</string>
-    <string name="external_mods_subtitle">Minecraft %1$s için topluluk modları</string>
-    <string name="external_mods_no_version">Mod yüklemeden önce bir Minecraft sürümü seçin</string>
-    <string name="external_mods_search_hint">Mod, geliştirici veya sürüm ara…</string>
-    <string name="external_mods_compatible_only">Yalnızca uyumlu</string>
-    <string name="external_mods_all_versions">Tüm Minecraft sürümleri</string>
-    <string name="external_mods_sort_newest">En yeni</string>
-    <string name="external_mods_sort_name">Ad A–Z</string>
-    <string name="external_mods_empty">Bu filtrelerle eşleşen mod yok</string>
-    <string name="external_mods_load_failed">Katalog yenilenemedi. Kaydedilmiş kopya gösteriliyor.</string>
-    <string name="external_mods_refresh">Kataloğu yenile</string>
-    <string name="external_mods_refreshed">Katalog yenilendi</string>
-    <string name="external_mods_join_discord">Topluluk Discord’una Katıl</string>
-    <string name="external_mods_discord_open_failed">Discord davetini açabilecek bir uygulama yok</string>
-    <string name="external_mods_download">%1$s indiriliyor</string>
-    <string name="external_mods_choose_download">İndirme seç</string>
-    <string name="external_mods_download_file">Mod %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">İndirme doğrulaması başarısız</string>
-    <string name="external_mods_importing">Mod içe aktarılıyor…</string>
-    <string name="external_mods_installed">%1$s yüklendi</string>
-    <string name="external_mods_install_failed">%1$s yüklenemedi: %2$s</string>
-    <string name="external_mods_open_failed">Bu indirmeyi açabilecek bir tarayıcı yok</string>
-    <string name="external_mods_direct_download">Doğrudan indirme</string>
-    <string name="external_mods_ad_download">Reklamlı indirme</string>
-    <string name="external_mods_external_link">Harici bağlantı</string>
-    <string name="external_mods_open_link">Bağlantıyı Aç</string>
-    <string name="external_mods_external_dialog_title">Harici İndirme</string>
-    <string name="external_mods_ad_dialog_title">Reklam Destekli İndirme</string>
-    <string name="external_mods_external_dialog_message">%1$s, LeviLauncher dışında bir indirme sayfası kullanıyor.\n\n1. Bağlantıyı Aç’a dokunun ve .levipack veya .so dosyasını indirin.\n2. LeviLauncher’a dönün ve Modlar’ı açın.\n3. Tara’ya dokunun.\n4. İçe aktarmak istediğiniz modun yanındaki Ekle’ye dokunun.\n\nTarama yalnızca ana İndirilenler klasörünü kontrol eder. Tarayıcınız dosyayı başka bir yere kaydettiyse buraya taşıyın.</string>
-    <string name="external_mods_ad_dialog_message">%1$s, geliştiricisi tarafından seçilen reklam destekli bir indirme sayfası kullanıyor. LeviLauncher bu sayfayı veya reklamlarını kontrol etmez.\n\n1. Bağlantıyı Aç’a dokunun ve .levipack veya .so dosyasını indirin.\n2. LeviLauncher’a dönün ve Modlar’ı açın.\n3. Tara’ya dokunun.\n4. İçe aktarmak istediğiniz modun yanındaki Ekle’ye dokunun.\n\nTarama yalnızca ana İndirilenler klasörünü kontrol eder. Yalnızca mod dosyasını indirin; ilgisiz uygulamalar yüklemeyin veya bildirimlere izin vermeyin.</string>
-    <string name="external_mods_by_author">%1$s tarafından</string>
-    <string name="external_mods_version">Mod %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">Güncelle</string>
-    <string name="external_mods_installed_button">Yüklendi</string>
-    <string name="external_mods_incompatible">Uyumsuz</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">Mod Ayrıntıları</string>
@@ -937,7 +900,6 @@
         <item>Bir örneğin simgesini kendi ayarlarından değiştirebilirsiniz.</item>
         <item>Mod menüsünde modüllere yıldız ekleyerek onları Favoriler’de kolayca bulun.</item>
         <item>Mod menüsünü taşımak için başlığını, boyutunu değiştirmek için sağ alt köşesini sürükleyin.</item>
-        <item>Minecraft sürümünüze göre filtrelemek için Harici modlar’da Yalnızca uyumlu seçeneğini kullanın.</item>
         <item>NBT verilerini düzenlemeden önce dünyanızı yedekleyin.</item>
     </string-array>
     <!-- Personalization -->

@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">Mod (%d)</string>
     <string name="mods_section_title">Mod</string>
-    <string name="external_mods_label">Mods bên ngoài</string>
     <string name="inbuilt_mods_label">Mods có sẵn</string>
     <string name="manage_mods">Quản lý Mods</string>
     <string name="no_mods_found">Không tìm thấy Mods</string>
@@ -421,42 +420,6 @@
     <string name="total_mods">Tổng số mod:</string>
     <string name="enabled_mods">Đã bật:</string>
     <string name="add_mod">Thêm Mod</string>
-    <string name="external_mods">Mod bên ngoài</string>
-    <string name="external_mods_subtitle">Mod cộng đồng cho Minecraft %1$s</string>
-    <string name="external_mods_no_version">Chọn phiên bản Minecraft trước khi cài mod</string>
-    <string name="external_mods_search_hint">Tìm mod, tác giả hoặc phiên bản…</string>
-    <string name="external_mods_compatible_only">Chỉ tương thích</string>
-    <string name="external_mods_all_versions">Tất cả phiên bản Minecraft</string>
-    <string name="external_mods_sort_newest">Mới nhất</string>
-    <string name="external_mods_sort_name">Tên A–Z</string>
-    <string name="external_mods_empty">Không có mod nào khớp với các bộ lọc này</string>
-    <string name="external_mods_load_failed">Không thể làm mới danh mục. Đang hiển thị bản đã lưu.</string>
-    <string name="external_mods_refresh">Làm mới danh mục</string>
-    <string name="external_mods_refreshed">Đã làm mới danh mục</string>
-    <string name="external_mods_join_discord">Tham gia Discord cộng đồng</string>
-    <string name="external_mods_discord_open_failed">Không có ứng dụng nào có thể mở lời mời Discord</string>
-    <string name="external_mods_download">Đang tải %1$s</string>
-    <string name="external_mods_choose_download">Chọn bản tải xuống</string>
-    <string name="external_mods_download_file">Mod %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">Xác minh bản tải xuống thất bại</string>
-    <string name="external_mods_importing">Đang nhập mod…</string>
-    <string name="external_mods_installed">Đã cài %1$s</string>
-    <string name="external_mods_install_failed">Không thể cài %1$s: %2$s</string>
-    <string name="external_mods_open_failed">Không có trình duyệt nào có thể mở bản tải xuống này</string>
-    <string name="external_mods_direct_download">Tải trực tiếp</string>
-    <string name="external_mods_ad_download">Tải có quảng cáo</string>
-    <string name="external_mods_external_link">Liên kết ngoài</string>
-    <string name="external_mods_open_link">Mở liên kết</string>
-    <string name="external_mods_external_dialog_title">Tải xuống bên ngoài</string>
-    <string name="external_mods_ad_dialog_title">Tải xuống có quảng cáo</string>
-    <string name="external_mods_external_dialog_message">%1$s sử dụng trang tải xuống bên ngoài LeviLauncher.\n\n1. Nhấn Mở liên kết và tải tệp .levipack hoặc .so.\n2. Quay lại LeviLauncher và mở Mod.\n3. Nhấn Quét.\n4. Nhấn Thêm bên cạnh mod bạn muốn nhập.\n\nQuét chỉ kiểm tra thư mục Tải xuống chính. Hãy chuyển tệp vào đó nếu trình duyệt đã lưu ở nơi khác.</string>
-    <string name="external_mods_ad_dialog_message">%1$s sử dụng trang tải xuống có quảng cáo do nhà phát triển chọn. LeviLauncher không kiểm soát trang đó hoặc quảng cáo trên đó.\n\n1. Nhấn Mở liên kết và tải tệp .levipack hoặc .so.\n2. Quay lại LeviLauncher và mở Mod.\n3. Nhấn Quét.\n4. Nhấn Thêm bên cạnh mod bạn muốn nhập.\n\nQuét chỉ kiểm tra thư mục Tải xuống chính. Chỉ tải tệp mod; không cài ứng dụng không liên quan hoặc cho phép thông báo.</string>
-    <string name="external_mods_by_author">bởi %1$s</string>
-    <string name="external_mods_version">Mod %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">Cập nhật</string>
-    <string name="external_mods_installed_button">Đã cài</string>
-    <string name="external_mods_incompatible">Không tương thích</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">Chi tiết bản Mod</string>
@@ -936,7 +899,6 @@
         <item>Đổi biểu tượng của bản cài trong phần cài đặt của bản đó.</item>
         <item>Đánh dấu sao cho mô-đun trong menu mod để tìm nhanh trong Yêu thích.</item>
         <item>Kéo tiêu đề menu mod để di chuyển hoặc kéo góc dưới bên phải để đổi kích thước.</item>
-        <item>Dùng Chỉ tương thích trong Mod bên ngoài để lọc theo phiên bản Minecraft của bạn.</item>
         <item>Sao lưu thế giới trước khi chỉnh sửa dữ liệu NBT của nó.</item>
     </string-array>
     <!-- Personalization -->

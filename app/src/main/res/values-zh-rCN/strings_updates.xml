@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="external_mods_results">显示 %2$d 个模组中的 %1$d 个</string>
     <string name="options_editor_subtitle">编辑 Minecraft 选项，完成后保存。</string>
     <string name="options_editor_results">显示 %2$d 个选项中的 %1$d 个</string>
     <string name="options_editor_value_for">%1$s 的值</string>

@@ -13,6 +13,10 @@ public final class PojavControls {
     private static WeakReference<Activity> attachedActivity = new WeakReference<>(null);
     private static PojavControlOverlay overlay;
     private static boolean hudVisible = true;
+    private static boolean worldAvailable;
+    private static boolean activityActive = true;
+    private static boolean inputActive;
+    private static PojavControlsHost inputHost;
     private static WeakReference<Activity> editorActivity = new WeakReference<>(null);
     private static PojavControlsEditorView editor;
 
@@ -25,11 +29,32 @@ public final class PojavControls {
 
     public static synchronized void setHudVisible(boolean visible) {
         hudVisible = visible;
+        updateInputState();
+    }
+
+    public static synchronized void setWorldAvailable(boolean available) {
+        worldAvailable = available;
+        updateInputState();
+    }
+
+    public static synchronized void setActivityActive(boolean active) {
+        activityActive = active;
+        updateInputState();
+    }
+
+    private static void updateInputState() {
+        boolean active = overlay != null && overlay.isAttachedToWindow() && hudVisible && worldAvailable &&
+                activityActive && (editor == null || !editor.isAttachedToWindow());
+        if (active == inputActive) {
+            if (overlay != null) overlay.setVisibility(active ? View.VISIBLE : View.GONE);
+            return;
+        }
+        if (!active && overlay != null) overlay.releaseAll();
+        if (inputHost != null) inputHost.pojavSetInputActive(active);
+        inputActive = active;
         if (overlay != null) {
-            if (!visible) overlay.releaseAll();
-            if (editor == null || !editor.isAttachedToWindow()) {
-                overlay.setVisibility(visible ? View.VISIBLE : View.GONE);
-            }
+            if (active) overlay.prepareForInput();
+            overlay.setVisibility(active ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -72,14 +97,18 @@ public final class PojavControls {
             return;
         }
         detach();
+        if (current != activity) worldAvailable = false;
+        activityActive = activity.hasWindowFocus();
         View content = activity.findViewById(android.R.id.content);
         if (!(content instanceof ViewGroup)) return;
+        inputHost = host;
         overlay = new PojavControlOverlay(activity, host);
+        overlay.setVisibility(View.GONE);
         ((ViewGroup) content).addView(overlay, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         overlay.bringToFront();
-        overlay.setVisibility(hudVisible ? View.VISIBLE : View.GONE);
         attachedActivity = new WeakReference<>(activity);
+        updateInputState();
     }
 
     private static synchronized void showEditor(Activity activity) {
@@ -101,6 +130,7 @@ public final class PojavControls {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         editor.bringToFront();
         editorActivity = new WeakReference<>(activity);
+        updateInputState();
     }
 
     private static synchronized void finishEditor() {
@@ -111,8 +141,8 @@ public final class PojavControls {
         editorActivity.clear();
         if (overlay != null) {
             overlay.reloadProfile();
-            overlay.setVisibility(hudVisible ? View.VISIBLE : View.GONE);
             overlay.bringToFront();
+            updateInputState();
         }
     }
 
@@ -120,10 +150,14 @@ public final class PojavControls {
         if (editor != null) editor.close();
         if (overlay != null) {
             overlay.releaseAll();
+            if (inputHost != null && inputActive) inputHost.pojavSetInputActive(false);
+            inputActive = false;
             if (overlay.getParent() instanceof ViewGroup) ((ViewGroup) overlay.getParent()).removeView(overlay);
             overlay.dispose();
         }
         overlay = null;
+        inputHost = null;
+        inputActive = false;
         attachedActivity.clear();
     }
 }

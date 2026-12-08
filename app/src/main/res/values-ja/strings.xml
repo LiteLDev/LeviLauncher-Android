@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">モッド (%d)</string>
     <string name="mods_section_title">モッド</string>
-    <string name="external_mods_label">外部モッド</string>
     <string name="inbuilt_mods_label">内蔵モッド</string>
     <string name="manage_mods">モッドの管理</string>
     <string name="no_mods_found">モッドが見つかりません</string>
@@ -421,42 +420,6 @@
     <string name="total_mods">Mod総数:</string>
     <string name="enabled_mods">有効化:</string>
     <string name="add_mod">モッドを追加</string>
-    <string name="external_mods">外部 Mod</string>
-    <string name="external_mods_subtitle">Minecraft %1$s 向けコミュニティ Mod</string>
-    <string name="external_mods_no_version">Mod をインストールする前に Minecraft のバージョンを選択してください</string>
-    <string name="external_mods_search_hint">Mod、作者、バージョンを検索…</string>
-    <string name="external_mods_compatible_only">互換性ありのみ</string>
-    <string name="external_mods_all_versions">すべての Minecraft バージョン</string>
-    <string name="external_mods_sort_newest">新しい順</string>
-    <string name="external_mods_sort_name">名前 A–Z</string>
-    <string name="external_mods_empty">このフィルターに一致する Mod はありません</string>
-    <string name="external_mods_load_failed">カタログを更新できませんでした。保存済みのコピーを表示します。</string>
-    <string name="external_mods_refresh">カタログを更新</string>
-    <string name="external_mods_refreshed">カタログを更新しました</string>
-    <string name="external_mods_join_discord">コミュニティ Discord に参加</string>
-    <string name="external_mods_discord_open_failed">Discord の招待を開けるアプリがありません</string>
-    <string name="external_mods_download">%1$s をダウンロード中</string>
-    <string name="external_mods_choose_download">ダウンロードを選択</string>
-    <string name="external_mods_download_file">Mod %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">ダウンロードの検証に失敗しました</string>
-    <string name="external_mods_importing">Mod をインポート中…</string>
-    <string name="external_mods_installed">%1$s をインストールしました</string>
-    <string name="external_mods_install_failed">%1$s をインストールできませんでした: %2$s</string>
-    <string name="external_mods_open_failed">このダウンロードを開けるブラウザーがありません</string>
-    <string name="external_mods_direct_download">直接ダウンロード</string>
-    <string name="external_mods_ad_download">広告付きダウンロード</string>
-    <string name="external_mods_external_link">外部リンク</string>
-    <string name="external_mods_open_link">リンクを開く</string>
-    <string name="external_mods_external_dialog_title">外部ダウンロード</string>
-    <string name="external_mods_ad_dialog_title">広告付きダウンロード</string>
-    <string name="external_mods_external_dialog_message">%1$s は LeviLauncher 外部のダウンロードページを使用します。\n\n1. ［リンクを開く］をタップし、.levipack または .so ファイルをダウンロードします。\n2. LeviLauncher に戻り、［Mod］を開きます。\n3. ［スキャン］をタップします。\n4. インポートしたい Mod の横にある［追加］をタップします。\n\nスキャン対象はメインのダウンロードフォルダーのみです。ブラウザーが別の場所に保存した場合は、ファイルをそこへ移動してください。</string>
-    <string name="external_mods_ad_dialog_message">%1$s は開発者が選んだ広告付きダウンロードページを使用します。LeviLauncher はそのページや広告を管理していません。\n\n1. ［リンクを開く］をタップし、.levipack または .so ファイルをダウンロードします。\n2. LeviLauncher に戻り、［Mod］を開きます。\n3. ［スキャン］をタップします。\n4. インポートしたい Mod の横にある［追加］をタップします。\n\nスキャン対象はメインのダウンロードフォルダーのみです。Mod ファイルだけをダウンロードし、無関係なアプリをインストールしたり通知を許可したりしないでください。</string>
-    <string name="external_mods_by_author">作者: %1$s</string>
-    <string name="external_mods_version">Mod %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">更新</string>
-    <string name="external_mods_installed_button">インストール済み</string>
-    <string name="external_mods_incompatible">非対応</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">モッドの詳細</string>
@@ -937,7 +900,6 @@
         <item>インスタンスのアイコンは、そのインスタンスの設定で変更できます。</item>
         <item>Modメニューでモジュールに星を付けると、お気に入りから簡単に探せます。</item>
         <item>Modメニューはタイトルをドラッグして移動、右下の角でサイズ変更できます。</item>
-        <item>外部Modの「対応Modのみ」で、使用中のMinecraftバージョンに絞り込めます。</item>
         <item>NBTデータを編集する前に、ワールドをバックアップしましょう。</item>
     </string-array>
     <!-- Personalization -->

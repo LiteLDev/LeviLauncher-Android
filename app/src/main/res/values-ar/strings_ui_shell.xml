@@ -12,8 +12,7 @@
     <string name="crumb_content">إدارة المحتوى</string>
     <string name="crumb_mods">المودات</string>
     <string name="crumb_curseforge">CurseForge</string>
-    <string name="crumb_levimc_mods">مودات LeviMC</string>
-    <string name="crumb_external_mods">المودات الخارجية</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">الإعدادات</string>
     <string name="crumb_about">حول</string>
     <string name="crumb_accounts">الحساب</string>

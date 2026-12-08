@@ -17,7 +17,7 @@
     <string name="home_view_all">Tümünü gör</string>
     <string name="home_mods_empty">Henüz mod yüklenmedi</string>
     <string name="home_mods_none_enabled">Etkin mod yok</string>
-    <string name="home_content_download">İçerik indirme</string>
+    <string name="home_content_download">Kaynak merkezi</string>
     <string name="home_launch_options">Diğer başlatma seçenekleri</string>
     <string name="content_import_preparing">Minecraft içe aktarımı hazırlanıyor…</string>
     <string name="content_import_failed">İçe aktarma hazırlanamadı: %1$s</string>
@@ -150,8 +150,7 @@
     <string name="crumb_instance_settings">Örnek ayarları</string>
     <string name="crumb_content">İçerik yönetimi</string>
     <string name="crumb_mods">Modlar</string>
-    <string name="crumb_levimc_mods">LeviMC modları</string>
-    <string name="crumb_external_mods">Harici modlar</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">Ayarlar</string>
     <string name="crumb_about">Hakkında</string>
     <string name="crumb_news">Başlatıcı haberleri</string>
@@ -252,10 +251,6 @@
     <string name="mods_empty">Yüklü mod yok</string>
     <string name="mods_empty_filtered">Filtrelere uyan mod yok</string>
     <string name="mods_sort_by_name">Ada göre sırala</string>
-    <string name="mods_external_join">Topluluğa katıl</string>
-    <string name="mods_external_compatible">Yalnızca uyumlu</string>
-    <string name="mods_external_sort">Sıralama: %1$s</string>
-    <string name="mods_external_author">Yazar: %1$s</string>
     <string name="mods_status_disabled">Devre dışı</string>
     <string name="mods_sort">Modları sırala</string>
     <string name="mods_sort_load_order">Yükleme sırası</string>
@@ -364,7 +359,6 @@
     <string name="mw_count_enabled">%1$d etkin</string>
     <string name="mw_module_config_hint">Yapılandırmak için bir modüle dokunun</string>
     <string name="mw_menu_size_hint">Taşımak için başlığı sürükleyin · Boyut için köşeyi kullanın</string>
-    <string name="external_mods_results">%2$d moddan %1$d tanesi gösteriliyor</string>
     <string name="options_editor_subtitle">Minecraft seçeneklerini düzenleyin ve bitirince kaydedin.</string>
     <string name="options_editor_results">%2$d seçenekten %1$d tanesi gösteriliyor</string>
     <string name="options_editor_value_for">%1$s değeri</string>

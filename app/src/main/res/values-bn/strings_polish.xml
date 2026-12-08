@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
-    <string name="external_mods_results">%2$dটি মডের মধ্যে %1$dটি দেখানো হচ্ছে</string>
     <string name="options_editor_subtitle">Minecraft অপশন সম্পাদনা করুন এবং শেষে সেভ করুন।</string>
     <string name="options_editor_results">%2$dটি অপশনের মধ্যে %1$dটি দেখানো হচ্ছে</string>
     <string name="options_editor_value_for">%1$s-এর মান</string>

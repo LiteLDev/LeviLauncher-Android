@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
-    <string name="external_mods_results">모드 %2$d개 중 %1$d개 표시</string>
     <string name="options_editor_subtitle">Minecraft 옵션을 편집하고 완료 후 저장하세요.</string>
     <string name="options_editor_results">옵션 %2$d개 중 %1$d개 표시</string>
     <string name="options_editor_value_for">%1$s의 값</string>

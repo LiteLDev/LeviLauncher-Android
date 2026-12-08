@@ -12,8 +12,7 @@
     <string name="crumb_content">콘텐츠 관리</string>
     <string name="crumb_mods">모드</string>
     <string name="crumb_curseforge">CurseForge</string>
-    <string name="crumb_levimc_mods">LeviMC 모드</string>
-    <string name="crumb_external_mods">외부 모드</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">설정</string>
     <string name="crumb_about">정보</string>
     <string name="crumb_accounts">계정</string>

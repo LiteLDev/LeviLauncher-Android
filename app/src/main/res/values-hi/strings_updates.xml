@@ -17,7 +17,7 @@
     <string name="home_view_all">सभी देखें</string>
     <string name="home_mods_empty">अभी कोई मॉड इंस्टॉल नहीं है</string>
     <string name="home_mods_none_enabled">कोई मॉड चालू नहीं है</string>
-    <string name="home_content_download">कॉन्टेंट डाउनलोड</string>
+    <string name="home_content_download">रिसोर्स हब</string>
     <string name="home_launch_options">लॉन्च के और विकल्प</string>
     <string name="content_import_preparing">Minecraft में इंपोर्ट की तैयारी हो रही है…</string>
     <string name="content_import_failed">इंपोर्ट की तैयारी नहीं हो सकी: %1$s</string>
@@ -150,8 +150,7 @@
     <string name="crumb_instance_settings">इंस्टेंस की सेटिंग्स</string>
     <string name="crumb_content">कॉन्टेंट प्रबंधन</string>
     <string name="crumb_mods">मॉड्स</string>
-    <string name="crumb_levimc_mods">LeviMC मॉड्स</string>
-    <string name="crumb_external_mods">बाहरी मॉड्स</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">सेटिंग्स</string>
     <string name="crumb_about">परिचय</string>
     <string name="crumb_news">लॉन्चर की खबरें</string>
@@ -252,10 +251,6 @@
     <string name="mods_empty">कोई मॉड इंस्टॉल नहीं है</string>
     <string name="mods_empty_filtered">फ़िल्टर से मिलान करने वाला कोई मॉड नहीं मिला</string>
     <string name="mods_sort_by_name">नाम के अनुसार क्रम दें</string>
-    <string name="mods_external_join">समुदाय से जुड़ें</string>
-    <string name="mods_external_compatible">केवल संगत मॉड</string>
-    <string name="mods_external_sort">क्रम: %1$s</string>
-    <string name="mods_external_author">%1$s द्वारा</string>
     <string name="mods_status_disabled">बंद</string>
     <string name="mods_sort">मॉड्स का क्रम</string>
     <string name="mods_sort_load_order">लोड क्रम</string>
@@ -364,7 +359,6 @@
     <string name="mw_count_enabled">चालू: %1$d</string>
     <string name="mw_module_config_hint">कॉन्फ़िगर करने के लिए मॉड्यूल पर टैप करें</string>
     <string name="mw_menu_size_hint">खिसकाने के लिए शीर्षक खींचें · आकार बदलने के लिए कोना खींचें</string>
-    <string name="external_mods_results">%2$d में से %1$d मॉड दिखाए जा रहे हैं</string>
     <string name="options_editor_subtitle">Minecraft के विकल्प बदलें और पूरा होने पर सहेजें।</string>
     <string name="options_editor_results">%2$d में से %1$d विकल्प दिखाए जा रहे हैं</string>
     <string name="options_editor_value_for">%1$s का मान</string>

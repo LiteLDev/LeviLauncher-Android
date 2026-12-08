@@ -17,7 +17,7 @@
     <string name="home_view_all">Показать всё</string>
     <string name="home_mods_empty">Моды ещё не установлены</string>
     <string name="home_mods_none_enabled">Нет включённых модов</string>
-    <string name="home_content_download">Загрузка контента</string>
+    <string name="home_content_download">Центр ресурсов</string>
     <string name="home_launch_options">Другие параметры запуска</string>
     <string name="content_import_preparing">Подготовка импорта в Minecraft…</string>
     <string name="content_import_failed">Не удалось подготовить импорт: %1$s</string>
@@ -152,8 +152,7 @@
     <string name="crumb_instance_settings">Настройки экземпляра</string>
     <string name="crumb_content">Управление контентом</string>
     <string name="crumb_mods">Моды</string>
-    <string name="crumb_levimc_mods">Моды LeviMC</string>
-    <string name="crumb_external_mods">Внешние моды</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">Настройки</string>
     <string name="crumb_about">О приложении</string>
     <string name="crumb_news">Новости лаунчера</string>
@@ -254,10 +253,6 @@
     <string name="mods_empty">Моды не установлены</string>
     <string name="mods_empty_filtered">Нет модов, соответствующих фильтрам</string>
     <string name="mods_sort_by_name">Сортировать по имени</string>
-    <string name="mods_external_join">Присоединиться к сообществу</string>
-    <string name="mods_external_compatible">Только совместимые</string>
-    <string name="mods_external_sort">Порядок: %1$s</string>
-    <string name="mods_external_author">Автор: %1$s</string>
     <string name="mods_status_disabled">Выключено</string>
     <string name="mods_sort">Сортировка модов</string>
     <string name="mods_sort_load_order">Порядок загрузки</string>
@@ -368,7 +363,6 @@
     <string name="mw_count_enabled">Включено: %1$d</string>
     <string name="mw_module_config_hint">Нажмите на модуль для настройки</string>
     <string name="mw_menu_size_hint">Перетащите заголовок для перемещения · Угол — размер</string>
-    <string name="external_mods_results">Показано: %1$d из %2$d</string>
     <string name="options_editor_subtitle">Измените параметры Minecraft и сохраните изменения.</string>
     <string name="options_editor_results">Показано: %1$d из %2$d</string>
     <string name="options_editor_value_for">Значение для %1$s</string>

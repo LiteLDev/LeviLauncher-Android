@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">ม็อด (%d)</string>
     <string name="mods_section_title">ม็อด</string>
-    <string name="external_mods_label">ม็อดภายนอก</string>
     <string name="inbuilt_mods_label">ม็อดในตัว</string>
     <string name="manage_mods">จัดการม็อด</string>
     <string name="no_mods_found">ไม่พบม็อด</string>
@@ -420,42 +419,6 @@
     <string name="total_mods">ม็อดทั้งหมด:</string>
     <string name="enabled_mods">เปิดใช้:</string>
     <string name="add_mod">เพิ่มม็อด</string>
-    <string name="external_mods">ม็อดภายนอก</string>
-    <string name="external_mods_subtitle">ม็อดจากชุมชนสำหรับ Minecraft %1$s</string>
-    <string name="external_mods_no_version">เลือกเวอร์ชัน Minecraft ก่อนติดตั้งม็อด</string>
-    <string name="external_mods_search_hint">ค้นหาม็อด ผู้สร้าง หรือเวอร์ชัน…</string>
-    <string name="external_mods_compatible_only">เฉพาะที่เข้ากันได้</string>
-    <string name="external_mods_all_versions">ทุกเวอร์ชัน Minecraft</string>
-    <string name="external_mods_sort_newest">ใหม่ล่าสุด</string>
-    <string name="external_mods_sort_name">ชื่อ A–Z</string>
-    <string name="external_mods_empty">ไม่มีม็อดตรงกับตัวกรองเหล่านี้</string>
-    <string name="external_mods_load_failed">รีเฟรชแค็ตตาล็อกไม่ได้ กำลังแสดงสำเนาที่บันทึกไว้</string>
-    <string name="external_mods_refresh">รีเฟรชแค็ตตาล็อก</string>
-    <string name="external_mods_refreshed">รีเฟรชแค็ตตาล็อกแล้ว</string>
-    <string name="external_mods_join_discord">เข้าร่วม Discord ชุมชน</string>
-    <string name="external_mods_discord_open_failed">ไม่มีแอปเปิดคำเชิญ Discord ได้</string>
-    <string name="external_mods_download">กำลังดาวน์โหลด %1$s</string>
-    <string name="external_mods_choose_download">เลือกการดาวน์โหลด</string>
-    <string name="external_mods_download_file">ม็อด %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">ตรวจสอบการดาวน์โหลดไม่สำเร็จ</string>
-    <string name="external_mods_importing">กำลังนำเข้าม็อด…</string>
-    <string name="external_mods_installed">ติดตั้ง %1$s แล้ว</string>
-    <string name="external_mods_install_failed">ติดตั้ง %1$s ไม่ได้: %2$s</string>
-    <string name="external_mods_open_failed">ไม่มีเบราว์เซอร์ที่เปิดการดาวน์โหลดนี้ได้</string>
-    <string name="external_mods_direct_download">ดาวน์โหลดโดยตรง</string>
-    <string name="external_mods_ad_download">ดาวน์โหลดผ่านโฆษณา</string>
-    <string name="external_mods_external_link">ลิงก์ภายนอก</string>
-    <string name="external_mods_open_link">เปิดลิงก์</string>
-    <string name="external_mods_external_dialog_title">ดาวน์โหลดภายนอก</string>
-    <string name="external_mods_ad_dialog_title">ดาวน์โหลดที่มีโฆษณา</string>
-    <string name="external_mods_external_dialog_message">%1$s ใช้หน้าดาวน์โหลดภายนอก LeviLauncher\n\n1. แตะเปิดลิงก์แล้วดาวน์โหลดไฟล์ .levipack หรือ .so\n2. กลับไป LeviLauncher แล้วเปิดม็อด\n3. แตะสแกน\n4. แตะเพิ่มข้างม็อดที่จะนำเข้า\n\nการสแกนตรวจสอบเฉพาะโฟลเดอร์ Downloads หลัก ย้ายไฟล์ไปที่นั่นหากเบราว์เซอร์บันทึกไว้ที่อื่น</string>
-    <string name="external_mods_ad_dialog_message">%1$s ใช้หน้าดาวน์โหลดที่มีโฆษณาซึ่งผู้พัฒนาเลือก LeviLauncher ไม่ได้ควบคุมหน้านั้นหรือโฆษณา\n\n1. แตะเปิดลิงก์และดาวน์โหลด .levipack หรือ .so\n2. กลับไป LeviLauncher แล้วเปิดม็อด\n3. แตะสแกน\n4. แตะเพิ่มข้างม็อดที่จะนำเข้า\n\nสแกนเฉพาะโฟลเดอร์ Downloads หลัก ดาวน์โหลดเฉพาะไฟล์ม็อด ห้ามติดตั้งแอปอื่นหรืออนุญาตการแจ้งเตือน</string>
-    <string name="external_mods_by_author">โดย %1$s</string>
-    <string name="external_mods_version">ม็อด %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">อัปเดต</string>
-    <string name="external_mods_installed_button">ติดตั้งแล้ว</string>
-    <string name="external_mods_incompatible">ไม่เข้ากัน</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">รายละเอียดม็อด</string>
@@ -934,7 +897,6 @@
         <item>เปลี่ยนไอคอนอินสแตนซ์ได้จากการตั้งค่าของอินสแตนซ์นั้น</item>
         <item>ติดดาวโมดูลในเมนูม็อดเพื่อค้นหาได้ในรายการโปรด</item>
         <item>ลากชื่อเมนูม็อดเพื่อย้ายตำแหน่ง หรือลากมุมขวาล่างเพื่อปรับขนาด</item>
-        <item>ใช้ตัวเลือกเฉพาะที่เข้ากันได้ในม็อดภายนอกเพื่อกรองตามเวอร์ชัน Minecraft ของคุณ</item>
         <item>สำรองข้อมูลโลกก่อนแก้ไขข้อมูล NBT</item>
     </string-array>
     <!-- Personalization -->

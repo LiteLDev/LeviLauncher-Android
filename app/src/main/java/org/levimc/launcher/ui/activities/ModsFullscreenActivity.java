@@ -129,7 +129,7 @@ public class ModsFullscreenActivity extends BaseActivity {
         MaterialButton addModButton = findViewById(R.id.add_mod_fullscreen_button);
         UiKit.applyPrimary(addModButton);
         addModButton.setOnClickListener(v -> startFilePicker());
-        findViewById(R.id.mods_get_button).setOnClickListener(this::showGetModsMenu);
+        findViewById(R.id.mods_get_button).setOnClickListener(this::openLeviMC);
         subtitle = findViewById(R.id.mods_subtitle);
         countLabel = findViewById(R.id.mods_count);
         progress = findViewById(R.id.mods_progress);
@@ -173,18 +173,10 @@ public class ModsFullscreenActivity extends BaseActivity {
         if (root != null) new PersonalizationManager(this).applyAccentToView(root, this);
     }
 
-    /** "Get mods": the Marketplace (package browser) or the external mod catalog. */
-    private void showGetModsMenu(View anchor) {
-        new LauncherPopup(anchor)
-                .section(getString(R.string.mods_get_mods))
-                .action(1, getString(R.string.pkg_title_mods), R.drawable.ic_pkg_package)
-                .action(2, getString(R.string.external_mods), R.drawable.ic_ui_cloud_download)
-                .onSelect(id -> {
-                    Intent intent = id == 1
-                            ? org.levimc.launcher.ui.packages.PackagesActivity.intent(this, VersionManager.get(this).getSelectedVersion(), null)
-                            : new Intent(this, ExternalModsActivity.class);
-                    startActivity(intent, ActivityOptionsCompat.makeCustomAnimation(this, R.anim.fade_in, R.anim.fade_out).toBundle());
-                }).show();
+    private void openLeviMC(View anchor) {
+        Intent intent = org.levimc.launcher.ui.packages.PackagesActivity.intent(
+                this, VersionManager.get(this).getSelectedVersion(), null);
+        startActivity(intent, ActivityOptionsCompat.makeCustomAnimation(this, R.anim.fade_in, R.anim.fade_out).toBundle());
     }
 
     private void updateSortHeader() {

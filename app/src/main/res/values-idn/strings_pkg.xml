@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">File yang diunduh rusak atau tidak lengkap. Bersihkan cache paket di pengaturan Manajer paket lalu coba lagi.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">Mod LeviMC</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">Jelajahi</string>
     <string name="pkg_tab_installed">Terinstal</string>
     <string name="pkg_tab_details">Detail</string>

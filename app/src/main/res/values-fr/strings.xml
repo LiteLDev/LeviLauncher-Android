@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">Mods (%d)</string>
     <string name="mods_section_title">Mods</string>
-    <string name="external_mods_label">Mods externes</string>
     <string name="inbuilt_mods_label">Mods intégrés</string>
     <string name="manage_mods">Gérer les Mods</string>
     <string name="no_mods_found">Aucun Mod trouvé</string>
@@ -421,42 +420,6 @@
     <string name="total_mods">Total des mods :</string>
     <string name="enabled_mods">Activés :</string>
     <string name="add_mod">Ajouter un Mod</string>
-    <string name="external_mods">Mods externes</string>
-    <string name="external_mods_subtitle">Mods de la communauté pour Minecraft %1$s</string>
-    <string name="external_mods_no_version">Sélectionnez une version de Minecraft avant d’installer des mods</string>
-    <string name="external_mods_search_hint">Rechercher des mods, auteurs ou versions…</string>
-    <string name="external_mods_compatible_only">Compatibles uniquement</string>
-    <string name="external_mods_all_versions">Toutes les versions de Minecraft</string>
-    <string name="external_mods_sort_newest">Plus récents</string>
-    <string name="external_mods_sort_name">Nom A–Z</string>
-    <string name="external_mods_empty">Aucun mod ne correspond à ces filtres</string>
-    <string name="external_mods_load_failed">Impossible d’actualiser le catalogue. La copie enregistrée est affichée.</string>
-    <string name="external_mods_refresh">Actualiser le catalogue</string>
-    <string name="external_mods_refreshed">Catalogue actualisé</string>
-    <string name="external_mods_join_discord">Rejoindre le Discord de la communauté</string>
-    <string name="external_mods_discord_open_failed">Aucune application ne peut ouvrir l’invitation Discord</string>
-    <string name="external_mods_download">Téléchargement de %1$s</string>
-    <string name="external_mods_choose_download">Choisir le téléchargement</string>
-    <string name="external_mods_download_file">Mod %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">Échec de la vérification du téléchargement</string>
-    <string name="external_mods_importing">Importation du mod…</string>
-    <string name="external_mods_installed">%1$s installé</string>
-    <string name="external_mods_install_failed">Impossible d’installer %1$s : %2$s</string>
-    <string name="external_mods_open_failed">Aucun navigateur ne peut ouvrir ce téléchargement</string>
-    <string name="external_mods_direct_download">Téléchargement direct</string>
-    <string name="external_mods_ad_download">Téléchargement avec publicité</string>
-    <string name="external_mods_external_link">Lien externe</string>
-    <string name="external_mods_open_link">Ouvrir le lien</string>
-    <string name="external_mods_external_dialog_title">Téléchargement externe</string>
-    <string name="external_mods_ad_dialog_title">Téléchargement financé par la publicité</string>
-    <string name="external_mods_external_dialog_message">%1$s utilise une page de téléchargement en dehors de LeviLauncher.\n\n1. Appuyez sur Ouvrir le lien et téléchargez le fichier .levipack ou .so.\n2. Revenez dans LeviLauncher et ouvrez Mods.\n3. Appuyez sur Analyser.\n4. Appuyez sur Ajouter à côté du mod que vous souhaitez importer.\n\nL’analyse vérifie uniquement le dossier Téléchargements principal. Déplacez-y le fichier si votre navigateur l’a enregistré ailleurs.</string>
-    <string name="external_mods_ad_dialog_message">%1$s utilise une page de téléchargement avec publicité choisie par son développeur. LeviLauncher ne contrôle ni cette page ni ses publicités.\n\n1. Appuyez sur Ouvrir le lien et téléchargez le fichier .levipack ou .so.\n2. Revenez dans LeviLauncher et ouvrez Mods.\n3. Appuyez sur Analyser.\n4. Appuyez sur Ajouter à côté du mod que vous souhaitez importer.\n\nL’analyse vérifie uniquement le dossier Téléchargements principal. Téléchargez uniquement le fichier du mod ; n’installez aucune application sans rapport et n’autorisez pas les notifications.</string>
-    <string name="external_mods_by_author">par %1$s</string>
-    <string name="external_mods_version">Mod %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">Mettre à jour</string>
-    <string name="external_mods_installed_button">Installé</string>
-    <string name="external_mods_incompatible">Incompatible</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">Détails du Mod</string>
@@ -937,7 +900,6 @@
         <item>Modifiez l’icône d’une instance depuis ses paramètres.</item>
         <item>Ajoutez une étoile aux modules du menu de mods pour les retrouver dans les Favoris.</item>
         <item>Déplacez le menu de mods par son titre et redimensionnez-le par son coin inférieur droit.</item>
-        <item>Utilisez Compatibles uniquement dans Mods externes pour filtrer selon votre version de Minecraft.</item>
         <item>Sauvegardez votre monde avant de modifier ses données NBT.</item>
     </string-array>
     <!-- Personalization -->

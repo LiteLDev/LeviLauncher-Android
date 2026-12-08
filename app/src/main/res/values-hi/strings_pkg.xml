@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">डाउनलोड की गई फ़ाइल क्षतिग्रस्त या अधूरी है। पैकेज मैनेजर सेटिंग्स में पैकेज कैश साफ़ करें और फिर कोशिश करें।</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">LeviMC मॉड्स</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">ब्राउज़ करें</string>
     <string name="pkg_tab_installed">इंस्टॉल किए गए</string>
     <string name="pkg_tab_details">विवरण</string>

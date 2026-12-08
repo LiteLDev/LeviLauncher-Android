@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">मॉड्स (%d)</string>
     <string name="mods_section_title">मॉड्स</string>
-    <string name="external_mods_label">बाहरी मॉड्स</string>
     <string name="inbuilt_mods_label">अंतर्निर्मित मॉड्स</string>
     <string name="manage_mods">मॉड्स प्रबंधित करें</string>
     <string name="no_mods_found">कोई मॉड्स नहीं मिले</string>
@@ -421,42 +420,6 @@
     <string name="total_mods">कुल मॉड्स:</string>
     <string name="enabled_mods">सक्षम:</string>
     <string name="add_mod">मॉड जोड़ें</string>
-    <string name="external_mods">बाहरी मॉड</string>
-    <string name="external_mods_subtitle">Minecraft %1$s के लिए कम्युनिटी मॉड</string>
-    <string name="external_mods_no_version">मॉड इंस्टॉल करने से पहले Minecraft का संस्करण चुनें</string>
-    <string name="external_mods_search_hint">मॉड, लेखक या संस्करण खोजें…</string>
-    <string name="external_mods_compatible_only">केवल संगत</string>
-    <string name="external_mods_all_versions">Minecraft के सभी संस्करण</string>
-    <string name="external_mods_sort_newest">सबसे नए</string>
-    <string name="external_mods_sort_name">नाम A–Z</string>
-    <string name="external_mods_empty">इन फ़िल्टर से कोई मॉड मेल नहीं खाता</string>
-    <string name="external_mods_load_failed">कैटलॉग रीफ़्रेश नहीं हो सका। सेव की गई कॉपी दिखाई जा रही है।</string>
-    <string name="external_mods_refresh">कैटलॉग रीफ़्रेश करें</string>
-    <string name="external_mods_refreshed">कैटलॉग रीफ़्रेश हो गया</string>
-    <string name="external_mods_join_discord">कम्युनिटी Discord से जुड़ें</string>
-    <string name="external_mods_discord_open_failed">कोई ऐप Discord आमंत्रण नहीं खोल सकता</string>
-    <string name="external_mods_download">%1$s डाउनलोड हो रहा है</string>
-    <string name="external_mods_choose_download">डाउनलोड चुनें</string>
-    <string name="external_mods_download_file">मॉड %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">डाउनलोड सत्यापन विफल</string>
-    <string name="external_mods_importing">मॉड इम्पोर्ट हो रहा है…</string>
-    <string name="external_mods_installed">%1$s इंस्टॉल हो गया</string>
-    <string name="external_mods_install_failed">%1$s इंस्टॉल नहीं हो सका: %2$s</string>
-    <string name="external_mods_open_failed">कोई ब्राउज़र इस डाउनलोड को नहीं खोल सकता</string>
-    <string name="external_mods_direct_download">सीधा डाउनलोड</string>
-    <string name="external_mods_ad_download">विज्ञापन वाला डाउनलोड</string>
-    <string name="external_mods_external_link">बाहरी लिंक</string>
-    <string name="external_mods_open_link">लिंक खोलें</string>
-    <string name="external_mods_external_dialog_title">बाहरी डाउनलोड</string>
-    <string name="external_mods_ad_dialog_title">विज्ञापन-समर्थित डाउनलोड</string>
-    <string name="external_mods_external_dialog_message">%1$s LeviLauncher के बाहर की डाउनलोड वेबसाइट का उपयोग करता है।\n\n1. लिंक खोलें पर टैप करें और .levipack या .so फ़ाइल डाउनलोड करें।\n2. LeviLauncher पर वापस जाएँ और Mods खोलें।\n3. स्कैन करें पर टैप करें।\n4. जिस मॉड को इम्पोर्ट करना चाहते हैं, उसके पास जोड़ें पर टैप करें।\n\nस्कैन केवल मुख्य Downloads फ़ोल्डर की जाँच करता है। अगर ब्राउज़र ने फ़ाइल कहीं और सेव की है, तो उसे इस फ़ोल्डर में ले जाएँ।</string>
-    <string name="external_mods_ad_dialog_message">%1$s अपने डेवलपर द्वारा चुनी गई विज्ञापन-समर्थित डाउनलोड वेबसाइट का उपयोग करता है। LeviLauncher उस वेबसाइट या उसके विज्ञापनों को नियंत्रित नहीं करता।\n\n1. लिंक खोलें पर टैप करें और .levipack या .so फ़ाइल डाउनलोड करें।\n2. LeviLauncher पर वापस जाएँ और Mods खोलें।\n3. स्कैन करें पर टैप करें।\n4. जिस मॉड को इम्पोर्ट करना चाहते हैं, उसके पास जोड़ें पर टैप करें।\n\nस्कैन केवल मुख्य Downloads फ़ोल्डर की जाँच करता है। केवल मॉड फ़ाइल डाउनलोड करें; असंबंधित ऐप इंस्टॉल न करें और नोटिफिकेशन की अनुमति न दें।</string>
-    <string name="external_mods_by_author">%1$s द्वारा</string>
-    <string name="external_mods_version">मॉड %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">अपडेट करें</string>
-    <string name="external_mods_installed_button">इंस्टॉल किया गया</string>
-    <string name="external_mods_incompatible">असंगत</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">मॉड विवरण</string>
@@ -937,7 +900,6 @@
         <item>इंस्टेंस का आइकन उसकी सेटिंग्स से बदलें।</item>
         <item>मॉड मेनू में मॉड्यूल पर स्टार लगाएँ ताकि वह पसंदीदा में आसानी से मिल जाए।</item>
         <item>मॉड मेनू खिसकाने के लिए उसका शीर्षक खींचें और आकार बदलने के लिए नीचे-दाएँ कोने को खींचें।</item>
-        <item>अपने Minecraft संस्करण के मॉड छाँटने के लिए बाहरी मॉड्स में केवल संगत मॉड चुनें।</item>
         <item>दुनिया का NBT डेटा बदलने से पहले उसका बैकअप लें।</item>
     </string-array>
     <!-- Personalization -->

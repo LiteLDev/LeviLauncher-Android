@@ -105,7 +105,7 @@
     <string name="pkg_err_cause_corrupt">ไฟล์ดาวน์โหลดเสียหายหรือไม่สมบูรณ์ ล้างแคชแพ็กเกจในการตั้งค่าตัวจัดการแพ็กเกจแล้วลองใหม่</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">ม็อด LeviMC</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">เรียกดู</string>
     <string name="pkg_tab_installed">ติดตั้งแล้ว</string>
     <string name="pkg_tab_details">รายละเอียด</string>

@@ -20,7 +20,6 @@
     <!-- Mods -->
     <string name="mods_title">মড (%d)</string>
     <string name="mods_section_title">মড</string>
-    <string name="external_mods_label">বাহ্যিক মড</string>
     <string name="inbuilt_mods_label">বিল্ট-ইন মড</string>
     <string name="manage_mods">মড পরিচালনা</string>
     <string name="no_mods_found">কোনো মড পাওয়া যায়নি</string>
@@ -421,42 +420,6 @@
     <string name="total_mods">মোট মড:</string>
     <string name="enabled_mods">চালু:</string>
     <string name="add_mod">মড যোগ করুন</string>
-    <string name="external_mods">বাহ্যিক মড</string>
-    <string name="external_mods_subtitle">Minecraft %1$s-এর কমিউনিটি মড</string>
-    <string name="external_mods_no_version">মড ইনস্টলের আগে Minecraft সংস্করণ বেছে নিন।</string>
-    <string name="external_mods_search_hint">মড, নির্মাতা বা সংস্করণ খুঁজুন…</string>
-    <string name="external_mods_compatible_only">শুধু সামঞ্জস্যপূর্ণ</string>
-    <string name="external_mods_all_versions">সব Minecraft সংস্করণ</string>
-    <string name="external_mods_sort_newest">নতুনতম</string>
-    <string name="external_mods_sort_name">নাম A–Z</string>
-    <string name="external_mods_empty">এই ফিল্টারের সঙ্গে কোনো মড মেলেনি।</string>
-    <string name="external_mods_load_failed">ক্যাটালগ রিফ্রেশ করা যায়নি। সেভ করা কপি দেখানো হচ্ছে।</string>
-    <string name="external_mods_refresh">ক্যাটালগ রিফ্রেশ</string>
-    <string name="external_mods_refreshed">ক্যাটালগ রিফ্রেশ হয়েছে।</string>
-    <string name="external_mods_join_discord">কমিউনিটি Discord-এ যোগ দিন</string>
-    <string name="external_mods_discord_open_failed">Discord আমন্ত্রণ খোলার অ্যাপ নেই।</string>
-    <string name="external_mods_download">%1$s ডাউনলোড হচ্ছে</string>
-    <string name="external_mods_choose_download">ডাউনলোড বেছে নিন</string>
-    <string name="external_mods_download_file">মড %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">ডাউনলোড যাচাই ব্যর্থ</string>
-    <string name="external_mods_importing">মড ইমপোর্ট হচ্ছে…</string>
-    <string name="external_mods_installed">%1$s ইনস্টল হয়েছে</string>
-    <string name="external_mods_install_failed">%1$s ইনস্টল করা যায়নি: %2$s</string>
-    <string name="external_mods_open_failed">এই ডাউনলোড খোলার কোনো ব্রাউজার নেই।</string>
-    <string name="external_mods_direct_download">সরাসরি ডাউনলোড</string>
-    <string name="external_mods_ad_download">বিজ্ঞাপনসহ ডাউনলোড</string>
-    <string name="external_mods_external_link">বাহ্যিক লিংক</string>
-    <string name="external_mods_open_link">লিংক খুলুন</string>
-    <string name="external_mods_external_dialog_title">বাহ্যিক ডাউনলোড</string>
-    <string name="external_mods_ad_dialog_title">বিজ্ঞাপন-সমর্থিত ডাউনলোড</string>
-    <string name="external_mods_external_dialog_message">%1$s LeviLauncher-এর বাইরের ডাউনলোড পেজ ব্যবহার করে।\n\n1. লিংক খুলুন ট্যাপ করে .levipack বা .so ফাইল ডাউনলোড করুন।\n2. LeviLauncher-এ ফিরে মড খুলুন।\n3. স্ক্যান ট্যাপ করুন।\n4. যে মড ইমপোর্ট করবেন তার পাশে যোগ করুন ট্যাপ করুন।\n\nস্ক্যান শুধু মূল Downloads ফোল্ডার পরীক্ষা করে। ব্রাউজার অন্যত্র সেভ করলে ফাইল সেখানে সরান।</string>
-    <string name="external_mods_ad_dialog_message">%1$s নির্মাতার বেছে নেওয়া বিজ্ঞাপন-সমর্থিত ডাউনলোড পেজ ব্যবহার করে। LeviLauncher ওই পেজ বা বিজ্ঞাপন নিয়ন্ত্রণ করে না।\n\n1. লিংক খুলুন ট্যাপ করে .levipack বা .so ডাউনলোড করুন।\n2. LeviLauncher-এ ফিরে মড খুলুন।\n3. স্ক্যান ট্যাপ করুন।\n4. ইমপোর্ট করতে চাওয়া মডের পাশে যোগ করুন ট্যাপ করুন।\n\nস্ক্যান শুধু মূল Downloads ফোল্ডার পরীক্ষা করে। শুধু মড ফাইল ডাউনলোড করুন; সম্পর্কহীন অ্যাপ ইনস্টল বা বিজ্ঞপ্তি অনুমোদন করবেন না।</string>
-    <string name="external_mods_by_author">নির্মাতা: %1$s</string>
-    <string name="external_mods_version">মড %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">আপডেট</string>
-    <string name="external_mods_installed_button">ইনস্টল করা হয়েছে</string>
-    <string name="external_mods_incompatible">সামঞ্জস্যপূর্ণ নয়</string>
 
     <!-- Mod Detail -->
     <string name="mod_detail_title">মডের বিবরণ</string>
@@ -937,7 +900,6 @@
         <item>ইনস্ট্যান্সের সেটিংস থেকে তার আইকন বদলান।</item>
         <item>মড মেনুতে মডিউলগুলোতে তারকা দিন, যাতে পছন্দের তালিকায় খুঁজে পান।</item>
         <item>মড মেনুর শিরোনাম টেনে সরান অথবা নিচের ডান কোণ টেনে আকার বদলান।</item>
-        <item>এক্সটার্নাল মডে শুধু সামঞ্জস্যপূর্ণ বিকল্পটি ব্যবহার করে আপনার Minecraft সংস্করণ অনুযায়ী ফিল্টার করুন।</item>
         <item>NBT ডেটা সম্পাদনার আগে ওয়ার্ল্ডের ব্যাকআপ নিন।</item>
     </string-array>
     <!-- Personalization -->

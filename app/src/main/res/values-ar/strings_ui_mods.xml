@@ -15,11 +15,6 @@
     <string name="mods_empty">لا توجد مودات مثبتة</string>
     <string name="mods_empty_filtered">لا توجد مودات تطابق المرشحات</string>
     <string name="mods_sort_by_name">الترتيب حسب الاسم</string>
-    <!-- External mods page -->
-    <string name="mods_external_join">انضم إلى المجتمع</string>
-    <string name="mods_external_compatible">المتوافقة فقط</string>
-    <string name="mods_external_sort">الترتيب: %1$s</string>
-    <string name="mods_external_author">بواسطة %1$s</string>
     <string name="mods_filter_packages">مودات الحزم</string>
     <string name="mods_filters">المرشحات</string>
     <string name="mods_filters_active">المرشحات (%1$d)</string>

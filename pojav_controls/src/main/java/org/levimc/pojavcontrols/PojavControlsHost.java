@@ -11,4 +11,5 @@ public interface PojavControlsHost {
     boolean pojavSendTouch(MotionEvent event);
     void pojavShowKeyboard();
     boolean pojavIsMenuOpen();
+    default void pojavSetInputActive(boolean active) {}
 }

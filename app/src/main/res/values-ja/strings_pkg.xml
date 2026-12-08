@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">ダウンロードしたファイルが破損しているか不完全です。パッケージマネージャーの設定でパッケージキャッシュを消去してから再試行してください。</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">LeviMC モッド</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">閲覧</string>
     <string name="pkg_tab_installed">インストール済み</string>
     <string name="pkg_tab_details">詳細</string>
