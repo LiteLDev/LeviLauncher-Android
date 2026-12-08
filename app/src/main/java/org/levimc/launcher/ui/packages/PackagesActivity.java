@@ -20,6 +20,7 @@ import com.google.android.material.button.MaterialButton;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.Catalog;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.LocalSources;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
@@ -391,7 +392,7 @@ public class PackagesActivity extends BaseActivity {
         }
 
         public static String pageUrl(String identifier) {
-            // The page of a package: https://levimc.org/mods/<id>/ (its JSON is under /api/v4/mods/).
+            // The page of a package: https://levimc.org/mods/<id>/ (its JSON is under /api/v5/mods/).
             String json = Catalog.Index.detailUrl("https://levimc.org/mods/", identifier);
             if (json.isEmpty()) {
                 return "";
@@ -407,7 +408,8 @@ public class PackagesActivity extends BaseActivity {
             }
             String rest = raw.substring(hash + 1);
             int at = rest.indexOf('@');
-            return (at >= 0 ? rest.substring(0, at) : rest).trim();
+            // a legacy client variant ("client_lua", from an older link) is the variant it is folded into
+            return LegacyVariants.foldName((at >= 0 ? rest.substring(0, at) : rest).trim());
         }
     }
 }

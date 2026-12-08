@@ -19,6 +19,7 @@ import androidx.annotation.Nullable;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.CatalogModels;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.InstalledPackages;
 import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.PackageService;
@@ -713,7 +714,7 @@ public final class LoaderCard implements TaskSession.GlobalListener {
             return out;
         }
         for (InstalledPackages.Pkg p : ws.explicitDependentsOf(ll)) {
-            out.add(p.identity);
+            out.add(LegacyVariants.displayIdentity(p.identity));
         }
         return out;
     }

@@ -67,14 +67,15 @@ public class CatalogIndexTest {
         assertEquals(Collections.singletonMap("github.com/LiteLDev/LeviLamina", "26.60.*"), p.deps);
         CatalogModels.Variant v = p.defaultVariant();
         assertNotNull(v);
-        assertEquals("github.com/MarmieQi/LHolo#client", v.packageIdentifier);
+        // a tooth.json's "client" is folded into the default variant, which installs as the bare id
+        assertEquals("github.com/MarmieQi/LHolo", v.packageIdentifier);
         assertNull("a package without a client entry is dropped", Fixtures.pkg(Fixtures.SERVER_ONLY));
 
         CatalogModels.Pkg lse = Fixtures.pkg(Fixtures.LSE);
         assertNotNull(lse);
         assertEquals("stars given as text", 120, lse.stars, 0);
-        assertEquals("the server-only default variant is dropped",
-                Arrays.asList("client", "client_lua", "client_quickjs"), keys(lse));
+        assertEquals("the legacy client variants, folded into the variants they stand for",
+                Arrays.asList("", "lua", "quickjs"), keys(lse));
         assertEquals(1, lse.files.size());
         assertTrue(lse.files.get(0).llRanges.isEmpty());
         assertEquals(2, lse.files.get(0).otherDependencies.size());
@@ -111,7 +112,7 @@ public class CatalogIndexTest {
         assertNull(Catalog.Index.parsePackage(android, "osx-arm64"));
         // In the newest version with one: "client", then "", then the others alphabetically.
         CatalogModels.Detail d = CatalogModels.Detail.parse("{\"id\":\"github.com/a/b\",\"versions\":["
-                + "{\"version\":\"1.0.0\",\"variants\":{"
+                + "{\"version\":\"1.0.0\",\"format\":4,\"variants\":{"
                 + "\"client\":[{\"side\":\"client\",\"platform\":\"android-arm64\"}]}},"
                 + "{\"version\":\"2.0.0\",\"variants\":{"
                 + "\"zeta\":[{\"side\":\"client\",\"platform\":\"android-arm64\"}],"
@@ -211,7 +212,7 @@ public class CatalogIndexTest {
                 "github.com/LiteLDev/LegacyScriptEngine", "github.com/LiteLDev/CrashLogger"), ids(idx.packages()));
     }
 
-    // ---- the index (levimc.org/api/v4/mods/index.json) ------------------------------
+    // ---- the index (levimc.org/api/v5/mods/index.json) ------------------------------
 
     private static Catalog.Client.IndexDoc indexDoc(String json) {
         return Catalog.GSON.fromJson(json, Catalog.Client.IndexDoc.class);
@@ -275,7 +276,7 @@ public class CatalogIndexTest {
         CatalogModels.Pkg arke = Catalog.Index.parsePackage(Fixtures.siteDetail("LiteLDev/Arke"), WIN);
         assertNotNull(arke);
         assertEquals("github.com/LiteLDev/Arke", arke.identifier);
-        assertEquals("client", arke.preferredVariant);
+        assertEquals("a tooth.json's \"client\", folded into \"\"", "", arke.preferredVariant);
         assertEquals("LiteLDev", arke.author);
         assertEquals("0.1.1", CatalogModels.Versions.pickTargetVersion(arke.versions));
         assertEquals("no license reported", "", arke.license);
@@ -284,11 +285,12 @@ public class CatalogIndexTest {
         assertEquals(Collections.singletonList("shader"), CatalogFacets.visibleTags(arke.tags));
         assertEquals("visual", CatalogFacets.featuredTagsOf(arke.tags).get(0).id);
 
-        // LegacyScriptEngine: "client" in the newest version wins over the default variant's older client entries.
+        // LegacyScriptEngine: its tooth.json versions' "client" and "client_<y>" are folded into "" and "<y>", so ""
+        // has the older versions' client entries and the newer ones' "client".
         CatalogModels.Pkg lse = Catalog.Index.parsePackage(Fixtures.siteDetail("LiteLDev/LegacyScriptEngine"), WIN);
-        assertEquals("client", lse.preferredVariant);
-        assertEquals(Arrays.asList("client", "", "client_lua", "client_nodejs", "client_python", "client_quickjs"), keys(lse));
-        assertEquals(74, lse.findVariant("").versions.size());
+        assertEquals("", lse.preferredVariant);
+        assertEquals(Arrays.asList("", "lua", "nodejs", "python", "quickjs"), keys(lse));
+        assertEquals(117, lse.findVariant("").versions.size());
         assertEquals(CatalogFacets.COPYLEFT, lse.licenseFamily);
         // PLand: only older versions have client entries, in the default variant.
         CatalogModels.Pkg pland = Catalog.Index.parsePackage(Fixtures.siteDetail("IceBlcokMC/PLand"), WIN);
@@ -346,7 +348,7 @@ public class CatalogIndexTest {
         }
         assertTrue(PackageService.isLeviLamina("github.com/LiteLDev/LeviLamina#client"));
         assertFalse(PackageService.isLeviLamina("LiteLDev/LegacyMoney"));
-        assertEquals("https://levimc.org/api/v4/mods/github.com/a%20b/c/index.json",
+        assertEquals("https://levimc.org/api/v5/mods/github.com/a%20b/c/index.json",
                 Catalog.Index.detailUrl(Catalog.Client.DEFAULT_BASE_URL, "github.com/a b/c#client"));
         assertEquals("", Catalog.Index.detailUrl(Catalog.Client.DEFAULT_BASE_URL, "#client"));
     }

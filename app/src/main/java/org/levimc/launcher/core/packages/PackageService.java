@@ -506,6 +506,12 @@ public final class PackageService {
             if (!REPO.matcher(base).matches()) return null;
             String id = "github.com/" + base;
             if (!variant.isEmpty() && !variant.equalsIgnoreCase(CLIENT_VARIANT)) {
+                // A variant of the catalogue ("lua"): a tooth.json release keeps its client build in the legacy
+                // client variant ("client_lua", LegacyVariants), so that is asked for first, then the variant.
+                // A legacy client variant named as such is asked for as it is.
+                if (LegacyVariants.base(variant) == null) {
+                    return new Request(base + "#" + variant, id, variant, id + "#" + LegacyVariants.legacy(variant), id + "#" + variant);
+                }
                 return new Request(base + "#" + variant, id, variant, id + "#" + variant, "");
             }
             if (marker && variant.isEmpty()) return new Request(base, id, "", id, "");
@@ -519,8 +525,9 @@ public final class PackageService {
         String[] parts = s.split("/+");
         if (parts.length == 3 && parts[0].equalsIgnoreCase("github.com")) parts = new String[]{parts[1], parts[2]};
         else if (!(parts.length == 2 && !parts[0].contains("."))) return null;
-        String v = variant == null ? "" : variant.trim();
-        return parts[0] + "/" + parts[1] + (v.isEmpty() || v.equalsIgnoreCase(CLIENT_VARIANT) ? "" : "#" + v);
+        // a legacy client variant is the catalogue's variant it is folded into ("client_lua" is "lua")
+        String v = LegacyVariants.foldName(variant == null ? "" : variant.trim());
+        return parts[0] + "/" + parts[1] + (v.isEmpty() ? "" : "#" + v);
     }
 
     /** ASCII-lowercase key of an id or identity. */
@@ -622,7 +629,7 @@ public final class PackageService {
         }
         File dir = w.dir;
         PackageEngine.Installed installed = find(w.state, r.packageId);
-        if (installed != null && (r.variant.isEmpty() || installed.variant.equalsIgnoreCase(r.variant))) {
+        if (installed != null && (r.variant.isEmpty() || LegacyVariants.same(installed.variant, r.variant))) {
             return installOrUpdate(c, l, dir, installed.identity + "@" + v, installed.explicit, ERR_PACKAGE_INSTALL_FAILED);
         }
         String code = installOrUpdate(c, l, dir, r.requestRef + "@" + v, false,
@@ -644,7 +651,8 @@ public final class PackageService {
                 return installOrUpdate(c, l, dir, source, true, failedCode == null ? ERR_PACKAGE_INSTALL_FAILED : failedCode);
             }
             if (failedCode == null && noPackageFor(e, source)) {
-                l.log(Listener.Level.INFO, "No client variant for " + source + "; trying the default variant");
+                // (not naming the legacy client variant asked for, which the app never shows)
+                l.log(Listener.Level.INFO, "The release keeps no separate client build; installing the variant as it is");
                 return null;
             }
             return fail(l, e, failedCode == null ? ERR_PACKAGE_INSTALL_FAILED : failedCode);

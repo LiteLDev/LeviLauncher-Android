@@ -45,6 +45,7 @@ import com.google.android.material.chip.ChipGroup;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.Catalog;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.CatalogModels;
 import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.PackageService;
@@ -902,7 +903,7 @@ public class PackageActivity extends BaseActivity {
                         if (b.length() > 0) {
                             b.append('\n');
                         }
-                        b.append(e.getKey()).append(": ").append(e.getValue());
+                        b.append(LegacyVariants.displayIdentity(e.getKey())).append(": ").append(e.getValue());
                     }
                     deps.setText(b.toString());
                     deps.setVisibility(open ? View.VISIBLE : View.GONE);
