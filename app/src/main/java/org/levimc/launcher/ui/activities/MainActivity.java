@@ -150,6 +150,11 @@ public class MainActivity extends BaseActivity {
         });
     }
 
+    @Override
+    protected boolean exitsFromTaskRoot() {
+        return true;
+    }
+
      private void setupOnBackPressedCallback() {
          onBackPressedCallback = new OnBackPressedCallback(true) {
              @Override
