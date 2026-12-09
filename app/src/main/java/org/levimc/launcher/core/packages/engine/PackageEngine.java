@@ -111,6 +111,72 @@ public final class PackageEngine {
         }
     }
 
+    /** Content to adopt: the local source of its content package and the files of the workspace it already has. */
+    public static final class Adoption {
+        public final String source;
+        public final List<String> files;
+
+        public Adoption(String source, List<String> files) {
+            this.source = source;
+            this.files = Collections.unmodifiableList(new ArrayList<>(files));
+        }
+    }
+
+    /**
+     * Adoption (lip-workspace(7), "Adoption"): records content placed by hand as the explicitly installed content
+     * packages of {@code adoptions}, owning the files they list, without changing any file of the workspace; only the
+     * state file is written. One whose package has no entry for the workspace, whose identity is installed already or
+     * one of whose files a package owns is left alone, so adopting again changes nothing. Returns the identities
+     * adopted. A workspace with a tooth_lock.json and no state file is left to its first operation.
+     */
+    public List<String> adopt(List<Adoption> adoptions, Cancel cancel, Listener listener) throws PackageException {
+        cancel.check();
+        List<String> adopted = new ArrayList<>();
+        try (Journal journal = Journal.lock(root)) {
+            if (Journal.exists(root)) journal.recover(listener);
+            File stateFile = new File(root, StateFile.PATH);
+            if (!stateFile.exists() && new File(root, TOOTH_LOCK).exists()) return adopted;
+            StateFile old = load(null);
+            if (old == null) old = new StateFile(SIDE, devicePlatform, Collections.<StateFile.Pkg>emptyList());
+            if (!old.side.equals(SIDE)) return adopted;
+            Set<String> owned = new HashSet<>(), identities = new HashSet<>();
+            for (StateFile.Pkg p : old.packages) {
+                identities.add(Resolver.key(p.identity()));
+                for (String f : p.files) owned.add(Resolver.key(f));
+            }
+            List<StateFile.Pkg> pkgs = new ArrayList<>(old.packages);
+            for (Adoption a : adoptions) {
+                cancel.check();
+                Source s;
+                Manifest m;
+                try {
+                    s = Source.parse(a.source);
+                    if (s.kind != Source.Kind.LOCAL || !s.variant.isEmpty()) continue;
+                    try (Archive archive = Archive.local(new File(s.location))) {
+                        m = Manifest.read(archive.read(Manifest.FILE), null, SIDE, old.platform, null);
+                    }
+                } catch (PackageException | IOException e) {
+                    listener.log(Listener.Level.WARN, "Not adopting " + a.source + ": " + e.getMessage());
+                    continue;
+                }
+                boolean free = m.entry("", SIDE, old.platform) != null && !identities.contains(Resolver.key(m.id));
+                for (String f : a.files) free &= Journal.safe(f) && !owned.contains(Resolver.key(f));
+                if (!free) continue;
+                pkgs.add(new StateFile.Pkg(m, "", true, s.toString(), null, a.files));
+                identities.add(Resolver.key(m.id));
+                for (String f : a.files) owned.add(Resolver.key(f));
+                adopted.add(m.id);
+            }
+            if (adopted.isEmpty()) return adopted;
+            try {
+                TextFormats.writeAtomically(stateFile, new StateFile(old.side, old.platform, pkgs).toJson());
+            } catch (IOException e) {
+                throw Journal.io("Cannot write the state file", e);
+            }
+            return adopted;
+        }
+    }
+
     /** The state file, read without the lock (workspace 7.2); a tooth_lock.json is read without commits. */
     public State state() throws PackageException {
         StateFile s = load(null);
@@ -293,7 +359,9 @@ public final class PackageEngine {
             if (!p.explicit || targets.contains(Resolver.key(p.identity()))) continue;
             Source s = Source.parse(p.ref);
             boolean update = op == Op.UPDATE && args.isEmpty() && (s.kind != Source.Kind.LOCAL || new File(s.location).exists());
-            requests.add(new Resolver.Request(s, null, true, update, !update, null));
+            Resolver.Request request = new Resolver.Request(s, null, true, update, !update, null);
+            request.replaceable = op == Op.INSTALL && Resolver.key(p.manifest.id).startsWith(Resolver.INTERNAL);
+            requests.add(request);
         }
         List<Resolver.Candidate> installed = new ArrayList<>();
         for (StateFile.Pkg p : old.packages) installed.add(r.installed(p));

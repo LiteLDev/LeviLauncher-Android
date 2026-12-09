@@ -154,7 +154,7 @@ final class Workspace {
                 continue;
             }
             if (a.type.equals("mcmod")) {
-                for (String f : archive.files()) put(writes, MODS + "/" + c.modName() + "/" + f, archive, f);
+                for (String f : archive.files()) put(writes, MODS + "/" + c.modName(a) + "/" + f, archive, f);
                 continue;
             }
             List<String> files = new ArrayList<>(archive.files());
@@ -475,7 +475,9 @@ final class Workspace {
     /** Records {@code dir} and the directories above it, except {@code mods}, for deletion at completion when empty. */
     private void deleteOnCommit(String dir) throws PackageException {
         for (int i = dir.length(); journal != null && i > 0; i = dir.lastIndexOf('/', i - 1)) {
-            if (!dir.substring(0, i).equals(MODS)) journal.deleteDirectoryOnCommit(dir.substring(0, i));
+            String d = dir.substring(0, i);
+            if (d.equals("..") || d.endsWith("/..")) break; // never the directories above the workspace
+            if (!d.equals(MODS)) journal.deleteDirectoryOnCommit(d);
         }
     }
 

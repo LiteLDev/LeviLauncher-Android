@@ -13,6 +13,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 
 import org.levimc.launcher.core.packages.InstalledPackages;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.mods.config.ModConfigManager;
@@ -453,7 +454,7 @@ public class ModManager {
         try {
             InstalledPackages ws = InstalledPackages.read(workspace);
             InstalledPackages.Pkg owner = ws.ownerOf(modId);
-            return owner == null ? null : "it belongs to the package " + owner.identity;
+            return owner == null ? null : "it belongs to the package " + LegacyVariants.displayIdentity(owner.identity);
         } catch (PackageService.Failure e) {
             return "the package state cannot be read: " + PackageService.message(e);
         }

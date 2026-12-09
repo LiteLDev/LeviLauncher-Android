@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">ลบไม่สำเร็จ: %1$s</string>
     <string name="error_delete_builtin_version">ไม่สามารถลบเวอร์ชันในตัว</string>
     <string name="invalid_mod_file">ไม่สำเร็จ</string>
-    <string name="invalid_mod_file_reason">อนุญาตเฉพาะไฟล์ .so แพ็กเกจม็อด .zip หรือ .levipack/.mcmod หรือม็อดแพ็ก .mcmodpack เท่านั้น ไฟล์ที่เลือกไม่ใช่แพ็กเกจนำเข้าม็อดเนทีฟที่ถูกต้อง</string>
+    <string name="invalid_mod_file_reason">อนุญาตเฉพาะไฟล์ .so ไฟล์ .zip ม็อด .levipack/.mcmod เนื้อหา .mcpack/.mcaddon/.mcworld/.mctemplate ไฟล์แพ็กเกจ lip.toml หรือม็อดแพ็ก .mcmodpack เท่านั้น ไฟล์ที่เลือกไม่ใช่สิ่งเหล่านี้</string>
+    <string name="import_pick_title">นำเข้า</string>
+    <string name="import_pick_files">ไฟล์</string>
+    <string name="import_pick_files_hint">ม็อด แพ็ก แอดออน โลก แพ็กเกจ หรือม็อดแพ็ก</string>
+    <string name="import_pick_folder">โฟลเดอร์</string>
+    <string name="import_pick_folder_hint">โฟลเดอร์ที่มีม็อด แพ็ก โลก หรือแพ็กเกจ</string>
     <string name="invalid_zip_mod_package_title">แพ็กเกจม็อด ZIP ไม่ถูกต้อง</string>
     <string name="invalid_zip_mod_package_message">แพ็กเกจม็อด ZIP ต้องมี manifest.json และไฟล์ .so</string>
     <string name="invalid_mcmod_package_title">แพ็กเกจ .mcmod ไม่ถูกต้อง</string>

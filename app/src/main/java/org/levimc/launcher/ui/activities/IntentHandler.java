@@ -35,11 +35,7 @@ public class IntentHandler extends BaseActivity {
         }
 
         if (MinecraftImportIntents.isMinecraftResourceIntent(this, originalIntent)) {
-            if (MinecraftImportIntents.forwardToRunningMinecraft(this, originalIntent)) {
-                finish();
-                return;
-            }
-
+            // A pack, addon or world goes to the launcher, which installs it into the instance as a content package.
             Intent launcherIntent = new Intent(originalIntent);
             launcherIntent.setClass(this, MainActivity.class);
             startActivity(launcherIntent);

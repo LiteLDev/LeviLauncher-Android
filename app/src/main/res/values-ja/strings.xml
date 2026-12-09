@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">削除に失敗しました: %1$s</string>
     <string name="error_delete_builtin_version">組み込みバージョンは削除できません</string>
     <string name="invalid_mod_file">失敗</string>
-    <string name="invalid_mod_file_reason">.so ファイル、.zip モッドパッケージ、.levipack/.mcmod モッドパッケージ、または .mcmodpack モッドパックのみ許可されています。</string>
+    <string name="invalid_mod_file_reason">.so ファイル、.zip アーカイブ、.levipack/.mcmod の Mod、.mcpack/.mcaddon/.mcworld/.mctemplate のコンテンツ、lip.toml パッケージファイル、または .mcmodpack モッドパックのみ許可されています。選択したファイルはいずれでもありません。</string>
+    <string name="import_pick_title">インポート</string>
+    <string name="import_pick_files">ファイル</string>
+    <string name="import_pick_files_hint">Mod、パック、アドオン、ワールド、パッケージ、モッドパック</string>
+    <string name="import_pick_folder">フォルダー</string>
+    <string name="import_pick_folder_hint">Mod、パック、ワールド、パッケージを含むフォルダー</string>
     <string name="invalid_zip_mod_package_title">無効な ZIP モッドパッケージ</string>
     <string name="invalid_zip_mod_package_message">ZIP モッドパッケージには manifest.json と .so ファイルが含まれている必要があります。</string>
     <string name="invalid_mcmod_package_title">無効な .mcmod パッケージ</string>

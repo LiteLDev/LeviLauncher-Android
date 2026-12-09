@@ -7,6 +7,7 @@ import android.os.Looper;
 import androidx.annotation.StringRes;
 
 import org.levimc.launcher.R;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.packages.engine.Cancel;
 import org.levimc.launcher.core.packages.engine.Listener;
@@ -420,7 +421,7 @@ public final class TaskSession {
         @Override
         public void log(Level level, String message) {
             if (level == Level.ERROR) {
-                env.main.execute(() -> lastError = message == null ? "" : message.trim());
+                env.main.execute(() -> lastError = message == null ? "" : LegacyVariants.displayText(message.trim()));
             }
             addLog(level == Level.ERROR ? LogLevel.ERROR : level == Level.WARN ? LogLevel.WARNING : LogLevel.INFO, message);
         }
@@ -428,7 +429,7 @@ public final class TaskSession {
         @Override
         public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
             synchronized (pendingBars) {
-                pendingBars.put(id, new ProgressModel.Bar(id, stage, pkg, current, total, bytes));
+                pendingBars.put(id, new ProgressModel.Bar(id, stage, LegacyVariants.displayText(pkg), current, total, bytes));
                 if (flushScheduled) return;
                 flushScheduled = true;
             }
@@ -450,7 +451,7 @@ public final class TaskSession {
     }
 
     private void appendLog(LogLevel level, String message) {
-        String m = message == null ? "" : message.trim();
+        String m = message == null ? "" : LegacyVariants.displayText(message.trim());
         if (m.isEmpty()) return;
         logs.addLast(new LogItem(++logSeq, env.clock.getAsLong(), level, m));
         while (logs.size() > MAX_LOG_COUNT) logs.removeFirst();

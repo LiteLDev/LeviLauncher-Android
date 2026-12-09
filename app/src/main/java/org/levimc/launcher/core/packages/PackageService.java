@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -712,6 +713,53 @@ public final class PackageService {
         }
     }
 
+    /** The workspaces adopted since the app started (adoption runs once per instance and process). */
+    private final Set<String> adopted = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Adopts the content of an instance no package owns as content packages ({@link ContentAdoption}), on the first
+     * open of the instance in this process, in the background. Only the state and the local store change; a failure
+     * is logged and skipped.
+     */
+    public void adoptOnce(GameVersion version) {
+        File dir;
+        try {
+            dir = version == null ? null : workspaceDir(version);
+        } catch (RuntimeException e) {
+            return;
+        }
+        if (dir == null || !dir.isDirectory() || !adopted.add(dir.getAbsolutePath())) return;
+        EXECUTOR.execute(() -> {
+            try {
+                adopt(new Cancel(), logListener(), version);
+            } catch (RuntimeException e) {
+                warn("adoption of " + dir + " failed", e);
+            }
+        });
+    }
+
+    /** Adopts the content of the instance no package owns now; "" or the result code of the failure. */
+    public String adopt(Cancel c, Listener l, GameVersion version) {
+        Resolved w;
+        try {
+            w = resolveState(version);
+        } catch (Failure e) {
+            return e.code;
+        }
+        try {
+            List<String> done = locked(w.dir, c, e -> {
+                PackageEngine.State state = e.state();
+                List<PackageEngine.Adoption> found = ContentAdoption.scan(dataDir(), w.dir, InstanceContent.layout(context, w.dir),
+                        state, state.platform, l);
+                return found.isEmpty() ? Collections.<String>emptyList() : e.adopt(found, c, l);
+            });
+            if (!done.isEmpty()) info("adopted " + done.size() + " content packages in " + w.dir + ": " + LegacyVariants.displayText(String.join(", ", done)));
+            return "";
+        } catch (PackageException e) {
+            return fail(l, e, ERR_PACKAGE_INSTALL_FAILED);
+        }
+    }
+
     /**
      * Clears the download cache once running operations have finished, and the copies of picked local packages
      * no instance was installed from.
@@ -790,7 +838,10 @@ public final class PackageService {
         return s == null ? "" : s.trim();
     }
 
-    /** The detail of a failure for the log and the task console: its message, then each cause that adds one (as lip prints it). */
+    /**
+     * The detail of a failure for the log and the task console: its message, then each cause that adds one (as lip
+     * prints it), with the ids of content packages as the app shows them ({@link LegacyVariants#displayText}).
+     */
     public static String message(Throwable t) {
         if (t == null) return "";
         StringBuilder b = new StringBuilder(t.getMessage() != null ? t.getMessage() : t.toString());
@@ -798,7 +849,7 @@ public final class PackageService {
             String m = c.getMessage();
             if (m != null && !m.isEmpty() && b.indexOf(m) < 0) b.append("\n  caused by: ").append(m);
         }
-        return b.toString();
+        return LegacyVariants.displayText(b.toString());
     }
 
     /** The result code of a failure. */

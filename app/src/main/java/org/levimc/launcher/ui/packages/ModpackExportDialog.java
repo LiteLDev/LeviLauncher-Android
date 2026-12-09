@@ -24,6 +24,7 @@ import androidx.core.content.res.ResourcesCompat;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.InstanceContent;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.ModpackExport;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.packages.engine.PackageEngine;
@@ -102,7 +103,7 @@ public final class ModpackExportDialog {
             }
             File d = dir;
             ModpackExport.Plan p = plan;
-            boolean shared = gameData == null;
+            boolean shared = !InstanceContent.isolated(version);
             String why = error;
             ui.post(() -> {
                 progress.dismiss();
@@ -162,7 +163,8 @@ public final class ModpackExportDialog {
                 items.addView(header(a, sectionTitle(a, it.kind), items.getChildCount() > 0));
             }
             CheckBox box = new CheckBox(a);
-            StringBuilder label = new StringBuilder(it.name);
+            StringBuilder label = new StringBuilder(it.kind == ModpackExport.Kind.DEPENDENCY || it.kind == ModpackExport.Kind.LOCAL_PACKAGE
+                    ? LegacyVariants.displayIdentity(it.name) : it.name);
             if (!it.detail.isEmpty()) label.append("  ").append(it.detail);
             if (it.required) label.append(" · ").append(a.getString(R.string.pkg_modpack_export_required));
             if (it.kind != ModpackExport.Kind.DEPENDENCY) label.append(" · ").append(Formatter.formatShortFileSize(a, it.size));
@@ -245,6 +247,7 @@ public final class ModpackExportDialog {
             case MOD: return c.getString(R.string.pkg_modpack_export_section_mods);
             case LOCAL_PACKAGE: return c.getString(R.string.pkg_modpack_export_section_local);
             case PACK: return c.getString(R.string.pkg_modpack_export_section_packs);
+            case ADDON: return c.getString(R.string.pkg_modpack_export_section_addons);
             default: return c.getString(R.string.pkg_modpack_export_section_worlds);
         }
     }

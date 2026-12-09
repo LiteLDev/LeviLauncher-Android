@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">Delete failed: %1$s</string>
     <string name="error_delete_builtin_version">Cannot delete built-in version</string>
     <string name="invalid_mod_file">Failed</string>
-    <string name="invalid_mod_file_reason">Only .so files, .zip mod packages, .levipack/.mcmod mod packages, or .mcmodpack modpacks are allowed. The selected file is not a valid native mod import package.</string>
+    <string name="invalid_mod_file_reason">Only .so files, .zip archives, .levipack/.mcmod mods, .mcpack/.mcaddon/.mcworld/.mctemplate content, lip.toml package files or .mcmodpack modpacks are allowed. The selected file is none of them.</string>
+    <string name="import_pick_title">Import</string>
+    <string name="import_pick_files">Files</string>
+    <string name="import_pick_files_hint">Mods, packs, addons, worlds, packages or modpacks</string>
+    <string name="import_pick_folder">Folder</string>
+    <string name="import_pick_folder_hint">A folder that holds a mod, pack, world or package</string>
     <string name="invalid_zip_mod_package_title">Invalid ZIP Mod Package</string>
     <string name="invalid_zip_mod_package_message">The ZIP mod package must contain manifest.json and a .so file.</string>
     <string name="invalid_mcmod_package_title">Invalid .mcmod Package</string>

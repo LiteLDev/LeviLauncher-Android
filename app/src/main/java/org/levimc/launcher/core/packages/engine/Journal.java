@@ -115,9 +115,14 @@ final class Journal implements Closeable {
         }
     }
 
-    /** A relative path that stays in the workspace. */
-    private static boolean safe(String p) {
-        return !p.startsWith("/") && !("/" + p + "/").contains("/../") && p.indexOf('\0') < 0;
+    /**
+     * A relative path that stays in the workspace, or in a directory beside it that a Bedrock layout names: '..'
+     * only as leading segments (the shared games/com.mojang of instances without version isolation).
+     */
+    static boolean safe(String p) {
+        String rest = p;
+        while (rest.startsWith("../")) rest = rest.substring(3);
+        return !p.startsWith("/") && !rest.equals("..") && !("/" + rest + "/").contains("/../") && p.indexOf('\0') < 0;
     }
 
     private static String op(JsonObject r) {

@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">মুছে ফেলা ব্যর্থ: %1$s</string>
     <string name="error_delete_builtin_version">বিল্ট-ইন সংস্করণ মুছতে পারবেন না।</string>
     <string name="invalid_mod_file">ব্যর্থ</string>
-    <string name="invalid_mod_file_reason">শুধু .so, .zip মড প্যাকেজ, .levipack/.mcmod মড প্যাকেজ বা .mcmodpack মডপ্যাক অনুমোদিত। নির্বাচিত ফাইলটি বৈধ নেটিভ মড ইমপোর্ট প্যাকেজ নয়।</string>
+    <string name="invalid_mod_file_reason">শুধু .so ফাইল, .zip আর্কাইভ, .levipack/.mcmod মড, .mcpack/.mcaddon/.mcworld/.mctemplate কনটেন্ট, lip.toml প্যাকেজ ফাইল বা .mcmodpack মডপ্যাক অনুমোদিত। নির্বাচিত ফাইলটি এগুলোর কোনোটি নয়।</string>
+    <string name="import_pick_title">ইমপোর্ট</string>
+    <string name="import_pick_files">ফাইল</string>
+    <string name="import_pick_files_hint">মড, প্যাক, অ্যাডঅন, ওয়ার্ল্ড, প্যাকেজ বা মডপ্যাক</string>
+    <string name="import_pick_folder">ফোল্ডার</string>
+    <string name="import_pick_folder_hint">মড, প্যাক, ওয়ার্ল্ড বা প্যাকেজ থাকা একটি ফোল্ডার</string>
     <string name="invalid_zip_mod_package_title">অবৈধ ZIP মড প্যাকেজ</string>
     <string name="invalid_zip_mod_package_message">ZIP মড প্যাকেজে manifest.json ও একটি .so ফাইল থাকতে হবে।</string>
     <string name="invalid_mcmod_package_title">অবৈধ .mcmod প্যাকেজ</string>

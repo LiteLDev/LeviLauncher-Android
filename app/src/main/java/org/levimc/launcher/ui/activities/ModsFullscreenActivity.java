@@ -30,6 +30,7 @@ import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.ui.adapter.ModsAdapter;
 import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.launcher.ui.packages.ContentImport;
 import org.levimc.launcher.ui.packages.InstalledFragment;
 import org.levimc.launcher.ui.packages.PackageActions;
 import org.levimc.launcher.ui.animation.DynamicAnim;
@@ -81,6 +82,7 @@ public class ModsFullscreenActivity extends BaseActivity {
     private static final int SORT_DESC = 2;
     private int sortMode = SORT_NONE;
     private ActivityResultLauncher<Intent> pickModLauncher;
+    private ActivityResultLauncher<Uri> pickFolderLauncher;
     private FileHandler fileHandler;
     private int lastModsCount = -1;
     /** Cancelled when the screen goes away: the package rows load after the mods. */
@@ -123,12 +125,13 @@ public class ModsFullscreenActivity extends BaseActivity {
                     }
                 }
         );
+        pickFolderLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), this::onFolderPicked);
     }
 
     private void setupViews() {
         MaterialButton addModButton = findViewById(R.id.add_mod_fullscreen_button);
         UiKit.applyPrimary(addModButton);
-        addModButton.setOnClickListener(v -> startFilePicker());
+        addModButton.setOnClickListener(this::showImportMethods);
         findViewById(R.id.mods_get_button).setOnClickListener(this::openLeviMC);
         subtitle = findViewById(R.id.mods_subtitle);
         countLabel = findViewById(R.id.mods_count);
@@ -296,6 +299,31 @@ public class ModsFullscreenActivity extends BaseActivity {
 
     private void startFilePicker() {
         pickModLauncher.launch(StorageAccess.downloadsPicker(true));
+    }
+
+    /** The general import: files (each read for what it is), or a folder that holds a mod, pack, world or package. */
+    private void showImportMethods(View anchor) {
+        new LauncherPopup(anchor).width(360)
+                .section(getString(R.string.import_pick_title))
+                .action(1, getString(R.string.import_pick_files), getString(R.string.import_pick_files_hint), R.drawable.ic_qa_import)
+                .action(2, getString(R.string.import_pick_folder), getString(R.string.import_pick_folder_hint), R.drawable.ic_ui_folder)
+                .onSelect(id -> {
+                    if (id == 2) pickFolderLauncher.launch(null);
+                    else startFilePicker();
+                }).show();
+    }
+
+    /** Installs the picked folder into the instance through the package engine (as it is, or as its content package). */
+    private void onFolderPicked(Uri uri) {
+        GameVersion version = currentVersion();
+        if (uri == null || isFinishing() || isDestroyed()) return;
+        if (version == null) {
+            Toast.makeText(this, R.string.not_found_version, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ContentImport.installFolder(this, version, uri, changed -> {
+            if (viewModel != null) viewModel.reloadMods();
+        });
     }
 
     private FileHandler.FileOperationCallback createImportCallback() {
