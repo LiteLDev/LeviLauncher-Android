@@ -104,7 +104,7 @@ public final class PackageEngine {
     /** Recovers an interrupted operation under the workspace lock; false when there was none. */
     public boolean recover(Cancel cancel, Listener listener) throws PackageException {
         cancel.check();
-        try (Journal j = Journal.lock(root)) {
+        try (Journal j = Journal.lock(root, Journal.outsideRoots(layout))) {
             if (!Journal.exists(root)) return false;
             j.recover(listener);
             return true;
@@ -132,7 +132,7 @@ public final class PackageEngine {
     public List<String> adopt(List<Adoption> adoptions, Cancel cancel, Listener listener) throws PackageException {
         cancel.check();
         List<String> adopted = new ArrayList<>();
-        try (Journal journal = Journal.lock(root)) {
+        try (Journal journal = Journal.lock(root, Journal.outsideRoots(layout))) {
             if (Journal.exists(root)) journal.recover(listener);
             File stateFile = new File(root, StateFile.PATH);
             if (!stateFile.exists() && new File(root, TOOTH_LOCK).exists()) return adopted;
@@ -160,7 +160,7 @@ public final class PackageEngine {
                     continue;
                 }
                 boolean free = m.entry("", SIDE, old.platform) != null && !identities.contains(Resolver.key(m.id));
-                for (String f : a.files) free &= Journal.safe(f) && !owned.contains(Resolver.key(f));
+                for (String f : a.files) free &= journal.safe(f) && !owned.contains(Resolver.key(f));
                 if (!free) continue;
                 pkgs.add(new StateFile.Pkg(m, "", true, s.toString(), null, a.files));
                 identities.add(Resolver.key(m.id));
@@ -245,7 +245,7 @@ public final class PackageEngine {
         cancel.check();
         String proxy = config.githubProxy();
         Http http = new Http(client, config.cacheDir(), proxy != null ? proxy : defaultGithubProxy, cancel, listener);
-        try (Journal journal = Journal.lock(root)) {
+        try (Journal journal = Journal.lock(root, Journal.outsideRoots(layout))) {
             if (Journal.exists(root)) journal.recover(listener);
             StateFile old = load(new Git(http));
             boolean migrated = old != null && !new File(root, StateFile.PATH).exists();
