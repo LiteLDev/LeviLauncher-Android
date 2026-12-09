@@ -214,11 +214,6 @@ public class InternalPackagesTest {
 
     @Test
     public void aLayoutBesideTheWorkspace() throws Exception {
-        assertTrue(Journal.safe("../shared/games/com.mojang/behavior_packs/x/manifest.json"));
-        assertTrue(Journal.safe("mods/a/b"));
-        assertFalse(Journal.safe(".."));
-        assertFalse(Journal.safe("../a/../../b"));
-        assertFalse(Journal.safe("/abs"));
         File ws = tmp.newFolder("instances", "ws");
         BedrockLayout shared = BedrockLayout.gameData("../shared/games/com.mojang");
         String content = pkg("content", "levimc.internal/mcpack/" + PACK_UUID, "1.0.0",
@@ -231,7 +226,59 @@ public class InternalPackagesTest {
         engine(ws, shared).uninstall(Collections.singletonList("levimc.internal/mcpack/" + PACK_UUID), false, new Cancel(), quiet);
         assertFalse(installed.exists());
         assertTrue(new File(tmp.getRoot(), "instances/ws").isDirectory());
-        assertTrue(new File(tmp.getRoot(), "instances").isDirectory());
+        // The directories of the layout (and those above them) are never removed.
+        assertTrue(new File(tmp.getRoot(), "instances/shared/games/com.mojang/behavior_packs").isDirectory());
+        assertFalse(new File(tmp.getRoot(), "instances/shared/games/com.mojang/behavior_packs/" + PACK_UUID).exists());
+    }
+
+    @Test
+    public void onlyTheDirectoriesOfTheLayoutBesideTheWorkspace() {
+        List<String> roots = Journal.outsideRoots(BedrockLayout.gameData("../shared/games/com.mojang"));
+        assertEquals(Arrays.asList("../shared/games/com.mojang/behavior_packs", "../shared/games/com.mojang/resource_packs",
+                "../shared/games/com.mojang/skin_packs", "../shared/games/com.mojang/minecraftWorlds"), roots);
+        assertTrue(Journal.outsideRoots(BedrockLayout.gameData("games/com.mojang")).isEmpty());
+        assertTrue(Journal.outsideRoots(BedrockLayout.gameData("../a/../b")).isEmpty());
+
+        assertTrue(Journal.safe("mods/a/b", roots));
+        assertTrue(Journal.safe("../shared/games/com.mojang/behavior_packs/" + PACK_UUID + "/manifest.json", roots));
+        assertTrue(Journal.safe("../shared/games/com.mojang/minecraftWorlds/W/level.dat", roots));
+        assertFalse(Journal.safe("../../etc/x", roots));
+        assertFalse(Journal.safe("../shared/games/com.mojang/behavior_packs/../../x", roots));
+        assertFalse(Journal.safe("../shared/games/com.mojang/behavior_packs/x/../../../../y", roots));
+        assertFalse(Journal.safe("../shared/games/com.mojang/behavior_packs", roots)); // the root itself
+        assertFalse(Journal.safe("../shared/games", roots)); // above it
+        assertFalse(Journal.safe("../shared/games/com.mojang/behavior_packs_x/a", roots));
+        assertFalse(Journal.safe("..", roots));
+        assertFalse(Journal.safe("../x", Collections.<String>emptyList()));
+        assertFalse(Journal.safe("mods/../../x", roots));
+        assertFalse(Journal.safe("/abs", roots));
+    }
+
+    @Test
+    public void recoveryIgnoresRecordsOutsideTheLayout() throws Exception {
+        File ws = tmp.newFolder("instances", "ws");
+        File shared = new File(tmp.getRoot(), "instances/shared/games/com.mojang/behavior_packs/x");
+        shared.mkdirs();
+        File inRoot = new File(shared, "manifest.json"), victim = new File(tmp.getRoot(), "instances/victim.txt");
+        File escaped = new File(tmp.getRoot(), "escaped.txt");
+        for (File f : new File[] {inRoot, victim, escaped}) Files.write(f.toPath(), "x".getBytes(StandardCharsets.UTF_8));
+        File lip = new File(ws, ".lip");
+        lip.mkdirs();
+        // An operation interrupted before its commit is undone: its created files are deleted, but only where it may write.
+        String journal = "{\"op\":\"Begin\",\"path\":\"\"}\n"
+                + "{\"op\":\"CreateFile\",\"path\":\"../victim.txt\"}\n"
+                + "{\"op\":\"CreateFile\",\"path\":\"../shared/games/com.mojang/behavior_packs/../../../../../escaped.txt\"}\n"
+                + "{\"op\":\"CreateDirectory\",\"path\":\"../shared/games/com.mojang/behavior_packs\"}\n"
+                + "{\"op\":\"CreateFile\",\"path\":\"../shared/games/com.mojang/behavior_packs/x/manifest.json\"}\n";
+        Files.write(new File(lip, "journal").toPath(), journal.getBytes(StandardCharsets.UTF_8));
+        PackageEngine e = new PackageEngine(ws, new Config(new File(tmp.getRoot(), "config"), new File(tmp.getRoot(), "cache")),
+                new OkHttpClient(), PLATFORM, null, BedrockLayout.gameData("../shared/games/com.mojang"));
+        assertTrue(e.recover(new Cancel(), quiet));
+        assertTrue(victim.isFile());
+        assertTrue(escaped.isFile());
+        assertFalse(inRoot.exists()); // the record inside the layout was undone
+        assertTrue(shared.getParentFile().isDirectory()); // and the layout's directory stays
+        assertFalse(PackageEngine.hasJournal(ws));
     }
 
     @Test

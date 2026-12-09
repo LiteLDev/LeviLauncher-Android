@@ -46,6 +46,8 @@ final class Workspace {
     /** Planning: what the earlier steps made of a path (it overrides the disk). */
     private final Map<String, Integer> simulated = new HashMap<>();
     private final BedrockLayout layout;
+    /** The directories of the layout beside the workspace ("../..."): changes outside it stay strictly below them. */
+    private final List<String> outside;
     /** The packs of each package the operation installs, in installation order: lowercase identity to packs. */
     private final Map<String, List<Bedrock.Pack>> installedPacks = new LinkedHashMap<>();
     /** The packs of each package the operation uninstalls: lowercase identity to {pack id, "b" or "r"}. */
@@ -60,6 +62,7 @@ final class Workspace {
     Workspace(File root, List<StateFile.Pkg> installed, Journal journal, boolean runHooks, Cancel cancel, Listener listener,
               BedrockLayout layout) {
         this.layout = layout;
+        this.outside = Journal.outsideRoots(layout);
         this.root = root;
         this.journal = journal;
         this.runHooks = runHooks && journal != null;
@@ -403,6 +406,7 @@ final class Workspace {
     private void checkWrite(String dest, String me) throws PackageException {
         String low = Resolver.key(dest); // .LIP names .lip on a case-insensitive file system (shared storage)
         if (low.equals(Journal.DIR) || low.startsWith(Journal.DIR + "/")) throw conflict("A package cannot write " + dest);
+        if (!Journal.safe(dest, outside)) throw conflict("A package cannot write " + dest);
         String owner = owners.get(dest);
         if (owner != null && me != null && !owner.equals(me)) throw conflict(dest + " is owned by " + owner);
         if (kind(dest) == DIR) throw conflict(dest + " is a directory in the workspace");
@@ -449,8 +453,20 @@ final class Workspace {
     }
 
     private void mkdir(String path) throws PackageException {
-        if (journal == null) simulated.put(path, DIR);
-        else journal.createDirectory(path);
+        if (journal == null) {
+            simulated.put(path, DIR);
+        } else if (isOutside(path) && !Journal.below(path, outside)) {
+            // A directory of the layout beside the workspace, or one above it: made as it is, never recorded or removed.
+            File f = new File(root, path);
+            if (!f.isDirectory() && !f.mkdirs()) throw Journal.io("Cannot create the directory " + path, null);
+        } else {
+            journal.createDirectory(path);
+        }
+    }
+
+    /** Whether a path leaves the workspace (it starts with '..'). */
+    private static boolean isOutside(String path) {
+        return path.equals("..") || path.startsWith("../");
     }
 
     private void write(String path, Archive a, String src) throws PackageException {
@@ -467,6 +483,7 @@ final class Workspace {
 
     /** Deletes a file; the directories above it, except {@code mods}, go when the operation completes if empty. */
     private void delete(String path) throws PackageException {
+        if (!Journal.safe(path, outside)) throw conflict("A package operation cannot delete " + path);
         if (journal == null) simulated.put(path, NONE);
         else journal.deleteFile(path);
         if (path.indexOf('/') > 0) deleteOnCommit(path.substring(0, path.lastIndexOf('/')));
@@ -476,7 +493,8 @@ final class Workspace {
     private void deleteOnCommit(String dir) throws PackageException {
         for (int i = dir.length(); journal != null && i > 0; i = dir.lastIndexOf('/', i - 1)) {
             String d = dir.substring(0, i);
-            if (d.equals("..") || d.endsWith("/..")) break; // never the directories above the workspace
+            // Never a directory of the layout beside the workspace, nor anything above it.
+            if (isOutside(d) && !Journal.below(d, outside)) break;
             if (!d.equals(MODS)) journal.deleteDirectoryOnCommit(d);
         }
     }
