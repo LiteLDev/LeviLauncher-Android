@@ -382,6 +382,13 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
             return true
         }
 
+        // Experimental: ask the input system to deliver touch MOVEs as they arrive
+        // instead of batching them once per display frame, to cut swipe latency.
+        if (event.actionMasked == MotionEvent.ACTION_DOWN &&
+            (event.source and InputDevice.SOURCE_TOUCHSCREEN) == InputDevice.SOURCE_TOUCHSCREEN) {
+            window?.decorView?.requestUnbufferedDispatch(event)
+        }
+
         if (PojavControls.ownsTouchInput()) {
             return super.dispatchTouchEvent(event)
         }
