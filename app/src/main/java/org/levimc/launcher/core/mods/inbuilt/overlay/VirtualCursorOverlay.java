@@ -7,6 +7,12 @@ import org.levimc.launcher.R;
 import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
 
 public class VirtualCursorOverlay extends BaseOverlayButton {
+    // Needs its own window: the activity swallows touches while the cursor is active.
+    @Override
+    protected boolean attachInsideActivityWindow() {
+        return false;
+    }
+
 
     public VirtualCursorOverlay(Activity activity) {
         super(activity);
