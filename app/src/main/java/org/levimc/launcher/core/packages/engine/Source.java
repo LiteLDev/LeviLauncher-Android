@@ -57,6 +57,22 @@ public final class Source {
         text = loc + (variant.isEmpty() ? "" : "#" + variant) + (ref == null ? "" : "@" + ref);
     }
 
+    /** Where a name without a path prefix lives: bare names are repositories of LiteLDev (lip.toml(5), "deps"). */
+    public static final String BARE_PREFIX = "github.com/LiteLDev/";
+
+    /**
+     * A dependency key or identifier with a bare name expanded: one whose location (before '#' and '@') has no '/'
+     * ("LeviLamina", "bds#x", "minecraft") is {@code github.com/LiteLDev/<name>}; any other is returned as it is.
+     */
+    public static String expandBare(String key) {
+        if (key == null || key.isEmpty() || key.startsWith("@")) return key;
+        int end = key.indexOf('@');
+        String location = end < 0 ? key : key.substring(0, end);
+        int hash = location.indexOf('#');
+        if (hash >= 0) location = location.substring(0, hash);
+        return location.isEmpty() || location.indexOf('/') >= 0 ? key : BARE_PREFIX + key;
+    }
+
     /** Parses a source; failures are {@code INVALID_ARGUMENT} naming {@code s}. */
     static Source parse(String s) throws PackageException {
         try {

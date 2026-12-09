@@ -29,6 +29,7 @@ import org.levimc.launcher.ui.views.MainViewModel;
 import org.levimc.launcher.ui.views.MainViewModelFactory;
 import org.levimc.launcher.ui.animation.DynamicAnim;
 import org.levimc.launcher.util.PersonalizationManager;
+import org.levimc.launcher.core.packages.LegacyVariants;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
@@ -340,7 +341,7 @@ public class ModDetailActivity extends BaseActivity {
             pkgOpenPackageButton.setVisibility(View.GONE);
             return;
         }
-        String text = getString(R.string.pkg_mod_managed, row.pkg.identity, row.pkg.version);
+        String text = getString(R.string.pkg_mod_managed, LegacyVariants.displayIdentity(row.pkg.identity), row.pkg.version);
         if (!row.explicit()) {
             text += " · " + getString(R.string.pkg_installed_dependency);
         }

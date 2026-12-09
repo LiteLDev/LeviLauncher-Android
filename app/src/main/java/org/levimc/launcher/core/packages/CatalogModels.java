@@ -1,7 +1,9 @@
 package org.levimc.launcher.core.packages;
 
 import org.levimc.launcher.core.packages.engine.ClientGame;
+import org.levimc.launcher.core.packages.engine.GameDependency;
 import org.levimc.launcher.core.packages.engine.SemVer;
+import org.levimc.launcher.core.packages.engine.Source;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -254,7 +256,8 @@ public final class CatalogModels {
             Map<String, String> other = new LinkedHashMap<>();
             boolean modpack = false;
             for (Map.Entry<String, String> e : deps.entrySet()) {
-                String nk = PackageService.trim(e.getKey());
+                // A bare name ("LeviLamina", "minecraft") is a repository of LiteLDev, as the engine reads it.
+                String nk = Source.expandBare(PackageService.trim(e.getKey()));
                 String rng = PackageService.trim(e.getValue());
                 if (nk.isEmpty() || rng.isEmpty()) {
                     continue;
@@ -276,6 +279,9 @@ public final class CatalogModels {
                         game.add(rng);
                     }
                     continue;
+                }
+                if (GameDependency.isBds(nk)) {
+                    continue; // the server: virtual, and no dependency a client entry installs
                 }
                 other.put(nk, rng);
             }

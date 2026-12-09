@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel;
 import org.levimc.launcher.core.mods.Mod;
 import org.levimc.launcher.core.mods.ModManager;
 import org.levimc.launcher.core.packages.InstalledPackages;
+import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
 
 import java.io.File;
@@ -37,6 +38,17 @@ public class MainViewModel extends ViewModel {
         this.modManager = modManager;
         modManager.getModsChangedLiveData().observeForever(modsChangedObserver);
         refreshMods();
+        adopt(modManager.getCurrentVersion());
+    }
+
+    /** On the first open of an instance, its content placed by hand becomes content packages (in the background). */
+    private static void adopt(GameVersion version) {
+        if (version == null) return;
+        try {
+            PackageService.get().adoptOnce(version);
+        } catch (IllegalStateException e) {
+            // no package service (tests)
+        }
     }
 
     public void refreshMods() {
@@ -75,6 +87,7 @@ public class MainViewModel extends ViewModel {
     public void setCurrentVersion(GameVersion version) {
         modManager.setCurrentVersion(version);
         refreshMods();
+        adopt(version);
     }
 
     /** The installed packages of version; null when it has none or they cannot be read. */

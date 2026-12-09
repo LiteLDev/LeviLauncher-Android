@@ -394,11 +394,17 @@ public final class Catalog {
             return out;
         }
 
-        /** The lower-case "host/owner/repo" an identifier names ("owner/repo" is on github.com); no variant or version. */
+        /**
+         * The lower-case "host/owner/repo" an identifier names ("owner/repo" is on github.com, a bare name such as
+         * "levilamina" is github.com/liteldev/levilamina, as in the deps of a lip.toml); no variant or version.
+         */
         public static String lookupKey(String v) {
             List<String> parts = segments(before(before(withoutScheme(PackageService.key(v)), '@'), '#'));
             if (parts.size() == 2 && !parts.get(0).contains(".")) {
                 return "github.com/" + String.join("/", parts);
+            }
+            if (parts.size() == 1 && !parts.get(0).contains(".") && !parts.get(0).startsWith("@")) {
+                return PackageService.key(org.levimc.launcher.core.packages.engine.Source.BARE_PREFIX) + parts.get(0);
             }
             return String.join("/", parts);
         }

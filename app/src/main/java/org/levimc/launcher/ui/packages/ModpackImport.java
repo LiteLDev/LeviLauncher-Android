@@ -78,7 +78,7 @@ public final class ModpackImport {
         Context app = a.getApplicationContext();
         Handler ui = new Handler(Looper.getMainLooper());
         PackageService.EXECUTOR.execute(() -> {
-            Read r = read(app, uri, ModpackExport.isModpackFile(fileName) ? fileName : null);
+            Read r = read(app, uri, ModpackExport.isModpackFile(fileName) ? fileName : null, isPackageFile(fileName));
             ui.post(() -> {
                 progress.dismiss();
                 if (a.isFinishing() || a.isDestroyed()) return;
@@ -96,15 +96,23 @@ public final class ModpackImport {
         });
     }
 
-    /** Reads the package at uri; {@code modpackFile} is the name of a .mcmodpack, which must be a modpack, or null. */
-    private static Read read(Context app, Uri uri, String modpackFile) {
+    /** Whether a file name is of a package file on its own (a lip.toml, any name ending in ".toml"). */
+    static boolean isPackageFile(String fileName) {
+        return fileName != null && fileName.trim().toLowerCase(java.util.Locale.ROOT).endsWith(".toml");
+    }
+
+    /**
+     * Reads the package at uri; {@code modpackFile} is the name of a .mcmodpack, which must be a modpack, or null;
+     * {@code packageFile} reads it as a package file on its own (a lip.toml), the package of a folder with only it.
+     */
+    private static Read read(Context app, Uri uri, String modpackFile, boolean packageFile) {
         Read r = new Read();
         if (modpackFile != null && !isPackage(app, uri)) {
             r.error = app.getString(R.string.pkg_not_a_modpack, modpackFile);
             return r;
         }
         try {
-            r.file = LocalSources.Saf.importDocument(app, uri);
+            r.file = packageFile ? importPackageFile(app, uri) : LocalSources.Saf.importDocument(app, uri);
             r.info = PackageEngine.readPackage(r.file, PackageService.rid());
         } catch (IOException | PackageException | RuntimeException e) {
             r.error = String.valueOf(e.getMessage());
@@ -143,6 +151,22 @@ public final class ModpackImport {
         else if (r.llRanges.isEmpty()) r.error = app.getString(R.string.pkg_modpack_import_no_game_release, game);
         else r.error = app.getString(R.string.pkg_modpack_import_no_release_loader, game, ll);
         return r;
+    }
+
+    /** Copies a package file into the local store as the lip.toml of a folder of its own; returns the folder. */
+    private static File importPackageFile(Context app, Uri uri) throws IOException {
+        File tmp = new File(LocalSources.localDir(PackageService.get().dataDir()), ".tmp-" + java.util.UUID.randomUUID());
+        File dir = new File(tmp, "package");
+        if (!dir.mkdirs()) throw new IOException("cannot create " + dir);
+        try {
+            try (InputStream in = app.getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new IOException("cannot open " + uri);
+                java.nio.file.Files.copy(in, new File(dir, "lip.toml").toPath());
+            }
+            return LocalSources.importDirectory(PackageService.get().dataDir(), LocalSources.fileNode(dir));
+        } finally {
+            org.levimc.launcher.core.packages.engine.Config.delete(tmp);
+        }
     }
 
     private static String title(PackageEngine.PackageInfo info) {

@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 
 /** Bedrock content (lip-workspace(7), "Bedrock content"): packs and worlds in archives. */
 public final class Bedrock {
-    static final String MANIFEST = "manifest.json", LEVEL_DAT = "level.dat", LEVEL_NAME = "levelname.txt";
+    public static final String MANIFEST = "manifest.json", LEVEL_DAT = "level.dat", LEVEL_NAME = "levelname.txt";
     static final String WORLD_BEHAVIOR_PACKS = "world_behavior_packs.json", WORLD_RESOURCE_PACKS = "world_resource_packs.json";
     private static final Pattern UUID = Pattern.compile("[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}");
 
@@ -91,12 +91,12 @@ public final class Bedrock {
     }
 
     /** The parent directory of an archive path ("" at the root). */
-    static String parent(String path) {
+    public static String parent(String path) {
         int k = path.lastIndexOf('/');
         return k < 0 ? "" : path.substring(0, k);
     }
 
-    static int depth(String dir) {
+    public static int depth(String dir) {
         if (dir.isEmpty()) return 0;
         int n = 1;
         for (int i = 0; i < dir.length(); i++) if (dir.charAt(i) == '/') n++;
@@ -104,14 +104,14 @@ public final class Bedrock {
     }
 
     /** The directories of the files that have the name {@code name}, in archive order, each once. */
-    static List<String> dirsOf(List<String> files, String name) {
+    public static List<String> dirsOf(List<String> files, String name) {
         Set<String> dirs = new LinkedHashSet<>();
         for (String f : files) if (f.equals(name) || f.endsWith("/" + name)) dirs.add(parent(f));
         return new ArrayList<>(dirs);
     }
 
     /** Of directories, the one with the fewest segments, the first in ordinal order of several; null for none. */
-    static String shallowest(List<String> dirs) {
+    public static String shallowest(List<String> dirs) {
         String best = null;
         for (String d : dirs) {
             if (best == null || depth(d) < depth(best) || depth(d) == depth(best) && d.compareTo(best) < 0) best = d;
@@ -156,7 +156,7 @@ public final class Bedrock {
     }
 
     /** The first line of a levelname.txt, without a byte order mark. */
-    static String firstLine(InputStream in) throws IOException {
+    public static String firstLine(InputStream in) throws IOException {
         try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
             String line = r.readLine();
             if (line == null) return "";

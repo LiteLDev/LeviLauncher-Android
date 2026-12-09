@@ -50,6 +50,38 @@ public final class LocalSources {
         InputStream open() throws IOException;
     }
 
+    /** A local folder or file as a {@link Node} (links are left out). */
+    public static Node fileNode(File f) {
+        return new Node() {
+            @Override
+            public String name() {
+                return f.getName();
+            }
+
+            @Override
+            public boolean isDirectory() {
+                return f.isDirectory();
+            }
+
+            @Override
+            public List<Node> children() throws IOException {
+                String[] names = f.list();
+                if (names == null) throw new IOException("cannot list " + f);
+                List<Node> out = new ArrayList<>();
+                for (String n : names) {
+                    File c = new File(f, n);
+                    if (!Files.isSymbolicLink(c.toPath())) out.add(fileNode(c));
+                }
+                return out;
+            }
+
+            @Override
+            public InputStream open() throws IOException {
+                return new java.io.FileInputStream(f);
+            }
+        };
+    }
+
     public static File localDir(File root) {
         return new File(root, DIR_NAME);
     }
