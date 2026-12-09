@@ -194,7 +194,7 @@
     <string name="toast_delete_failed">删除失败: %1$s</string>
     <string name="error_delete_builtin_version">不能删除内置版本</string>
     <string name="invalid_mod_file">失败</string>
-    <string name="invalid_mod_file_reason">仅允许导入 .so 文件、.zip 模组包或 .levipack/.mcmod 模组包。所选文件不是有效的原生模组导入包。</string>
+    <string name="invalid_mod_file_reason">仅允许导入 .so 文件、.zip 模组包、.levipack/.mcmod 模组包或 .mcmodpack 整合包。所选文件不是有效的原生模组导入包。</string>
     <string name="invalid_zip_mod_package_title">非法 ZIP 模组包</string>
     <string name="invalid_zip_mod_package_message">ZIP 模组包必须包含 manifest.json 与 .so 文件。</string>
     <string name="invalid_mcmod_package_title">非法 .mcmod 模组包</string>

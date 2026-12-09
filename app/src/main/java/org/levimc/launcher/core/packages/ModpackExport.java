@@ -33,16 +33,18 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Exports an instance as a modpack (LiteLDev/LeviLauncher#311, LiteLDev/lip#513): a ZIP archive with {@code lip.toml}
- * at its root. Every package installed from a remote repository (a GitHub id, curseforge.com/*, LeviLamina) is not
- * bundled but becomes an exact-version dependency; only local content is embedded: worlds and packs no remote
+ * at its root, shared as a {@code .mcmodpack} file. Every export is a modpack: its client entry depends on "@modpack",
+ * on the game version of the instance (the game dependency, the client game {@link ClientGame}, as a.b.c) and on
+ * LeviLamina when the instance has it. Every package installed from a remote repository (a GitHub id,
+ * curseforge.com/*, LeviLamina) is not bundled but becomes an exact-version dependency; only local content is embedded: worlds and packs no remote
  * package installed (as {@code mcworld} and {@code mcpack} assets with {@code src}), mod folders added by hand and the
  * files of packages installed from a file or URL (under {@code files/}), and the configuration of every mod (under
- * {@code config/mods/}, also listed in {@code preserve}). Game files and {@code .lip/} are never bundled. A modpack (an
- * instance with LeviLamina) also depends on the client game ({@link ClientGame}) at the instance's version a.b.c, its
- * game dependency (lip-package(7), "Resolution").
+ * {@code config/mods/}, also listed in {@code preserve}). Game files and {@code .lip/} are never bundled.
  */
 public final class ModpackExport {
     public static final String LEVILAMINA_ID = PackageService.LEVILAMINA_PACKAGE_ID;
+    /** The file extension of a modpack, shared by lip and the launchers. */
+    public static final String EXTENSION = ".mcmodpack";
     static final String PACKS = "content/packs/", WORLDS = "content/worlds/", FILES = "files/", CONFIG = "config/mods/";
     private static final String MODS = "mods", META_DIR = ".lip";
 
@@ -115,20 +117,20 @@ public final class ModpackExport {
     /** What exporting an instance shares. */
     public static final class Plan {
         public final List<Item> items = new ArrayList<>();
-        /** Whether the pack depends on LeviLamina: it is then a modpack, set up as a new instance. */
-        public boolean modpack;
-        public String leviLamina;
         /**
-         * The range of a modpack's dependency on the client game, its game dependency: the version a.b.c of the
-         * instance's game; null when the pack is no modpack or that version is unknown.
+         * The game version of the instance as a.b.c, the exact range of the game dependency; null when it is unknown
+         * or no version a.b.c, and the instance cannot be exported ({@link #manifest} refuses it).
          */
-        public String game;
+        public final String game;
+        /** The exact range of LeviLamina when the instance has it, else null (a modpack without a loader). */
+        public String leviLamina;
         final File root;
         final String platform;
 
-        Plan(File root, String platform) {
+        Plan(File root, String platform, String game) {
             this.root = root;
             this.platform = platform;
+            this.game = game;
         }
 
         /** The items an export with {@code excluded} left out writes: required ones always, configuration with its owner. */
@@ -164,6 +166,17 @@ public final class ModpackExport {
         }
     }
 
+    /** Whether a file name has the modpack extension ({@link #EXTENSION}), in any case. */
+    public static boolean isModpackFile(String fileName) {
+        return fileName != null && fileName.toLowerCase(Locale.ROOT).endsWith(EXTENSION);
+    }
+
+    /** The file name of an export: "&lt;name&gt;-&lt;version&gt;.mcmodpack", the name being the slug of the id when empty. */
+    public static String fileName(Meta meta) {
+        String name = meta.name.isEmpty() ? slug(meta.id) : meta.name;
+        return name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_") + "-" + meta.version + EXTENSION;
+    }
+
     /** A path segment of a module path for a name: lowercase ASCII letters, digits and '-', or "modpack". */
     public static String slug(String name) {
         String s = (name == null ? "" : name).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
@@ -173,11 +186,11 @@ public final class ModpackExport {
     /**
      * Reads what exporting the instance at {@code root} shares: its packages (in installation order), the platform of
      * the exported entry, {@code gameData} (its {@code games/com.mojang}, or null when its game data is not its
-     * own: no worlds and packs are then shared), and {@code gameVersion}, the version of its game ("1.21.132.1"; null
-     * or "" when not known).
+     * own: no worlds and packs are then shared), and its game version (null when unknown; see {@link Plan#game}).
      */
     public static Plan plan(File root, List<Pkg> packages, String platform, File gameData, String gameVersion) {
-        Plan plan = new Plan(root, platform);
+        List<String> game = ClientGame.versions(gameVersion);
+        Plan plan = new Plan(root, platform, game.isEmpty() ? null : game.get(0));
         Set<String> remoteDirs = new HashSet<>(), localFiles = new HashSet<>();
         Map<String, Pkg> remotes = new LinkedHashMap<>();
         Map<String, String> dirOwner = new HashMap<>(); // folded top-two-segment directory -> remote identity
@@ -212,10 +225,6 @@ public final class ModpackExport {
         if (loader != null) pin(plan, deps, pinned, loader);
         deps.sort((a, b) -> Boolean.compare(!isLoader(a.name), !isLoader(b.name)));
         plan.items.addAll(deps);
-        if (plan.modpack) {
-            List<String> game = ClientGame.versions(gameVersion);
-            plan.game = game.isEmpty() ? null : game.get(0);
-        }
 
         // Mods: a folder no remote package installed is shared (but its configuration); every mod's configuration.
         List<Item> configs = new ArrayList<>();
@@ -302,7 +311,6 @@ public final class ModpackExport {
         boolean loader = fold(p.id).equals(fold(LEVILAMINA_ID));
         deps.add(new Item("dependency:" + p.identity, Kind.DEPENDENCY, p.identity, exactRange(p.version), 0, loader, null, null));
         if (loader) {
-            plan.modpack = true;
             plan.leviLamina = exactRange(p.version);
         }
     }
@@ -322,9 +330,11 @@ public final class ModpackExport {
 
     /**
      * The {@code lip.toml} of the export: format 4, the meta, and one entry of the default variant for (client, the
-     * plan's platform); a modpack's entry depends on "@modpack" and the client game. Throws IllegalArgumentException with lip's words when the meta makes no valid package file.
+     * plan's platform). Throws IllegalArgumentException with lip's words when the meta makes no valid package file,
+     * and IllegalStateException when the plan has no game version ({@link Plan#game}).
      */
     public static byte[] manifest(Plan plan, Set<String> excluded, Meta meta) {
+        if (plan.game == null) throw new IllegalStateException("the game version of the instance is unknown or no version a.b.c");
         List<Item> chosen = plan.chosen(excluded);
         StringBuilder b = new StringBuilder();
         b.append("format = 4\n");
@@ -345,8 +355,8 @@ public final class ModpackExport {
             b.append("]\n");
         }
         b.append("\n[variants.\"\".deps]\n");
-        if (plan.modpack) b.append("\"@modpack\" = \"*\"\n");
-        if (plan.modpack && plan.game != null) b.append(str(ClientGame.ID)).append(" = ").append(str(plan.game)).append('\n');
+        b.append(str(CatalogModels.MODPACK_KEY)).append(" = ").append(str(CatalogModels.MODPACK_RANGE)).append('\n');
+        b.append(str(ClientGame.ID)).append(" = ").append(str(plan.game)).append('\n');
         for (Item it : chosen) if (it.kind == Kind.DEPENDENCY) b.append(str(it.name)).append(" = ").append(str(it.detail)).append('\n');
         for (Item it : chosen) {
             if (it.kind != Kind.PACK) continue;

@@ -153,16 +153,24 @@ public final class LocalSources {
                 && name.indexOf('/') < 0 && name.indexOf('\\') < 0 && name.indexOf('\0') < 0;
     }
 
+    /**
+     * The file name of a copied archive: the sanitized name with its ".zip" or ".mcmodpack" extension (".zip" when it
+     * has neither). Any name works: the engine reads every local file as a ZIP archive.
+     */
     static String archiveName(String displayName) {
         String n = displayName == null ? "" : displayName.trim();
-        if (n.toLowerCase(java.util.Locale.ROOT).endsWith(".zip")) {
-            n = n.substring(0, n.length() - 4);
+        String ext = ".zip";
+        if (ModpackExport.isModpackFile(n)) {
+            ext = ModpackExport.EXTENSION;
+        }
+        if (n.toLowerCase(java.util.Locale.ROOT).endsWith(ext)) {
+            n = n.substring(0, n.length() - ext.length());
         }
         n = sanitize(n);
         if (n.isEmpty()) {
             n = "package";
         }
-        return n + ".zip";
+        return n + ext;
     }
 
     static String folderName(String displayName) {

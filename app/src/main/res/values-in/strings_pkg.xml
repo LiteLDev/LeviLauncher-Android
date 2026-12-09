@@ -236,6 +236,7 @@
     <string name="pkg_file_title_modpack">%1$s · Modpack</string>
     <string name="pkg_notice_new_instance">%1$s berjalan di Minecraft %2$s dengan LeviLamina %3$s. Instans baru dari game itu dapat menjalankannya.</string>
     <string name="pkg_notice_new_instance_game">%1$s berjalan di Minecraft %2$s. Instans baru dari game itu dapat menjalankannya.</string>
+    <string name="pkg_notice_new_instance_no_loader">%1$s berjalan di Minecraft %2$s tanpa LeviLamina. Instans baru dari game tersebut dapat menjalankannya.</string>
     <string name="pkg_notice_new_instance_sign_in">Mengunduh game memerlukan masuk ke Google Play.</string>
     <string name="pkg_action_new_instance">Instans baru untuk Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">Masuk ke Google Play di halaman Unduh untuk mengunduh game, lalu coba lagi.</string>
@@ -439,7 +440,7 @@
     <string name="pkg_settings_catalog_refreshed">Daftar paket disegarkan: %1$d paket</string>
     <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
     <string name="pkg_modpack_export_title">Ekspor sebagai modpack</string>
-    <string name="pkg_modpack_export_desc">Bagikan instans ini sebagai satu file ZIP: versi mod, konfigurasi, paket, dan dunia, tanpa file game.</string>
+    <string name="pkg_modpack_export_desc">Bagikan instans ini sebagai satu file .mcmodpack: versi mod, konfigurasi, paket, dan dunia, tanpa file game.</string>
     <string name="pkg_modpack_export_button">Ekspor</string>
     <string name="pkg_modpack_export_name">Nama</string>
     <string name="pkg_modpack_export_id">ID</string>
@@ -452,8 +453,9 @@
     <string name="pkg_modpack_export_section_worlds">Dunia</string>
     <string name="pkg_modpack_export_required">wajib</string>
     <string name="pkg_modpack_export_total">File yang dibagikan: %1$s</string>
-    <string name="pkg_modpack_export_kind_modpack">Modpack: mengimpornya membuat instans baru dengan LeviLamina %1$s.</string>
-    <string name="pkg_modpack_export_kind_content">Paket konten: tanpa LeviLamina, dapat dipasang ke instans versi game apa pun.</string>
+    <string name="pkg_modpack_export_kind_loader">Modpack untuk Minecraft %1$s dengan LeviLamina %2$s: mengimpornya membuat instans baru dari game tersebut.</string>
+    <string name="pkg_modpack_export_kind_no_loader">Modpack untuk Minecraft %1$s tanpa LeviLamina: mengimpornya membuat instans baru dari game tersebut.</string>
+    <string name="pkg_modpack_export_no_game_version">Instans ini tidak dapat diekspor sebagai modpack: versi game-nya tidak diketahui atau tidak dapat ditulis sebagai a.b.c (misalnya 1.21.132).</string>
     <string name="pkg_modpack_export_no_isolation">Instans ini berbagi dunia dan paket dengan instans lain, jadi tidak diekspor. Aktifkan isolasi versi untuk mengekspornya.</string>
     <string name="pkg_modpack_export_invalid">Bukan paket yang valid: %1$s</string>
     <string name="pkg_modpack_export_reading">Membaca instans…</string>
@@ -466,12 +468,16 @@
     <string name="pkg_modpack_import_title">Impor paket</string>
     <string name="pkg_modpack_import_reading">Membaca file…</string>
     <string name="pkg_modpack_import_failed">File ini tidak dapat diimpor: %1$s</string>
+    <string name="pkg_not_a_modpack">%1$s bukan modpack. File .mcmodpack harus berisi lip.toml yang entri kliennya bergantung pada @modpack dan github.com/LiteLDev/minecraft.</string>
     <string name="pkg_modpack_import_no_entry">Tidak ada isi untuk perangkat ini (client, %1$s).</string>
     <string name="pkg_modpack_import_no_game_dependency">Ini modpack, tetapi tidak bergantung pada Minecraft (github.com/LiteLDev/minecraft) maupun LeviLamina, sehingga game tempatnya berjalan tidak diketahui.</string>
     <string name="pkg_modpack_import_no_game">Tidak ada rilis Minecraft di halaman Unduh yang menjalankan LeviLamina %1$s.</string>
     <string name="pkg_modpack_import_no_game_release">Tidak ada rilis Minecraft %1$s di halaman Unduh.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s adalah modpack. Akan disiapkan sebagai instans baru Minecraft %2$s dengan LeviLamina %3$s.</string>
     <string name="pkg_modpack_import_modpack_body_game">%1$s adalah modpack. Akan disiapkan sebagai instans baru Minecraft %2$s.</string>
+    <string name="pkg_modpack_import_no_release">Tidak ada rilis Minecraft di halaman Unduhan yang memenuhi %1$s.</string>
+    <string name="pkg_modpack_import_no_release_loader">Tidak ada rilis Minecraft di halaman Unduhan yang memenuhi %1$s dan menjalankan LeviLamina %2$s.</string>
+    <string name="pkg_modpack_import_modpack_body_no_loader">%1$s adalah modpack. Ini akan disiapkan sebagai instans baru Minecraft %2$s tanpa LeviLamina.</string>
     <string name="pkg_modpack_import_create">Buat instans</string>
     <string name="pkg_modpack_import_no_instance">Tidak ada instans untuk memasangnya.</string>
     <string name="pkg_modpack_import_choose_title">Pasang %1$s ke</string>

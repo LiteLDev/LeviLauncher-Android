@@ -236,6 +236,7 @@
     <string name="pkg_file_title_modpack">%1$s · Modpack</string>
     <string name="pkg_notice_new_instance">%1$s chạy trên Minecraft %2$s với LeviLamina %3$s. Một phiên bản mới của trò chơi đó có thể chạy nó.</string>
     <string name="pkg_notice_new_instance_game">%1$s chạy trên Minecraft %2$s. Một phiên bản mới của trò chơi đó có thể chạy nó.</string>
+    <string name="pkg_notice_new_instance_no_loader">%1$s chạy trên Minecraft %2$s không có LeviLamina. Một phiên bản mới của trò chơi đó có thể chạy nó.</string>
     <string name="pkg_notice_new_instance_sign_in">Tải trò chơi cần đăng nhập Google Play.</string>
     <string name="pkg_action_new_instance">Phiên bản mới cho Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">Hãy đăng nhập Google Play ở trang Tải xuống để tải trò chơi, rồi thử lại.</string>
@@ -439,7 +440,7 @@
     <string name="pkg_settings_catalog_refreshed">Đã làm mới danh sách gói: %1$d gói</string>
     <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
     <string name="pkg_modpack_export_title">Xuất thành modpack</string>
-    <string name="pkg_modpack_export_desc">Chia sẻ phiên bản này thành một tệp ZIP: phiên bản mod, cấu hình, gói và thế giới, không gồm tệp trò chơi.</string>
+    <string name="pkg_modpack_export_desc">Chia sẻ phiên bản này thành một tệp .mcmodpack: phiên bản mod, cấu hình, gói và thế giới, không gồm tệp trò chơi.</string>
     <string name="pkg_modpack_export_button">Xuất</string>
     <string name="pkg_modpack_export_name">Tên</string>
     <string name="pkg_modpack_export_id">ID</string>
@@ -452,8 +453,9 @@
     <string name="pkg_modpack_export_section_worlds">Thế giới</string>
     <string name="pkg_modpack_export_required">bắt buộc</string>
     <string name="pkg_modpack_export_total">Tệp được chia sẻ: %1$s</string>
-    <string name="pkg_modpack_export_kind_modpack">Một modpack: khi nhập sẽ tạo phiên bản mới với LeviLamina %1$s.</string>
-    <string name="pkg_modpack_export_kind_content">Một gói nội dung: không có LeviLamina, cài vào phiên bản trò chơi bất kỳ.</string>
+    <string name="pkg_modpack_export_kind_loader">Modpack cho Minecraft %1$s với LeviLamina %2$s: khi nhập sẽ tạo một phiên bản mới của trò chơi đó.</string>
+    <string name="pkg_modpack_export_kind_no_loader">Modpack cho Minecraft %1$s không có LeviLamina: khi nhập sẽ tạo một phiên bản mới của trò chơi đó.</string>
+    <string name="pkg_modpack_export_no_game_version">Không thể xuất phiên bản này thành modpack: phiên bản trò chơi không xác định hoặc không thể viết dưới dạng a.b.c (ví dụ 1.21.132).</string>
     <string name="pkg_modpack_export_no_isolation">Phiên bản này dùng chung thế giới và gói với phiên bản khác nên chúng không được xuất. Bật cách ly phiên bản để xuất chúng.</string>
     <string name="pkg_modpack_export_invalid">Không phải gói hợp lệ: %1$s</string>
     <string name="pkg_modpack_export_reading">Đang đọc phiên bản…</string>
@@ -466,12 +468,16 @@
     <string name="pkg_modpack_import_title">Nhập gói</string>
     <string name="pkg_modpack_import_reading">Đang đọc tệp…</string>
     <string name="pkg_modpack_import_failed">Không thể nhập tệp này: %1$s</string>
+    <string name="pkg_not_a_modpack">%1$s không phải là modpack. Tệp .mcmodpack phải chứa lip.toml có mục client phụ thuộc vào @modpack và github.com/LiteLDev/minecraft.</string>
     <string name="pkg_modpack_import_no_entry">Không có nội dung cho thiết bị này (client, %1$s).</string>
     <string name="pkg_modpack_import_no_game_dependency">Đây là modpack nhưng không phụ thuộc Minecraft (github.com/LiteLDev/minecraft) lẫn LeviLamina, nên không biết nó chạy trên trò chơi nào.</string>
     <string name="pkg_modpack_import_no_game">Không có bản phát hành Minecraft nào trên trang Tải xuống chạy được LeviLamina %1$s.</string>
     <string name="pkg_modpack_import_no_game_release">Không có bản phát hành Minecraft %1$s nào trên trang Tải xuống.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s là modpack. Nó sẽ được thiết lập thành phiên bản Minecraft %2$s mới với LeviLamina %3$s.</string>
     <string name="pkg_modpack_import_modpack_body_game">%1$s là modpack. Nó sẽ được thiết lập thành phiên bản Minecraft %2$s mới.</string>
+    <string name="pkg_modpack_import_no_release">Trang Tải xuống không có bản phát hành Minecraft nào thỏa mãn %1$s.</string>
+    <string name="pkg_modpack_import_no_release_loader">Trang Tải xuống không có bản phát hành Minecraft nào thỏa mãn %1$s và chạy được LeviLamina %2$s.</string>
+    <string name="pkg_modpack_import_modpack_body_no_loader">%1$s là modpack. Nó sẽ được thiết lập thành một phiên bản Minecraft %2$s mới không có LeviLamina.</string>
     <string name="pkg_modpack_import_create">Tạo phiên bản</string>
     <string name="pkg_modpack_import_no_instance">Không có phiên bản nào để cài vào.</string>
     <string name="pkg_modpack_import_choose_title">Cài %1$s vào</string>

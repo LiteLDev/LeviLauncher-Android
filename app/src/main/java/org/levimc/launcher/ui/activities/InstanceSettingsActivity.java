@@ -112,7 +112,7 @@ public class InstanceSettingsActivity extends BaseActivity {
                 });
 
         modpackDocumentLauncher = registerForActivityResult(
-                new ActivityResultContracts.CreateDocument("application/zip"),
+                new ActivityResultContracts.CreateDocument("application/octet-stream"), // so that no provider appends ".zip"
                 uri -> {
                     ModpackExportDialog.Pending p = pendingModpack;
                     pendingModpack = null;

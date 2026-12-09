@@ -47,7 +47,7 @@ import java.util.function.Consumer;
 /**
  * "Export as modpack" (LiteLDev/LeviLauncher#311): a preview of what the instance shares (dependencies, mod
  * configuration, and the embedded mods, packages, packs and worlds), each with its size and a checkbox, and its id,
- * name and version; then the ZIP is written to a document the user picks and can be shared.
+ * name and version; then the ZIP is written to a .mcmodpack document the user picks and can be shared.
  */
 public final class ModpackExportDialog {
     private ModpackExportDialog() {
@@ -69,10 +69,9 @@ public final class ModpackExportDialog {
             this.meta = meta;
         }
 
-        /** The suggested file name: "&lt;name&gt;-&lt;version&gt;.zip". */
+        /** The suggested file name: "&lt;name&gt;-&lt;version&gt;.mcmodpack". */
         public String fileName() {
-            String name = meta.name.isEmpty() ? ModpackExport.slug(meta.id) : meta.name;
-            return name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_") + "-" + meta.version + ".zip";
+            return ModpackExport.fileName(meta);
         }
     }
 
@@ -112,6 +111,15 @@ public final class ModpackExportDialog {
                     failed(a, why);
                     return;
                 }
+                if (p.game == null) {
+                    // A modpack depends on its game version, which an instance of unknown version cannot give.
+                    new CustomAlertDialog(a)
+                            .setTitleText(a.getString(R.string.pkg_modpack_export_title))
+                            .setMessage(a.getString(R.string.pkg_modpack_export_no_game_version))
+                            .setPositiveButton(a.getString(R.string.confirm), null)
+                            .show();
+                    return;
+                }
                 preview(a, version, d, p, shared, save);
             });
         });
@@ -137,8 +145,8 @@ public final class ModpackExportDialog {
         TextView total = body.findViewById(R.id.pkg_modpack_export_total);
         TextView error = body.findViewById(R.id.pkg_modpack_export_error);
 
-        String text = plan.modpack ? a.getString(R.string.pkg_modpack_export_kind_modpack, plan.leviLamina)
-                : a.getString(R.string.pkg_modpack_export_kind_content);
+        String text = plan.leviLamina != null ? a.getString(R.string.pkg_modpack_export_kind_loader, plan.game, plan.leviLamina)
+                : a.getString(R.string.pkg_modpack_export_kind_no_loader, plan.game);
         if (contentShared) text += "\n" + a.getString(R.string.pkg_modpack_export_no_isolation);
         kind.setText(text);
         ModpackExport.Meta defaults = ModpackExport.Meta.defaults(PackagesActivity.Instances.displayName(version));
@@ -300,7 +308,7 @@ public final class ModpackExportDialog {
 
     private static void share(Activity a, Uri uri) {
         Intent send = new Intent(Intent.ACTION_SEND)
-                .setType("application/zip")
+                .setType("application/octet-stream")
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
