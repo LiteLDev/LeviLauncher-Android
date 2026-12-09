@@ -351,6 +351,11 @@
                 <data android:pathPattern="/.*\\..*\\..*\\.mcmod" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\.mcmod" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.mcmod" />
+                <data android:pathPattern="/.*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.mcmodpack" />
                 <data android:pathPattern="/.*\\.so" />
                 <data android:pathPattern="/.*\\..*\\.so" />
                 <data android:pathPattern="/.*\\..*\\..*\\.so" />
@@ -380,6 +385,7 @@
                 <data android:pathSuffix=".levibackup" />
                 <data android:pathSuffix=".levipack" />
                 <data android:pathSuffix=".mcmod" />
+                <data android:pathSuffix=".mcmodpack" />
                 <data android:pathSuffix=".so" />
                 <data android:pathSuffix=".mcworld" />
                 <data android:pathSuffix=".mcpack" />
@@ -416,6 +422,11 @@
                 <data android:pathPattern="/.*\\..*\\..*\\.mcmod" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\.mcmod" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.mcmod" />
+                <data android:pathPattern="/.*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.mcmodpack" />
                 <data android:pathPattern="/.*\\.so" />
                 <data android:pathPattern="/.*\\..*\\.so" />
                 <data android:pathPattern="/.*\\..*\\..*\\.so" />
@@ -445,6 +456,7 @@
                 <data android:pathSuffix=".levibackup" />
                 <data android:pathSuffix=".levipack" />
                 <data android:pathSuffix=".mcmod" />
+                <data android:pathSuffix=".mcmodpack" />
                 <data android:pathSuffix=".so" />
                 <data android:pathSuffix=".mcworld" />
                 <data android:pathSuffix=".mcpack" />

@@ -236,6 +236,7 @@
     <string name="pkg_file_title_modpack">%1$s · Modパック</string>
     <string name="pkg_notice_new_instance">%1$s は Minecraft %2$s + LeviLamina %3$s で動作します。そのゲームバージョンの新しいインスタンスで実行できます。</string>
     <string name="pkg_notice_new_instance_game">%1$s は Minecraft %2$s で動作します。そのゲームバージョンの新しいインスタンスで実行できます。</string>
+    <string name="pkg_notice_new_instance_no_loader">%1$s は LeviLamina なしの Minecraft %2$s で動作します。そのゲームバージョンの新しいインスタンスで実行できます。</string>
     <string name="pkg_notice_new_instance_sign_in">ゲームのダウンロードには Google Play へのサインインが必要です。</string>
     <string name="pkg_action_new_instance">Minecraft %1$s の新しいインスタンス</string>
     <string name="pkg_new_instance_sign_in_redirect">ダウンロードページで Google Play にサインインしてゲームをダウンロードしてから、もう一度お試しください。</string>
@@ -439,7 +440,7 @@
     <string name="pkg_settings_catalog_refreshed">パッケージリストを更新しました: %1$d 個のパッケージ</string>
     <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
     <string name="pkg_modpack_export_title">Modpack としてエクスポート</string>
-    <string name="pkg_modpack_export_desc">このインスタンスを 1 つの ZIP ファイルとして共有します：Mod のバージョン、設定、パック、ワールド（ゲームファイルは含みません）。</string>
+    <string name="pkg_modpack_export_desc">このインスタンスを 1 つの .mcmodpack ファイルとして共有します：Mod のバージョン、設定、パック、ワールド（ゲームファイルは含みません）。</string>
     <string name="pkg_modpack_export_button">エクスポート</string>
     <string name="pkg_modpack_export_name">名前</string>
     <string name="pkg_modpack_export_id">ID</string>
@@ -452,8 +453,9 @@
     <string name="pkg_modpack_export_section_worlds">ワールド</string>
     <string name="pkg_modpack_export_required">必須</string>
     <string name="pkg_modpack_export_total">共有するファイル：%1$s</string>
-    <string name="pkg_modpack_export_kind_modpack">Modpack：インポートすると LeviLamina %1$s 入りの新しいインスタンスを作成します。</string>
-    <string name="pkg_modpack_export_kind_content">コンテンツパック：LeviLamina を含まず、どのゲームバージョンのインスタンスにもインストールできます。</string>
+    <string name="pkg_modpack_export_kind_loader">Modpack：Minecraft %1$s と LeviLamina %2$s 用。インポートするとそのゲームバージョンの新しいインスタンスを作成します。</string>
+    <string name="pkg_modpack_export_kind_no_loader">Modpack：Minecraft %1$s 用（LeviLamina なし）。インポートするとそのゲームバージョンの新しいインスタンスを作成します。</string>
+    <string name="pkg_modpack_export_no_game_version">このインスタンスは Modpack としてエクスポートできません：ゲームバージョンが不明か、a.b.c 形式（例：1.21.132）で表せません。</string>
     <string name="pkg_modpack_export_no_isolation">このインスタンスはワールドとパックを他のインスタンスと共有しているため、エクスポートされません。バージョン分離をオンにするとエクスポートできます。</string>
     <string name="pkg_modpack_export_invalid">有効なパッケージではありません：%1$s</string>
     <string name="pkg_modpack_export_reading">インスタンスを読み込み中…</string>
@@ -466,12 +468,16 @@
     <string name="pkg_modpack_import_title">パッケージをインポート</string>
     <string name="pkg_modpack_import_reading">ファイルを読み込み中…</string>
     <string name="pkg_modpack_import_failed">このファイルはインポートできません：%1$s</string>
+    <string name="pkg_not_a_modpack">%1$s は Modpack ではありません。.mcmodpack ファイルには、クライアントエントリが @modpack と github.com/LiteLDev/minecraft に依存する lip.toml が必要です。</string>
     <string name="pkg_modpack_import_no_entry">このデバイス（client、%1$s）向けの内容がありません。</string>
     <string name="pkg_modpack_import_no_game_dependency">Modpack ですが、Minecraft (github.com/LiteLDev/minecraft) にも LeviLamina にも依存していないため、動作するゲームが分かりません。</string>
     <string name="pkg_modpack_import_no_game">ダウンロードページに LeviLamina %1$s が動作する Minecraft のリリースがありません。</string>
     <string name="pkg_modpack_import_no_game_release">ダウンロードページに Minecraft %1$s のリリースがありません。</string>
     <string name="pkg_modpack_import_modpack_body">%1$s は Modpack です。Minecraft %2$s の新しいインスタンスに LeviLamina %3$s とともにセットアップされます。</string>
     <string name="pkg_modpack_import_modpack_body_game">%1$s は Modpack です。Minecraft %2$s の新しいインスタンスにセットアップされます。</string>
+    <string name="pkg_modpack_import_no_release">ダウンロードページに %1$s を満たす Minecraft のリリースがありません。</string>
+    <string name="pkg_modpack_import_no_release_loader">ダウンロードページに %1$s を満たし LeviLamina %2$s が動作する Minecraft のリリースがありません。</string>
+    <string name="pkg_modpack_import_modpack_body_no_loader">%1$s は Modpack です。LeviLamina なしで Minecraft %2$s の新しいインスタンスにセットアップされます。</string>
     <string name="pkg_modpack_import_create">インスタンスを作成</string>
     <string name="pkg_modpack_import_no_instance">インストール先のインスタンスがありません。</string>
     <string name="pkg_modpack_import_choose_title">%1$s のインストール先</string>

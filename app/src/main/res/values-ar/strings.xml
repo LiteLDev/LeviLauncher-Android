@@ -194,7 +194,7 @@
     <string name="toast_delete_failed">فشل الحذف: %1$s</string>
     <string name="error_delete_builtin_version">لا يمكن حذف الإصدار المدمج</string>
     <string name="invalid_mod_file">فشل</string>
-    <string name="invalid_mod_file_reason">يُسمح فقط بملفات .so أو حزم مودات .zip أو .levipack/.mcmod. الملف المحدد ليس حزمة استيراد مود أصلية صالحة.</string>
+    <string name="invalid_mod_file_reason">يُسمح فقط بملفات .so أو حزم مودات .zip أو .levipack/.mcmod أو حزم المودات .mcmodpack. الملف المحدد ليس حزمة استيراد مود أصلية صالحة.</string>
     <string name="invalid_zip_mod_package_title">حزمة مود ZIP غير صالحة</string>
     <string name="invalid_zip_mod_package_message">يجب أن تحتوي حزمة مود ZIP على manifest.json وملف .so.</string>
     <string name="invalid_mcmod_package_title">حزمة .mcmod غير صالحة</string>

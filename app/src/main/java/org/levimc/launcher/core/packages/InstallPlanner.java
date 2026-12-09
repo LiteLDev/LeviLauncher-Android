@@ -215,6 +215,11 @@ public final class InstallPlanner {
         return setupTarget(f.llRanges, f.gameRanges, db, releases);
     }
 
+    /** The setup target of a modpack without a game dependency whose LeviLamina dependencies have the ranges llRanges. */
+    public static SetupTarget setupTarget(List<String> llRanges, LeviLamina.Db db, List<GameRelease> releases) {
+        return setupTarget(llRanges, Collections.<String>emptyList(), db, releases);
+    }
+
     /**
      * The setup target of a modpack whose LeviLamina dependencies have the ranges llRanges and whose game dependency
      * has the ranges gameRanges (either may be empty, not both), such as a modpack file imported.

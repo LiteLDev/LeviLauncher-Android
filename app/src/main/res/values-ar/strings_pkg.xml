@@ -252,6 +252,7 @@
     <string name="pkg_file_title_modpack">%1$s · حزمة تعديلات</string>
     <string name="pkg_notice_new_instance">يعمل %1$s على Minecraft %2$s مع LeviLamina %3$s. يمكن لنسخة جديدة من تلك اللعبة تشغيله.</string>
     <string name="pkg_notice_new_instance_game">يعمل %1$s على Minecraft %2$s. يمكن لنسخة جديدة من تلك اللعبة تشغيله.</string>
+    <string name="pkg_notice_new_instance_no_loader">يعمل %1$s على Minecraft %2$s دون LeviLamina. يمكن لمثيل جديد من تلك اللعبة تشغيله.</string>
     <string name="pkg_notice_new_instance_sign_in">يتطلب تنزيل اللعبة تسجيل الدخول إلى Google Play.</string>
     <string name="pkg_action_new_instance">نسخة جديدة لـ Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">سجّل الدخول إلى Google Play في صفحة التنزيل لتنزيل اللعبة، ثم أعد المحاولة.</string>
@@ -485,7 +486,7 @@
     <string name="pkg_settings_catalog_refreshed">تم تحديث قائمة الحزم: %1$d حزمة</string>
     <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
     <string name="pkg_modpack_export_title">تصدير كحزمة مودات</string>
-    <string name="pkg_modpack_export_desc">شارك هذا المثيل كملف ZIP واحد: إصدارات المودات والإعدادات والحزم والعوالم، دون ملفات اللعبة.</string>
+    <string name="pkg_modpack_export_desc">شارك هذا المثيل كملف .mcmodpack واحد: إصدارات المودات والإعدادات والحزم والعوالم، دون ملفات اللعبة.</string>
     <string name="pkg_modpack_export_button">تصدير</string>
     <string name="pkg_modpack_export_name">الاسم</string>
     <string name="pkg_modpack_export_id">المعرّف</string>
@@ -498,8 +499,9 @@
     <string name="pkg_modpack_export_section_worlds">العوالم</string>
     <string name="pkg_modpack_export_required">مطلوب</string>
     <string name="pkg_modpack_export_total">الملفات المشتركة: %1$s</string>
-    <string name="pkg_modpack_export_kind_modpack">حزمة مودات: استيرادها ينشئ مثيلًا جديدًا مع LeviLamina %1$s.</string>
-    <string name="pkg_modpack_export_kind_content">حزمة محتوى: بدون LeviLamina، تُثبَّت في مثيل بأي إصدار من اللعبة.</string>
+    <string name="pkg_modpack_export_kind_loader">حزمة مودات لـ Minecraft %1$s مع LeviLamina %2$s: استيرادها ينشئ مثيلًا جديدًا لتلك اللعبة.</string>
+    <string name="pkg_modpack_export_kind_no_loader">حزمة مودات لـ Minecraft %1$s دون LeviLamina: استيرادها ينشئ مثيلًا جديدًا لتلك اللعبة.</string>
+    <string name="pkg_modpack_export_no_game_version">لا يمكن تصدير هذا المثيل كحزمة مودات: إصدار اللعبة غير معروف أو لا يمكن كتابته بالصيغة a.b.c (مثل 1.21.132).</string>
     <string name="pkg_modpack_export_no_isolation">هذا المثيل يشارك عوالمه وحزمه مع مثيلات أخرى، لذلك لا تُصدَّر. فعّل عزل الإصدار لتصديرها.</string>
     <string name="pkg_modpack_export_invalid">ليست حزمة صالحة: %1$s</string>
     <string name="pkg_modpack_export_reading">جارٍ قراءة المثيل…</string>
@@ -512,12 +514,16 @@
     <string name="pkg_modpack_import_title">استيراد حزمة</string>
     <string name="pkg_modpack_import_reading">جارٍ قراءة الملف…</string>
     <string name="pkg_modpack_import_failed">لا يمكن استيراد هذا الملف: %1$s</string>
+    <string name="pkg_not_a_modpack">%1$s ليس حزمة مودات. يجب أن يحتوي ملف .mcmodpack على lip.toml يعتمد مدخل العميل فيه على @modpack وعلى github.com/LiteLDev/minecraft.</string>
     <string name="pkg_modpack_import_no_entry">لا يحتوي على شيء لهذا الجهاز (client، %1$s).</string>
     <string name="pkg_modpack_import_no_game_dependency">إنها حزمة مودات، لكنها لا تعتمد على Minecraft (github.com/LiteLDev/minecraft) ولا على LeviLamina، لذا فإن اللعبة التي تعمل عليها غير معروفة.</string>
     <string name="pkg_modpack_import_no_game">لا يوجد إصدار من Minecraft في صفحة التنزيل يشغّل LeviLamina %1$s.</string>
     <string name="pkg_modpack_import_no_game_release">لا يوجد إصدار من Minecraft %1$s في صفحة التنزيل.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s حزمة مودات. سيتم إعدادها كمثيل جديد من Minecraft %2$s مع LeviLamina %3$s.</string>
     <string name="pkg_modpack_import_modpack_body_game">%1$s حزمة مودات. سيتم إعدادها كمثيل جديد من Minecraft %2$s.</string>
+    <string name="pkg_modpack_import_no_release">لا يوجد إصدار من Minecraft في صفحة التنزيل يحقق %1$s.</string>
+    <string name="pkg_modpack_import_no_release_loader">لا يوجد إصدار من Minecraft في صفحة التنزيل يحقق %1$s ويشغّل LeviLamina %2$s.</string>
+    <string name="pkg_modpack_import_modpack_body_no_loader">%1$s حزمة مودات. سيتم إعدادها كمثيل جديد من Minecraft %2$s دون LeviLamina.</string>
     <string name="pkg_modpack_import_create">إنشاء مثيل</string>
     <string name="pkg_modpack_import_no_instance">لا يوجد مثيل لتثبيتها فيه.</string>
     <string name="pkg_modpack_import_choose_title">تثبيت %1$s في</string>

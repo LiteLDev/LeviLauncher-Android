@@ -194,7 +194,7 @@
     <string name="toast_delete_failed">삭제 실패: %1$s</string>
     <string name="error_delete_builtin_version">내장 버전은 삭제할 수 없습니다.</string>
     <string name="invalid_mod_file">실패</string>
-    <string name="invalid_mod_file_reason">.so 파일, .zip 모드 패키지 또는 .levipack/.mcmod 모드 패키지만 허용됩니다. 선택한 파일은 유효한 네이티브 모드 패키지가 아닙니다.</string>
+    <string name="invalid_mod_file_reason">.so 파일, .zip 모드 패키지, .levipack/.mcmod 모드 패키지 또는 .mcmodpack 모드팩만 허용됩니다. 선택한 파일은 유효한 네이티브 모드 패키지가 아닙니다.</string>
     <string name="invalid_zip_mod_package_title">잘못된 ZIP 모드 패키지</string>
     <string name="invalid_zip_mod_package_message">ZIP 모드 패키지에는 manifest.json과 .so 파일이 있어야 합니다.</string>
     <string name="invalid_mcmod_package_title">잘못된 .mcmod 패키지</string>

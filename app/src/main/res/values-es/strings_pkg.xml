@@ -239,6 +239,7 @@
     <string name="pkg_file_title_modpack">%1$s · Modpack</string>
     <string name="pkg_notice_new_instance">%1$s funciona en Minecraft %2$s con LeviLamina %3$s. Una nueva instancia de ese juego puede ejecutarlo.</string>
     <string name="pkg_notice_new_instance_game">%1$s funciona en Minecraft %2$s. Una nueva instancia de ese juego puede ejecutarlo.</string>
+    <string name="pkg_notice_new_instance_no_loader">%1$s funciona en Minecraft %2$s sin LeviLamina. Una nueva instancia de ese juego puede ejecutarlo.</string>
     <string name="pkg_notice_new_instance_sign_in">Descargar el juego requiere iniciar sesión en Google Play.</string>
     <string name="pkg_action_new_instance">Nueva instancia de Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">Inicia sesión en Google Play en la página de descargas para descargar el juego y vuelve a intentarlo.</string>
@@ -448,7 +449,7 @@
     <string name="pkg_settings_catalog_refreshed">Lista de paquetes actualizada: %1$d paquetes</string>
     <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
     <string name="pkg_modpack_export_title">Exportar como modpack</string>
-    <string name="pkg_modpack_export_desc">Comparte esta instancia como un solo archivo ZIP: versiones de mods, configuración, paquetes y mundos, sin archivos del juego.</string>
+    <string name="pkg_modpack_export_desc">Comparte esta instancia como un solo archivo .mcmodpack: versiones de mods, configuración, paquetes y mundos, sin archivos del juego.</string>
     <string name="pkg_modpack_export_button">Exportar</string>
     <string name="pkg_modpack_export_name">Nombre</string>
     <string name="pkg_modpack_export_id">ID</string>
@@ -461,8 +462,9 @@
     <string name="pkg_modpack_export_section_worlds">Mundos</string>
     <string name="pkg_modpack_export_required">obligatorio</string>
     <string name="pkg_modpack_export_total">Archivos compartidos: %1$s</string>
-    <string name="pkg_modpack_export_kind_modpack">Un modpack: al importarlo se crea una instancia nueva con LeviLamina %1$s.</string>
-    <string name="pkg_modpack_export_kind_content">Un paquete de contenido: sin LeviLamina, se instala en una instancia de cualquier versión del juego.</string>
+    <string name="pkg_modpack_export_kind_loader">Un modpack para Minecraft %1$s con LeviLamina %2$s: al importarlo se crea una nueva instancia de ese juego.</string>
+    <string name="pkg_modpack_export_kind_no_loader">Un modpack para Minecraft %1$s sin LeviLamina: al importarlo se crea una nueva instancia de ese juego.</string>
+    <string name="pkg_modpack_export_no_game_version">Esta instancia no se puede exportar como modpack: su versión del juego es desconocida o no se puede escribir como a.b.c (por ejemplo, 1.21.132).</string>
     <string name="pkg_modpack_export_no_isolation">Esta instancia comparte sus mundos y paquetes con otras instancias, así que no se exportan. Activa el aislamiento de versión para exportarlos.</string>
     <string name="pkg_modpack_export_invalid">No es un paquete válido: %1$s</string>
     <string name="pkg_modpack_export_reading">Leyendo la instancia…</string>
@@ -475,12 +477,16 @@
     <string name="pkg_modpack_import_title">Importar paquete</string>
     <string name="pkg_modpack_import_reading">Leyendo el archivo…</string>
     <string name="pkg_modpack_import_failed">No se puede importar este archivo: %1$s</string>
+    <string name="pkg_not_a_modpack">%1$s no es un modpack. Un archivo .mcmodpack debe contener un lip.toml cuya entrada de cliente dependa de @modpack y de github.com/LiteLDev/minecraft.</string>
     <string name="pkg_modpack_import_no_entry">No tiene nada para este dispositivo (client, %1$s).</string>
     <string name="pkg_modpack_import_no_game_dependency">Es un modpack, pero no depende ni de Minecraft (github.com/LiteLDev/minecraft) ni de LeviLamina, así que no se sabe en qué juego funciona.</string>
     <string name="pkg_modpack_import_no_game">Ninguna versión de Minecraft de la página de descargas ejecuta LeviLamina %1$s.</string>
     <string name="pkg_modpack_import_no_game_release">Ninguna versión de Minecraft %1$s está en la página de descargas.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s es un modpack. Se configurará como una instancia nueva de Minecraft %2$s con LeviLamina %3$s.</string>
     <string name="pkg_modpack_import_modpack_body_game">%1$s es un modpack. Se configurará como una instancia nueva de Minecraft %2$s.</string>
+    <string name="pkg_modpack_import_no_release">Ninguna versión de Minecraft de la página de descargas cumple %1$s.</string>
+    <string name="pkg_modpack_import_no_release_loader">Ninguna versión de Minecraft de la página de descargas cumple %1$s y ejecuta LeviLamina %2$s.</string>
+    <string name="pkg_modpack_import_modpack_body_no_loader">%1$s es un modpack. Se configurará como una nueva instancia de Minecraft %2$s sin LeviLamina.</string>
     <string name="pkg_modpack_import_create">Crear instancia</string>
     <string name="pkg_modpack_import_no_instance">No hay ninguna instancia donde instalarlo.</string>
     <string name="pkg_modpack_import_choose_title">Instalar %1$s en</string>

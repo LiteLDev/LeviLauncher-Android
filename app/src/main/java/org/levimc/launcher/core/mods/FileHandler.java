@@ -19,6 +19,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.levimc.launcher.R;
+import org.levimc.launcher.core.packages.ModpackExport;
 import org.levimc.launcher.ui.packages.ModpackImport;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
@@ -138,12 +139,24 @@ public class FileHandler {
             List<String> invalidZipNames = new ArrayList<>();
             List<String> invalidMcmods = new ArrayList<>();
             List<Uri> packageUris = new ArrayList<>();
+            List<String> packageNames = new ArrayList<>();
             for (Uri uri : supportedUris) {
                 String fileName = resolveImportFileName(uri);
+                // A .mcmodpack is always a modpack, never a mod: ModpackImport rejects one that is not a modpack.
+                if (isModpackFile(fileName)) {
+                    if (context instanceof Activity) {
+                        packageUris.add(uri);
+                        packageNames.add(fileName);
+                    } else {
+                        Log.w(TAG, "Cannot import modpack without an activity: " + fileName);
+                    }
+                    continue;
+                }
                 // A package archive (lip.toml at its root), such as an exported modpack, is imported as a package.
                 if (!isMcmodFile(fileName) && !needsMetadataInput(fileName) && context instanceof Activity
                         && ModpackImport.isPackage(context, uri)) {
                     packageUris.add(uri);
+                    packageNames.add(fileName);
                     continue;
                 }
                 if (isMcmodFile(fileName)) {
@@ -166,7 +179,9 @@ public class FileHandler {
             }
 
             new Handler(Looper.getMainLooper()).post(() -> {
-                for (Uri uri : packageUris) ModpackImport.start((Activity) context, uri);
+                for (int i = 0; i < packageUris.size(); i++) {
+                    ModpackImport.start((Activity) context, packageUris.get(i), packageNames.get(i));
+                }
                 Runnable showImportDialogs = () -> {
                     if (!packagedUris.isEmpty()) {
                         new CustomAlertDialog(context)
@@ -206,7 +221,7 @@ public class FileHandler {
         List<Uri> supportedUris = new ArrayList<>();
         for (Uri uri : fileUris) {
             String fileName = resolveImportFileName(uri);
-            if (isSupportedImportFile(uri, fileName)) {
+            if (isSupportedImportFile(uri, fileName) && !isModpackFile(fileName)) {
                 supportedUris.add(uri);
             }
         }
@@ -254,8 +269,8 @@ public class FileHandler {
     }
 
     private boolean isZipModPackageFile(Uri uri, String fileName) {
-        // A .mcmod is a zip too, but it has a format of its own (see checkMcmod).
-        if (isMcmodFile(fileName)) {
+        // A .mcmod is a zip too, but it has a format of its own (see checkMcmod); a .mcmodpack is a modpack.
+        if (isMcmodFile(fileName) || isModpackFile(fileName)) {
             return false;
         }
         return isZipModPackageFile(fileName) || isZipMimeType(uri) || hasZipHeader(uri);
@@ -263,6 +278,11 @@ public class FileHandler {
 
     static boolean isMcmodFile(String fileName) {
         return fileName != null && fileName.toLowerCase(Locale.ROOT).endsWith(MCMOD_EXTENSION);
+    }
+
+    /** A .mcmodpack: a modpack, imported by ModpackImport (never as a mod). */
+    static boolean isModpackFile(String fileName) {
+        return ModpackExport.isModpackFile(fileName);
     }
 
     /** What checking a .mcmod found: its mod folder name, or why it cannot be installed. */
@@ -1516,7 +1536,8 @@ public class FileHandler {
         }
 
         String lowerName = fileName.toLowerCase(Locale.ROOT);
-        return lowerName.endsWith(".so") || isMcmodFile(fileName) || isZipModPackageFile(uri, fileName);
+        return lowerName.endsWith(".so") || isMcmodFile(fileName) || isModpackFile(fileName)
+                || isZipModPackageFile(uri, fileName);
     }
 
     private String getStringProperty(JsonObject object, String key) {
@@ -1537,12 +1558,13 @@ public class FileHandler {
         return fileName;
     }
 
-    private boolean hasSupportedPlainExtension(String fileName) {
+    /** Whether the name is kept as is on import: its extension says what it is. */
+    static boolean hasSupportedPlainExtension(String fileName) {
         if (fileName == null) {
             return false;
         }
 
-        return fileName.toLowerCase(Locale.ROOT).endsWith(".so") || isMcmodFile(fileName);
+        return fileName.toLowerCase(Locale.ROOT).endsWith(".so") || isMcmodFile(fileName) || isModpackFile(fileName);
     }
 
     private boolean isZipMimeType(Uri uri) {
