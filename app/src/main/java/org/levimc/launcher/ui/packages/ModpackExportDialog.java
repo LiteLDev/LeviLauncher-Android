@@ -96,7 +96,8 @@ public final class ModpackExportDialog {
                 dir = service.resolve(version);
                 PackageEngine.State state = service.engine(dir).state();
                 gameData = InstanceContent.gameDataDir(app, version);
-                plan = ModpackExport.plan(dir, ModpackExport.Pkg.of(state.packages), state.platform, gameData);
+                plan = ModpackExport.plan(dir, ModpackExport.Pkg.of(state.packages), state.platform, gameData,
+                        PackagesActivity.Instances.gameVersion(version));
             } catch (PackageService.Failure | PackageException | RuntimeException e) {
                 error = PackageService.message(e);
             }

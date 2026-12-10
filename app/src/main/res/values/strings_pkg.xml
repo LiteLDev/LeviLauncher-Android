@@ -274,6 +274,7 @@
     <string name="pkg_notice_game_incompatible">Version %1$s is not compatible with game version %2$s.</string>
     <string name="pkg_file_title_modpack">%1$s · Modpack</string>
     <string name="pkg_notice_new_instance">%1$s runs on Minecraft %2$s with LeviLamina %3$s. A new instance of that game can run it.</string>
+    <string name="pkg_notice_new_instance_game">%1$s runs on Minecraft %2$s. A new instance of that game can run it.</string>
     <string name="pkg_notice_new_instance_sign_in">Downloading the game needs a Google Play sign-in.</string>
     <string name="pkg_action_new_instance">New instance for Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">Sign in to Google Play on the Download page to download the game, then try again.</string>
@@ -511,9 +512,11 @@
     <string name="pkg_modpack_import_reading">Reading the file…</string>
     <string name="pkg_modpack_import_failed">This file cannot be imported: %1$s</string>
     <string name="pkg_modpack_import_no_entry">It has nothing for this device (client, %1$s).</string>
-    <string name="pkg_modpack_import_no_levilamina">It is a modpack, but it does not depend on LeviLamina.</string>
+    <string name="pkg_modpack_import_no_game_dependency">It is a modpack, but it depends on neither Minecraft (github.com/LiteLDev/minecraft) nor LeviLamina, so the game it runs on is not known.</string>
     <string name="pkg_modpack_import_no_game">No release of Minecraft on the Download page runs LeviLamina %1$s.</string>
+    <string name="pkg_modpack_import_no_game_release">No release of Minecraft %1$s is on the Download page.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s is a modpack. It will be set up as a new instance of Minecraft %2$s with LeviLamina %3$s.</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s is a modpack. It will be set up as a new instance of Minecraft %2$s.</string>
     <string name="pkg_modpack_import_create">Create instance</string>
     <string name="pkg_modpack_import_no_instance">There is no instance to install it into.</string>
     <string name="pkg_modpack_import_choose_title">Install %1$s into</string>

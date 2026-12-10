@@ -251,6 +251,7 @@
     <string name="pkg_notice_game_incompatible">الإصدار %1$s غير متوافق مع إصدار اللعبة %2$s.</string>
     <string name="pkg_file_title_modpack">%1$s · حزمة تعديلات</string>
     <string name="pkg_notice_new_instance">يعمل %1$s على Minecraft %2$s مع LeviLamina %3$s. يمكن لنسخة جديدة من تلك اللعبة تشغيله.</string>
+    <string name="pkg_notice_new_instance_game">يعمل %1$s على Minecraft %2$s. يمكن لنسخة جديدة من تلك اللعبة تشغيله.</string>
     <string name="pkg_notice_new_instance_sign_in">يتطلب تنزيل اللعبة تسجيل الدخول إلى Google Play.</string>
     <string name="pkg_action_new_instance">نسخة جديدة لـ Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">سجّل الدخول إلى Google Play في صفحة التنزيل لتنزيل اللعبة، ثم أعد المحاولة.</string>
@@ -512,9 +513,11 @@
     <string name="pkg_modpack_import_reading">جارٍ قراءة الملف…</string>
     <string name="pkg_modpack_import_failed">لا يمكن استيراد هذا الملف: %1$s</string>
     <string name="pkg_modpack_import_no_entry">لا يحتوي على شيء لهذا الجهاز (client، %1$s).</string>
-    <string name="pkg_modpack_import_no_levilamina">إنها حزمة مودات، لكنها لا تعتمد على LeviLamina.</string>
+    <string name="pkg_modpack_import_no_game_dependency">إنها حزمة مودات، لكنها لا تعتمد على Minecraft (github.com/LiteLDev/minecraft) ولا على LeviLamina، لذا فإن اللعبة التي تعمل عليها غير معروفة.</string>
     <string name="pkg_modpack_import_no_game">لا يوجد إصدار من Minecraft في صفحة التنزيل يشغّل LeviLamina %1$s.</string>
+    <string name="pkg_modpack_import_no_game_release">لا يوجد إصدار من Minecraft %1$s في صفحة التنزيل.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s حزمة مودات. سيتم إعدادها كمثيل جديد من Minecraft %2$s مع LeviLamina %3$s.</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s حزمة مودات. سيتم إعدادها كمثيل جديد من Minecraft %2$s.</string>
     <string name="pkg_modpack_import_create">إنشاء مثيل</string>
     <string name="pkg_modpack_import_no_instance">لا يوجد مثيل لتثبيتها فيه.</string>
     <string name="pkg_modpack_import_choose_title">تثبيت %1$s في</string>

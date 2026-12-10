@@ -241,6 +241,7 @@
     <string name="pkg_notice_game_incompatible">La version %1$s n\'est pas compatible avec la version du jeu %2$s.</string>
     <string name="pkg_file_title_modpack">%1$s · Modpack</string>
     <string name="pkg_notice_new_instance">%1$s fonctionne sur Minecraft %2$s avec LeviLamina %3$s. Une nouvelle instance de ce jeu peut l’exécuter.</string>
+    <string name="pkg_notice_new_instance_game">%1$s fonctionne sur Minecraft %2$s. Une nouvelle instance de ce jeu peut l’exécuter.</string>
     <string name="pkg_notice_new_instance_sign_in">Le téléchargement du jeu nécessite une connexion à Google Play.</string>
     <string name="pkg_action_new_instance">Nouvelle instance de Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">Connectez-vous à Google Play sur la page Téléchargement pour télécharger le jeu, puis réessayez.</string>
@@ -484,9 +485,11 @@
     <string name="pkg_modpack_import_reading">Lecture du fichier…</string>
     <string name="pkg_modpack_import_failed">Impossible d\'importer ce fichier : %1$s</string>
     <string name="pkg_modpack_import_no_entry">Il ne contient rien pour cet appareil (client, %1$s).</string>
-    <string name="pkg_modpack_import_no_levilamina">C\'est un modpack, mais il ne dépend pas de LeviLamina.</string>
+    <string name="pkg_modpack_import_no_game_dependency">C\'est un modpack, mais il ne dépend ni de Minecraft (github.com/LiteLDev/minecraft) ni de LeviLamina : le jeu sur lequel il fonctionne est inconnu.</string>
     <string name="pkg_modpack_import_no_game">Aucune version de Minecraft de la page Téléchargement n\'exécute LeviLamina %1$s.</string>
+    <string name="pkg_modpack_import_no_game_release">Aucune version de Minecraft %1$s n\'est sur la page Téléchargement.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s est un modpack. Il sera installé dans une nouvelle instance de Minecraft %2$s avec LeviLamina %3$s.</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s est un modpack. Il sera installé dans une nouvelle instance de Minecraft %2$s.</string>
     <string name="pkg_modpack_import_create">Créer l\'instance</string>
     <string name="pkg_modpack_import_no_instance">Aucune instance où l\'installer.</string>
     <string name="pkg_modpack_import_choose_title">Installer %1$s dans</string>

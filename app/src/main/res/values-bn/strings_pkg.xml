@@ -239,6 +239,7 @@
     <string name="pkg_notice_game_incompatible">সংস্করণ %1$s গেম সংস্করণ %2$s-এর সঙ্গে সামঞ্জস্যপূর্ণ নয়।</string>
     <string name="pkg_file_title_modpack">%1$s · মডপ্যাক</string>
     <string name="pkg_notice_new_instance">%1$s LeviLamina %3$s সহ Minecraft %2$s-এ চলে। সেই গেমের একটি নতুন ইনস্ট্যান্স এটি চালাতে পারে।</string>
+    <string name="pkg_notice_new_instance_game">%1$s Minecraft %2$s-এ চলে। সেই গেমের একটি নতুন ইনস্ট্যান্স এটি চালাতে পারে।</string>
     <string name="pkg_notice_new_instance_sign_in">গেম ডাউনলোড করতে Google Play-এ সাইন ইন প্রয়োজন।</string>
     <string name="pkg_action_new_instance">Minecraft %1$s-এর জন্য নতুন ইনস্ট্যান্স</string>
     <string name="pkg_new_instance_sign_in_redirect">গেম ডাউনলোড করতে ডাউনলোড পৃষ্ঠায় Google Play-এ সাইন ইন করুন, তারপর আবার চেষ্টা করুন।</string>
@@ -476,9 +477,11 @@
     <string name="pkg_modpack_import_reading">ফাইল পড়া হচ্ছে…</string>
     <string name="pkg_modpack_import_failed">এই ফাইলটি ইমপোর্ট করা যাবে না: %1$s</string>
     <string name="pkg_modpack_import_no_entry">এতে এই ডিভাইসের (client, %1$s) জন্য কিছু নেই।</string>
-    <string name="pkg_modpack_import_no_levilamina">এটি একটি মডপ্যাক, কিন্তু LeviLamina-এর উপর নির্ভর করে না।</string>
+    <string name="pkg_modpack_import_no_game_dependency">এটি একটি মডপ্যাক, কিন্তু Minecraft (github.com/LiteLDev/minecraft) বা LeviLamina কোনোটির উপর নির্ভর করে না, তাই এটি কোন গেমে চলে তা জানা নেই।</string>
     <string name="pkg_modpack_import_no_game">ডাউনলোড পেজে LeviLamina %1$s চালাতে পারে এমন কোনো Minecraft রিলিজ নেই।</string>
+    <string name="pkg_modpack_import_no_game_release">ডাউনলোড পেজে Minecraft %1$s-এর কোনো রিলিজ নেই।</string>
     <string name="pkg_modpack_import_modpack_body">%1$s একটি মডপ্যাক। এটি LeviLamina %3$s সহ Minecraft %2$s-এর একটি নতুন ইনস্ট্যান্স হিসেবে সেট আপ হবে।</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s একটি মডপ্যাক। এটি Minecraft %2$s-এর একটি নতুন ইনস্ট্যান্স হিসেবে সেট আপ হবে।</string>
     <string name="pkg_modpack_import_create">ইনস্ট্যান্স তৈরি করুন</string>
     <string name="pkg_modpack_import_no_instance">ইনস্টল করার মতো কোনো ইনস্ট্যান্স নেই।</string>
     <string name="pkg_modpack_import_choose_title">%1$s ইনস্টল করুন</string>

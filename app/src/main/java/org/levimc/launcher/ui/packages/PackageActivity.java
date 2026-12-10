@@ -611,13 +611,16 @@ public class PackageActivity extends BaseActivity {
             public final String key;
             public final String game;
             public final List<String> llRanges;
+            /** The ranges of the files' game dependency (the client game). */
+            public final List<String> gameRanges;
             public final boolean hasLLRequirement;
             public final List<FileState> files;
 
-            Group(String key, String game, List<String> llRanges, boolean hasLLRequirement) {
+            Group(String key, String game, List<String> llRanges, List<String> gameRanges, boolean hasLLRequirement) {
                 this.key = key;
                 this.game = game;
                 this.llRanges = Collections.unmodifiableList(llRanges);
+                this.gameRanges = Collections.unmodifiableList(gameRanges);
                 this.hasLLRequirement = hasLLRequirement;
                 this.files = new ArrayList<>();
             }
@@ -631,7 +634,7 @@ public class PackageActivity extends BaseActivity {
             for (CatalogModels.PackageFile f : variant.files) {
                 boolean hasLL = !f.llRanges.isEmpty();
                 List<String> games = hasLL && db != null && !db.isEmpty()
-                        ? CatalogModels.Versions.supportedGameVersions(f.llRanges, db)
+                        ? CatalogModels.Versions.supportedGameVersionsOf(f, db)
                         : Collections.emptyList();
                 out.add(new FileState(f, games, hasLL));
             }
@@ -657,6 +660,7 @@ public class PackageActivity extends BaseActivity {
             Map<String, Group> result = new LinkedHashMap<>();
             for (FileState state : files) {
                 List<String> ranges = new ArrayList<>(new TreeSet<>(state.file.llRanges));
+                List<String> gameRanges = new ArrayList<>(new TreeSet<>(state.file.gameRanges));
                 List<String> targets = state.supportedGameVersions.isEmpty()
                         ? Collections.singletonList("")
                         : state.supportedGameVersions;
@@ -664,10 +668,10 @@ public class PackageActivity extends BaseActivity {
                     if (!ALL.equals(active) && !game.equals(active) && state.hasLLRequirement) {
                         continue;
                     }
-                    String key = game + "\u0000" + String.join("\u0001", ranges);
+                    String key = game + "\u0000" + String.join("\u0001", ranges) + "\u0002" + String.join("\u0001", gameRanges);
                     Group g = result.get(key);
                     if (g == null) {
-                        g = new Group(key, game, ranges, state.hasLLRequirement);
+                        g = new Group(key, game, ranges, gameRanges, state.hasLLRequirement);
                         result.put(key, g);
                     }
                     g.files.add(state);
@@ -826,11 +830,13 @@ public class PackageActivity extends BaseActivity {
             void bind(PackageActivity.VersionGrouping.Group g) {
                 Context ctx = itemView.getContext();
                 title.setText(groupTitle(ctx, g));
-                if (g.llRanges.isEmpty()) {
+                String text = rangesText(ctx, g.game.isEmpty() && !g.hasLLRequirement ? Collections.emptyList() : g.gameRanges,
+                        g.llRanges);
+                if (text.isEmpty()) {
                     ranges.setVisibility(View.GONE);
                 } else {
                     ranges.setVisibility(View.VISIBLE);
-                    ranges.setText(ctx.getString(R.string.pkg_ll_ranges, String.join(", ", g.llRanges)));
+                    ranges.setText(text);
                 }
                 count.setText(ctx.getResources().getQuantityString(R.plurals.pkg_n_versions, g.files.size(),
                         g.files.size()));
@@ -845,9 +851,25 @@ public class PackageActivity extends BaseActivity {
             }
         }
 
+        /** The requirements of files: "Minecraft <game ranges> · LeviLamina <ranges>"; "" for none. */
+        private static String rangesText(Context ctx, List<String> gameRanges, List<String> llRanges) {
+            List<String> parts = new ArrayList<>();
+            if (!gameRanges.isEmpty()) {
+                parts.add(ctx.getString(R.string.pkg_group_minecraft, String.join(", ", gameRanges)));
+            }
+            if (!llRanges.isEmpty()) {
+                parts.add(ctx.getString(R.string.pkg_ll_ranges, String.join(", ", llRanges)));
+            }
+            return String.join(" · ", parts);
+        }
+
         private String groupTitle(Context ctx, PackageActivity.VersionGrouping.Group g) {
             if (!g.game.isEmpty()) {
                 return ctx.getString(R.string.pkg_group_minecraft, g.game);
+            }
+            if (!g.hasLLRequirement && !g.gameRanges.isEmpty()) {
+                // Needs no LeviLamina, only a game its game dependency allows.
+                return ctx.getString(R.string.pkg_group_minecraft, String.join(", ", g.gameRanges));
             }
             switch (PackageActivity.VersionGrouping.noGameLabel(g, mappingReady, mappingAvailable)) {
                 case UNRESTRICTED:
@@ -885,9 +907,8 @@ public class PackageActivity extends BaseActivity {
                 String fileTitle = ctx.getString(R.string.pkg_file_title, packageName, f.version);
                 title.setText(f.modpack ? ctx.getString(R.string.pkg_file_title_modpack, fileTitle) : fileTitle);
                 PkgUi.bindBadge(badge, f.availability(rid));
-                ranges.setText(f.llRanges.isEmpty()
-                        ? ctx.getString(R.string.pkg_game_versions_unrestricted)
-                        : ctx.getString(R.string.pkg_ll_ranges, String.join(", ", f.llRanges)));
+                String required = rangesText(ctx, f.gameRanges, f.llRanges);
+                ranges.setText(required.isEmpty() ? ctx.getString(R.string.pkg_game_versions_unrestricted) : required);
                 Map<String, String> other = f.otherDependencies;
                 if (other.isEmpty()) {
                     depsToggle.setVisibility(View.GONE);

@@ -36,6 +36,8 @@ public final class PackageEngine {
     private final OkHttpClient client;
     private final String devicePlatform, defaultGithubProxy;
     private final BedrockLayout layout;
+    /** The game version of the instance, which satisfies dependencies on the client game ({@link ClientGame}); or null. */
+    private final String gameVersion;
     /** Why a workspace without a layout holds no Bedrock content. */
     static final String NO_LAYOUT = "this instance cannot hold, as where its game keeps its data is not known";
 
@@ -47,6 +49,16 @@ public final class PackageEngine {
     /** {@code layout} (or null for none) is where the Bedrock content of packages goes. */
     public PackageEngine(File workspace, Config config, OkHttpClient client, String devicePlatform, String defaultGithubProxy,
                          BedrockLayout layout) {
+        this(workspace, config, client, devicePlatform, defaultGithubProxy, layout, null);
+    }
+
+    /**
+     * {@code gameVersion} (or null when not known) is the version of the instance's game ("1.21.132.1"): what satisfies
+     * a dependency on the client game {@code github.com/LiteLDev/minecraft}, which is never installed.
+     */
+    public PackageEngine(File workspace, Config config, OkHttpClient client, String devicePlatform, String defaultGithubProxy,
+                         BedrockLayout layout, String gameVersion) {
+        this.gameVersion = gameVersion;
         this.layout = layout != null ? layout : BedrockLayout.unavailable(NO_LAYOUT);
         this.root = workspace;
         this.config = config;
@@ -177,7 +189,7 @@ public final class PackageEngine {
                         + " records the side \"" + old.side + "\" in its \"side\" field, but LeviLauncher manages client"
                         + " workspaces only (\"" + SIDE + "\"). Server workspaces are managed by lip.");
             }
-            try (Resolver r = new Resolver(SIDE, old.platform, http)) {
+            try (Resolver r = new Resolver(SIDE, old.platform, http, gameVersion)) {
                 List<Resolver.Member> members = solve(op, args, old, r);
                 Map<String, StateFile.Pkg> byKey = new HashMap<>();
                 for (StateFile.Pkg p : old.packages) byKey.put(Resolver.key(p.identity()), p);
@@ -261,6 +273,10 @@ public final class PackageEngine {
         Set<String> targets = new HashSet<>();
         for (String a : args) {
             Source s = op == Op.UNINSTALL ? null : Source.parse(a);
+            if (s != null && s.kind == Source.Kind.REPO && ClientGame.is(s.location)) {
+                throw new PackageException(PackageException.Kind.NO_PACKAGE_FOUND, a, a + " is the client game, which the"
+                        + " launcher sets up for the instance; it is no package to install");
+            }
             String identity = s == null ? a : s.kind == Source.Kind.REPO ? s.identity(s.location) : first(r.resolve(s, null, op == Op.UPDATE));
             StateFile.Pkg p = find(old, identity);
             if (p == null && op != Op.INSTALL) throw new PackageException(PackageException.Kind.NOT_INSTALLED, a, a + " is not installed");

@@ -1,6 +1,7 @@
 package org.levimc.launcher.core.packages;
 
 import org.levimc.launcher.core.packages.engine.Bedrock;
+import org.levimc.launcher.core.packages.engine.ClientGame;
 import org.levimc.launcher.core.packages.engine.PackageEngine;
 
 import java.io.BufferedReader;
@@ -36,7 +37,9 @@ import java.util.zip.ZipOutputStream;
  * bundled but becomes an exact-version dependency; only local content is embedded: worlds and packs no remote
  * package installed (as {@code mcworld} and {@code mcpack} assets with {@code src}), mod folders added by hand and the
  * files of packages installed from a file or URL (under {@code files/}), and the configuration of every mod (under
- * {@code config/mods/}, also listed in {@code preserve}). Game files and {@code .lip/} are never bundled.
+ * {@code config/mods/}, also listed in {@code preserve}). Game files and {@code .lip/} are never bundled. A modpack (an
+ * instance with LeviLamina) also depends on the client game ({@link ClientGame}) at the instance's version a.b.c, its
+ * game dependency (lip-package(7), "Resolution").
  */
 public final class ModpackExport {
     public static final String LEVILAMINA_ID = PackageService.LEVILAMINA_PACKAGE_ID;
@@ -115,6 +118,11 @@ public final class ModpackExport {
         /** Whether the pack depends on LeviLamina: it is then a modpack, set up as a new instance. */
         public boolean modpack;
         public String leviLamina;
+        /**
+         * The range of a modpack's dependency on the client game, its game dependency: the version a.b.c of the
+         * instance's game; null when the pack is no modpack or that version is unknown.
+         */
+        public String game;
         final File root;
         final String platform;
 
@@ -164,10 +172,11 @@ public final class ModpackExport {
 
     /**
      * Reads what exporting the instance at {@code root} shares: its packages (in installation order), the platform of
-     * the exported entry, and {@code gameData} (its {@code games/com.mojang}, or null when its game data is not its
-     * own: no worlds and packs are then shared).
+     * the exported entry, {@code gameData} (its {@code games/com.mojang}, or null when its game data is not its
+     * own: no worlds and packs are then shared), and {@code gameVersion}, the version of its game ("1.21.132.1"; null
+     * or "" when not known).
      */
-    public static Plan plan(File root, List<Pkg> packages, String platform, File gameData) {
+    public static Plan plan(File root, List<Pkg> packages, String platform, File gameData, String gameVersion) {
         Plan plan = new Plan(root, platform);
         Set<String> remoteDirs = new HashSet<>(), localFiles = new HashSet<>();
         Map<String, Pkg> remotes = new LinkedHashMap<>();
@@ -203,6 +212,10 @@ public final class ModpackExport {
         if (loader != null) pin(plan, deps, pinned, loader);
         deps.sort((a, b) -> Boolean.compare(!isLoader(a.name), !isLoader(b.name)));
         plan.items.addAll(deps);
+        if (plan.modpack) {
+            List<String> game = ClientGame.versions(gameVersion);
+            plan.game = game.isEmpty() ? null : game.get(0);
+        }
 
         // Mods: a folder no remote package installed is shared (but its configuration); every mod's configuration.
         List<Item> configs = new ArrayList<>();
@@ -309,7 +322,7 @@ public final class ModpackExport {
 
     /**
      * The {@code lip.toml} of the export: format 4, the meta, and one entry of the default variant for (client, the
-     * plan's platform). Throws IllegalArgumentException with lip's words when the meta makes no valid package file.
+     * plan's platform); a modpack's entry depends on "@modpack" and the client game. Throws IllegalArgumentException with lip's words when the meta makes no valid package file.
      */
     public static byte[] manifest(Plan plan, Set<String> excluded, Meta meta) {
         List<Item> chosen = plan.chosen(excluded);
@@ -333,6 +346,7 @@ public final class ModpackExport {
         }
         b.append("\n[variants.\"\".deps]\n");
         if (plan.modpack) b.append("\"@modpack\" = \"*\"\n");
+        if (plan.modpack && plan.game != null) b.append(str(ClientGame.ID)).append(" = ").append(str(plan.game)).append('\n');
         for (Item it : chosen) if (it.kind == Kind.DEPENDENCY) b.append(str(it.name)).append(" = ").append(str(it.detail)).append('\n');
         for (Item it : chosen) {
             if (it.kind != Kind.PACK) continue;

@@ -11,9 +11,11 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.levimc.launcher.core.packages.engine.BedrockLayout;
 import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.launcher.core.packages.engine.ClientGame;
 import org.levimc.launcher.core.packages.engine.Config;
 import org.levimc.launcher.core.packages.engine.Listener;
 import org.levimc.launcher.core.packages.engine.PackageEngine;
+import org.levimc.launcher.core.play.GameRelease;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -24,7 +26,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -36,6 +41,8 @@ public class ModpackExportTest {
     private static final String GAME = "internal/games/com.mojang";
     private static final String LL = "github.com/LiteLDev/LeviLamina";
     private static final String PACK_UUID = "11111111-2222-4333-8444-555555555555";
+    /** The game version of the exported instance. */
+    private static final String MC = "1.26.60.05";
     @Rule
     public TemporaryFolder tmp = new TemporaryFolder();
 
@@ -90,9 +97,10 @@ public class ModpackExportTest {
     public void plansWhatIsShared() throws Exception {
         List<ModpackExport.Pkg> pkgs = new ArrayList<>();
         File ws = instance(pkgs);
-        ModpackExport.Plan plan = ModpackExport.plan(ws, pkgs, "android-arm64", new File(ws, GAME));
+        ModpackExport.Plan plan = ModpackExport.plan(ws, pkgs, "android-arm64", new File(ws, GAME), MC);
         assertTrue(plan.modpack);
         assertEquals("1.4.0", plan.leviLamina);
+        assertEquals("1.26.60", plan.game);
         assertEquals("dependency:" + LL, plan.items.get(0).id);
         assertTrue(plan.items.get(0).required);
         assertEquals("1.4.0", plan.items.get(0).detail);
@@ -136,11 +144,11 @@ public class ModpackExportTest {
     public void writesThePackageFile() throws Exception {
         List<ModpackExport.Pkg> pkgs = new ArrayList<>();
         File ws = instance(pkgs);
-        ModpackExport.Plan plan = ModpackExport.plan(ws, pkgs, "android-arm64", new File(ws, GAME));
+        ModpackExport.Plan plan = ModpackExport.plan(ws, pkgs, "android-arm64", new File(ws, GAME), MC);
         String toml = new String(ModpackExport.manifest(plan, Collections.emptySet(),
                 new ModpackExport.Meta("modpack.local/my-pack", "1.0.0", "My {{Pack}}")), StandardCharsets.UTF_8);
         assertTrue(toml, toml.contains("side = \"client\"\nplatform = \"android-arm64\""));
-        assertTrue(toml, toml.contains("\"@modpack\" = \"*\"\n\"" + LL + "\" = \"1.4.0\""));
+        assertTrue(toml, toml.contains("\"@modpack\" = \"*\"\n\"" + ClientGame.ID + "\" = \"1.26.60\"\n\"" + LL + "\" = \"1.4.0\""));
         assertTrue(toml, toml.contains("\"github.com/a/remote\" = \"2.0.0\""));
         assertTrue(toml, toml.contains("type = \"mcpack\"\nsrc = \"content/packs/" + PACK_UUID + ".mcpack\""));
         assertTrue(toml, toml.contains("type = \"mcworld\"\nsrc = \"content/worlds/AbC=.mcworld\""));
@@ -151,12 +159,26 @@ public class ModpackExportTest {
         assertEquals("my-pack-2", ModpackExport.slug(" My Pack 2! "));
         assertEquals("modpack", ModpackExport.slug("我的"));
 
-        // Without LeviLamina it is a content-only pack: no @modpack.
+        // Without LeviLamina it is a content-only pack: no @modpack and no game dependency.
         List<ModpackExport.Pkg> none = new ArrayList<>();
-        ModpackExport.Plan content = ModpackExport.plan(ws, none, "android-arm64", new File(ws, GAME));
+        ModpackExport.Plan content = ModpackExport.plan(ws, none, "android-arm64", new File(ws, GAME), MC);
         assertFalse(content.modpack);
-        assertFalse(new String(ModpackExport.manifest(content, Collections.emptySet(), ModpackExport.Meta.defaults("x")),
-                StandardCharsets.UTF_8).contains("@modpack"));
+        assertNull(content.game);
+        String contentToml = new String(ModpackExport.manifest(content, Collections.emptySet(), ModpackExport.Meta.defaults("x")),
+                StandardCharsets.UTF_8);
+        assertFalse(contentToml, contentToml.contains("@modpack"));
+        assertFalse(contentToml, contentToml.contains(ClientGame.ID));
+
+        // An unknown game version writes no game dependency rather than a bogus one.
+        for (String unknown : new String[] {null, "", "beta"}) {
+            ModpackExport.Plan p = ModpackExport.plan(ws, pkgs, "android-arm64", new File(ws, GAME), unknown);
+            assertTrue(p.modpack);
+            assertNull(p.game);
+            String t = new String(ModpackExport.manifest(p, Collections.emptySet(), ModpackExport.Meta.defaults("x")),
+                    StandardCharsets.UTF_8);
+            assertTrue(t, t.contains("\"@modpack\" = \"*\"\n\"" + LL + "\" = \"1.4.0\""));
+            assertFalse(t, t.contains(ClientGame.ID));
+        }
         try {
             ModpackExport.manifest(content, Collections.emptySet(), new ModpackExport.Meta("not a module path", "1.0.0", "x"));
             fail("accepted a bad id");
@@ -172,7 +194,7 @@ public class ModpackExportTest {
         // A content-only export (no remote packages), so that it installs offline.
         List<ModpackExport.Pkg> local = new ArrayList<>();
         local.add(pkgs.get(3));
-        ModpackExport.Plan plan = ModpackExport.plan(ws, local, "android-arm64", new File(ws, GAME));
+        ModpackExport.Plan plan = ModpackExport.plan(ws, local, "android-arm64", new File(ws, GAME), MC);
         File zip = new File(tmp.getRoot(), "pack.zip");
         long[] last = {0};
         Set<String> excluded = new HashSet<>(Arrays.asList("mod:LeviLamina", "mod:Remote"));
@@ -221,6 +243,49 @@ public class ModpackExportTest {
         assertEquals("js", read(target, GAME + "/behavior_packs/" + PACK_UUID + "/main.js"));
         assertEquals("db", read(target, GAME + "/minecraftWorlds/My World/db/CURRENT"));
         assertTrue(read(target, GAME + "/minecraftWorlds/My World/world_behavior_packs.json").contains(PACK_UUID));
+    }
+
+    /**
+     * A modpack export reads back as a modpack whose game dependency and LeviLamina dependency set up the game of the
+     * exported instance, as ModpackImport reads it; one without LeviLamina sets up by its game dependency alone.
+     */
+    @Test
+    public void exportedModpackImportsOnItsGame() throws Exception {
+        List<ModpackExport.Pkg> pkgs = new ArrayList<>();
+        File ws = instance(pkgs);
+        ModpackExport.Plan plan = ModpackExport.plan(ws, pkgs, "android-arm64", new File(ws, GAME), MC);
+        File zip = new File(tmp.getRoot(), "modpack.zip");
+        try (OutputStream out = new FileOutputStream(zip)) {
+            ModpackExport.write(plan, Collections.emptySet(), ModpackExport.Meta.defaults("My Pack"), out, tmp.getRoot(),
+                    (done, total) -> { }, () -> false);
+        }
+        PackageEngine.PackageInfo info = PackageEngine.readPackage(zip, "android-arm64");
+        assertTrue(info.hasEntry);
+        assertTrue(info.modpack);
+        List<String> llRanges = new ArrayList<>(), gameRanges = new ArrayList<>();
+        for (Map.Entry<String, String> d : info.deps.entrySet()) {
+            String id = d.getKey();
+            if (ClientGame.isGameDependency(id)) gameRanges.add(d.getValue());
+            int hash = id.indexOf('#');
+            if (hash >= 0) id = id.substring(0, hash);
+            if (id.toLowerCase(Locale.ROOT).equals(LL.toLowerCase(Locale.ROOT))) llRanges.add(d.getValue());
+        }
+        assertEquals(Collections.singletonList("1.4.0"), llRanges);
+        assertEquals(Collections.singletonList("1.26.60"), gameRanges);
+        assertTrue(ClientGame.satisfies(MC, gameRanges.get(0)));
+
+        Map<String, List<String>> raw = new LinkedHashMap<>();
+        raw.put("1.26.61.02", Arrays.asList("1.4.0"));
+        raw.put("1.26.60.05", Arrays.asList("1.4.0"));
+        List<GameRelease> releases = Arrays.asList(new GameRelease(961, "1.26.61.2", 0, 0), new GameRelease(960, "1.26.60.5", 0, 0));
+        // LeviLamina 1.4.0 also runs on 1.26.61, but the game dependency keeps the pack on the instance's game.
+        InstallPlanner.SetupTarget t = InstallPlanner.setupTarget(llRanges, gameRanges, LeviLamina.Db.normalize(raw), releases);
+        assertEquals(960, t.game.versionCode);
+        assertEquals("1.4.0", t.loaderVersion);
+        // The game dependency alone (as a pack that depends on the client game only) sets up the same game, without LeviLamina.
+        InstallPlanner.SetupTarget game = InstallPlanner.setupTarget(Collections.emptyList(), gameRanges, null, releases);
+        assertEquals(960, game.game.versionCode);
+        assertEquals("", game.loaderVersion);
     }
 
     @Test

@@ -197,8 +197,10 @@ public final class PackageService {
     public PackageEngine engine(File workspace) {
         // Completes a bare proxy saved by an earlier version before the engine reads config.toml.
         configuredGithubProxy();
+        GameVersion instance = InstanceContent.versionAt(context, workspace);
+        String game = instance == null || instance.versionCode == null ? null : instance.versionCode.trim();
         return new PackageEngine(workspace, config(), http(), rid(), mirrorEnabled() ? DEFAULT_GITHUB_PROXY : null,
-                InstanceContent.layout(context, workspace));
+                InstanceContent.layout(context, workspace, instance), game);
     }
 
     /** The GitHub proxy operations use: config.toml's, else the mirror default when mirroring; null for none. */

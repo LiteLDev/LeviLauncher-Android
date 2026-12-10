@@ -235,6 +235,7 @@
     <string name="pkg_notice_game_incompatible">Phiên bản %1$s không tương thích với phiên bản trò chơi %2$s.</string>
     <string name="pkg_file_title_modpack">%1$s · Modpack</string>
     <string name="pkg_notice_new_instance">%1$s chạy trên Minecraft %2$s với LeviLamina %3$s. Một phiên bản mới của trò chơi đó có thể chạy nó.</string>
+    <string name="pkg_notice_new_instance_game">%1$s chạy trên Minecraft %2$s. Một phiên bản mới của trò chơi đó có thể chạy nó.</string>
     <string name="pkg_notice_new_instance_sign_in">Tải trò chơi cần đăng nhập Google Play.</string>
     <string name="pkg_action_new_instance">Phiên bản mới cho Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">Hãy đăng nhập Google Play ở trang Tải xuống để tải trò chơi, rồi thử lại.</string>
@@ -466,9 +467,11 @@
     <string name="pkg_modpack_import_reading">Đang đọc tệp…</string>
     <string name="pkg_modpack_import_failed">Không thể nhập tệp này: %1$s</string>
     <string name="pkg_modpack_import_no_entry">Không có nội dung cho thiết bị này (client, %1$s).</string>
-    <string name="pkg_modpack_import_no_levilamina">Đây là modpack nhưng không phụ thuộc LeviLamina.</string>
+    <string name="pkg_modpack_import_no_game_dependency">Đây là modpack nhưng không phụ thuộc Minecraft (github.com/LiteLDev/minecraft) lẫn LeviLamina, nên không biết nó chạy trên trò chơi nào.</string>
     <string name="pkg_modpack_import_no_game">Không có bản phát hành Minecraft nào trên trang Tải xuống chạy được LeviLamina %1$s.</string>
+    <string name="pkg_modpack_import_no_game_release">Không có bản phát hành Minecraft %1$s nào trên trang Tải xuống.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s là modpack. Nó sẽ được thiết lập thành phiên bản Minecraft %2$s mới với LeviLamina %3$s.</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s là modpack. Nó sẽ được thiết lập thành phiên bản Minecraft %2$s mới.</string>
     <string name="pkg_modpack_import_create">Tạo phiên bản</string>
     <string name="pkg_modpack_import_no_instance">Không có phiên bản nào để cài vào.</string>
     <string name="pkg_modpack_import_choose_title">Cài %1$s vào</string>

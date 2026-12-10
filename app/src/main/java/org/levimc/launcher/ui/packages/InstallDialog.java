@@ -524,7 +524,9 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
             case NEW_INSTANCE: {
                 InstallPlanner.SetupTarget t = m.setupTarget;
                 if (t == null) return "";
-                String text = c.getString(R.string.pkg_notice_new_instance, version, t.game.versionName, t.loaderVersion);
+                String text = t.needsLoader()
+                        ? c.getString(R.string.pkg_notice_new_instance, version, t.game.versionName, t.loaderVersion)
+                        : c.getString(R.string.pkg_notice_new_instance_game, version, t.game.versionName);
                 return ModpackSetup.canDownload(c) ? text : text + " " + c.getString(R.string.pkg_notice_new_instance_sign_in);
             }
             default:
@@ -586,7 +588,7 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
 
     /**
      * Makes a new instance of the game the modpack version runs on (downloading it from Google Play), then installs
-     * LeviLamina and the modpack on it, as lip sets up the game of a pack.
+     * LeviLamina (when the version needs it) and the modpack on it, as lip sets up the game of a pack.
      */
     private void newInstance(InstallPlanner.SetupTarget t) {
         String identifier = variant.packageIdentifier;

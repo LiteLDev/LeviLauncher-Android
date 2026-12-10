@@ -263,6 +263,7 @@
     <string name="pkg_notice_game_incompatible">版本 %1$s 与游戏版本 %2$s 不兼容。</string>
     <string name="pkg_file_title_modpack">%1$s · 整合包</string>
     <string name="pkg_notice_new_instance">%1$s 可在 Minecraft %2$s + LeviLamina %3$s 上运行，可以为它新建一个该游戏版本的实例。</string>
+    <string name="pkg_notice_new_instance_game">%1$s 可在 Minecraft %2$s 上运行，可以为它新建一个该游戏版本的实例。</string>
     <string name="pkg_notice_new_instance_sign_in">下载游戏需要登录 Google Play。</string>
     <string name="pkg_action_new_instance">新建 Minecraft %1$s 实例</string>
     <string name="pkg_new_instance_sign_in_redirect">请在下载页登录 Google Play 以下载游戏，然后重试。</string>
@@ -494,9 +495,11 @@
     <string name="pkg_modpack_import_reading">正在读取文件…</string>
     <string name="pkg_modpack_import_failed">无法导入此文件：%1$s</string>
     <string name="pkg_modpack_import_no_entry">它没有适用于此设备（client，%1$s）的内容。</string>
-    <string name="pkg_modpack_import_no_levilamina">它是整合包，但不依赖 LeviLamina。</string>
+    <string name="pkg_modpack_import_no_game_dependency">它是整合包，但既不依赖 Minecraft（github.com/LiteLDev/minecraft）也不依赖 LeviLamina，无法确定它运行的游戏版本。</string>
     <string name="pkg_modpack_import_no_game">下载页面中没有能运行 LeviLamina %1$s 的 Minecraft 正式版。</string>
+    <string name="pkg_modpack_import_no_game_release">下载页面中没有 Minecraft %1$s 的正式版。</string>
     <string name="pkg_modpack_import_modpack_body">%1$s 是整合包，将新建一个 Minecraft %2$s 实例并安装 LeviLamina %3$s。</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s 是整合包，将新建一个 Minecraft %2$s 实例。</string>
     <string name="pkg_modpack_import_create">新建实例</string>
     <string name="pkg_modpack_import_no_instance">没有可安装到的实例。</string>
     <string name="pkg_modpack_import_choose_title">将 %1$s 安装到</string>

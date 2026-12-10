@@ -208,6 +208,36 @@ public class PackageEngineTest {
     }
 
     @Test
+    public void theGameOfTheInstanceSatisfiesTheClientGameWhichIsNeverFetched() throws Exception {
+        // lip-package(7), "The client game": a virtual package; the instance's game must satisfy the range.
+        PackageEngine game = new PackageEngine(ws, new Config(tmp.newFolder("c-game"), new File(tmp.getRoot(), "cache")),
+                server.client, "android-arm64", null, null, "1.21.132.1");
+        String mod = local("g", "example.com/p/game-mod", "1.0.0", "deps = { \"github.com/litelDev/Minecraft\" = \">=1.21.130 <1.22.0\" }\n"
+                + self("g.txt", "g.txt"), "g.txt", "g");
+        game.install(Collections.singletonList(mod), false, new Cancel(), listener);
+        assertTrue(exists("g.txt"));
+        assertEquals(Collections.singletonList("example.com/p/game-mod"), identities(game.state().packages));
+        for (String r : server.requests) assertFalse(r, r.toLowerCase(java.util.Locale.ROOT).contains("liteldev/minecraft"));
+        // An exact patch: 1.21.132.1 is the versions 1.21.132 and 1.21.132-patch.1.
+        String patch = local("p", "example.com/p/patch-mod", "1.0.0", "deps = { \"github.com/LiteLDev/minecraft\" = \"1.21.132-patch.1\" }\n");
+        game.install(Collections.singletonList(patch), false, new Cancel(), listener);
+
+        PackageEngine old = new PackageEngine(tmp.newFolder("ws-old"), new Config(tmp.newFolder("c-old"), new File(tmp.getRoot(), "cache")),
+                server.client, "android-arm64", null, null, "1.21.120.2");
+        PackageException e = failure(PackageException.Kind.UNSATISFIABLE,
+                () -> old.install(Collections.singletonList(mod), false, new Cancel(), listener));
+        assertTrue(e.getMessage(), e.getMessage().contains("1.21.120.2"));
+        failure(PackageException.Kind.NO_PACKAGE_FOUND,
+                () -> game.install(Collections.singletonList("github.com/LiteLDev/minecraft"), false, new Cancel(), listener));
+    }
+
+    private static List<String> identities(List<PackageEngine.Installed> list) {
+        List<String> out = new ArrayList<>();
+        for (PackageEngine.Installed p : list) out.add(p.identity);
+        return out;
+    }
+
+    @Test
     public void updateReplacesOnlyChangedPackages() throws Exception {
         pub(A, "1.0.0", self("a.txt", "a.txt"), "a.txt", "v1");
         install(A);

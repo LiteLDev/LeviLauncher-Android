@@ -133,7 +133,11 @@ public class CatalogIndexTest {
         assertEquals("0.9.0 has no client entry in the client variant; other platforms' versions are listed",
                 Arrays.asList("3.0.0", "2.0.0", "1.5.0", "1.0.0"), p.versions);
         CatalogModels.Variant v = p.defaultVariant();
-        assertEquals(CatalogModels.Availability.UNAVAILABLE, v.findFile("3.0.0").availability(RID));
+        CatalogModels.PackageFile three = v.findFile("3.0.0");
+        assertEquals(CatalogModels.Availability.UNAVAILABLE, three.availability(RID));
+        // Only win-x64 has an entry, which needs LeviLamina: that says nothing of Android, so it needs nothing here.
+        assertTrue(three.llRanges.isEmpty());
+        assertTrue(three.dependencies.isEmpty());
         CatalogModels.PackageFile two = v.findFile("v2.0.0");
         assertEquals(new LinkedHashSet<>(Arrays.asList("win-x64", "android-arm64")), two.platforms());
         assertEquals(CatalogModels.Availability.AVAILABLE, two.availability(RID));
@@ -143,8 +147,11 @@ public class CatalogIndexTest {
         CatalogModels.PackageFile forWin = Catalog.Index.parsePackage(Fixtures.detail(Fixtures.ANDROID), WIN)
                 .defaultVariant().findFile("2.0.0");
         assertEquals(Collections.singletonMap("github.com/example/WinOnlyDep", "1.x"), forWin.otherDependencies);
-        assertEquals("no entry for the platform: every entry's", 2, Catalog.Index.parsePackage(
-                Fixtures.detail(Fixtures.ANDROID), "linux-x64").defaultVariant().findFile("2.0.0").otherDependencies.size());
+        CatalogModels.PackageFile linux = Catalog.Index.parsePackage(Fixtures.detail(Fixtures.ANDROID), "linux-x64")
+                .defaultVariant().findFile("2.0.0");
+        assertTrue("no entry for the platform: no other platform's dependencies", linux.dependencies.isEmpty());
+        assertTrue(linux.llRanges.isEmpty());
+        assertEquals(CatalogModels.Availability.UNAVAILABLE, linux.availability("linux-x64"));
         assertEquals(CatalogModels.Availability.AVAILABLE, v.findFile("1.5.0").availability(RID));
         assertEquals(CatalogModels.Availability.UNAVAILABLE, v.findFile("1.0.0").availability(RID));
         // Badge: the best version of each variant.
