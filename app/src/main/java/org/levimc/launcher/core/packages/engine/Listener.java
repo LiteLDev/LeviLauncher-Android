@@ -23,4 +23,13 @@ public interface Listener {
      * {@code current == total}: done), in bytes when {@code bytes}. {@code pkg} names the package or source.
      */
     void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes);
+
+    /**
+     * Asks the user, once for all of {@code packages}, whether to run their hook commands (lip-workspace(7),
+     * "Confirming hook commands"); called before the operation changes anything. Without a user to ask, the answer
+     * is yes, as lip's without a terminal.
+     */
+    default boolean confirmHooks(java.util.List<Hooks.Request> packages) {
+        return true;
+    }
 }

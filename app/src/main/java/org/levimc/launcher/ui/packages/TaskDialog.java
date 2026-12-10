@@ -89,7 +89,14 @@ public class TaskDialog extends Dialog implements TaskSession.Observer, DefaultL
                 callback.onFinished(s, result);
             }
         };
-        TaskSession session = TaskSession.start(activity, options, runner, wrapped);
+        TaskSession session = TaskSession.start(activity, options, runner, wrapped, (packages, answer) -> {
+            Activity a = activityRef.get();
+            if (a == null || a.isFinishing() || a.isDestroyed()) {
+                answer.accept(false); // nobody to confirm: the commands are skipped
+                return;
+            }
+            HookConfirmDialog.show(a, packages, answer);
+        });
         TaskSession.FeedbackMode mode = options.feedbackMode;
         if (session.isRunning() && mode == TaskSession.FeedbackMode.PROGRESS) {
             shown[0] = show(activity, session);
@@ -526,6 +533,41 @@ public class TaskDialog extends Dialog implements TaskSession.Observer, DefaultL
             Holder(TextView text) {
                 super(text);
                 this.text = text;
+            }
+        }
+    }
+
+    /** Asks whether to run the hook commands of packages, listing each package with its commands. */
+    static final class HookConfirmDialog {
+        private HookConfirmDialog() {
+        }
+
+        static void show(Activity activity, java.util.List<org.levimc.launcher.core.packages.engine.Hooks.Request> packages,
+                         java.util.function.Consumer<Boolean> answer) {
+            StringBuilder text = new StringBuilder(activity.getString(R.string.pkg_hooks_confirm_message));
+            for (org.levimc.launcher.core.packages.engine.Hooks.Request q : packages) {
+                String name = org.levimc.launcher.core.packages.LegacyVariants.displayText(q.identity);
+                text.append("\n\n").append(q.uninstall ? activity.getString(R.string.pkg_hooks_confirm_uninstall, name) : name);
+                for (String c : q.commands()) text.append("\n  ").append(c);
+            }
+            boolean[] answered = {false};
+            java.util.function.Consumer<Boolean> once = yes -> {
+                if (!answered[0]) {
+                    answered[0] = true;
+                    answer.accept(yes);
+                }
+            };
+            org.levimc.launcher.ui.dialogs.CustomAlertDialog d = new org.levimc.launcher.ui.dialogs.CustomAlertDialog(activity)
+                    .setTitleText(activity.getString(R.string.pkg_hooks_confirm_title))
+                    .setMessage(text.toString())
+                    .setPositiveButton(activity.getString(R.string.pkg_hooks_confirm_run), v -> once.accept(true))
+                    .setNegativeButton(activity.getString(R.string.pkg_hooks_confirm_skip), v -> once.accept(false));
+            d.setCancelable(false);
+            d.setOnDismissListener(x -> once.accept(false));
+            try {
+                d.show();
+            } catch (RuntimeException e) {
+                once.accept(false);
             }
         }
     }

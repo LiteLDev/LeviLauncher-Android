@@ -148,19 +148,32 @@ public class HttpArchiveTest {
 
     @Test
     public void githubProxyWithDirectFallback() throws Exception {
-        assertEquals("https://proxy.test/gh/o/r/a.zip?x=1", Http.proxied("https://proxy.test/gh/?k=v", "https://github.com/o/r/a.zip?x=1"));
-        assertEquals("https://proxy.test/o/r.git?k=v", Http.proxied("https://proxy.test?k=v", "https://github.com/o/r.git"));
+        // lip's GithubProxy.Rewrite: the proxy (without a trailing "/github.com" or "/https://github.com") + "/" + the whole URL.
+        assertEquals("https://proxy.test/gh/https://github.com/o/r/a.zip?x=1", Http.proxied("https://proxy.test/gh/", "https://github.com/o/r/a.zip?x=1"));
+        assertEquals("https://gh-proxy.org/https://github.com/o/r.git", Http.proxied("https://gh-proxy.org/https://github.com", "https://github.com/o/r.git"));
+        assertEquals("https://gh-proxy.org/https://github.com/o/r.git", Http.proxied("https://gh-proxy.org/HTTPS://GitHub.com/", "https://github.com/o/r.git"));
+        assertEquals("https://p.test/https://github.com/o/r", Http.proxied("https://p.test/github.com", "https://github.com/o/r"));
+        assertEquals("https://p.test/https://raw.githubusercontent.com/o/r/HEAD/README.md",
+                Http.proxied("https://p.test", "https://raw.githubusercontent.com/o/r/HEAD/README.md"));
+        assertEquals("https://p.test/https://api.github.com/repos/o/r", Http.proxied("https://p.test", "https://api.github.com/repos/o/r"));
+        assertEquals("https://p.test/https://objects.githubusercontent.com/x", Http.proxied("https://p.test", "https://objects.githubusercontent.com/x"));
+        assertEquals("https://p.test/https://GitHub.com/o/r", Http.proxied("https://p.test", "https://GitHub.com/o/r"));
+        assertNull(Http.proxied("https://p.test", "https://notgithub.com/o/r"));
+        assertNull(Http.proxied("https://p.test", "https://github.com.evil.test/o/r"));
+        assertNull(Http.proxied("https://p.test", "https://githubusercontent.com/o/r"));
+        assertNull(Http.proxied("https://p.test", "http://github.com/o/r"));
         assertNull(Http.proxied("https://proxy.test", "https://example.com/o/r"));
         assertNull(Http.proxied(null, "https://github.com/o/r"));
+        assertNull(Http.proxied("", "https://github.com/o/r"));
         server.files.put("github.com/o/r/a.zip", TestHttps.zip("a", ""));
-        Http http = server.http(cache, "https://proxy.test/gh", new Cancel());
+        Http http = server.http(cache, "https://proxy.test/gh/https://github.com", new Cancel());
         http.zip("https://github.com/o/r/a.zip", false, "p").close();
-        assertEquals(Arrays.asList("GET proxy.test/gh/o/r/a.zip", "GET github.com/o/r/a.zip"), server.requests);
-        server.files.put("proxy.test/gh/o/r/b.zip", TestHttps.zip("b", ""));
+        assertEquals(Arrays.asList("GET proxy.test/gh/https://github.com/o/r/a.zip", "GET github.com/o/r/a.zip"), server.requests);
+        server.files.put("proxy.test/gh/https://github.com/o/r/b.zip", TestHttps.zip("b", ""));
         http.zip("https://github.com/o/r/b.zip", false, "p").close();
-        assertEquals("GET proxy.test/gh/o/r/b.zip", server.requests.get(2));
+        assertEquals("GET proxy.test/gh/https://github.com/o/r/b.zip", server.requests.get(2));
         assertEquals(3, server.requests.size());
-        assertFalse(new File(cache, Http.entryName("https://proxy.test/gh/o/r/b.zip")).exists());
+        assertFalse(new File(cache, Http.entryName("https://proxy.test/gh/https://github.com/o/r/b.zip")).exists());
         assertTrue(new File(cache, Http.entryName("https://github.com/o/r/b.zip")).exists());
     }
 }

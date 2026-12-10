@@ -20,6 +20,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Locale;
 
 /** The launcher policy over the real engine with local packages (no network). */
@@ -155,9 +156,34 @@ public class PackageIntegrationTest {
         assertEquals(PackageService.ERR_PKG_INVALID_GITHUB_PROXY, service.setGithubProxy("ftp://x"));
         assertEquals("", service.setGithubProxy("https://proxy.example/"));
         assertEquals("https://proxy.example", service.config().githubProxy());
-        assertEquals("https://proxy.example/LiteLDev/x", PackageEngine.githubProxied(service.effectiveGithubProxy(), "https://github.com/LiteLDev/x"));
+        assertEquals("https://proxy.example/https://github.com/LiteLDev/x", PackageEngine.githubProxied(service.effectiveGithubProxy(), "https://github.com/LiteLDev/x"));
         assertEquals("", service.setGithubProxy(""));
         assertNull(service.config().githubProxy());
+    }
+
+    @Test
+    public void regionRuleMatchesLip() {
+        // config.toml(5), "Region": a time zone of mainland China, or a locale with a CN subtag after its first, or bare zh.
+        for (String tz : new String[]{"Asia/Shanghai", "asia/shanghai", "ASIA/CHONGQING", "Asia/Chungking", "Asia/Harbin", "Asia/Urumqi", "PRC", "prc"}) {
+            assertTrue(tz, PackageService.inMainlandChina(Collections.singletonList(Locale.US), tz));
+        }
+        for (String tz : new String[]{"UTC", "Asia/Hong_Kong", "Asia/Taipei", "Asia/Macau", "", "China Standard Time"}) {
+            // "China Standard Time" is a Windows time zone id; Android never reports it, so it is not read here.
+            assertFalse(tz, PackageService.inMainlandChina(Collections.singletonList(Locale.US), tz));
+        }
+        assertFalse(PackageService.inMainlandChina(Collections.singletonList(Locale.US), null));
+        for (String l : new String[]{"zh-CN", "zh_CN.UTF-8", "zh", "ZH", "zh-Hans-CN", "en-CN", "en_cn", "zh@pinyin", "zh.UTF-8"}) {
+            assertTrue(l, PackageService.localeSaysMainlandChina(l));
+        }
+        for (String l : new String[]{"zh-Hans", "zh_TW", "zh-HK", "en_US", "cn", "CN", "zh-", "", "C", "POSIX", "en_US.CN"}) {
+            assertFalse(l, PackageService.localeSaysMainlandChina(l));
+        }
+        assertTrue(PackageService.inMainlandChina(Collections.singletonList(Locale.forLanguageTag("zh-Hans-CN")), "UTC"));
+        assertTrue(PackageService.inMainlandChina(Collections.singletonList(new Locale("zh")), "UTC"));
+        assertFalse(PackageService.inMainlandChina(Collections.singletonList(Locale.forLanguageTag("zh-Hans")), "UTC"));
+        assertFalse(PackageService.inMainlandChina(Collections.singletonList(Locale.TRADITIONAL_CHINESE), "UTC"));
+        assertTrue(PackageService.inMainlandChina(Arrays.asList(Locale.US, Locale.SIMPLIFIED_CHINESE), "UTC"));
+        assertFalse(PackageService.mirrorEnabled(PackageService.MirrorMode.OFF, Locale.SIMPLIFIED_CHINESE, "Asia/Shanghai"));
     }
 
     @Test

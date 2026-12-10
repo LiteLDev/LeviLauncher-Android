@@ -510,4 +510,14 @@
     <string name="pkg_modpack_import_create">新建实例</string>
     <string name="pkg_modpack_import_no_instance">没有可安装到的实例。</string>
     <string name="pkg_modpack_import_choose_title">将 %1$s 安装到</string>
+    <string name="pkg_hooks_confirm_title">运行钩子命令？</string>
+    <string name="pkg_hooks_confirm_message">以下包在安装或卸载时会在实例中运行 shell 命令。命令变化时会再次询问。选择跳过时，操作会继续，但不运行这些命令。</string>
+    <string name="pkg_hooks_confirm_uninstall">%1$s（卸载）</string>
+    <string name="pkg_hooks_confirm_run">运行</string>
+    <string name="pkg_hooks_confirm_skip">跳过</string>
+    <string name="pkg_link_invalid">无法打开此链接：%1$s</string>
+    <string name="pkg_link_server_title">服务器链接</string>
+    <string name="pkg_link_server_message">此链接用于在 Bedrock 专用服务器上安装 %1$s。请在装有 lip 的电脑上打开它（levimc.org/lip）。</string>
+    <string name="pkg_link_ok">确定</string>
+    <string name="pkg_link_version_missing">目录中没有此包的 %1$s 版本。</string>
 </resources>

@@ -527,4 +527,14 @@
     <string name="pkg_modpack_import_create">Create instance</string>
     <string name="pkg_modpack_import_no_instance">There is no instance to install it into.</string>
     <string name="pkg_modpack_import_choose_title">Install %1$s into</string>
+    <string name="pkg_hooks_confirm_title">Run hook commands?</string>
+    <string name="pkg_hooks_confirm_message">These packages run shell commands in the instance when they are installed or uninstalled. You are asked again when their commands change. If you skip them, the operation goes on without running them.</string>
+    <string name="pkg_hooks_confirm_uninstall">%1$s (uninstalling)</string>
+    <string name="pkg_hooks_confirm_run">Run</string>
+    <string name="pkg_hooks_confirm_skip">Skip</string>
+    <string name="pkg_link_invalid">This link cannot be opened: %1$s</string>
+    <string name="pkg_link_server_title">A link for servers</string>
+    <string name="pkg_link_server_message">This link installs %1$s on a Bedrock Dedicated Server. Open it on a computer with lip installed (levimc.org/lip) to install it there.</string>
+    <string name="pkg_link_ok">OK</string>
+    <string name="pkg_link_version_missing">The catalogue does not list version %1$s of this package.</string>
 </resources>

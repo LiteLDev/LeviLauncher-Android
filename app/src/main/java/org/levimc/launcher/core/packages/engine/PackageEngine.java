@@ -77,7 +77,7 @@ public final class PackageEngine {
         }
     }
 
-    /** {@code url} through the GitHub proxy prefix {@code proxy} when it is a github.com URL; else null. */
+    /** {@code url} through the GitHub proxy {@code proxy} when it is a GitHub request; else null. */
     public static String githubProxied(String proxy, String url) {
         return Http.proxied(proxy, url);
     }
@@ -277,11 +277,15 @@ public final class PackageEngine {
                 listener.log(Listener.Level.INFO, "Uninstalling " + removed.size() + ", installing " + added.size() + " packages");
                 Map<String, List<String>> files = steps(new Workspace(root, old.packages, null, false, cancel, listener, layout), r, removed, added, old);
                 cancel.check();
+                HookAnswer hooks = confirmHooks(ignoreScripts, r, removed, added, byKey, listener);
+                cancel.check();
                 if (!removed.isEmpty() || !added.isEmpty()) {
                     journal.begin();
                     try {
-                        files = steps(new Workspace(root, old.packages, journal, !ignoreScripts, cancel, listener, layout), r, removed, added, old);
-                        journal.commit(newState(old, members, byKey, files, plan).toJson());
+                        Workspace w = new Workspace(root, old.packages, journal, !ignoreScripts, cancel, listener, layout);
+                        w.skipHooks(hooks.skipInstall, hooks.skipUninstall);
+                        files = steps(w, r, removed, added, old);
+                        journal.commit(newState(old, members, byKey, files, plan, hooks).toJson());
                     } catch (PackageException | RuntimeException e) {
                         try {
                             journal.undo();
@@ -292,7 +296,7 @@ public final class PackageEngine {
                     }
                 } else {
                     try {
-                        TextFormats.writeAtomically(new File(root, StateFile.PATH), newState(old, members, byKey, files, plan).toJson());
+                        TextFormats.writeAtomically(new File(root, StateFile.PATH), newState(old, members, byKey, files, plan, hooks).toJson());
                     } catch (IOException e) {
                         throw Journal.io("Cannot write the state file", e);
                     }
@@ -315,15 +319,76 @@ public final class PackageEngine {
         return files;
     }
 
+    /** The packages whose hook commands the user did not let run, by key (lip-workspace(7), "Confirming hook commands"). */
+    private static final class HookAnswer {
+        /** Whether the operation may run hooks (it does not ignore scripts). */
+        final boolean mayRun;
+        final Set<String> skipInstall = new HashSet<>(), skipUninstall = new HashSet<>();
+
+        HookAnswer(boolean mayRun) {
+            this.mayRun = mayRun;
+        }
+    }
+
+    /**
+     * Asks the listener, once, whether to run the hook commands of the packages that need a confirmation: those the
+     * operation installs whose hooks have a command, and those it uninstalls that would run an uninstall hook command,
+     * unless the state file records their hooks hash as confirmed for the package of the same identity.
+     */
+    private static HookAnswer confirmHooks(boolean ignoreScripts, Resolver r, List<StateFile.Pkg> removed,
+                                           List<Resolver.Member> added, Map<String, StateFile.Pkg> byKey,
+                                           Listener listener) throws PackageException {
+        HookAnswer a = new HookAnswer(!ignoreScripts);
+        if (ignoreScripts) return a;
+        List<Hooks.Request> asks = new ArrayList<>();
+        Set<String> install = new HashSet<>(), uninstall = new HashSet<>();
+        for (StateFile.Pkg p : removed) {
+            Manifest.Entry e = r.installed(p).entry;
+            if (Hooks.hasUninstallCommands(e) && !Hooks.hash(e).equals(p.hooksConfirmed)) {
+                asks.add(new Hooks.Request(p.identity(), true, e));
+                uninstall.add(Resolver.key(p.identity()));
+            }
+        }
+        for (Resolver.Member m : added) {
+            Manifest.Entry e = m.candidate.entry;
+            String key = Resolver.key(m.candidate.identity);
+            StateFile.Pkg o = byKey.get(key);
+            if (Hooks.hasCommands(e) && (o == null || !Hooks.hash(e).equals(o.hooksConfirmed))) {
+                asks.add(new Hooks.Request(m.candidate.identity, false, e));
+                install.add(key);
+            }
+        }
+        if (asks.isEmpty()) return a;
+        StringBuilder text = new StringBuilder("These packages have hook commands that need your confirmation:");
+        for (Hooks.Request q : asks) {
+            text.append("\n  ").append(q.identity).append(q.uninstall ? " (uninstalling)" : "");
+            for (String c : q.commands()) text.append("\n    ").append(c);
+        }
+        listener.log(Listener.Level.INFO, text.toString());
+        if (listener.confirmHooks(Collections.unmodifiableList(asks))) {
+            listener.log(Listener.Level.INFO, "Running the hook commands");
+        } else {
+            listener.log(Listener.Level.WARN, "Skipping the hook commands that were not confirmed");
+            a.skipInstall.addAll(install);
+            a.skipUninstall.addAll(uninstall);
+        }
+        return a;
+    }
+
     private static StateFile newState(StateFile old, List<Resolver.Member> members, Map<String, StateFile.Pkg> byKey,
-                                      Map<String, List<String>> files, Plan plan) throws PackageException {
+                                      Map<String, List<String>> files, Plan plan, HookAnswer hooks) throws PackageException {
         List<StateFile.Pkg> pkgs = new ArrayList<>();
         for (Resolver.Member m : members) {
             Resolver.Candidate c = m.candidate;
-            List<String> f = files.get(Resolver.key(c.identity));
-            StateFile.Pkg o = byKey.get(Resolver.key(c.identity));
-            StateFile.Pkg p = f == null ? new StateFile.Pkg(o.manifest, o.variant, m.explicit, c.source.toString(), o.commit, o.files)
-                    : new StateFile.Pkg(c.manifest, c.source.variant, m.explicit, c.source.toString(), c.commit, f);
+            String key = Resolver.key(c.identity);
+            List<String> f = files.get(key);
+            StateFile.Pkg o = byKey.get(key);
+            String recorded = o == null ? null : o.hooksConfirmed;
+            // An installed package records its hooks hash when its commands could run; every other keeps what was recorded.
+            String confirmed = f != null && Hooks.hasCommands(c.entry) && hooks.mayRun && !hooks.skipInstall.contains(key)
+                    ? Hooks.hash(c.entry) : recorded;
+            StateFile.Pkg p = f == null ? new StateFile.Pkg(o.manifest, o.variant, m.explicit, c.source.toString(), o.commit, o.files, recorded)
+                    : new StateFile.Pkg(c.manifest, c.source.variant, m.explicit, c.source.toString(), c.commit, f, confirmed);
             pkgs.add(p);
             if (f != null) plan.install.add(new Installed(p, old.side, old.platform));
         }

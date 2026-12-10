@@ -119,16 +119,16 @@ public class ModpackExportTest {
         assertEquals("0.3.0", hand.detail);
         assertEquals(Arrays.asList("mods/Hand/hand.so", "mods/Hand/manifest.json"), hand.files);
         assertEquals("mod:Hand", item(plan, "config:Hand").owner);
-        assertEquals("content/mods/Hand.mcmod", hand.archivePath);
+        assertEquals("content/mcmod/Hand.mcmod", hand.archivePath);
         assertEquals(Collections.singletonList("local/readme.txt"), item(plan, "localPackage:example.com/local").files);
 
         ModpackExport.Item pack = item(plan, "pack:" + PACK_UUID);
         assertEquals("My Pack", pack.name);
-        assertEquals("content/packs/" + PACK_UUID + ".mcpack", pack.archivePath);
+        assertEquals("content/mcpack/" + PACK_UUID + ".mcpack", pack.archivePath);
         assertEquals(1, countKind(plan, ModpackExport.Kind.PACK)); // the remote one is not shared
         ModpackExport.Item world = item(plan, "world:AbC=");
         assertEquals("My World", world.name);
-        assertEquals("content/worlds/AbC=.mcworld", world.archivePath);
+        assertEquals("content/mcworld/AbC=.mcworld", world.archivePath);
         assertEquals(1, countKind(plan, ModpackExport.Kind.WORLD));
 
         // Leaving out a dependency leaves out its configuration; LeviLamina cannot be left out.
@@ -154,10 +154,10 @@ public class ModpackExportTest {
         assertTrue(toml, toml.contains("side = \"client\"\nplatform = \"android-arm64\""));
         assertTrue(toml, toml.contains("\"@modpack\" = \"*\"\n\"" + MC + "\" = \"1.21.132\"\n\"" + LL + "\" = \"1.4.0\""));
         assertTrue(toml, toml.contains("\"github.com/a/remote\" = \"2.0.0\""));
-        assertTrue(toml, toml.contains("type = \"mcpack\"\nsrc = \"content/packs/" + PACK_UUID + ".mcpack\""));
-        assertTrue(toml, toml.contains("type = \"mcworld\"\nsrc = \"content/worlds/AbC=.mcworld\""));
-        assertTrue(toml, toml.contains("place = [{ src = \"files/\", dest = \"\" }, { src = \"config/mods/\", dest = \"mods/\" }]"));
-        assertTrue(toml, toml.contains("type = \"mcmod\"\nsrc = \"content/mods/Hand.mcmod\""));
+        assertTrue(toml, toml.contains("type = \"mcpack\"\nsrc = \"content/mcpack/" + PACK_UUID + ".mcpack\""));
+        assertTrue(toml, toml.contains("type = \"mcworld\"\nsrc = \"content/mcworld/AbC=.mcworld\""));
+        assertTrue(toml, toml.contains("place = [{ src = \"files/\", dest = \"\" }, { src = \"config/mcmod/\", dest = \"mods/\" }]"));
+        assertTrue(toml, toml.contains("type = \"mcmod\"\nsrc = \"content/mcmod/Hand.mcmod\""));
         assertTrue(toml, toml.contains("\"mods/Hand/config.toml\","));
         assertTrue(toml, toml.contains("name = \"My {{\\\"{{\\\"}}Pack}}\""));
         assertEquals("[*]a[?][[]b]", ModpackExport.literalGlob("*a?[b]"));
@@ -243,14 +243,15 @@ public class ModpackExportTest {
         assertEquals(plan.size(excluded), last[0]);
         try (ZipFile z = new ZipFile(zip)) {
             assertEquals("lip.toml", z.entries().nextElement().getName());
-            ZipEntry world = z.getEntry("content/worlds/AbC=.mcworld");
+            ZipEntry world = z.getEntry("content/mcworld/AbC=.mcworld");
             assertEquals(ZipEntry.STORED, world.getMethod());
             // A mod no package installed is an embedded mcmod asset, never files/ (its configuration aside).
             assertNull(z.getEntry("files/mods/Hand/hand.so"));
-            assertTrue(z.getEntry("content/mods/Hand.mcmod") != null);
+            assertTrue(z.getEntry("content/mcmod/Hand.mcmod") != null);
             assertNull(z.getEntry("files/mods/Hand/config.toml"));
-            assertTrue(z.getEntry("config/mods/Hand/config.toml") != null);
-            assertNull(z.getEntry("config/mods/Remote/config/settings.json")); // left out with its mod
+            assertTrue(z.getEntry("config/mcmod/Hand/config.toml") != null);
+            assertNull(z.getEntry("config/mods/Hand/config.toml")); // lip's layout only, as lip and LeviLauncher write
+            assertNull(z.getEntry("config/mcmod/Remote/config/settings.json")); // left out with its mod
             assertNull(z.getEntry("files/mods/Remote/remote.so"));
             assertNull(z.getEntry("files/mods/Remote/data/config.json"));
             assertTrue(z.getEntry("files/local/readme.txt") != null);

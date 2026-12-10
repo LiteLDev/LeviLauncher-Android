@@ -27,8 +27,16 @@ final class StateFile {
         final boolean explicit;
         /** Owned files, workspace-relative and '/'-separated. */
         final List<String> files;
+        /** The hooks hash the user let run ({@code hooks_confirmed}, {@link Hooks}); null when none. */
+        final String hooksConfirmed;
 
         Pkg(Manifest manifest, String variant, boolean explicit, String ref, String commit, List<String> files) {
+            this(manifest, variant, explicit, ref, commit, files, null);
+        }
+
+        Pkg(Manifest manifest, String variant, boolean explicit, String ref, String commit, List<String> files,
+            String hooksConfirmed) {
+            this.hooksConfirmed = hooksConfirmed;
             this.manifest = manifest;
             this.variant = variant;
             this.explicit = explicit;
@@ -89,8 +97,10 @@ final class StateFile {
                 if (commit != null && !COMMIT.matcher(commit).matches()) throw new IllegalArgumentException("commit '" + commit + "'");
                 List<String> files = Manifest.strings(p, "files");
                 if (files == null) throw new IllegalArgumentException("a package lacks files");
+                String hooks = Manifest.string(p, "hooks_confirmed", false);
+                if (hooks != null && !Hooks.isHash(hooks)) throw new IllegalArgumentException("hooks_confirmed '" + hooks + "'");
                 pkgs.add(new Pkg(Manifest.of(manifest), Manifest.string(p, "variant", true), explicit.getAsBoolean(),
-                        Manifest.string(p, "ref", true), commit, files));
+                        Manifest.string(p, "ref", true), commit, files, hooks));
             }
             return new StateFile(side, platform, pkgs);
         } catch (IllegalArgumentException | PackageException e) {
@@ -119,6 +129,7 @@ final class StateFile {
             JsonArray files = new JsonArray();
             for (String f : p.files) files.add(f);
             j.add("files", files);
+            if (p.hooksConfirmed != null) j.addProperty("hooks_confirmed", p.hooksConfirmed);
             packages.add(j);
         }
         o.add("packages", packages);

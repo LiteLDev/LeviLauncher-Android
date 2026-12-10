@@ -4,10 +4,16 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.Toast;
+
+import org.levimc.launcher.R;
 
 import org.levimc.launcher.core.minecraft.MinecraftActivity;
 import org.levimc.launcher.core.minecraft.MinecraftActivityState;
 import org.levimc.launcher.core.minecraft.MinecraftImportIntents;
+import org.levimc.launcher.core.packages.engine.DeepLink;
+import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
+import org.levimc.launcher.ui.packages.PackageActivity;
 import org.levimc.launcher.util.InstanceBackupManager;
 import org.levimc.launcher.util.MinecraftUriHandler;
 
@@ -28,6 +34,11 @@ public class IntentHandler extends BaseActivity {
 
     private void handleDeepLink(Intent originalIntent) {
         Uri data = originalIntent.getData();
+
+        if (data != null && DeepLink.isLink(data.toString())) {
+            handlePackageLink(data.toString());
+            return;
+        }
 
         if (data != null && MinecraftUriHandler.isMinecraftUri(data)) {
             handleMinecraftUri(originalIntent, data);
@@ -67,6 +78,37 @@ public class IntentHandler extends BaseActivity {
         }
 
         startActivity(newIntent);
+        finish();
+    }
+
+    /**
+     * A levimc:// link (lip-uri(7)): a link of the client opens the package's page, where the user installs it; a
+     * link of the server is for lip on a computer, which the launcher says.
+     */
+    private void handlePackageLink(String uri) {
+        DeepLink link;
+        try {
+            link = DeepLink.parse(uri);
+        } catch (DeepLink.InvalidException e) {
+            Log.w(TAG, "Invalid package link " + uri + ": " + e.getMessage());
+            Toast.makeText(this, getString(R.string.pkg_link_invalid, e.getMessage()), Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        if (link.isServer()) {
+            new CustomAlertDialog(this)
+                    .setTitleText(getString(R.string.pkg_link_server_title))
+                    .setMessage(getString(R.string.pkg_link_server_message, link.packageArgument()))
+                    .setPositiveButton(getString(R.string.pkg_link_ok), null)
+                    .setOnDismissAnimationEndListener(this::finish)
+                    .show();
+            return;
+        }
+        Intent page = PackageActivity.intent(this, link.modulePath, null);
+        page.putExtra(PackageActivity.EXTRA_LINK_VARIANT, link.variant);
+        page.putExtra(PackageActivity.EXTRA_LINK_VERSION, link.version);
+        page.putExtra(PackageActivity.EXTRA_SHOW_VERSIONS, true);
+        startActivity(page);
         finish();
     }
 
