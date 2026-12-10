@@ -21,7 +21,6 @@ import com.google.android.material.button.MaterialButton;
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.Catalog;
 import org.levimc.launcher.core.packages.LegacyVariants;
-import org.levimc.launcher.core.packages.LocalSources;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
@@ -35,7 +34,6 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.Callable;
 
 /**
  * The Marketplace (Windows LIP page): the Browse and Installed tabs. Packages go into the global current instance
@@ -267,11 +265,9 @@ public class PackagesActivity extends BaseActivity {
         GameVersion version = pickTarget != null ? pickTarget : target;
         pickTarget = null;
         if (uri == null || version == null || isFinishing() || isDestroyed()) return;
-        Context app = getApplicationContext();
-        Callable<String> label = folder ? () -> InstalledFragment.folderLabel(uri)
-                : () -> LocalSources.Saf.displayName(app, uri, "package.zip");
-        PackageActions.installSource(this, version, label, PackageActions.copied(() -> folder
-                ? LocalSources.Saf.importTree(app, uri) : LocalSources.Saf.importDocument(app, uri)), installDone());
+        // A package as it is; a mod, world, addon or pack as its content package.
+        if (folder) ContentImport.installFolder(this, version, uri, installDone());
+        else ContentImport.installFile(this, version, uri, null, installDone());
     }
 
     private void installById() {

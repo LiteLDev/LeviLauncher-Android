@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -200,7 +201,8 @@ public final class PackageService {
         GameVersion instance = InstanceContent.versionAt(context, workspace);
         String game = instance == null || instance.versionCode == null ? null : instance.versionCode.trim();
         return new PackageEngine(workspace, config(), http(), rid(), mirrorEnabled() ? DEFAULT_GITHUB_PROXY : null,
-                InstanceContent.layout(context, workspace, instance), game);
+                InstanceContent.layout(context, workspace, instance), game)
+                .curseForge(org.levimc.launcher.core.curseforge.CurseForgeClient.packageReader());
     }
 
     /** The GitHub proxy operations use: config.toml's, else the mirror default when mirroring; null for none. */
@@ -261,17 +263,46 @@ public final class PackageService {
     }
 
     public static boolean mirrorEnabled() {
-        return mirrorEnabled(mirrorMode(), Locale.getDefault(), TimeZone.getDefault().getID());
+        return mirrorEnabled(mirrorMode(), Arrays.asList(Locale.getDefault(Locale.Category.DISPLAY),
+                Locale.getDefault(Locale.Category.FORMAT)), TimeZone.getDefault().getID());
     }
 
-    /** Auto mirrors for users in mainland China (time zone or locale). */
+    /** {@link #mirrorEnabled(MirrorMode, List, String)} with one locale. */
     public static boolean mirrorEnabled(MirrorMode mode, Locale locale, String timeZone) {
+        return mirrorEnabled(mode, Collections.singletonList(locale), timeZone);
+    }
+
+    /** Time zones of mainland China (config.toml(5), "Region"); "China Standard Time" is a Windows id, not read here. */
+    private static final List<String> MAINLAND_CHINA_TIME_ZONES =
+            Arrays.asList("asia/shanghai", "asia/chongqing", "asia/chungking", "asia/harbin", "asia/urumqi", "prc");
+
+    /** Auto mirrors when the user is in mainland China, by lip's rule (config.toml(5), "Region"). */
+    public static boolean mirrorEnabled(MirrorMode mode, List<Locale> locales, String timeZone) {
         if (mode != MirrorMode.AUTO) return mode == MirrorMode.ON;
-        if (Arrays.asList("Asia/Shanghai", "Asia/Chongqing", "Asia/Chungking", "Asia/Harbin", "Asia/Urumqi", "PRC").contains(timeZone)) {
-            return true;
+        return inMainlandChina(locales, timeZone);
+    }
+
+    /**
+     * lip's region rule: the time zone is one of mainland China's (ASCII case-insensitively), or a locale has a
+     * subtag after its first that is CN, or is the single subtag zh.
+     */
+    public static boolean inMainlandChina(List<Locale> locales, String timeZone) {
+        if (timeZone != null && MAINLAND_CHINA_TIME_ZONES.contains(timeZone.trim().toLowerCase(Locale.ROOT))) return true;
+        if (locales == null) return false;
+        for (Locale l : locales) {
+            if (l != null && localeSaysMainlandChina(l.toLanguageTag())) return true;
         }
-        return locale != null && ("CN".equalsIgnoreCase(locale.getCountry())
-                || "zh".equalsIgnoreCase(locale.getLanguage()) && locale.getCountry().isEmpty() && locale.getScript().isEmpty());
+        return false;
+    }
+
+    /** Whether a locale name (such as zh-CN, zh_CN.UTF-8 or zh) says mainland China by lip's rule. */
+    public static boolean localeSaysMainlandChina(String locale) {
+        if (locale == null) return false;
+        String name = locale.trim().split("[.@]", 2)[0];
+        String[] subtags = name.split("[-_]", -1);
+        if (subtags.length == 1) return subtags[0].equalsIgnoreCase("zh");
+        for (int i = 1; i < subtags.length; i++) if (subtags[i].equalsIgnoreCase("CN")) return true;
+        return false;
     }
 
     /** "" or ERR_PKG_INVALID_GITHUB_PROXY / ERR_WRITE_FILE; blank resets to the default. */
@@ -712,6 +743,53 @@ public final class PackageService {
         }
     }
 
+    /** The workspaces adopted since the app started (adoption runs once per instance and process). */
+    private final Set<String> adopted = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Adopts the content of an instance no package owns as content packages ({@link ContentAdoption}), on the first
+     * open of the instance in this process, in the background. Only the state and the local store change; a failure
+     * is logged and skipped.
+     */
+    public void adoptOnce(GameVersion version) {
+        File dir;
+        try {
+            dir = version == null ? null : workspaceDir(version);
+        } catch (RuntimeException e) {
+            return;
+        }
+        if (dir == null || !dir.isDirectory() || !adopted.add(dir.getAbsolutePath())) return;
+        EXECUTOR.execute(() -> {
+            try {
+                adopt(new Cancel(), logListener(), version);
+            } catch (RuntimeException e) {
+                warn("adoption of " + dir + " failed", e);
+            }
+        });
+    }
+
+    /** Adopts the content of the instance no package owns now; "" or the result code of the failure. */
+    public String adopt(Cancel c, Listener l, GameVersion version) {
+        Resolved w;
+        try {
+            w = resolveState(version);
+        } catch (Failure e) {
+            return e.code;
+        }
+        try {
+            List<String> done = locked(w.dir, c, e -> {
+                PackageEngine.State state = e.state();
+                List<PackageEngine.Adoption> found = ContentAdoption.scan(dataDir(), w.dir, InstanceContent.layout(context, w.dir),
+                        state, state.platform, l);
+                return found.isEmpty() ? Collections.<String>emptyList() : e.adopt(found, c, l);
+            });
+            if (!done.isEmpty()) info("adopted " + done.size() + " content packages in " + w.dir + ": " + LegacyVariants.displayText(String.join(", ", done)));
+            return "";
+        } catch (PackageException e) {
+            return fail(l, e, ERR_PACKAGE_INSTALL_FAILED);
+        }
+    }
+
     /**
      * Clears the download cache once running operations have finished, and the copies of picked local packages
      * no instance was installed from.
@@ -790,7 +868,10 @@ public final class PackageService {
         return s == null ? "" : s.trim();
     }
 
-    /** The detail of a failure for the log and the task console: its message, then each cause that adds one (as lip prints it). */
+    /**
+     * The detail of a failure for the log and the task console: its message, then each cause that adds one (as lip
+     * prints it), with the ids of content packages as the app shows them ({@link LegacyVariants#displayText}).
+     */
     public static String message(Throwable t) {
         if (t == null) return "";
         StringBuilder b = new StringBuilder(t.getMessage() != null ? t.getMessage() : t.toString());
@@ -798,7 +879,7 @@ public final class PackageService {
             String m = c.getMessage();
             if (m != null && !m.isEmpty() && b.indexOf(m) < 0) b.append("\n  caused by: ").append(m);
         }
-        return b.toString();
+        return LegacyVariants.displayText(b.toString());
     }
 
     /** The result code of a failure. */

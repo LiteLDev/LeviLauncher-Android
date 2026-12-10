@@ -50,7 +50,10 @@ public final class CatalogFormat {
 
     /** n in compact notation in the language of the app's strings. */
     public static String compact(Context ctx, long n) {
-        return compact(n, isChinese(ctx));
+        String out = compact(n, isChinese(ctx));
+        // Traditional Chinese strings (zh-TW) write the units 萬 and 億.
+        return isChinese(ctx) && Locale.forLanguageTag(ctx.getString(R.string.pkg_content_locale)).getCountry().equals("TW")
+                ? out.replace('万', '萬').replace('亿', '億') : out;
     }
 
     /** n in full with the locale's grouping (for detail pages). */

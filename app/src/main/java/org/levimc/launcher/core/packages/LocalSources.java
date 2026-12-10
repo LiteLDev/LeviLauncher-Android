@@ -50,6 +50,38 @@ public final class LocalSources {
         InputStream open() throws IOException;
     }
 
+    /** A local folder or file as a {@link Node} (links are left out). */
+    public static Node fileNode(File f) {
+        return new Node() {
+            @Override
+            public String name() {
+                return f.getName();
+            }
+
+            @Override
+            public boolean isDirectory() {
+                return f.isDirectory();
+            }
+
+            @Override
+            public List<Node> children() throws IOException {
+                String[] names = f.list();
+                if (names == null) throw new IOException("cannot list " + f);
+                List<Node> out = new ArrayList<>();
+                for (String n : names) {
+                    File c = new File(f, n);
+                    if (!Files.isSymbolicLink(c.toPath())) out.add(fileNode(c));
+                }
+                return out;
+            }
+
+            @Override
+            public InputStream open() throws IOException {
+                return new java.io.FileInputStream(f);
+            }
+        };
+    }
+
     public static File localDir(File root) {
         return new File(root, DIR_NAME);
     }
@@ -153,16 +185,24 @@ public final class LocalSources {
                 && name.indexOf('/') < 0 && name.indexOf('\\') < 0 && name.indexOf('\0') < 0;
     }
 
+    /**
+     * The file name of a copied archive: the sanitized name with its ".zip" or ".mcmodpack" extension (".zip" when it
+     * has neither). Any name works: the engine reads every local file as a ZIP archive.
+     */
     static String archiveName(String displayName) {
         String n = displayName == null ? "" : displayName.trim();
-        if (n.toLowerCase(java.util.Locale.ROOT).endsWith(".zip")) {
-            n = n.substring(0, n.length() - 4);
+        String ext = ".zip";
+        if (ModpackExport.isModpackFile(n)) {
+            ext = ModpackExport.EXTENSION;
+        }
+        if (n.toLowerCase(java.util.Locale.ROOT).endsWith(ext)) {
+            n = n.substring(0, n.length() - ext.length());
         }
         n = sanitize(n);
         if (n.isEmpty()) {
             n = "package";
         }
-        return n + ".zip";
+        return n + ext;
     }
 
     static String folderName(String displayName) {

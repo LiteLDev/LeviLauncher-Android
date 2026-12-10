@@ -128,6 +128,26 @@ public class LanguageManager {
         popup.show();
     }
 
+    /**
+     * The index of the option of {@code codes} for a language tag: Chinese by its script (Traditional for zh-Hant, zh-TW,
+     * zh-HK and zh-MO), any other by its language; 0 (English) when none matches.
+     */
+    public static int optionIndex(String[] codes, String tag) {
+        Locale current = Locale.forLanguageTag(tag == null ? "" : tag);
+        String language = current.getLanguage();
+        if (language.equals("zh")) {
+            String region = current.getCountry();
+            boolean traditional = current.getScript().equals("Hant")
+                    || current.getScript().isEmpty() && (region.equals("TW") || region.equals("HK") || region.equals("MO"));
+            String want = traditional ? "zh-TW" : "zh-CN";
+            for (int i = 0; i < codes.length; i++) if (codes[i].equals(want)) return i;
+        }
+        for (int i = 0; i < codes.length; i++) {
+            if (Locale.forLanguageTag(codes[i]).getLanguage().equals(language)) return i;
+        }
+        return 0;
+    }
+
     public String getCurrentLanguage() {
         LocaleListCompat list = AppCompatDelegate.getApplicationLocales();
         if (list.isEmpty()) {

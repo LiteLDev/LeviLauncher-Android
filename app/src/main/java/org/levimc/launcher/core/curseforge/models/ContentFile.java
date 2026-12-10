@@ -15,6 +15,9 @@ public class ContentFile implements Serializable {
     public String fileName;
     @SerializedName("hashes")
     public List<FileHash> hashes;
+    /** 1 release, 2 beta, 3 alpha: the package version of the file ends with nothing, -beta or -alpha. */
+    @SerializedName("releaseType")
+    public int releaseType;
     @SerializedName("fileDate")
     public String fileDate;
     @SerializedName("downloadUrl")

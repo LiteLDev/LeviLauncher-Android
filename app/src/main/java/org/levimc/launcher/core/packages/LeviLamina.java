@@ -343,11 +343,22 @@ public final class LeviLamina {
     }
 
     public final static class DbClient {
-        public static final List<String> URLS = Collections.unmodifiableList(Arrays.asList(
-                "https://cdn.jsdelivr.net/gh/LiteLDev/levilamina-client-version-db@main/v2/version-db.json",
-                "https://fastly.jsdelivr.net/gh/LiteLDev/levilamina-client-version-db@main/v2/version-db.json",
-                "https://raw.githubusercontent.com/LiteLDev/levilamina-client-version-db/refs/heads/main/v2/version-db.json",
-                "https://github.bibk.top/LiteLDev/levilamina-client-version-db/raw/refs/heads/main/v2/version-db.json"));
+        static final String RAW_URL =
+                "https://raw.githubusercontent.com/LiteLDev/levilamina-client-version-db/refs/heads/main/v2/version-db.json";
+        /** LeviLauncher's mirrors of the database (internal/mcservice/levilamina.go), which take the whole GitHub URL. */
+        static final List<String> MIRROR_URLS = Collections.unmodifiableList(Arrays.asList(
+                "https://gh-proxy.org/https://github.com/LiteLDev/levilamina-client-version-db/raw/refs/heads/main/v2/version-db.json",
+                "https://gh.bibk.top/https://github.com/LiteLDev/levilamina-client-version-db/raw/refs/heads/main/v2/version-db.json"));
+
+        /** The URLs tried in order: the mirrors, then GitHub when mirroring; otherwise GitHub, then the mirrors. */
+        public static List<String> urls(boolean mirror) {
+            List<String> out = new ArrayList<>();
+            if (!mirror) out.add(RAW_URL);
+            out.addAll(MIRROR_URLS);
+            if (mirror) out.add(RAW_URL);
+            return out;
+        }
+
         public static final long REQUEST_TIMEOUT_MS = 10_000;
 
         public static final class Result {
@@ -388,8 +399,9 @@ public final class LeviLamina {
         Map<String, List<String>> fetchRaw(Cancel c, boolean refresh) throws PackageService.Failure {
             String lastMsg = "no source";
             Throwable last = null;
+            List<String> urls = urls(PackageService.mirrorEnabled());
             for (String cacheControl : new String[]{refresh ? "no-cache" : null, "only-if-cached, max-stale=2147483647"}) {
-                for (String url : URLS) {
+                for (String url : urls) {
                     PackageService.check(c);
                     try {
                         String body = Catalog.httpGet(c, url, cacheControl, REQUEST_TIMEOUT_MS, Catalog::text);

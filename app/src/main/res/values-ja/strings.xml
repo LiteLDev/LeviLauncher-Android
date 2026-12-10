@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">削除に失敗しました: %1$s</string>
     <string name="error_delete_builtin_version">組み込みバージョンは削除できません</string>
     <string name="invalid_mod_file">失敗</string>
-    <string name="invalid_mod_file_reason">.so ファイル、.zip モッドパッケージ、または .levipack/.mcmod モッドパッケージのみ許可されています。</string>
+    <string name="invalid_mod_file_reason">.so ファイル、.zip アーカイブ、.levipack/.mcmod の Mod、.mcpack/.mcaddon/.mcworld/.mctemplate のコンテンツ、lip.toml パッケージファイル、または .mcmodpack モッドパックのみ許可されています。選択したファイルはいずれでもありません。</string>
+    <string name="import_pick_title">インポート</string>
+    <string name="import_pick_files">ファイル</string>
+    <string name="import_pick_files_hint">Mod、パック、アドオン、ワールド、パッケージ、モッドパック</string>
+    <string name="import_pick_folder">フォルダー</string>
+    <string name="import_pick_folder_hint">Mod、パック、ワールド、パッケージを含むフォルダー</string>
     <string name="invalid_zip_mod_package_title">無効な ZIP モッドパッケージ</string>
     <string name="invalid_zip_mod_package_message">ZIP モッドパッケージには manifest.json と .so ファイルが含まれている必要があります。</string>
     <string name="invalid_mcmod_package_title">無効な .mcmod パッケージ</string>
@@ -1103,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12 以降</string>
     <string name="screenshot_saved">スクリーンショットを保存しました</string>
     <string name="backup_select_downloads">Downloads フォルダーを選択すると、バックアップが Downloads/LeviLauncher/Backups に保存されます。</string>
+    <string name="beta_updates">ベータ版アップデートを受信</string>
+    <string name="beta_updates_desc">プレリリース版のアップデートを受け取るには有効にしてください</string>
 </resources>

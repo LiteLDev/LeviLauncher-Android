@@ -130,6 +130,20 @@ public class FileHandlerTest {
     }
 
     @Test
+    public void mcmodpackIsAModpackAndNoMod() {
+        assertTrue(FileHandler.isModpackFile("My Pack-1.0.0.mcmodpack"));
+        assertTrue(FileHandler.isModpackFile("pack.MCMODPACK"));
+        assertFalse(FileHandler.isModpackFile("pack.mcmod"));
+        assertFalse(FileHandler.isModpackFile("pack.zip"));
+        assertFalse(FileHandler.isMcmodFile("x.mcmodpack"));
+        // Its name is kept on import, so that it is routed by its extension.
+        assertTrue(FileHandler.hasSupportedPlainExtension("x.mcmodpack"));
+        assertTrue(FileHandler.hasSupportedPlainExtension("x.mcmod"));
+        assertFalse(FileHandler.hasSupportedPlainExtension("x.zip"));
+        assertFalse(FileHandler.hasSupportedPlainExtension(null));
+    }
+
+    @Test
     public void mcmodNeedsItsManifestAtTheRoot() throws IOException {
         assertNotNull(mcmodProblem("ExampleMod/manifest.json", MCMOD_MANIFEST, "ExampleMod/libexample.so", "elf"));
         assertNotNull(mcmodProblem("libexample.so", "elf"));

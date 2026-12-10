@@ -178,11 +178,11 @@ public class GitTest {
     public void triesTheGithubProxyFirst() throws Exception {
         String c = server.commit("github.com/o/r", "v1.0.0", "f", "1");
         assertEquals(c, git("https://proxy.test/gh").lsRefs("github.com/o/r").get(0).commit);
-        assertTrue(server.requests.toString(), server.requests.get(0).startsWith("GET proxy.test/gh/o/r.git/info/refs"));
+        assertTrue(server.requests.toString(), server.requests.get(0).startsWith("GET proxy.test/gh/https://github.com/o/r.git/info/refs"));
         assertTrue(server.requests.get(1).startsWith("GET github.com/o/r.git/info/refs"));
         server.requests.clear();
-        TestHttps.git(server.gitRoot, "clone", "-q", "--bare", "github.com/o/r.git", "proxy.test/gh/o/r.git");
-        git("https://proxy.test/gh").archive("github.com/o/r", c, "pkg");
-        for (String r : server.requests) assertTrue(r, r.contains("proxy.test/gh/o/r.git/"));
+        TestHttps.git(server.gitRoot, "clone", "-q", "--bare", "github.com/o/r.git", "proxy.test/gh/https:/github.com/o/r.git");
+        git("https://proxy.test/gh/github.com/").archive("github.com/o/r", c, "pkg");
+        for (String r : server.requests) assertTrue(r, r.contains("proxy.test/gh/https://github.com/o/r.git/"));
     }
 }

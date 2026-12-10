@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">Ошибка удаления: %1$s</string>
     <string name="error_delete_builtin_version">Нельзя удалить встроенную версию</string>
     <string name="invalid_mod_file">Ошибка</string>
-    <string name="invalid_mod_file_reason">Допускаются только файлы .so, ZIP-пакеты модов или пакеты модов .levipack/.mcmod. Выбранный файл не является допустимым пакетом нативного мода.</string>
+    <string name="invalid_mod_file_reason">Допускаются только файлы .so, ZIP-архивы, моды .levipack/.mcmod, контент .mcpack/.mcaddon/.mcworld/.mctemplate, файлы пакетов lip.toml или сборки модов .mcmodpack. Выбранный файл не относится ни к одному из них.</string>
+    <string name="import_pick_title">Импорт</string>
+    <string name="import_pick_files">Файлы</string>
+    <string name="import_pick_files_hint">Моды, наборы, аддоны, миры, пакеты или сборки модов</string>
+    <string name="import_pick_folder">Папка</string>
+    <string name="import_pick_folder_hint">Папка с модом, набором, миром или пакетом</string>
     <string name="invalid_zip_mod_package_title">Недопустимый ZIP-пакет мода</string>
     <string name="invalid_zip_mod_package_message">ZIP-пакет мода должен содержать manifest.json и файл .so.</string>
     <string name="invalid_mcmod_package_title">Недопустимый пакет .mcmod</string>
@@ -1109,4 +1114,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Снимок экрана сохранён</string>
     <string name="backup_select_downloads">Выберите папку «Загрузки» (Downloads), чтобы сохранять резервные копии в Downloads/LeviLauncher/Backups.</string>
+    <string name="beta_updates">Получать бета-обновления</string>
+    <string name="beta_updates_desc">Включить получение предварительных версий (prerelease)</string>
 </resources>

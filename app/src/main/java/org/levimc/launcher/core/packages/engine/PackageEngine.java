@@ -38,6 +38,8 @@ public final class PackageEngine {
     private final BedrockLayout layout;
     /** The game version of the instance, which satisfies dependencies on the client game ({@link ClientGame}); or null. */
     private final String gameVersion;
+    /** Reads the CurseForge API for packages curseforge.com/<project> ({@link CurseForge}); null without an API key. */
+    private CurseForge.Reader curseForge;
     /** Why a workspace without a layout holds no Bedrock content. */
     static final String NO_LAYOUT = "this instance cannot hold, as where its game keeps its data is not known";
 
@@ -67,6 +69,12 @@ public final class PackageEngine {
         this.defaultGithubProxy = defaultGithubProxy;
     }
 
+    /** Sets how the engine reads the CurseForge API (null: packages of CurseForge cannot be resolved); returns this. */
+    public PackageEngine curseForge(CurseForge.Reader reader) {
+        this.curseForge = reader;
+        return this;
+    }
+
     /** The platform (RID) of an Android ABI ({@code Build.SUPPORTED_ABIS[0]}). */
     public static String platformForAbi(String abi) {
         switch (abi) {
@@ -77,7 +85,7 @@ public final class PackageEngine {
         }
     }
 
-    /** {@code url} through the GitHub proxy prefix {@code proxy} when it is a github.com URL; else null. */
+    /** {@code url} through the GitHub proxy {@code proxy} when it is a GitHub request; else null. */
     public static String githubProxied(String proxy, String url) {
         return Http.proxied(proxy, url);
     }
@@ -104,10 +112,76 @@ public final class PackageEngine {
     /** Recovers an interrupted operation under the workspace lock; false when there was none. */
     public boolean recover(Cancel cancel, Listener listener) throws PackageException {
         cancel.check();
-        try (Journal j = Journal.lock(root)) {
+        try (Journal j = Journal.lock(root, Journal.outsideRoots(layout))) {
             if (!Journal.exists(root)) return false;
             j.recover(listener);
             return true;
+        }
+    }
+
+    /** Content to adopt: the local source of its content package and the files of the workspace it already has. */
+    public static final class Adoption {
+        public final String source;
+        public final List<String> files;
+
+        public Adoption(String source, List<String> files) {
+            this.source = source;
+            this.files = Collections.unmodifiableList(new ArrayList<>(files));
+        }
+    }
+
+    /**
+     * Adoption (lip-workspace(7), "Adoption"): records content placed by hand as the explicitly installed content
+     * packages of {@code adoptions}, owning the files they list, without changing any file of the workspace; only the
+     * state file is written. One whose package has no entry for the workspace, whose identity is installed already or
+     * one of whose files a package owns is left alone, so adopting again changes nothing. Returns the identities
+     * adopted. A workspace with a tooth_lock.json and no state file is left to its first operation.
+     */
+    public List<String> adopt(List<Adoption> adoptions, Cancel cancel, Listener listener) throws PackageException {
+        cancel.check();
+        List<String> adopted = new ArrayList<>();
+        try (Journal journal = Journal.lock(root, Journal.outsideRoots(layout))) {
+            if (Journal.exists(root)) journal.recover(listener);
+            File stateFile = new File(root, StateFile.PATH);
+            if (!stateFile.exists() && new File(root, TOOTH_LOCK).exists()) return adopted;
+            StateFile old = load(null);
+            if (old == null) old = new StateFile(SIDE, devicePlatform, Collections.<StateFile.Pkg>emptyList());
+            if (!old.side.equals(SIDE)) return adopted;
+            Set<String> owned = new HashSet<>(), identities = new HashSet<>();
+            for (StateFile.Pkg p : old.packages) {
+                identities.add(Resolver.key(p.identity()));
+                for (String f : p.files) owned.add(Resolver.key(f));
+            }
+            List<StateFile.Pkg> pkgs = new ArrayList<>(old.packages);
+            for (Adoption a : adoptions) {
+                cancel.check();
+                Source s;
+                Manifest m;
+                try {
+                    s = Source.parse(a.source);
+                    if (s.kind != Source.Kind.LOCAL || !s.variant.isEmpty()) continue;
+                    try (Archive archive = Archive.local(new File(s.location))) {
+                        m = Manifest.read(archive.read(Manifest.FILE), null, SIDE, old.platform, null);
+                    }
+                } catch (PackageException | IOException e) {
+                    listener.log(Listener.Level.WARN, "Not adopting " + a.source + ": " + e.getMessage());
+                    continue;
+                }
+                boolean free = m.entry("", SIDE, old.platform) != null && !identities.contains(Resolver.key(m.id));
+                for (String f : a.files) free &= journal.safe(f) && !owned.contains(Resolver.key(f));
+                if (!free) continue;
+                pkgs.add(new StateFile.Pkg(m, "", true, s.toString(), null, a.files));
+                identities.add(Resolver.key(m.id));
+                for (String f : a.files) owned.add(Resolver.key(f));
+                adopted.add(m.id);
+            }
+            if (adopted.isEmpty()) return adopted;
+            try {
+                TextFormats.writeAtomically(stateFile, new StateFile(old.side, old.platform, pkgs).toJson());
+            } catch (IOException e) {
+                throw Journal.io("Cannot write the state file", e);
+            }
+            return adopted;
         }
     }
 
@@ -179,7 +253,7 @@ public final class PackageEngine {
         cancel.check();
         String proxy = config.githubProxy();
         Http http = new Http(client, config.cacheDir(), proxy != null ? proxy : defaultGithubProxy, cancel, listener);
-        try (Journal journal = Journal.lock(root)) {
+        try (Journal journal = Journal.lock(root, Journal.outsideRoots(layout))) {
             if (Journal.exists(root)) journal.recover(listener);
             StateFile old = load(new Git(http));
             boolean migrated = old != null && !new File(root, StateFile.PATH).exists();
@@ -190,6 +264,7 @@ public final class PackageEngine {
                         + " workspaces only (\"" + SIDE + "\"). Server workspaces are managed by lip.");
             }
             try (Resolver r = new Resolver(SIDE, old.platform, http, gameVersion)) {
+                r.curseForge = curseForge;
                 List<Resolver.Member> members = solve(op, args, old, r);
                 Map<String, StateFile.Pkg> byKey = new HashMap<>();
                 for (StateFile.Pkg p : old.packages) byKey.put(Resolver.key(p.identity()), p);
@@ -211,11 +286,15 @@ public final class PackageEngine {
                 listener.log(Listener.Level.INFO, "Uninstalling " + removed.size() + ", installing " + added.size() + " packages");
                 Map<String, List<String>> files = steps(new Workspace(root, old.packages, null, false, cancel, listener, layout), r, removed, added, old);
                 cancel.check();
+                HookAnswer hooks = confirmHooks(ignoreScripts, r, removed, added, byKey, listener);
+                cancel.check();
                 if (!removed.isEmpty() || !added.isEmpty()) {
                     journal.begin();
                     try {
-                        files = steps(new Workspace(root, old.packages, journal, !ignoreScripts, cancel, listener, layout), r, removed, added, old);
-                        journal.commit(newState(old, members, byKey, files, plan).toJson());
+                        Workspace w = new Workspace(root, old.packages, journal, !ignoreScripts, cancel, listener, layout);
+                        w.skipHooks(hooks.skipInstall, hooks.skipUninstall);
+                        files = steps(w, r, removed, added, old);
+                        journal.commit(newState(old, members, byKey, files, plan, hooks).toJson());
                     } catch (PackageException | RuntimeException e) {
                         try {
                             journal.undo();
@@ -226,7 +305,7 @@ public final class PackageEngine {
                     }
                 } else {
                     try {
-                        TextFormats.writeAtomically(new File(root, StateFile.PATH), newState(old, members, byKey, files, plan).toJson());
+                        TextFormats.writeAtomically(new File(root, StateFile.PATH), newState(old, members, byKey, files, plan, hooks).toJson());
                     } catch (IOException e) {
                         throw Journal.io("Cannot write the state file", e);
                     }
@@ -249,15 +328,76 @@ public final class PackageEngine {
         return files;
     }
 
+    /** The packages whose hook commands the user did not let run, by key (lip-workspace(7), "Confirming hook commands"). */
+    private static final class HookAnswer {
+        /** Whether the operation may run hooks (it does not ignore scripts). */
+        final boolean mayRun;
+        final Set<String> skipInstall = new HashSet<>(), skipUninstall = new HashSet<>();
+
+        HookAnswer(boolean mayRun) {
+            this.mayRun = mayRun;
+        }
+    }
+
+    /**
+     * Asks the listener, once, whether to run the hook commands of the packages that need a confirmation: those the
+     * operation installs whose hooks have a command, and those it uninstalls that would run an uninstall hook command,
+     * unless the state file records their hooks hash as confirmed for the package of the same identity.
+     */
+    private static HookAnswer confirmHooks(boolean ignoreScripts, Resolver r, List<StateFile.Pkg> removed,
+                                           List<Resolver.Member> added, Map<String, StateFile.Pkg> byKey,
+                                           Listener listener) throws PackageException {
+        HookAnswer a = new HookAnswer(!ignoreScripts);
+        if (ignoreScripts) return a;
+        List<Hooks.Request> asks = new ArrayList<>();
+        Set<String> install = new HashSet<>(), uninstall = new HashSet<>();
+        for (StateFile.Pkg p : removed) {
+            Manifest.Entry e = r.installed(p).entry;
+            if (Hooks.hasUninstallCommands(e) && !Hooks.hash(e).equals(p.hooksConfirmed)) {
+                asks.add(new Hooks.Request(p.identity(), true, e));
+                uninstall.add(Resolver.key(p.identity()));
+            }
+        }
+        for (Resolver.Member m : added) {
+            Manifest.Entry e = m.candidate.entry;
+            String key = Resolver.key(m.candidate.identity);
+            StateFile.Pkg o = byKey.get(key);
+            if (Hooks.hasCommands(e) && (o == null || !Hooks.hash(e).equals(o.hooksConfirmed))) {
+                asks.add(new Hooks.Request(m.candidate.identity, false, e));
+                install.add(key);
+            }
+        }
+        if (asks.isEmpty()) return a;
+        StringBuilder text = new StringBuilder("These packages have hook commands that need your confirmation:");
+        for (Hooks.Request q : asks) {
+            text.append("\n  ").append(q.identity).append(q.uninstall ? " (uninstalling)" : "");
+            for (String c : q.commands()) text.append("\n    ").append(c);
+        }
+        listener.log(Listener.Level.INFO, text.toString());
+        if (listener.confirmHooks(Collections.unmodifiableList(asks))) {
+            listener.log(Listener.Level.INFO, "Running the hook commands");
+        } else {
+            listener.log(Listener.Level.WARN, "Skipping the hook commands that were not confirmed");
+            a.skipInstall.addAll(install);
+            a.skipUninstall.addAll(uninstall);
+        }
+        return a;
+    }
+
     private static StateFile newState(StateFile old, List<Resolver.Member> members, Map<String, StateFile.Pkg> byKey,
-                                      Map<String, List<String>> files, Plan plan) throws PackageException {
+                                      Map<String, List<String>> files, Plan plan, HookAnswer hooks) throws PackageException {
         List<StateFile.Pkg> pkgs = new ArrayList<>();
         for (Resolver.Member m : members) {
             Resolver.Candidate c = m.candidate;
-            List<String> f = files.get(Resolver.key(c.identity));
-            StateFile.Pkg o = byKey.get(Resolver.key(c.identity));
-            StateFile.Pkg p = f == null ? new StateFile.Pkg(o.manifest, o.variant, m.explicit, c.source.toString(), o.commit, o.files)
-                    : new StateFile.Pkg(c.manifest, c.source.variant, m.explicit, c.source.toString(), c.commit, f);
+            String key = Resolver.key(c.identity);
+            List<String> f = files.get(key);
+            StateFile.Pkg o = byKey.get(key);
+            String recorded = o == null ? null : o.hooksConfirmed;
+            // An installed package records its hooks hash when its commands could run; every other keeps what was recorded.
+            String confirmed = f != null && Hooks.hasCommands(c.entry) && hooks.mayRun && !hooks.skipInstall.contains(key)
+                    ? Hooks.hash(c.entry) : recorded;
+            StateFile.Pkg p = f == null ? new StateFile.Pkg(o.manifest, o.variant, m.explicit, c.source.toString(), o.commit, o.files, recorded)
+                    : new StateFile.Pkg(c.manifest, c.source.variant, m.explicit, c.source.toString(), c.commit, f, confirmed);
             pkgs.add(p);
             if (f != null) plan.install.add(new Installed(p, old.side, old.platform));
         }
@@ -293,7 +433,9 @@ public final class PackageEngine {
             if (!p.explicit || targets.contains(Resolver.key(p.identity()))) continue;
             Source s = Source.parse(p.ref);
             boolean update = op == Op.UPDATE && args.isEmpty() && (s.kind != Source.Kind.LOCAL || new File(s.location).exists());
-            requests.add(new Resolver.Request(s, null, true, update, !update, null));
+            Resolver.Request request = new Resolver.Request(s, null, true, update, !update, null);
+            request.replaceable = op == Op.INSTALL && Resolver.key(p.manifest.id).startsWith(Resolver.INTERNAL);
+            requests.add(request);
         }
         List<Resolver.Candidate> installed = new ArrayList<>();
         for (StateFile.Pkg p : old.packages) installed.add(r.installed(p));

@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">Silme başarısız: %1$s</string>
     <string name="error_delete_builtin_version">Yerleşik sürüm silinemiyor</string>
     <string name="invalid_mod_file">Başarısız</string>
-    <string name="invalid_mod_file_reason">Yalnızca .so dosyalarına, .zip mod paketlerine veya .levipack/.mcmod mod paketlerine izin verilmektedir. Seçilen dosya geçerli bir yerel mod içe aktarma paketi değil.</string>
+    <string name="invalid_mod_file_reason">Yalnızca .so dosyalarına, .zip arşivlerine, .levipack/.mcmod modlarına, .mcpack/.mcaddon/.mcworld/.mctemplate içeriğine, lip.toml paket dosyalarına veya .mcmodpack mod paketlerine izin verilir. Seçilen dosya bunlardan hiçbiri değil.</string>
+    <string name="import_pick_title">İçe aktar</string>
+    <string name="import_pick_files">Dosyalar</string>
+    <string name="import_pick_files_hint">Modlar, paketler, eklentiler, dünyalar, paketler veya mod paketleri</string>
+    <string name="import_pick_folder">Klasör</string>
+    <string name="import_pick_folder_hint">Mod, paket, dünya veya paket içeren bir klasör</string>
     <string name="invalid_zip_mod_package_title">Geçersiz ZIP Mod Paketi</string>
     <string name="invalid_zip_mod_package_message">ZIP mod paketi manifest.json ve bir .so dosyası içermelidir.</string>
     <string name="invalid_mcmod_package_title">Geçersiz .mcmod Paketi</string>
@@ -1103,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Ekran görüntüsü kaydedildi</string>
     <string name="backup_select_downloads">Yedekleri İndirilenler/LeviLauncher/Yedekler konumuna kaydetmek için İndirilenler klasörünü seçin.</string>
+    <string name="beta_updates">Beta güncellemelerini al</string>
+    <string name="beta_updates_desc">Ön sürüm güncellemelerini almak için etkinleştirin</string>
 </resources>

@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">हटाना विफल: %1$s</string>
     <string name="error_delete_builtin_version">अंतर्निहित संस्करण को हटाया नहीं जा सकता</string>
     <string name="invalid_mod_file">विफल</string>
-    <string name="invalid_mod_file_reason">केवल .so फ़ाइलें, .zip मॉड पैकेज या .levipack/.mcmod मॉड पैकेज की अनुमति है। चयनित फ़ाइल एक मान्य देशी मॉड आयात पैकेज नहीं है।</string>
+    <string name="invalid_mod_file_reason">केवल .so फ़ाइलें, .zip आर्काइव, .levipack/.mcmod मॉड, .mcpack/.mcaddon/.mcworld/.mctemplate सामग्री, lip.toml पैकेज फ़ाइलें या .mcmodpack मॉडपैक की अनुमति है। चयनित फ़ाइल इनमें से कोई नहीं है।</string>
+    <string name="import_pick_title">आयात</string>
+    <string name="import_pick_files">फ़ाइलें</string>
+    <string name="import_pick_files_hint">मॉड, पैक, ऐडऑन, दुनिया, पैकेज या मॉडपैक</string>
+    <string name="import_pick_folder">फ़ोल्डर</string>
+    <string name="import_pick_folder_hint">ऐसा फ़ोल्डर जिसमें मॉड, पैक, दुनिया या पैकेज हो</string>
     <string name="invalid_zip_mod_package_title">अमान्य ZIP मॉड पैकेज</string>
     <string name="invalid_zip_mod_package_message">ZIP मॉड पैकेज में manifest.json और एक .so फ़ाइल होनी चाहिए।</string>
     <string name="invalid_mcmod_package_title">अमान्य .mcmod पैकेज</string>
@@ -1103,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">स्क्रीनशॉट सहेजा गया</string>
     <string name="backup_select_downloads">बैकअप को Downloads/LeviLauncher/Backups में सहेजने के लिए Downloads फ़ोल्डर चुनें।</string>
+    <string name="beta_updates">बीटा अपडेट प्राप्त करें</string>
+    <string name="beta_updates_desc">प्री-रिलीज़ अपडेट पाने के लिए सक्षम करें</string>
 </resources>

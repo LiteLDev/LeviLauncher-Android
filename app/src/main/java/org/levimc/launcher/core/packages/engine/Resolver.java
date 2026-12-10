@@ -35,6 +35,10 @@ final class Resolver implements Closeable {
     private final Map<String, Candidates> resolved = new HashMap<>();
     private final Map<String, Archive> assets = new HashMap<>();
     private final List<Archive> opened = new ArrayList<>();
+    /** Reads the CurseForge API for sources curseforge.com/<project>, or null when this build has no API key. */
+    CurseForge.Reader curseForge;
+    /** The packages of each CurseForge project read in this operation, or the failure to read it. */
+    private final Map<String, Object> curseForgeProjects = new HashMap<>();
 
     Resolver(String side, String platform, Http http) {
         this(side, platform, http, null);
@@ -62,8 +66,8 @@ final class Resolver implements Closeable {
         final String commit;
         final String identity;
         private Archive archive;
-        private String modName;
-        private boolean modNameRead;
+        /** The mod name of each mcmod asset, in order; null until read. */
+        private List<String> modNames;
 
         Candidate(Source source, Manifest manifest, Manifest.Entry entry, String commit, Archive archive) {
             this.source = source;
@@ -77,7 +81,7 @@ final class Resolver implements Closeable {
         /** The archive of the package (for a package of the state file: as its source names it now). */
         Archive archive() throws PackageException {
             if (archive == null) {
-                Read r = read(source, commit, null, false);
+                Read r = read(source, commit, isCurseForge(source) ? version() : null, false);
                 if (r.archive == null && r.manifest != null) r.archive = git.archive(source.location, commit, source.toString());
                 if (r.archive == null) throw r.failure.withArgument(source.toString());
                 archive = r.archive;
@@ -87,11 +91,21 @@ final class Resolver implements Closeable {
 
         /** The mod name (package 4), or null for a file package; unreadable is {@code INVALID_PACKAGE}. */
         String modName() throws PackageException {
-            if (!modNameRead) {
-                if (entry.mcmod() != null) {
+            List<String> names = modNames();
+            return names.isEmpty() ? null : names.get(0);
+        }
+
+        /**
+         * The mod names of its mcmod assets, in order (several only for a modpack entry); unreadable or repeated is
+         * {@code INVALID_PACKAGE}.
+         */
+        List<String> modNames() throws PackageException {
+            if (modNames == null) {
+                List<String> names = new ArrayList<>();
+                for (Manifest.Asset a : entry.mcmods()) {
                     JsonElement name = null;
                     try {
-                        byte[] m = asset(this, entry.mcmod()).read("manifest.json");
+                        byte[] m = asset(this, a).read("manifest.json");
                         JsonElement v = m == null ? null : TextFormats.parseJson(m);
                         if (v != null && v.isJsonObject()) name = v.getAsJsonObject().get("name");
                     } catch (IOException | IllegalArgumentException e) {
@@ -100,23 +114,39 @@ final class Resolver implements Closeable {
                     if (name == null || !name.isJsonPrimitive() || !name.getAsJsonPrimitive().isString()
                             || !MOD_NAME.matcher(name.getAsString()).matches()) {
                         throw new PackageException(PackageException.Kind.INVALID_PACKAGE, source.toString(),
-                                "The mod name of " + identity + " cannot be read from the manifest.json of its mcmod asset");
+                                "The mod name of " + identity + " cannot be read from the manifest.json of its mcmod asset"
+                                        + (entry.mcmods().size() > 1 ? " (" + a.describe() + ")" : ""));
                     }
-                    modName = name.getAsString();
+                    for (String n : names) {
+                        if (key(n).equals(key(name.getAsString()))) {
+                            throw new PackageException(PackageException.Kind.INVALID_PACKAGE, source.toString(),
+                                    "Two mcmod assets of " + identity + " have the mod name " + n);
+                        }
+                    }
+                    names.add(name.getAsString());
                 }
-                modNameRead = true;
+                modNames = Collections.unmodifiableList(names);
             }
-            return modName;
+            return modNames;
+        }
+
+        /** The mod name of the mcmod asset {@code a} of its entry. */
+        String modName(Manifest.Asset a) throws PackageException {
+            return modNames().get(entry.mcmods().indexOf(a));
         }
 
         String version() {
             return manifest.version;
         }
 
-        /** Whether it has the identity, version and commit of {@code p} (workspace 5). */
+        /**
+         * Whether it has the identity, version and commit of {@code p} (workspace 5); a local package also its path, as
+         * another archive of the same version (a content package imported again) is other content.
+         */
         boolean sameAs(StateFile.Pkg p) {
             return key(identity).equals(key(p.identity())) && version().equals(p.manifest.version)
-                    && (commit == null ? p.commit == null : commit.equals(p.commit));
+                    && (commit == null ? p.commit == null : commit.equals(p.commit))
+                    && (source.kind != Source.Kind.LOCAL || source.toString().equals(p.ref));
         }
     }
 
@@ -130,19 +160,28 @@ final class Resolver implements Closeable {
                             : "the variant \"" + p.variant + "\"") + " for the side " + side + " and the platform " + platform + ". If you passed --platform, pass the platform the workspace was installed for instead.");
         }
         Candidate c = new Candidate(Source.parse(p.ref), p.manifest, e, p.commit, null);
-        if (e.mcmod() != null && (c.modName = modName(p.files)) != null) c.modNameRead = true;
+        List<String> names = modNames(p.files);
+        if (!e.mcmods().isEmpty() && names.size() == e.mcmods().size()) c.modNames = Collections.unmodifiableList(names);
         return c;
     }
 
     /** The mod name of installed files: the mcmod asset writes its manifest.json to {@code mods/<mod name>/}. */
     static String modName(List<String> files) {
+        List<String> names = modNames(files);
+        return names.isEmpty() ? null : names.get(0);
+    }
+
+    /** The mod names of installed files, in the order written (a modpack writes a mod per mcmod asset). */
+    static List<String> modNames(List<String> files) {
+        List<String> out = new ArrayList<>();
         for (String f : files) {
             String[] parts = f.split("/");
-            if (parts.length == 3 && parts[0].equals("mods") && parts[2].equals("manifest.json") && MOD_NAME.matcher(parts[1]).matches()) {
-                return parts[1];
+            if (parts.length == 3 && parts[0].equals("mods") && parts[2].equals("manifest.json") && MOD_NAME.matcher(parts[1]).matches()
+                    && !out.contains(parts[1])) {
+                out.add(parts[1]);
             }
         }
-        return null;
+        return out;
     }
 
     /**
@@ -204,7 +243,11 @@ final class Resolver implements Closeable {
         r = new Read();
         try {
             Archive a;
-            if (s.kind == Source.Kind.REPO) {
+            if (isCurseForge(s)) {
+                byte[] file = tagVersion == null ? null : curseForgeProject(s).packageFile(tagVersion);
+                if (file == null) throw notPackage(s, s.location + " has no version " + tagVersion + " (any more)");
+                a = CurseForge.archive(file);
+            } else if (s.kind == Source.Kind.REPO) {
                 a = git.archive(s.location, commit, s.toString());
             } else if (s.kind == Source.Kind.URL) {
                 a = http.zip(s.location, fresh, s.toString());
@@ -235,6 +278,28 @@ final class Resolver implements Closeable {
         }
         reads.put(k, r);
         return r;
+    }
+
+    /** Whether a source names the packages of a CurseForge project ({@link CurseForge}): in no repository, no commit. */
+    static boolean isCurseForge(Source s) {
+        return s.kind == Source.Kind.REPO && CurseForge.is(s.location);
+    }
+
+    /** The packages of the CurseForge project of a source, read once per operation. */
+    private CurseForge.Project curseForgeProject(Source s) throws PackageException {
+        String k = key(s.location);
+        Object v = curseForgeProjects.get(k);
+        if (v == null) {
+            try {
+                v = CurseForge.load(s.location, curseForge, platform, game);
+            } catch (PackageException e) {
+                if (e.kind != PackageException.Kind.NETWORK && e.kind != PackageException.Kind.INVALID_PACKAGE) throw e;
+                v = e;
+            }
+            curseForgeProjects.put(k, v);
+        }
+        if (v instanceof PackageException) throw (PackageException) v;
+        return (CurseForge.Project) v;
     }
 
     /** Keeps an archive open until the resolver closes (the .mcpack files of an .mcaddon). */
@@ -301,6 +366,20 @@ final class Resolver implements Closeable {
             }
             if (s.kind != Source.Kind.REPO) {
                 archives.add(new String[2]);
+            } else if (isCurseForge(s)) {
+                if (s.branch != null || s.tag != null || s.rev != null) {
+                    throw new PackageException(PackageException.Kind.INVALID_ARGUMENT, s.toString(), "A package of"
+                            + " CurseForge is installed by version only (e.g. '" + s.location + "@1234567.0.0', the version"
+                            + " of the file 1234567), not by branch, tag or commit.");
+                }
+                try {
+                    for (SemVer v : curseForgeProject(s).versions) {
+                        if (s.version != null && v.compareTo(s.version) != 0) continue;
+                        if (range == null || range.matches(v)) archives.add(new String[] {null, v.toString()});
+                    }
+                } catch (PackageException e) {
+                    failure = e;
+                }
             } else if (s.rev != null) {
                 archives.add(new String[] {s.rev, null});
             } else {
@@ -343,7 +422,7 @@ final class Resolver implements Closeable {
                     continue;
                 }
                 // A git archive (its file list) is kept only for candidates; Candidate.archive() fetches it again.
-                if (source.kind == Source.Kind.REPO) r.archive = null;
+                if (source.kind == Source.Kind.REPO && !isCurseForge(source)) r.archive = null;
             }
             return i < loaded.size() ? loaded.get(i) : null;
         }
@@ -372,6 +451,11 @@ final class Resolver implements Closeable {
         final boolean keep;
         /** The package whose dependency this is, or null for a request. */
         final String neededBy;
+        /**
+         * An installed content package of a mod that a package of the operation replaces: when a package selected
+         * before it has its mod name, it is left out (uninstalled) instead of failing the operation.
+         */
+        boolean replaceable;
 
         Request(Source source, String range, boolean explicit, boolean fresh, boolean keep, String neededBy) {
             this.source = source;
@@ -438,6 +522,17 @@ final class Resolver implements Closeable {
                 if (r.neededBy == null) throw new PackageException(PackageException.Kind.NO_PACKAGE_FOUND, r.source.toString(), why);
                 return fail(r, null, why);
             }
+            if (isServer(r.source)) {
+                // The dedicated server is virtual like the client game, but LeviLauncher runs none: never satisfied.
+                String why = GameDependency.BDS + " names the dedicated server, which is not a package and which LeviLauncher"
+                        + " does not run: it is never downloaded, and only a server workspace of lip has it";
+                if (r.neededBy == null) throw new PackageException(PackageException.Kind.INVALID_ARGUMENT, r.source.toString(), why);
+                return fail(r, null, why);
+            }
+            if (isContent(r.source)) {
+                // Content of the launcher (levimc.internal) is never fetched: only the installed copy satisfies it.
+                return content(agenda, i, r);
+            }
             for (Member m : members.values()) {
                 if (!standsIn(m.candidate, r)) continue;
                 boolean was = m.explicit;
@@ -465,21 +560,7 @@ final class Resolver implements Closeable {
                     fail(r, null, "its package " + c.identity + " is already selected from " + members.get(id).candidate.source);
                     continue;
                 }
-                String mod = c.modName() == null ? null : key(c.modName());
-                if (mod != null && mods.containsKey(mod)) {
-                    fail(r, null, c.identity + " has the mod name " + c.modName() + " of " + members.get(mods.get(mod)).candidate.identity);
-                    continue;
-                }
-                members.put(id, new Member(c, r.explicit));
-                if (mod != null) mods.put(mod, id);
-                int size = agenda.size();
-                for (Map.Entry<String, String> d : c.entry.deps.entrySet()) {
-                    agenda.add(new Request(Source.parse(d.getKey()), d.getValue(), false, false, true, c.identity));
-                }
-                if (search(agenda, i + 1)) return true;
-                agenda.subList(size, agenda.size()).clear();
-                members.remove(id);
-                if (mod != null) mods.remove(mod);
+                if (select(agenda, i, r, c)) return true;
             }
             if (tried == 0) {
                 PackageException none = cs.none();
@@ -513,6 +594,68 @@ final class Resolver implements Closeable {
         }
 
         /**
+         * Adds the candidate {@code c} for the request at {@code i} with its dependencies and searches on; false (it
+         * left again, the failure recorded) when that finds no solution.
+         */
+        private boolean select(List<Request> agenda, int i, Request r, Candidate c) throws PackageException {
+            String id = key(c.identity);
+            for (String name : c.modNames()) {
+                String other = mods.get(key(name));
+                if (other == null) continue;
+                if (r.replaceable) {
+                    // A mod placed by hand, adopted as content, gives way to the package that installs it now.
+                    http.listener.log(Listener.Level.INFO, members.get(other).candidate.identity + " replaces " + c.identity
+                            + ", which has its mod name " + name);
+                    return search(agenda, i + 1);
+                }
+                return fail(r, null, c.identity + " has the mod name " + name + " of " + members.get(other).candidate.identity);
+            }
+            members.put(id, new Member(c, r.explicit));
+            for (String name : c.modNames()) mods.put(key(name), id);
+            int size = agenda.size();
+            for (Map.Entry<String, String> d : c.entry.deps.entrySet()) {
+                agenda.add(new Request(Source.parse(d.getKey()), d.getValue(), false, false, true, c.identity));
+            }
+            if (search(agenda, i + 1)) return true;
+            agenda.subList(size, agenda.size()).clear();
+            members.remove(id);
+            for (String name : c.modNames()) mods.remove(key(name));
+            return false;
+        }
+
+        /** A request of a content package (levimc.internal): the member or installed package of its id, never the network. */
+        private boolean content(List<Request> agenda, int i, Request r) throws PackageException {
+            String identity = key(r.source.identity(r.source.location));
+            SemVer.Range range = r.range == null ? null : SemVer.Range.parse(r.range);
+            if (r.source.hasRef()) {
+                return refuse(r, r.source.location + " is content of this launcher, which has no versions to pick");
+            }
+            Member m = members.get(identity);
+            if (m != null) {
+                if (range != null && !range.matches(m.candidate.version())) {
+                    return refuse(r, "its package " + m.candidate.identity + " " + m.candidate.version() + " is already selected");
+                }
+                boolean was = m.explicit;
+                m.explicit |= r.explicit;
+                if (search(agenda, i + 1)) return true;
+                m.explicit = was;
+                return false;
+            }
+            Candidate c = installed.get(identity);
+            if (c == null || range != null && !range.matches(c.version())) {
+                return refuse(r, r.source.location + " is content of this launcher that is not installed"
+                        + (c == null ? "" : " in a version of " + r.range) + "; it is never downloaded, so import it again");
+            }
+            return select(agenda, i, r, c);
+        }
+
+        /** A failure of a request: thrown for a package argument, else recorded. */
+        private boolean refuse(Request r, String why) throws PackageException {
+            if (r.neededBy == null) throw new PackageException(PackageException.Kind.NO_PACKAGE_FOUND, r.source.toString(), why);
+            return fail(r, null, why);
+        }
+
+        /**
          * {@link #satisfies}, and a package of a ref stands in only when the request has a candidate (workspace 3).
          * A package of {@code @<version>} is itself a candidate of the request: the archive of the version tag
          * {@code v<version>}, with the variant's entry (package 4), when that tag's version satisfies the range
@@ -537,6 +680,19 @@ final class Resolver implements Closeable {
             }
             return false;
         }
+    }
+
+    /** Whether a source names the dedicated server ({@link GameDependency#BDS}), virtual and never satisfied here. */
+    static boolean isServer(Source s) {
+        return s.kind == Source.Kind.REPO && GameDependency.isBds(s.location);
+    }
+
+    /** The domain of the packages the launcher defines itself and no repository holds (lip-package(7)). */
+    static final String INTERNAL = "levimc.internal/";
+
+    /** Whether a source names a content package of the launcher ({@code levimc.internal/...}), never fetched. */
+    static boolean isContent(Source s) {
+        return s.kind == Source.Kind.REPO && key(s.location).startsWith(INTERNAL);
     }
 
     /** Installation order (workspace 5): dependencies first; a cycle in ascending lowercase identity. */

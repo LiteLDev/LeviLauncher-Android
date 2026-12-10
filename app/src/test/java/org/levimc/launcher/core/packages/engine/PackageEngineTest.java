@@ -277,6 +277,77 @@ public class PackageEngineTest {
     }
 
     @Test
+    public void hooksHashIsTheSha256OfTheJcsText() {
+        assertEquals("2f75ce1b4fa20ce894e2dd245d7452c2748fda1e46e5e0ed12a971f7725a4464",
+                Hooks.hash(Collections.<String>emptyList(), null, null, Collections.<String>emptyList()));
+        assertEquals("38ed4668e27c41879b711f0306faaa243487de47c4e44c029b7591623104ac01",
+                Hooks.hash(Collections.singletonList("echo \"hi\" > a\\b"), Collections.singletonList("\u00e9\u4e2d\n\t\u0001</>&"),
+                        Collections.<String>emptyList(), Collections.singletonList("rm x")));
+    }
+
+    @Test
+    public void hookCommandsNeedAConfirmationOncePerHash() throws Exception {
+        List<List<Hooks.Request>> asked = new ArrayList<>();
+        boolean[] answer = {true};
+        Listener asking = new Listener() {
+            @Override
+            public void log(Level level, String message) {
+            }
+
+            @Override
+            public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
+            }
+
+            @Override
+            public boolean confirmHooks(List<Hooks.Request> packages) {
+                asked.add(packages);
+                return answer[0];
+            }
+        };
+        String hooks = "hooks = { post_install = [\"echo i >> ran\"], pre_uninstall = [\"echo u >> ran\"] }\n";
+        String p = local("k", "example.com/p/k", "1.0.0", hooks + self("k.txt", "k.txt"), "k.txt", "v1");
+        engine.install(Collections.singletonList(p), false, new Cancel(), asking);
+        assertEquals(1, asked.size());
+        assertEquals("example.com/p/k", asked.get(0).get(0).identity);
+        assertEquals(Collections.singletonList("post_install: echo i >> ran"), asked.get(0).get(0).commands());
+        assertEquals("i\n", read("ran"));
+        String hash = Hooks.hash(Collections.<String>emptyList(), Collections.singletonList("echo i >> ran"),
+                Collections.singletonList("echo u >> ran"), Collections.<String>emptyList());
+        assertTrue(read(StateFile.PATH), read(StateFile.PATH).contains("\"hooks_confirmed\": \"" + hash + "\""));
+
+        // The same commands in a new version: confirmed already.
+        local("k", "example.com/p/k", "1.0.1", hooks + self("k.txt", "k.txt"), "k.txt", "v2");
+        engine.update(Collections.<String>emptyList(), false, new Cancel(), asking);
+        assertEquals(1, asked.size());
+        assertEquals("i\nu\ni\n", read("ran"));
+
+        // Changed commands: asked again; declined, they do not run, the update goes on, and the old hash stays.
+        answer[0] = false;
+        String changed = "hooks = { post_install = [\"echo j >> ran\"], pre_uninstall = [\"echo u >> ran\"] }\n";
+        local("k", "example.com/p/k", "1.0.2", changed + self("k.txt", "k.txt"), "k.txt", "v3");
+        engine.update(Collections.<String>emptyList(), false, new Cancel(), asking);
+        assertEquals(2, asked.size());
+        assertEquals(1, asked.get(1).size());
+        assertFalse(asked.get(1).get(0).uninstall);
+        assertEquals("v3", read("k.txt"));
+        assertEquals("i\nu\ni\nu\n", read("ran")); // the old version's confirmed uninstall hook ran
+        assertTrue(read(StateFile.PATH).contains("\"hooks_confirmed\": \"" + hash + "\""));
+
+        // Uninstalling it would run a command of an unconfirmed hash: asked; declined, nothing runs.
+        engine.uninstall(Collections.singletonList("example.com/p/k"), false, new Cancel(), asking);
+        assertEquals(3, asked.size());
+        assertTrue(asked.get(2).get(0).uninstall);
+        assertEquals(Collections.singletonList("pre_uninstall: echo u >> ran"), asked.get(2).get(0).commands());
+        assertEquals("i\nu\ni\nu\n", read("ran"));
+        assertFalse(exists("k.txt"));
+
+        // With scripts off nothing is asked and nothing is recorded.
+        engine.install(Collections.singletonList(p), true, new Cancel(), asking);
+        assertEquals(3, asked.size());
+        assertFalse(read(StateFile.PATH).contains("hooks_confirmed"));
+    }
+
+    @Test
     public void cancellingKillsTheHookProcessGroupAndUndoes() throws Exception {
         String p = local("c", "example.com/p/c", "1.0.0",
                 "hooks = { post_install = [\"sleep 60 & echo $! > child.pid; sleep 61\"] }\n" + self("c.txt", "c.txt"), "c.txt", "c");

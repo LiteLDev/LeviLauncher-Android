@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">删除失败: %1$s</string>
     <string name="error_delete_builtin_version">不能删除内置版本</string>
     <string name="invalid_mod_file">失败</string>
-    <string name="invalid_mod_file_reason">仅允许导入 .so 文件、.zip 模组包或 .levipack/.mcmod 模组包。所选文件不是有效的原生模组导入包。</string>
+    <string name="invalid_mod_file_reason">仅允许导入 .so 文件、.zip 压缩包、.levipack/.mcmod 模组、.mcpack/.mcaddon/.mcworld/.mctemplate 内容、lip.toml 包文件或 .mcmodpack 整合包。所选文件不属于其中任何一种。</string>
+    <string name="import_pick_title">导入</string>
+    <string name="import_pick_files">文件</string>
+    <string name="import_pick_files_hint">模组、资源包、附加包、世界、包或整合包</string>
+    <string name="import_pick_folder">文件夹</string>
+    <string name="import_pick_folder_hint">包含模组、资源包、世界或包的文件夹</string>
     <string name="invalid_zip_mod_package_title">非法 ZIP 模组包</string>
     <string name="invalid_zip_mod_package_message">ZIP 模组包必须包含 manifest.json 与 .so 文件。</string>
     <string name="invalid_mcmod_package_title">非法 .mcmod 模组包</string>
@@ -1103,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">需要 Android 12+</string>
     <string name="screenshot_saved">截图已保存</string>
     <string name="backup_select_downloads">请选择“下载”文件夹，以便将备份保存到 Downloads/LeviLauncher/Backups。</string>
+    <string name="beta_updates">接收测试版更新</string>
+    <string name="beta_updates_desc">开启后将接收正式发布前的测试版本</string>
 </resources>

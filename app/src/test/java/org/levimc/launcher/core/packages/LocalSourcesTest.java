@@ -211,6 +211,10 @@ public class LocalSourcesTest {
         assertEquals("package.zip", LocalSources.archiveName(".zip"));
         assertEquals("mod.zip", LocalSources.archiveName("..mod"));
         assertEquals("___.zip", LocalSources.archiveName("模组包.zip"));
+        assertEquals("My_Pack-1.0.0.mcmodpack", LocalSources.archiveName("My Pack-1.0.0.mcmodpack"));
+        assertEquals("pack.mcmodpack", LocalSources.archiveName("pack.MCMODPACK"));
+        assertEquals("package.mcmodpack", LocalSources.archiveName(".mcmodpack"));
+        assertEquals("pack.mcmod.zip", LocalSources.archiveName("pack.mcmod"));
         assertEquals("package", LocalSources.folderName(null));
         assertEquals(80, LocalSources.sanitize(new String(new char[100]).replace('\0', 'a')).length());
         assertTrue(LocalSources.isSafeEntryName("a.so"));

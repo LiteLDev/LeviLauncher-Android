@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">Penghapusan gagal: %1$s</string>
     <string name="error_delete_builtin_version">Tidak dapat menghapus versi bawaan</string>
     <string name="invalid_mod_file">Gagal</string>
-    <string name="invalid_mod_file_reason">Hanya file .so, paket mod .zip, atau paket mod .levipack/.mcmod yang diizinkan. File yang dipilih bukan paket impor mod native yang valid.</string>
+    <string name="invalid_mod_file_reason">Hanya file .so, arsip .zip, mod .levipack/.mcmod, konten .mcpack/.mcaddon/.mcworld/.mctemplate, file paket lip.toml, atau modpack .mcmodpack yang diizinkan. File yang dipilih bukan salah satunya.</string>
+    <string name="import_pick_title">Impor</string>
+    <string name="import_pick_files">File</string>
+    <string name="import_pick_files_hint">Mod, pack, addon, dunia, paket, atau modpack</string>
+    <string name="import_pick_folder">Folder</string>
+    <string name="import_pick_folder_hint">Folder yang berisi mod, pack, dunia, atau paket</string>
     <string name="invalid_zip_mod_package_title">Paket Mod ZIP Tidak Valid</string>
     <string name="invalid_zip_mod_package_message">Paket mod ZIP harus berisi manifest.json dan file .so.</string>
     <string name="invalid_mcmod_package_title">Paket .mcmod Tidak Valid</string>
@@ -1103,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Tangkapan layar disimpan</string>
     <string name="backup_select_downloads">Pilih folder Download untuk menyimpan cadangan di Download/LeviLauncher/Backups.</string>
+    <string name="beta_updates">Terima pembaruan Beta</string>
+    <string name="beta_updates_desc">Aktifkan untuk menerima pembaruan prarilis</string>
 </resources>

@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">삭제 실패: %1$s</string>
     <string name="error_delete_builtin_version">내장 버전은 삭제할 수 없습니다.</string>
     <string name="invalid_mod_file">실패</string>
-    <string name="invalid_mod_file_reason">.so 파일, .zip 모드 패키지 또는 .levipack/.mcmod 모드 패키지만 허용됩니다. 선택한 파일은 유효한 네이티브 모드 패키지가 아닙니다.</string>
+    <string name="invalid_mod_file_reason">.so 파일, .zip 압축 파일, .levipack/.mcmod 모드, .mcpack/.mcaddon/.mcworld/.mctemplate 콘텐츠, lip.toml 패키지 파일 또는 .mcmodpack 모드팩만 허용됩니다. 선택한 파일은 이 중 어느 것도 아닙니다.</string>
+    <string name="import_pick_title">가져오기</string>
+    <string name="import_pick_files">파일</string>
+    <string name="import_pick_files_hint">모드, 팩, 애드온, 월드, 패키지 또는 모드팩</string>
+    <string name="import_pick_folder">폴더</string>
+    <string name="import_pick_folder_hint">모드, 팩, 월드 또는 패키지가 들어 있는 폴더</string>
     <string name="invalid_zip_mod_package_title">잘못된 ZIP 모드 패키지</string>
     <string name="invalid_zip_mod_package_message">ZIP 모드 패키지에는 manifest.json과 .so 파일이 있어야 합니다.</string>
     <string name="invalid_mcmod_package_title">잘못된 .mcmod 패키지</string>
@@ -1100,4 +1105,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">스크린샷 저장됨</string>
     <string name="backup_select_downloads">Downloads 폴더를 선택하여 Downloads/LeviLauncher/Backups에 백업을 저장하세요.</string>
+    <string name="beta_updates">베타 업데이트 수신</string>
+    <string name="beta_updates_desc">사전 릴리스 업데이트를 받으려면 활성화</string>
 </resources>

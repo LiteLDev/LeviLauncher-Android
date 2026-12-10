@@ -12,19 +12,16 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 
 import org.levimc.launcher.R;
-import org.levimc.launcher.core.content.ContentImporter;
 import org.levimc.launcher.core.content.ContentManager;
 import org.levimc.launcher.core.content.ScreenshotManager;
 import org.levimc.launcher.core.content.ServerManager;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.databinding.ActivityContentManagementBinding;
+import org.levimc.launcher.ui.packages.ContentImport;
 import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.launcher.ui.widget.UiKit;
-import org.levimc.launcher.ui.widget.LauncherPopup;
 import org.levimc.launcher.ui.widget.ContentStorageSelector;
-import org.levimc.launcher.core.minecraft.MinecraftImportIntents;
-import org.levimc.launcher.core.minecraft.MinecraftLauncher;
 import org.levimc.launcher.util.StorageAccess;
 import org.levimc.launcher.util.LauncherStorage;
 
@@ -41,16 +38,13 @@ public class ContentManagementActivity extends BaseActivity {
     
     private ActivityContentManagementBinding binding;
     private ContentManager contentManager;
-    private ContentImporter contentImporter;
     private VersionManager versionManager;
     private FeatureSettings.StorageType currentStorageType = FeatureSettings.StorageType.INTERNAL;
     private SharedPreferences prefs;
     private ActivityResultLauncher<Intent> importLauncher;
     private GameVersion importTarget;
     private FeatureSettings.StorageType importStorageType;
-    private boolean importWithMinecraft;
     private org.levimc.launcher.ui.dialogs.LoadingDialog progressDialog;
-    private final ExecutorService minecraftImportExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService countExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final AtomicLong countGeneration = new AtomicLong();
@@ -83,7 +77,6 @@ public class ContentManagementActivity extends BaseActivity {
         if (savedInstanceState != null) {
             importTarget = savedInstanceState.getParcelable("content_import_target");
             importStorageType = parseStorageType(savedInstanceState.getString("content_import_storage", "INTERNAL"));
-            importWithMinecraft = savedInstanceState.getBoolean("content_import_minecraft", false);
         }
     }
 
@@ -91,51 +84,18 @@ public class ContentManagementActivity extends BaseActivity {
         importLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), result -> {
                     GameVersion target = importTarget;
-                    FeatureSettings.StorageType storage = importStorageType;
-                    boolean useMinecraft = importWithMinecraft;
                     importTarget = null;
                     if (result.getResultCode() != RESULT_OK || result.getData() == null || target == null) return;
                     Intent data = result.getData();
                     List<Uri> uris = StorageAccess.selectedUris(data);
                     for (Uri uri : uris) StorageAccess.retainReadPermission(this, data, uri);
                     if (uris.isEmpty()) return;
-                    if (useMinecraft) {
-                        if (uris.size() != 1) {
-                            Toast.makeText(this, R.string.content_import_single_file, Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        launchMinecraftImport(uris.get(0), target);
-                    } else {
-                        handleImport(uris, target, storage);
-                    }
+                    handleImport(uris, target);
                 });
-    }
-
-    private void launchMinecraftImport(Uri source, GameVersion target) {
-        showProgressDialog(getString(R.string.content_import_preparing));
-        minecraftImportExecutor.execute(() -> {
-            try {
-                Intent gameIntent = MinecraftImportIntents.prepareContentImport(this, source);
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    hideProgressDialog();
-                    if (!MinecraftImportIntents.forwardToRunningMinecraft(this, gameIntent)) {
-                        new MinecraftLauncher(this).launch(gameIntent, target);
-                    }
-                });
-            } catch (Exception error) {
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    hideProgressDialog();
-                    Toast.makeText(this, getString(R.string.content_import_failed, error.getMessage()), Toast.LENGTH_LONG).show();
-                });
-            }
-        });
     }
 
     private void initializeManagers() {
         contentManager = ContentManager.getInstance(this);
-        contentImporter = new ContentImporter(this);
         versionManager = VersionManager.get(this);
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         loadStorageType();
@@ -154,7 +114,7 @@ public class ContentManagementActivity extends BaseActivity {
     private void setupUI() {
         binding.editOptionsButton.setOnClickListener(v -> openOptionsEditor());
         UiKit.applyPrimary(binding.importContentButton);
-        binding.importContentButton.setOnClickListener(v -> showImportMethods());
+        binding.importContentButton.setOnClickListener(v -> startImport());
 
         setupStorageSelector();
         setupCategoryButtons();
@@ -167,69 +127,35 @@ public class ContentManagementActivity extends BaseActivity {
         });
     }
 
-    private void showImportMethods() {
-        new LauncherPopup(binding.importContentButton).width(360)
-                .section(getString(R.string.import_content))
-                .action(1, getString(R.string.content_import_here), getString(R.string.content_import_here_hint), R.drawable.ic_qa_import)
-                .action(2, getString(R.string.content_import_minecraft), getString(R.string.content_import_minecraft_hint), R.drawable.ic_nav_launch)
-                .onSelect(id -> startImport(id == 2)).show();
-    }
-
-    private void startImport(boolean useMinecraft) {
+    private void startImport() {
         importTarget = versionManager.getSelectedVersion();
         if (importTarget == null) {
             Toast.makeText(this, R.string.not_found_version, Toast.LENGTH_SHORT).show();
             return;
         }
         importStorageType = LauncherStorage.normalizeContentStorageType(currentStorageType, importTarget.versionIsolation);
-        importWithMinecraft = useMinecraft;
-        importLauncher.launch(StorageAccess.downloadsPicker(!useMinecraft));
+        importLauncher.launch(StorageAccess.downloadsPicker(true));
     }
 
-    private void handleImport(List<Uri> uris, GameVersion currentVersion, FeatureSettings.StorageType storageType) {
+    /**
+     * Installs each picked pack, addon or world (or package) into the instance through the package engine, as its
+     * content package, where the Content page shows the instance's content.
+     */
+    private void handleImport(List<Uri> uris, GameVersion currentVersion) {
         if (currentVersion == null) {
             Toast.makeText(this, R.string.not_found_version, Toast.LENGTH_SHORT).show();
             return;
         }
-
-        FeatureSettings.StorageType resolved = LauncherStorage.normalizeContentStorageType(storageType, currentVersion.versionIsolation);
-        File root = LauncherStorage.getContentGameDataDir(this, currentVersion.getStorageProfileId(), resolved);
-        File worldsDir = new File(root, "minecraftWorlds");
-        File resourcePacksDir = new File(root, "resource_packs");
-        File behaviorPacksDir = new File(root, "behavior_packs");
-        File skinPacksDir = new File(root, "skin_packs");
-
-        showProgressDialog(getString(R.string.importing_content));
-
-        contentImporter.importContent(uris, resourcePacksDir, behaviorPacksDir, skinPacksDir, worldsDir,
-            new ContentImporter.ImportCallback() {
-                @Override
-                public void onSuccess(String message) {
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) {
-                            contentManager.refreshContent();
-                            return;
-                        }
-                        hideProgressDialog();
-                        Toast.makeText(ContentManagementActivity.this, message, Toast.LENGTH_SHORT).show();
-                        updateStorageDirectories();
-                        contentManager.refreshContent();
-                    });
+        for (Uri uri : uris) {
+            ContentImport.installFile(this, currentVersion, uri, null, changed -> {
+                if (isFinishing() || isDestroyed()) {
+                    contentManager.refreshContent();
+                    return;
                 }
-
-                @Override
-                public void onError(String error) {
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        hideProgressDialog();
-                        Toast.makeText(ContentManagementActivity.this, error, Toast.LENGTH_LONG).show();
-                    });
-                }
-
-                @Override
-                public void onProgress(int progress) {
-                }
+                updateStorageDirectories();
+                contentManager.refreshContent();
             });
+        }
     }
 
     private void setupStorageSelector() {
@@ -444,7 +370,6 @@ public class ContentManagementActivity extends BaseActivity {
         super.onSaveInstanceState(outState);
         outState.putParcelable("content_import_target", importTarget);
         if (importStorageType != null) outState.putString("content_import_storage", importStorageType.name());
-        outState.putBoolean("content_import_minecraft", importWithMinecraft);
     }
 
     @Override
@@ -452,11 +377,7 @@ public class ContentManagementActivity extends BaseActivity {
         super.onDestroy();
         countGeneration.incrementAndGet();
         countExecutor.shutdownNow();
-        minecraftImportExecutor.shutdown();
         mainHandler.removeCallbacksAndMessages(null);
         hideProgressDialog();
-        if (contentImporter != null) {
-            contentImporter.shutdown();
-        }
     }
 }

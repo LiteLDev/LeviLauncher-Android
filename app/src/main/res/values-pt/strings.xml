@@ -194,7 +194,12 @@
     <string name="toast_delete_failed">Falha ao excluir: %1$s</string>
     <string name="error_delete_builtin_version">Não é possível excluir a versão integrada</string>
     <string name="invalid_mod_file">Falha</string>
-    <string name="invalid_mod_file_reason">Apenas arquivos .so, pacotes de mod .zip ou pacotes de mod .levipack/.mcmod são permitidos. O arquivo selecionado não é válido.</string>
+    <string name="invalid_mod_file_reason">Apenas arquivos .so, arquivos .zip, mods .levipack/.mcmod, conteúdo .mcpack/.mcaddon/.mcworld/.mctemplate, arquivos de pacote lip.toml ou modpacks .mcmodpack são permitidos. O arquivo selecionado não é nenhum deles.</string>
+    <string name="import_pick_title">Importar</string>
+    <string name="import_pick_files">Arquivos</string>
+    <string name="import_pick_files_hint">Mods, packs, complementos, mundos, pacotes ou modpacks</string>
+    <string name="import_pick_folder">Pasta</string>
+    <string name="import_pick_folder_hint">Uma pasta que contém um mod, pack, mundo ou pacote</string>
     <string name="invalid_zip_mod_package_title">Pacote ZIP de mod inválido</string>
     <string name="invalid_zip_mod_package_message">O pacote ZIP de mod deve conter manifest.json e um arquivo .so.</string>
     <string name="invalid_mcmod_package_title">Pacote .mcmod inválido</string>
@@ -1103,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Captura de tela salva</string>
     <string name="backup_select_downloads">Selecione a pasta Downloads para salvar os backups em Downloads/LeviLauncher/Backups.</string>
+    <string name="beta_updates">Receber atualizações Beta</string>
+    <string name="beta_updates_desc">Ativar para receber versões preliminares das atualizações</string>
 </resources>

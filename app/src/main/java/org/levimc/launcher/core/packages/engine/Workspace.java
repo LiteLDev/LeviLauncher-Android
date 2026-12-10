@@ -39,6 +39,8 @@ final class Workspace {
     /** Null while planning. */
     private final Journal journal;
     private final boolean runHooks;
+    /** Package keys whose install or uninstall hooks do not run (the user did not confirm them). */
+    private final Set<String> skipInstallHooks = new HashSet<>(), skipUninstallHooks = new HashSet<>();
     private final Cancel cancel;
     private final Listener listener;
     /** Owned path to the lowercase identity of its package. */
@@ -46,6 +48,8 @@ final class Workspace {
     /** Planning: what the earlier steps made of a path (it overrides the disk). */
     private final Map<String, Integer> simulated = new HashMap<>();
     private final BedrockLayout layout;
+    /** The directories of the layout beside the workspace ("../..."): changes outside it stay strictly below them. */
+    private final List<String> outside;
     /** The packs of each package the operation installs, in installation order: lowercase identity to packs. */
     private final Map<String, List<Bedrock.Pack>> installedPacks = new LinkedHashMap<>();
     /** The packs of each package the operation uninstalls: lowercase identity to {pack id, "b" or "r"}. */
@@ -60,12 +64,19 @@ final class Workspace {
     Workspace(File root, List<StateFile.Pkg> installed, Journal journal, boolean runHooks, Cancel cancel, Listener listener,
               BedrockLayout layout) {
         this.layout = layout;
+        this.outside = Journal.outsideRoots(layout);
         this.root = root;
         this.journal = journal;
         this.runHooks = runHooks && journal != null;
         this.cancel = cancel;
         this.listener = listener;
         for (StateFile.Pkg p : installed) for (String f : p.files) owners.put(f, Resolver.key(p.identity()));
+    }
+
+    /** Runs no install hooks of the packages {@code install}, and no uninstall hooks of {@code uninstall} (keys). */
+    void skipHooks(Set<String> install, Set<String> uninstall) {
+        skipInstallHooks.addAll(install);
+        skipUninstallHooks.addAll(uninstall);
     }
 
     /** Creates {@code mods} when missing; a link there is a failure (workspace 2). */
@@ -92,7 +103,8 @@ final class Workspace {
             }
             removedPacks.put(me, packs);
         }
-        hooks(e.preUninstall, p.identity(), "pre_uninstall");
+        boolean uninstallHooks = !skipUninstallHooks.contains(me);
+        if (uninstallHooks) hooks(e.preUninstall, p.identity(), "pre_uninstall");
         for (String f : p.files) if (me.equals(owners.get(f))) owners.remove(f);
         int done = 0;
         for (String f : p.files) {
@@ -109,7 +121,7 @@ final class Workspace {
             if (base.isEmpty() || kind(base) == DIR) purge(glob, base, depth);
         }
         listener.progress("remove:" + p.identity(), Listener.Stage.REMOVE, p.identity(), p.files.size(), p.files.size(), false);
-        hooks(e.postUninstall, p.identity(), "post_uninstall");
+        if (uninstallHooks) hooks(e.postUninstall, p.identity(), "post_uninstall");
     }
 
     /** Deletes the paths below {@code dir} that match {@code glob} exactly, {@code depth} levels down. */
@@ -154,7 +166,7 @@ final class Workspace {
                 continue;
             }
             if (a.type.equals("mcmod")) {
-                for (String f : archive.files()) put(writes, MODS + "/" + c.modName() + "/" + f, archive, f);
+                for (String f : archive.files()) put(writes, MODS + "/" + c.modName(a) + "/" + f, archive, f);
                 continue;
             }
             List<String> files = new ArrayList<>(archive.files());
@@ -182,7 +194,8 @@ final class Workspace {
                 }
             }
         }
-        hooks(e.preInstall, c.identity, "pre_install");
+        boolean installHooks = !skipInstallHooks.contains(me);
+        if (installHooks) hooks(e.preInstall, c.identity, "pre_install");
         List<String> owned = new ArrayList<>();
         for (Map.Entry<String, Object[]> w : writes.entrySet()) {
             cancel.check();
@@ -204,7 +217,7 @@ final class Workspace {
             installedPacks.put(me, packs);
         }
         listener.progress("place:" + c.identity, Listener.Stage.PLACE, c.identity, writes.size(), writes.size(), false);
-        hooks(e.postInstall, c.identity, "post_install");
+        if (installHooks) hooks(e.postInstall, c.identity, "post_install");
         return owned;
     }
 
@@ -403,6 +416,7 @@ final class Workspace {
     private void checkWrite(String dest, String me) throws PackageException {
         String low = Resolver.key(dest); // .LIP names .lip on a case-insensitive file system (shared storage)
         if (low.equals(Journal.DIR) || low.startsWith(Journal.DIR + "/")) throw conflict("A package cannot write " + dest);
+        if (!Journal.safe(dest, outside)) throw conflict("A package cannot write " + dest);
         String owner = owners.get(dest);
         if (owner != null && me != null && !owner.equals(me)) throw conflict(dest + " is owned by " + owner);
         if (kind(dest) == DIR) throw conflict(dest + " is a directory in the workspace");
@@ -449,8 +463,20 @@ final class Workspace {
     }
 
     private void mkdir(String path) throws PackageException {
-        if (journal == null) simulated.put(path, DIR);
-        else journal.createDirectory(path);
+        if (journal == null) {
+            simulated.put(path, DIR);
+        } else if (isOutside(path) && !Journal.below(path, outside)) {
+            // A directory of the layout beside the workspace, or one above it: made as it is, never recorded or removed.
+            File f = new File(root, path);
+            if (!f.isDirectory() && !f.mkdirs()) throw Journal.io("Cannot create the directory " + path, null);
+        } else {
+            journal.createDirectory(path);
+        }
+    }
+
+    /** Whether a path leaves the workspace (it starts with '..'). */
+    private static boolean isOutside(String path) {
+        return path.equals("..") || path.startsWith("../");
     }
 
     private void write(String path, Archive a, String src) throws PackageException {
@@ -467,6 +493,7 @@ final class Workspace {
 
     /** Deletes a file; the directories above it, except {@code mods}, go when the operation completes if empty. */
     private void delete(String path) throws PackageException {
+        if (!Journal.safe(path, outside)) throw conflict("A package operation cannot delete " + path);
         if (journal == null) simulated.put(path, NONE);
         else journal.deleteFile(path);
         if (path.indexOf('/') > 0) deleteOnCommit(path.substring(0, path.lastIndexOf('/')));
@@ -475,7 +502,10 @@ final class Workspace {
     /** Records {@code dir} and the directories above it, except {@code mods}, for deletion at completion when empty. */
     private void deleteOnCommit(String dir) throws PackageException {
         for (int i = dir.length(); journal != null && i > 0; i = dir.lastIndexOf('/', i - 1)) {
-            if (!dir.substring(0, i).equals(MODS)) journal.deleteDirectoryOnCommit(dir.substring(0, i));
+            String d = dir.substring(0, i);
+            // Never a directory of the layout beside the workspace, nor anything above it.
+            if (isOutside(d) && !Journal.below(d, outside)) break;
+            if (!d.equals(MODS)) journal.deleteDirectoryOnCommit(d);
         }
     }
 

@@ -33,23 +33,30 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Exports an instance as a modpack (LiteLDev/LeviLauncher#311, LiteLDev/lip#513): a ZIP archive with {@code lip.toml}
- * at its root. Every package installed from a remote repository (a GitHub id, curseforge.com/*, LeviLamina) is not
- * bundled but becomes an exact-version dependency; only local content is embedded: worlds and packs no remote
- * package installed (as {@code mcworld} and {@code mcpack} assets with {@code src}), mod folders added by hand and the
- * files of packages installed from a file or URL (under {@code files/}), and the configuration of every mod (under
- * {@code config/mods/}, also listed in {@code preserve}). Game files and {@code .lip/} are never bundled. A modpack (an
- * instance with LeviLamina) also depends on the client game ({@link ClientGame}) at the instance's version a.b.c, its
- * game dependency (lip-package(7), "Resolution").
+ * at its root, shared as a {@code .mcmodpack} file. Every export is a modpack: its client entry depends on "@modpack",
+ * on the game version of the instance (the game dependency, the client game {@link ClientGame}, as a.b.c, always the
+ * full name) and on LeviLamina when the instance has it. Every package installed from a remote repository (a GitHub
+ * id, curseforge.com/*, LeviLamina) is not bundled but becomes an exact-version dependency; only local content is
+ * embedded. Content packages ({@code levimc.internal/...}) and content no package installed become embedded assets,
+ * never dependencies or files: mod folders as {@code mcmod}, packs as {@code mcpack}, addons as {@code mcaddon} and
+ * worlds as {@code mcworld} (each with {@code src}). The files of other packages installed from a file or URL go under
+ * {@code files/}, and the configuration of every mod under {@code config/mcmod/} (also listed in {@code preserve}), in
+ * lip's layout ({@code content/mcmod|mcpack|mcaddon|mcworld/}).
+ * Game files and {@code .lip/} are never bundled.
  */
 public final class ModpackExport {
     public static final String LEVILAMINA_ID = PackageService.LEVILAMINA_PACKAGE_ID;
-    static final String PACKS = "content/packs/", WORLDS = "content/worlds/", FILES = "files/", CONFIG = "config/mods/";
+    /** The file extension of a modpack, shared by lip and the launchers. */
+    public static final String EXTENSION = ".mcmodpack";
+    /** lip's layout (lip-pkg(1), "Exporting a modpack"), which LeviLauncher writes too. */
+    static final String PACKS = "content/mcpack/", WORLDS = "content/mcworld/", FILES = "files/", CONFIG = "config/mcmod/";
+    static final String MOD_ASSETS = "content/mcmod/", ADDONS = "content/mcaddon/";
     private static final String MODS = "mods", META_DIR = ".lip";
 
     private ModpackExport() {
     }
 
-    public enum Kind { DEPENDENCY, CONFIG, WORLD, PACK, MOD, LOCAL_PACKAGE }
+    public enum Kind { DEPENDENCY, CONFIG, WORLD, PACK, ADDON, MOD, LOCAL_PACKAGE }
 
     /** An installed package as an export sees it. */
     public static final class Pkg {
@@ -57,8 +64,15 @@ public final class ModpackExport {
         final boolean explicit, remote;
         final List<String> files;
         final Collection<String> deps;
+        /** Where its mcworld assets come from (the src or first url), which names the worlds it wrote. */
+        final List<String> worlds;
 
         public Pkg(String identity, String version, boolean explicit, boolean remote, List<String> files, Collection<String> deps) {
+            this(identity, version, explicit, remote, files, deps, Collections.<String>emptyList());
+        }
+
+        public Pkg(String identity, String version, boolean explicit, boolean remote, List<String> files, Collection<String> deps,
+                   List<String> worlds) {
             this.identity = identity;
             int hash = identity.indexOf('#');
             this.id = hash < 0 ? identity : identity.substring(0, hash);
@@ -67,12 +81,33 @@ public final class ModpackExport {
             this.remote = remote;
             this.files = files;
             this.deps = deps;
+            this.worlds = worlds;
         }
 
         public static List<Pkg> of(List<PackageEngine.Installed> installed) {
             List<Pkg> out = new ArrayList<>();
             for (PackageEngine.Installed p : installed) {
-                out.add(new Pkg(p.identity, p.version, p.explicit, p.remote, p.files, p.deps().keySet()));
+                out.add(new Pkg(p.identity, p.version, p.explicit, p.remote, p.files, p.deps().keySet(), worldSources(p.manifest, p.variant)));
+            }
+            return out;
+        }
+
+        /** The src or first url of each mcworld asset of the variant's entries in a package file. */
+        static List<String> worldSources(com.google.gson.JsonObject manifest, String variant) {
+            List<String> out = new ArrayList<>();
+            try {
+                com.google.gson.JsonArray entries = manifest.getAsJsonObject("variants").getAsJsonArray(variant == null ? "" : variant);
+                for (com.google.gson.JsonElement e : entries) {
+                    com.google.gson.JsonArray assets = e.getAsJsonObject().getAsJsonArray("assets");
+                    for (int i = 0; assets != null && i < assets.size(); i++) {
+                        com.google.gson.JsonObject a = assets.get(i).getAsJsonObject();
+                        if (!"mcworld".equals(a.get("type").getAsString())) continue;
+                        if (a.has("src")) out.add(a.get("src").getAsString());
+                        else out.add(a.getAsJsonArray("urls").get(0).getAsString());
+                    }
+                }
+            } catch (RuntimeException e) {
+                // not a package file the engine reads: no worlds known
             }
             return out;
         }
@@ -93,11 +128,13 @@ public final class ModpackExport {
         public final boolean required;
         /** For configuration, the item whose leaving out leaves it out too; else null. */
         public final String owner;
-        /** Workspace-relative files it puts under files/ or config/mods/. */
+        /** Workspace-relative files it puts under files/ or config/mcmod/. */
         final List<String> files = new ArrayList<>();
-        /** The folder of a world or pack. */
+        /** The folder of a world, pack or mod. */
         final File dir;
-        /** The .mcworld or .mcpack path in the archive. */
+        /** The folders of the packs of an addon. */
+        final List<File> dirs = new ArrayList<>();
+        /** The .mcworld, .mcpack, .mcaddon or .mcmod path in the archive. */
         String archivePath;
 
         Item(String id, Kind kind, String name, String detail, long size, boolean required, String owner, File dir) {
@@ -115,20 +152,20 @@ public final class ModpackExport {
     /** What exporting an instance shares. */
     public static final class Plan {
         public final List<Item> items = new ArrayList<>();
-        /** Whether the pack depends on LeviLamina: it is then a modpack, set up as a new instance. */
-        public boolean modpack;
-        public String leviLamina;
         /**
-         * The range of a modpack's dependency on the client game, its game dependency: the version a.b.c of the
-         * instance's game; null when the pack is no modpack or that version is unknown.
+         * The game version of the instance as a.b.c, the exact range of the game dependency; null when it is unknown
+         * or no version a.b.c, and the instance cannot be exported ({@link #manifest} refuses it).
          */
-        public String game;
+        public final String game;
+        /** The exact range of LeviLamina when the instance has it, else null (a modpack without a loader). */
+        public String leviLamina;
         final File root;
         final String platform;
 
-        Plan(File root, String platform) {
+        Plan(File root, String platform, String game) {
             this.root = root;
             this.platform = platform;
+            this.game = game;
         }
 
         /** The items an export with {@code excluded} left out writes: required ones always, configuration with its owner. */
@@ -164,6 +201,17 @@ public final class ModpackExport {
         }
     }
 
+    /** Whether a file name has the modpack extension ({@link #EXTENSION}), in any case. */
+    public static boolean isModpackFile(String fileName) {
+        return fileName != null && fileName.toLowerCase(Locale.ROOT).endsWith(EXTENSION);
+    }
+
+    /** The file name of an export: "&lt;name&gt;-&lt;version&gt;.mcmodpack", the name being the slug of the id when empty. */
+    public static String fileName(Meta meta) {
+        String name = meta.name.isEmpty() ? slug(meta.id) : meta.name;
+        return name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_") + "-" + meta.version + EXTENSION;
+    }
+
     /** A path segment of a module path for a name: lowercase ASCII letters, digits and '-', or "modpack". */
     public static String slug(String name) {
         String s = (name == null ? "" : name).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
@@ -173,16 +221,21 @@ public final class ModpackExport {
     /**
      * Reads what exporting the instance at {@code root} shares: its packages (in installation order), the platform of
      * the exported entry, {@code gameData} (its {@code games/com.mojang}, or null when its game data is not its
-     * own: no worlds and packs are then shared), and {@code gameVersion}, the version of its game ("1.21.132.1"; null
-     * or "" when not known).
+     * own: no worlds and packs are then shared), and its game version (null when unknown; see {@link Plan#game}).
      */
     public static Plan plan(File root, List<Pkg> packages, String platform, File gameData, String gameVersion) {
-        Plan plan = new Plan(root, platform);
+        List<String> game = ClientGame.versions(gameVersion);
+        Plan plan = new Plan(root, platform, game.isEmpty() ? null : game.get(0));
         Set<String> remoteDirs = new HashSet<>(), localFiles = new HashSet<>();
         Map<String, Pkg> remotes = new LinkedHashMap<>();
         Map<String, String> dirOwner = new HashMap<>(); // folded top-two-segment directory -> remote identity
-        List<Pkg> locals = new ArrayList<>();
+        List<Pkg> locals = new ArrayList<>(), contents = new ArrayList<>();
         for (Pkg p : packages) {
+            if (ContentPackages.isContent(p.id)) {
+                // A content package is embedded as the content it installed, found below like content of no package.
+                contents.add(p);
+                continue;
+            }
             if (!p.remote) {
                 locals.add(p);
                 for (String f : p.files) localFiles.add(fold(f));
@@ -200,7 +253,7 @@ public final class ModpackExport {
         // Dependencies: every explicit remote package, those a bundled package needs, and LeviLamina.
         Set<String> pinned = new HashSet<>();
         List<Item> deps = new ArrayList<>();
-        for (Pkg p : packages) if (p.explicit && p.remote) pin(plan, deps, pinned, p);
+        for (Pkg p : packages) if (p.explicit && p.remote && !ContentPackages.isContent(p.id)) pin(plan, deps, pinned, p);
         for (Pkg p : locals) {
             for (String d : p.deps) {
                 int hash = d.indexOf('#');
@@ -212,14 +265,12 @@ public final class ModpackExport {
         if (loader != null) pin(plan, deps, pinned, loader);
         deps.sort((a, b) -> Boolean.compare(!isLoader(a.name), !isLoader(b.name)));
         plan.items.addAll(deps);
-        if (plan.modpack) {
-            List<String> game = ClientGame.versions(gameVersion);
-            plan.game = game.isEmpty() ? null : game.get(0);
-        }
 
-        // Mods: a folder no remote package installed is shared (but its configuration); every mod's configuration.
+        // Mods: a folder no remote or other local package installed is embedded as an mcmod (but its configuration);
+        // every mod's configuration.
         List<Item> configs = new ArrayList<>();
         File mods = new File(root, MODS);
+        Set<String> archived = new HashSet<>();
         for (String folder : subdirs(mods)) {
             File dir = new File(mods, folder);
             String rel = MODS + "/" + folder;
@@ -237,6 +288,7 @@ public final class ModpackExport {
                     mod.files.add(rel + "/" + f);
                     mod.size += new File(dir, f).length();
                 }
+                mod.archivePath = unique(archived, MOD_ASSETS, ContentPackages.modName(folder), ".mcmod");
                 plan.items.add(mod);
                 owner = mod.id;
             } else {
@@ -264,15 +316,40 @@ public final class ModpackExport {
         }
         plan.items.addAll(configs);
 
-        // Packs and worlds no package installed.
+        // Addons: the packs a content package of an addon installed, embedded together as an mcaddon.
+        Set<String> addonDirs = new HashSet<>();
+        List<Item> addons = new ArrayList<>();
+        for (Pkg p : contents) {
+            if (ContentPackages.typeOfId(p.id) != ContentPackages.Type.ADDON) continue;
+            String key = p.id.substring(p.id.lastIndexOf('/') + 1);
+            Item it = new Item("addon:" + p.identity, Kind.ADDON, LegacyVariants.displayIdentity(p.identity), p.version, 0, false, null, null);
+            Set<String> ids = new HashSet<>();
+            for (String d : packDirs(p.files)) {
+                addonDirs.add(fold(d));
+                File dir = new File(root, d);
+                Bedrock.Pack pack = readPack(dir);
+                if (pack == null || !ids.add(pack.id)) continue;
+                it.dirs.add(dir);
+                it.size += dirSize(dir);
+            }
+            if (it.dirs.isEmpty()) continue;
+            it.archivePath = unique(archived, ADDONS, key, ".mcaddon");
+            addons.add(it);
+        }
+
+        // Packs and worlds no remote package installed (a content package's too).
+        Set<String> contentWorlds = new HashSet<>();
+        for (Pkg p : contents) {
+            if (ContentPackages.typeOfId(p.id) == ContentPackages.Type.WORLD) contentWorlds.add(fold(p.id.substring(p.id.lastIndexOf('/') + 1)));
+        }
         if (gameData != null) {
             Set<String> packIds = new HashSet<>();
             for (String kind : new String[] {"behavior_packs", "resource_packs", "skin_packs"}) {
                 File packs = new File(gameData, kind);
                 for (String folder : subdirs(packs)) {
                     File dir = new File(packs, folder);
-                    String rel = relative(root, dir);
-                    if (rel == null || remoteDirs.contains(fold(rel)) || ownsBelow(localFiles, rel)) continue;
+                    String rel = InstanceContent.relativePath(root, dir);
+                    if (rel == null || remoteDirs.contains(fold(rel)) || ownsBelow(localFiles, rel) || addonDirs.contains(fold(rel))) continue;
                     Bedrock.Pack pack = readPack(dir);
                     if (pack == null || !packIds.add(pack.id)) continue;
                     Item it = new Item("pack:" + pack.id, Kind.PACK, pack.name != null && !pack.name.trim().isEmpty() ? pack.name.trim()
@@ -281,20 +358,58 @@ public final class ModpackExport {
                     plan.items.add(it);
                 }
             }
+            plan.items.addAll(addons);
             File worlds = new File(gameData, "minecraftWorlds");
             Set<String> used = new HashSet<>();
             for (String folder : subdirs(worlds)) {
                 File dir = new File(worlds, folder);
                 if (!new File(dir, "level.dat").isFile()) continue;
                 String name = levelName(dir);
+                boolean content = contentWorlds.contains(ContentPackages.slug(name.isEmpty() ? folder : name));
+                if (!content && ownedWorld(remotes.values(), folder, name)) continue; // its package installs it: a dependency
                 Item it = new Item("world:" + folder, Kind.WORLD, name.isEmpty() ? folder : name, folder, dirSize(dir), false, null, dir);
                 String base = folder.replaceAll("[*?\\[\\\\]", "_"), candidate = base;
                 for (int n = 2; !used.add(fold(candidate)); n++) candidate = base + " (" + n + ")";
                 it.archivePath = WORLDS + candidate + ".mcworld";
                 plan.items.add(it);
             }
+        } else {
+            plan.items.addAll(addons);
         }
         return plan;
+    }
+
+    /** An archive path below {@code dir} for {@code name}, not yet used (folded): "name", "name (2)", ... */
+    private static String unique(Set<String> used, String dir, String name, String ext) {
+        String candidate = name;
+        for (int n = 2; !used.add(fold(dir + candidate + ext)); n++) candidate = name + " (" + n + ")";
+        return dir + candidate + ext;
+    }
+
+    /** The pack folders of installed files: the directories of their manifest.json files, none below another. */
+    static List<String> packDirs(List<String> files) {
+        List<String> dirs = Bedrock.dirsOf(files, Bedrock.MANIFEST);
+        dirs.sort((x, y) -> Bedrock.depth(x) != Bedrock.depth(y) ? Bedrock.depth(x) - Bedrock.depth(y) : x.compareTo(y));
+        List<String> out = new ArrayList<>();
+        for (String d : dirs) {
+            boolean below = d.isEmpty();
+            for (String o : out) below |= d.startsWith(o + "/");
+            if (!below) out.add(d);
+        }
+        return out;
+    }
+
+    /**
+     * Whether a package other than content wrote the world in {@code folder} (level name {@code levelName}): one of its
+     * mcworld assets names that folder (lip-workspace(7), "Bedrock content": the level name, else the asset's file
+     * name). The game names the folders of the worlds it makes by itself otherwise.
+     */
+    static boolean ownedWorld(Collection<Pkg> packages, String folder, String levelName) {
+        for (Pkg p : packages) {
+            if (ContentPackages.isContent(p.id)) continue;
+            for (String src : p.worlds) if (Bedrock.worldName(levelName, src).equalsIgnoreCase(folder)) return true;
+        }
+        return false;
     }
 
     private static void pin(Plan plan, List<Item> deps, Set<String> pinned, Pkg p) {
@@ -302,7 +417,6 @@ public final class ModpackExport {
         boolean loader = fold(p.id).equals(fold(LEVILAMINA_ID));
         deps.add(new Item("dependency:" + p.identity, Kind.DEPENDENCY, p.identity, exactRange(p.version), 0, loader, null, null));
         if (loader) {
-            plan.modpack = true;
             plan.leviLamina = exactRange(p.version);
         }
     }
@@ -322,9 +436,11 @@ public final class ModpackExport {
 
     /**
      * The {@code lip.toml} of the export: format 4, the meta, and one entry of the default variant for (client, the
-     * plan's platform); a modpack's entry depends on "@modpack" and the client game. Throws IllegalArgumentException with lip's words when the meta makes no valid package file.
+     * plan's platform). Throws IllegalArgumentException with lip's words when the meta makes no valid package file,
+     * and IllegalStateException when the plan has no game version ({@link Plan#game}).
      */
     public static byte[] manifest(Plan plan, Set<String> excluded, Meta meta) {
+        if (plan.game == null) throw new IllegalStateException("the game version of the instance is unknown or no version a.b.c");
         List<Item> chosen = plan.chosen(excluded);
         StringBuilder b = new StringBuilder();
         b.append("format = 4\n");
@@ -336,7 +452,7 @@ public final class ModpackExport {
         boolean files = false;
         for (Item it : chosen) {
             if (it.kind == Kind.CONFIG) configs.addAll(it.files);
-            if (it.kind == Kind.MOD || it.kind == Kind.LOCAL_PACKAGE) files |= !it.files.isEmpty();
+            if (it.kind == Kind.LOCAL_PACKAGE) files |= !it.files.isEmpty();
         }
         Collections.sort(configs);
         if (!configs.isEmpty()) {
@@ -345,16 +461,15 @@ public final class ModpackExport {
             b.append("]\n");
         }
         b.append("\n[variants.\"\".deps]\n");
-        if (plan.modpack) b.append("\"@modpack\" = \"*\"\n");
-        if (plan.modpack && plan.game != null) b.append(str(ClientGame.ID)).append(" = ").append(str(plan.game)).append('\n');
+        b.append(str(CatalogModels.MODPACK_KEY)).append(" = ").append(str(CatalogModels.MODPACK_RANGE)).append('\n');
+        b.append(str(ClientGame.ID)).append(" = ").append(str(plan.game)).append('\n');
         for (Item it : chosen) if (it.kind == Kind.DEPENDENCY) b.append(str(it.name)).append(" = ").append(str(it.detail)).append('\n');
-        for (Item it : chosen) {
-            if (it.kind != Kind.PACK) continue;
-            b.append("\n[[variants.\"\".assets]]\ntype = \"mcpack\"\nsrc = ").append(str(it.archivePath)).append('\n');
-        }
-        for (Item it : chosen) {
-            if (it.kind != Kind.WORLD) continue;
-            b.append("\n[[variants.\"\".assets]]\ntype = \"mcworld\"\nsrc = ").append(str(it.archivePath)).append('\n');
+        for (Kind kind : new Kind[] {Kind.MOD, Kind.PACK, Kind.ADDON, Kind.WORLD}) {
+            String type = kind == Kind.MOD ? "mcmod" : kind == Kind.PACK ? "mcpack" : kind == Kind.ADDON ? "mcaddon" : "mcworld";
+            for (Item it : chosen) {
+                if (it.kind != kind) continue;
+                b.append("\n[[variants.\"\".assets]]\ntype = \"").append(type).append("\"\nsrc = ").append(str(it.archivePath)).append('\n');
+            }
         }
         if (files || !configs.isEmpty()) {
             List<String> place = new ArrayList<>();
@@ -415,10 +530,21 @@ public final class ModpackExport {
         for (Item it : chosen) {
             switch (it.kind) {
                 case PACK:
-                case WORLD:
-                    storeDirectory(zip, it.archivePath, it.dir, tmpDir, counter);
+                case WORLD: {
+                    Map<String, Object> entries = new LinkedHashMap<>();
+                    for (String f : walk(it.dir)) entries.put(f, new File(it.dir, f));
+                    store(zip, it.archivePath, entries, tmpDir, counter);
                     break;
+                }
+                case ADDON: {
+                    Map<String, Object> entries = new LinkedHashMap<>();
+                    for (File dir : it.dirs) for (String f : walk(dir)) entries.put(dir.getName() + "/" + f, new File(dir, f));
+                    store(zip, it.archivePath, entries, tmpDir, counter);
+                    break;
+                }
                 case MOD:
+                    store(zip, it.archivePath, modEntries(plan.root, it), tmpDir, counter);
+                    break;
                 case LOCAL_PACKAGE:
                     for (String f : it.files) addFile(zip, FILES + f, new File(plan.root, f), written, counter);
                     break;
@@ -465,14 +591,43 @@ public final class ModpackExport {
         zip.closeEntry();
     }
 
-    /** Writes the files of dir as a ZIP archive, stored (it is compressed already) as the entry name. */
-    private static void storeDirectory(ZipOutputStream zip, String name, File dir, File tmpDir, Counter counter) throws IOException {
+    /**
+     * The files of the mcmod of a mod item: its files without configuration, at the root of the archive, with a
+     * manifest.json whose "name" is the mod name its archive path gives (as the engine writes it to mods/&lt;name&gt;/).
+     */
+    private static Map<String, Object> modEntries(File root, Item it) throws IOException {
+        String prefix = MODS + "/" + it.dir.getName() + "/";
+        String name = it.archivePath.substring(MOD_ASSETS.length(), it.archivePath.length() - ".mcmod".length());
+        Map<String, Object> entries = new LinkedHashMap<>();
+        File manifest = new File(it.dir, Bedrock.MANIFEST);
+        com.google.gson.JsonObject m = manifest.isFile() ? Bedrock.lenientObject(Files.readAllBytes(manifest.toPath())) : null;
+        boolean keep = m != null && m.has("name") && m.get("name").isJsonPrimitive() && name.equals(m.get("name").getAsString());
+        for (String f : it.files) {
+            String rel = f.substring(prefix.length());
+            if (!keep && rel.equals(Bedrock.MANIFEST)) continue;
+            entries.put(rel, new File(root, f));
+        }
+        if (!keep) {
+            if (m == null) m = new com.google.gson.JsonObject();
+            m.addProperty("name", name);
+            entries.put(Bedrock.MANIFEST, new com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
+                    .toJson(m).getBytes(StandardCharsets.UTF_8));
+        }
+        return entries;
+    }
+
+    /**
+     * Writes entries (archive path to a File or the bytes) as a ZIP archive, stored (it is compressed already) as the
+     * entry name.
+     */
+    private static void store(ZipOutputStream zip, String name, Map<String, Object> entries, File tmpDir, Counter counter) throws IOException {
         File tmp = File.createTempFile("modpack-", ".zip", tmpDir);
         try {
             try (ZipOutputStream inner = new ZipOutputStream(new FileOutputStream(tmp))) {
-                for (String f : walk(dir)) {
-                    inner.putNextEntry(new ZipEntry(f));
-                    try (InputStream in = new FileInputStream(new File(dir, f))) {
+                for (Map.Entry<String, Object> e : entries.entrySet()) {
+                    inner.putNextEntry(new ZipEntry(e.getKey()));
+                    try (InputStream in = e.getValue() instanceof File ? new FileInputStream((File) e.getValue())
+                            : new java.io.ByteArrayInputStream((byte[]) e.getValue())) {
                         counter.copy(in, inner);
                     }
                     inner.closeEntry();

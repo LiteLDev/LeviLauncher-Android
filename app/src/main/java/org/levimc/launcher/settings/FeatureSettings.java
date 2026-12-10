@@ -13,6 +13,8 @@ public class FeatureSettings {
     private boolean discordRichPresenceEnabled = true;
     /** Package mirror mode: "on" or "off"; null means auto (region detection). */
     private String pkgMirrorMode;
+    /** Whether self-updates include prereleases (the desktop's enable_beta_updates). */
+    private boolean betaUpdatesEnabled = false;
     /** Whether packages' hook scripts run; null means true. */
     private Boolean pkgRunScripts = true;
 
@@ -62,6 +64,9 @@ public class FeatureSettings {
 
     public String getPkgMirrorMode() { return pkgMirrorMode; }
     public void setPkgMirrorMode(String mode) { this.pkgMirrorMode = mode; autoSave(); }
+
+    public boolean isBetaUpdatesEnabled() { return betaUpdatesEnabled; }
+    public void setBetaUpdatesEnabled(boolean enabled) { this.betaUpdatesEnabled = enabled; autoSave(); }
 
     public boolean isPkgRunScripts() { return pkgRunScripts == null || pkgRunScripts; }
     public void setPkgRunScripts(boolean enabled) { this.pkgRunScripts = enabled; autoSave(); }

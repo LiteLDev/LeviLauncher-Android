@@ -7,8 +7,10 @@ import android.os.Looper;
 import androidx.annotation.StringRes;
 
 import org.levimc.launcher.R;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.launcher.core.packages.engine.Hooks;
 import org.levimc.launcher.core.packages.engine.Listener;
 import org.levimc.launcher.core.packages.engine.PackageException;
 
@@ -21,8 +23,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.LongSupplier;
 
 /**
@@ -152,6 +158,15 @@ public final class TaskSession {
         String run(Tools tools) throws Exception;
     }
 
+    /**
+     * Asks the user whether to run the hook commands of packages (lip-workspace(7), "Confirming hook commands");
+     * called on the main thread, it calls {@code answer} once, on any thread.
+     */
+    @FunctionalInterface
+    public interface HookAsker {
+        void ask(List<Hooks.Request> packages, java.util.function.Consumer<Boolean> answer);
+    }
+
     @FunctionalInterface
     public interface Callback {
         void onFinished(TaskSession session, Result result);
@@ -230,6 +245,8 @@ public final class TaskSession {
     private boolean flushScheduled;
     private long logSeq;
     private Status status = Status.IDLE;
+    /** Who asks about hook commands; null: nobody, and they run (the answer without a user to ask). */
+    private volatile HookAsker hookAsker;
     private String lastError = "";
     private Result result;
 
@@ -244,7 +261,18 @@ public final class TaskSession {
     }
 
     public static TaskSession start(Env env, Context context, Options options, Runner runner, Callback callback) {
+        return start(env, context, options, runner, callback, null);
+    }
+
+    /** {@link #start} with {@code asker} asking the user about hook commands. */
+    public static TaskSession start(Context context, Options options, Runner runner, Callback callback, HookAsker asker) {
+        return start(Env.defaults(), context, options, runner, callback, asker);
+    }
+
+    public static TaskSession start(Env env, Context context, Options options, Runner runner, Callback callback,
+                                    HookAsker asker) {
         TaskSession s = new TaskSession(env, context, options);
+        s.hookAsker = asker;
         if (callback != null) s.callbacks.add(callback);
         s.status = Status.RUNNING;
         s.appendLog(LogLevel.INFO, s.text(R.string.pkg_task_waiting, "Waiting to start"));
@@ -420,15 +448,42 @@ public final class TaskSession {
         @Override
         public void log(Level level, String message) {
             if (level == Level.ERROR) {
-                env.main.execute(() -> lastError = message == null ? "" : message.trim());
+                env.main.execute(() -> lastError = message == null ? "" : LegacyVariants.displayText(message.trim()));
             }
             addLog(level == Level.ERROR ? LogLevel.ERROR : level == Level.WARN ? LogLevel.WARNING : LogLevel.INFO, message);
         }
 
         @Override
+        public boolean confirmHooks(List<Hooks.Request> packages) {
+            HookAsker asker = hookAsker;
+            if (asker == null) return true;
+            CompletableFuture<Boolean> answer = new CompletableFuture<>();
+            env.main.execute(() -> {
+                try {
+                    asker.ask(packages, answer::complete);
+                } catch (RuntimeException e) {
+                    PackageService.warn("cannot ask about hook commands", e);
+                    answer.complete(false);
+                }
+            });
+            while (true) {
+                try {
+                    return Boolean.TRUE.equals(answer.get(100, TimeUnit.MILLISECONDS));
+                } catch (TimeoutException e) {
+                    if (cancel.isCancelled()) return false; // the engine stops at its next check
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                } catch (ExecutionException e) {
+                    return false;
+                }
+            }
+        }
+
+        @Override
         public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
             synchronized (pendingBars) {
-                pendingBars.put(id, new ProgressModel.Bar(id, stage, pkg, current, total, bytes));
+                pendingBars.put(id, new ProgressModel.Bar(id, stage, LegacyVariants.displayText(pkg), current, total, bytes));
                 if (flushScheduled) return;
                 flushScheduled = true;
             }
@@ -450,7 +505,7 @@ public final class TaskSession {
     }
 
     private void appendLog(LogLevel level, String message) {
-        String m = message == null ? "" : message.trim();
+        String m = message == null ? "" : LegacyVariants.displayText(message.trim());
         if (m.isEmpty()) return;
         logs.addLast(new LogItem(++logSeq, env.clock.getAsLong(), level, m));
         while (logs.size() > MAX_LOG_COUNT) logs.removeFirst();
