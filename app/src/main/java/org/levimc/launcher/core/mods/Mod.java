@@ -93,6 +93,11 @@ public class Mod {
         return displayName;
     }
 
+    /**
+     * The game versions the deprecated {@code minecraft_versions} of its manifest.json names. Deprecated: a package
+     * declares its game in lip.toml as a dependency on the client game ({@code github.com/LiteLDev/minecraft}); this
+     * is still read for mods placed by hand before, and no new manifest should have it.
+     */
     public List<String> getMinecraftVersions() {
         return minecraftVersions;
     }

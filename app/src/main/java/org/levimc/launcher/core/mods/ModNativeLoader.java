@@ -128,6 +128,10 @@ public class ModNativeLoader {
         pruneStaleCachedMods(cacheModsDir, installedModIds);
     }
 
+    /**
+     * Whether the deprecated {@code minecraft_versions} of a mod's manifest admit the game (all games without it).
+     * Packages declare their game in lip.toml instead, which the package engine checks when installing.
+     */
     public static boolean isCompatibleWithMinecraftVersion(Mod mod, String minecraftVersion) {
         if (mod == null) {
             return true;
