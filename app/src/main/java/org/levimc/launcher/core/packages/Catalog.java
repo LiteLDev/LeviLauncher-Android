@@ -554,7 +554,8 @@ public final class Catalog {
          * The variants with a client entry for platform in some version, the preferred one first, then in rule
          * A2's order. A variant's files are its versions with client entries of any platform (newest first; one
          * for another platform only is unavailable); a file depends on what its entries for platform depend on
-         * (as lip derives it), else on what all its entries do.
+         * (as lip derives it). A file without one depends on nothing: what other platforms' entries need (such as
+         * LeviLamina for Windows) says nothing about this one, which only shows as unavailable.
          */
         static List<CatalogModels.Variant> variantsOf(CatalogModels.Detail d, String identifier, String platform) {
             Map<String, Map<String, List<CatalogModels.Detail.Entry>>> byName = new LinkedHashMap<>();
@@ -583,7 +584,7 @@ public final class Catalog {
                         platforms.add(PackageService.trim(e.platform));
                         if (selects(PackageService.trim(e.platform), platform)) mine.add(e);
                     }
-                    files.add(new CatalogModels.PackageFile(f.getKey(), mergedDeps(mine.isEmpty() ? f.getValue() : mine), platforms));
+                    files.add(new CatalogModels.PackageFile(f.getKey(), mergedDeps(mine), platforms));
                 }
                 files.sort((x, y) -> -CatalogModels.Versions.compare(x.version, y.version));
                 out.add(new CatalogModels.Variant(v.getKey(), variantPackageIdentifier(identifier, v.getKey()), files));
