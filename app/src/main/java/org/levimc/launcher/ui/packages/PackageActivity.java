@@ -71,6 +71,10 @@ public class PackageActivity extends BaseActivity {
     public static final String EXTRA_VERSION = "version";
     /** Opens on the Versions tab (the Browse list's Install button). */
     public static final String EXTRA_SHOW_VERSIONS = "show_versions";
+    /** The variant a levimc:// link names ("" the default one); absent when the page was not opened by a link. */
+    public static final String EXTRA_LINK_VARIANT = "link_variant";
+    /** The version a levimc:// link names, or "". */
+    public static final String EXTRA_LINK_VERSION = "link_version";
     /** Result extra: the owner the Browse tab that opened this page lists ("More by owner"). */
     public static final String RESULT_AUTHOR = "author";
 
@@ -385,12 +389,24 @@ public class PackageActivity extends BaseActivity {
         variants = p.variants;
         activeVariant = initialVariant(p);
         selectedGame = PackageActivity.VersionGrouping.ALL;
+        String linkVersion = PackageService.trim(getIntent().getStringExtra(EXTRA_LINK_VERSION));
+        if (!linkVersion.isEmpty() && (activeVariant == null || !activeVariant.versions.contains(linkVersion))) {
+            Toast.makeText(this, getString(R.string.pkg_link_version_missing, linkVersion), Toast.LENGTH_LONG).show();
+        }
         bindVariantSpinner();
         renderVersions();
         loadReadme(p);
     }
 
     private CatalogModels.Variant initialVariant(CatalogModels.Pkg p) {
+        String linkVariant = getIntent().getStringExtra(EXTRA_LINK_VARIANT);
+        if (linkVariant != null) {
+            for (CatalogModels.Variant v : variants) {
+                if (LegacyVariants.same(v.key, linkVariant)) {
+                    return v;
+                }
+            }
+        }
         String routeVariant = PackagesActivity.Links.routeVariant(identifier);
         if (!routeVariant.isEmpty()) {
             for (CatalogModels.Variant v : variants) {

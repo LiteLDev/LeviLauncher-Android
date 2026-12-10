@@ -38,7 +38,7 @@ final class Http {
     private final File cacheDir;
     private final String proxy;
 
-    /** {@code githubProxy} is the URI prefix for github.com requests, or null. */
+    /** {@code githubProxy} is the URI that GitHub requests are sent through, or null. */
     Http(OkHttpClient client, File cacheDir, String githubProxy, Cancel cancel, Listener listener) {
         this.client = client.newBuilder().followRedirects(true).followSslRedirects(false).build();
         this.cacheDir = cacheDir;
@@ -47,19 +47,38 @@ final class Http {
         this.listener = listener;
     }
 
+    /** Endings of a {@code github_proxy} value that it is read without (lip's GithubProxy). */
+    private static final String[] PROXY_ENDINGS = {"/https://github.com", "/github.com"};
+
     /**
-     * The URL of a github.com request through {@code proxy} (lip's GithubProxy.Rewrite): the proxy with the
-     * request's path appended and the request's query, if any, in place of the proxy's; null when no proxy applies.
+     * Whether {@code url} is a GitHub request (config.toml(5) {@code github_proxy}): an https URL whose host is
+     * github.com, or ends with .github.com or .githubusercontent.com.
+     */
+    static boolean isGithub(HttpUrl u) {
+        if (u == null || !u.isHttps()) return false;
+        String host = u.host().toLowerCase(java.util.Locale.ROOT);
+        return host.equals("github.com") || host.endsWith(".github.com") || host.endsWith(".githubusercontent.com");
+    }
+
+    /** What a request URL is appended to: {@code proxy} without a trailing "/" and an ending of PROXY_ENDINGS, then "/". */
+    static String prefix(String proxy) {
+        String value = proxy.endsWith("/") ? proxy.substring(0, proxy.length() - 1) : proxy;
+        for (String ending : PROXY_ENDINGS) {
+            if (value.regionMatches(true, value.length() - ending.length(), ending, 0, ending.length())) {
+                value = value.substring(0, value.length() - ending.length());
+                break;
+            }
+        }
+        return value + "/";
+    }
+
+    /**
+     * The URL of a GitHub request through {@code proxy} (lip's GithubProxy.Rewrite): the proxy's prefix followed by
+     * the whole original URL; null when no proxy applies.
      */
     static String proxied(String proxy, String url) {
-        HttpUrl u = HttpUrl.parse(url);
-        if (proxy == null || u == null || !u.host().equals("github.com")) return null;
-        int cut = proxy.indexOf('#');
-        String base = cut < 0 ? proxy : proxy.substring(0, cut);
-        int q = base.indexOf('?');
-        String query = q < 0 ? "" : base.substring(q);
-        base = (q < 0 ? base : base.substring(0, q)).replaceAll("/+$", "");
-        String out = base + u.encodedPath() + (u.encodedQuery() != null ? "?" + u.encodedQuery() : query);
+        if (proxy == null || proxy.isEmpty() || !isGithub(HttpUrl.parse(url))) return null;
+        String out = prefix(proxy) + url;
         return out.equals(url) ? null : out;
     }
 

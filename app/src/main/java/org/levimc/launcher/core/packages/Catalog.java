@@ -46,7 +46,12 @@ import okhttp3.Request;
 import okhttp3.ResponseBody;
 
 public final class Catalog {
-    public static final long MAX_AGE_MS = TimeUnit.MINUTES.toMillis(30);
+    /**
+     * How long a fetched catalogue is used without the network (lip's and LeviLauncher's: ten minutes, the API's
+     * max-age). After that every document is revalidated (Cache-Control: max-age=0 through the HTTP cache, so an
+     * unchanged one is a 304 to If-None-Match / If-Modified-Since), and the copy on disk serves when that fails.
+     */
+    public static final long MAX_AGE_MS = TimeUnit.MINUTES.toMillis(10);
     private static final long FUTURE_SKEW_MS = TimeUnit.MINUTES.toMillis(1);
     static final Gson GSON = new Gson();
     /** Text order of names and labels: case-insensitive, then upper case first. */
@@ -183,8 +188,12 @@ public final class Catalog {
         return idx;
     }
 
-    private boolean fresh(long atMs) {
-        long now = System.currentTimeMillis();
+    private static boolean fresh(long atMs) {
+        return fresh(atMs, System.currentTimeMillis());
+    }
+
+    /** Whether a catalogue fetched at {@code atMs} is fresh at {@code now} (a time in the future is not, beyond a skew). */
+    static boolean fresh(long atMs, long now) {
         return now - atMs < MAX_AGE_MS && atMs < now + FUTURE_SKEW_MS;
     }
 
@@ -566,9 +575,12 @@ public final class Catalog {
         static List<CatalogModels.Variant> variantsOf(CatalogModels.Detail d, String identifier, String platform) {
             Map<String, Map<String, List<CatalogModels.Detail.Entry>>> byName = new LinkedHashMap<>();
             Set<String> qualifying = new HashSet<>();
+            Map<String, List<String>> gamesOf = new HashMap<>();
             for (CatalogModels.Detail.Version ver : CatalogModels.Detail.list(d.versions)) {
                 String version = ver == null ? "" : PackageService.trim(ver.version);
                 if (version.isEmpty() || ver.variants == null) continue;
+                List<String> games = CatalogModels.Detail.Games.client(ver.games);
+                if (games != null) gamesOf.putIfAbsent(version, games);
                 for (Map.Entry<String, List<CatalogModels.Detail.Entry>> va : ver.variants.entrySet()) {
                     for (CatalogModels.Detail.Entry e : CatalogModels.Detail.list(va.getValue())) {
                         if (!isClient(e)) continue;
@@ -590,7 +602,7 @@ public final class Catalog {
                         platforms.add(PackageService.trim(e.platform));
                         if (selects(PackageService.trim(e.platform), platform)) mine.add(e);
                     }
-                    files.add(new CatalogModels.PackageFile(f.getKey(), mergedDeps(mine), platforms));
+                    files.add(new CatalogModels.PackageFile(f.getKey(), mergedDeps(mine), platforms, gamesOf.get(f.getKey())));
                 }
                 files.sort((x, y) -> -CatalogModels.Versions.compare(x.version, y.version));
                 out.add(new CatalogModels.Variant(v.getKey(), variantPackageIdentifier(identifier, v.getKey()), files));

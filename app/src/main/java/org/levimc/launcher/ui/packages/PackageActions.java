@@ -666,6 +666,11 @@ public final class PackageActions {
             public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
                 to.progress(id, stage, pkg, current, total, bytes);
             }
+
+            @Override
+            public boolean confirmHooks(java.util.List<org.levimc.launcher.core.packages.engine.Hooks.Request> packages) {
+                return to.confirmHooks(packages);
+            }
         }
 
         public static final class Outcome {

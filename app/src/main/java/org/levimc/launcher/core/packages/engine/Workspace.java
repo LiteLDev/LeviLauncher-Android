@@ -39,6 +39,8 @@ final class Workspace {
     /** Null while planning. */
     private final Journal journal;
     private final boolean runHooks;
+    /** Package keys whose install or uninstall hooks do not run (the user did not confirm them). */
+    private final Set<String> skipInstallHooks = new HashSet<>(), skipUninstallHooks = new HashSet<>();
     private final Cancel cancel;
     private final Listener listener;
     /** Owned path to the lowercase identity of its package. */
@@ -71,6 +73,12 @@ final class Workspace {
         for (StateFile.Pkg p : installed) for (String f : p.files) owners.put(f, Resolver.key(p.identity()));
     }
 
+    /** Runs no install hooks of the packages {@code install}, and no uninstall hooks of {@code uninstall} (keys). */
+    void skipHooks(Set<String> install, Set<String> uninstall) {
+        skipInstallHooks.addAll(install);
+        skipUninstallHooks.addAll(uninstall);
+    }
+
     /** Creates {@code mods} when missing; a link there is a failure (workspace 2). */
     void prepareMods() throws PackageException {
         if (Files.isSymbolicLink(new File(root, MODS).toPath())) {
@@ -95,7 +103,8 @@ final class Workspace {
             }
             removedPacks.put(me, packs);
         }
-        hooks(e.preUninstall, p.identity(), "pre_uninstall");
+        boolean uninstallHooks = !skipUninstallHooks.contains(me);
+        if (uninstallHooks) hooks(e.preUninstall, p.identity(), "pre_uninstall");
         for (String f : p.files) if (me.equals(owners.get(f))) owners.remove(f);
         int done = 0;
         for (String f : p.files) {
@@ -112,7 +121,7 @@ final class Workspace {
             if (base.isEmpty() || kind(base) == DIR) purge(glob, base, depth);
         }
         listener.progress("remove:" + p.identity(), Listener.Stage.REMOVE, p.identity(), p.files.size(), p.files.size(), false);
-        hooks(e.postUninstall, p.identity(), "post_uninstall");
+        if (uninstallHooks) hooks(e.postUninstall, p.identity(), "post_uninstall");
     }
 
     /** Deletes the paths below {@code dir} that match {@code glob} exactly, {@code depth} levels down. */
@@ -185,7 +194,8 @@ final class Workspace {
                 }
             }
         }
-        hooks(e.preInstall, c.identity, "pre_install");
+        boolean installHooks = !skipInstallHooks.contains(me);
+        if (installHooks) hooks(e.preInstall, c.identity, "pre_install");
         List<String> owned = new ArrayList<>();
         for (Map.Entry<String, Object[]> w : writes.entrySet()) {
             cancel.check();
@@ -207,7 +217,7 @@ final class Workspace {
             installedPacks.put(me, packs);
         }
         listener.progress("place:" + c.identity, Listener.Stage.PLACE, c.identity, writes.size(), writes.size(), false);
-        hooks(e.postInstall, c.identity, "post_install");
+        if (installHooks) hooks(e.postInstall, c.identity, "post_install");
         return owned;
     }
 

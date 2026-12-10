@@ -262,17 +262,46 @@ public final class PackageService {
     }
 
     public static boolean mirrorEnabled() {
-        return mirrorEnabled(mirrorMode(), Locale.getDefault(), TimeZone.getDefault().getID());
+        return mirrorEnabled(mirrorMode(), Arrays.asList(Locale.getDefault(Locale.Category.DISPLAY),
+                Locale.getDefault(Locale.Category.FORMAT)), TimeZone.getDefault().getID());
     }
 
-    /** Auto mirrors for users in mainland China (time zone or locale). */
+    /** {@link #mirrorEnabled(MirrorMode, List, String)} with one locale. */
     public static boolean mirrorEnabled(MirrorMode mode, Locale locale, String timeZone) {
+        return mirrorEnabled(mode, Collections.singletonList(locale), timeZone);
+    }
+
+    /** Time zones of mainland China (config.toml(5), "Region"); "China Standard Time" is a Windows id, not read here. */
+    private static final List<String> MAINLAND_CHINA_TIME_ZONES =
+            Arrays.asList("asia/shanghai", "asia/chongqing", "asia/chungking", "asia/harbin", "asia/urumqi", "prc");
+
+    /** Auto mirrors when the user is in mainland China, by lip's rule (config.toml(5), "Region"). */
+    public static boolean mirrorEnabled(MirrorMode mode, List<Locale> locales, String timeZone) {
         if (mode != MirrorMode.AUTO) return mode == MirrorMode.ON;
-        if (Arrays.asList("Asia/Shanghai", "Asia/Chongqing", "Asia/Chungking", "Asia/Harbin", "Asia/Urumqi", "PRC").contains(timeZone)) {
-            return true;
+        return inMainlandChina(locales, timeZone);
+    }
+
+    /**
+     * lip's region rule: the time zone is one of mainland China's (ASCII case-insensitively), or a locale has a
+     * subtag after its first that is CN, or is the single subtag zh.
+     */
+    public static boolean inMainlandChina(List<Locale> locales, String timeZone) {
+        if (timeZone != null && MAINLAND_CHINA_TIME_ZONES.contains(timeZone.trim().toLowerCase(Locale.ROOT))) return true;
+        if (locales == null) return false;
+        for (Locale l : locales) {
+            if (l != null && localeSaysMainlandChina(l.toLanguageTag())) return true;
         }
-        return locale != null && ("CN".equalsIgnoreCase(locale.getCountry())
-                || "zh".equalsIgnoreCase(locale.getLanguage()) && locale.getCountry().isEmpty() && locale.getScript().isEmpty());
+        return false;
+    }
+
+    /** Whether a locale name (such as zh-CN, zh_CN.UTF-8 or zh) says mainland China by lip's rule. */
+    public static boolean localeSaysMainlandChina(String locale) {
+        if (locale == null) return false;
+        String name = locale.trim().split("[.@]", 2)[0];
+        String[] subtags = name.split("[-_]", -1);
+        if (subtags.length == 1) return subtags[0].equalsIgnoreCase("zh");
+        for (int i = 1; i < subtags.length; i++) if (subtags[i].equalsIgnoreCase("CN")) return true;
+        return false;
     }
 
     /** "" or ERR_PKG_INVALID_GITHUB_PROXY / ERR_WRITE_FILE; blank resets to the default. */

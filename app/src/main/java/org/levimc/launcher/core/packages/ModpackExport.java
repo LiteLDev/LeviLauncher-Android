@@ -40,15 +40,17 @@ import java.util.zip.ZipOutputStream;
  * embedded. Content packages ({@code levimc.internal/...}) and content no package installed become embedded assets,
  * never dependencies or files: mod folders as {@code mcmod}, packs as {@code mcpack}, addons as {@code mcaddon} and
  * worlds as {@code mcworld} (each with {@code src}). The files of other packages installed from a file or URL go under
- * {@code files/}, and the configuration of every mod under {@code config/mods/} (also listed in {@code preserve}).
+ * {@code files/}, and the configuration of every mod under {@code config/mcmod/} (also listed in {@code preserve}), in
+ * lip's layout ({@code content/mcmod|mcpack|mcaddon|mcworld/}).
  * Game files and {@code .lip/} are never bundled.
  */
 public final class ModpackExport {
     public static final String LEVILAMINA_ID = PackageService.LEVILAMINA_PACKAGE_ID;
     /** The file extension of a modpack, shared by lip and the launchers. */
     public static final String EXTENSION = ".mcmodpack";
-    static final String PACKS = "content/packs/", WORLDS = "content/worlds/", FILES = "files/", CONFIG = "config/mods/";
-    static final String MOD_ASSETS = "content/mods/", ADDONS = "content/addons/";
+    /** lip's layout (lip-pkg(1), "Exporting a modpack"), which LeviLauncher writes too. */
+    static final String PACKS = "content/mcpack/", WORLDS = "content/mcworld/", FILES = "files/", CONFIG = "config/mcmod/";
+    static final String MOD_ASSETS = "content/mcmod/", ADDONS = "content/mcaddon/";
     private static final String MODS = "mods", META_DIR = ".lip";
 
     private ModpackExport() {
@@ -126,7 +128,7 @@ public final class ModpackExport {
         public final boolean required;
         /** For configuration, the item whose leaving out leaves it out too; else null. */
         public final String owner;
-        /** Workspace-relative files it puts under files/ or config/mods/. */
+        /** Workspace-relative files it puts under files/ or config/mcmod/. */
         final List<String> files = new ArrayList<>();
         /** The folder of a world, pack or mod. */
         final File dir;

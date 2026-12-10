@@ -51,7 +51,10 @@ public final class CatalogModels {
         public final long updatedMs;
         /** When the repository was created, in epoch milliseconds; 0 when unknown. */
         public final long createdMs;
-        /** The catalogue's game versions (e.g. "1.26.60"), newest first. */
+        /**
+         * The catalogue's game versions of the client (e.g. "1.26.60"), newest first: {@code games.client}, else the
+         * older {@code gameVersions} when the catalogue gives no games of the client.
+         */
         public final List<String> gameVersions;
         /** What the latest version depends on, by bare id as the catalogue names it (ranges joined by " || "). */
         public final Map<String, String> deps;
@@ -85,7 +88,8 @@ public final class CatalogModels {
             this.updated = PackageService.trim(d.updated);
             this.updatedMs = Catalog.Search.updatedTime(updated);
             this.createdMs = Catalog.Search.updatedTime(d.created);
-            this.gameVersions = Collections.unmodifiableList(new ArrayList<>(Detail.list(d.gameVersions)));
+            List<String> client = Detail.Games.client(d.games);
+            this.gameVersions = client != null ? client : Collections.unmodifiableList(new ArrayList<>(Detail.list(d.gameVersions)));
             this.deps = Collections.unmodifiableMap(deps);
             this.versions = preferred.versions;
             this.llRanges = preferred.llRanges;
@@ -140,8 +144,30 @@ public final class CatalogModels {
             public Map<String, String> deps;
         }
 
+        /**
+         * The versions of the game ("major.minor.patch", newest first) that a mod or a version runs on, per side, as
+         * the catalogue derives them along the dependencies; a side is absent when unknown.
+         */
+        public static final class Games {
+            public List<String> server;
+            public List<String> client;
+
+            /** The client's versions, trimmed and without empty ones; null when unknown (absent, or listing none). */
+            static List<String> client(Games g) {
+                if (g == null || g.client == null) return null;
+                List<String> out = new ArrayList<>();
+                for (String v : g.client) {
+                    String t = PackageService.trim(v);
+                    if (!t.isEmpty() && !out.contains(t)) out.add(t);
+                }
+                return out.isEmpty() ? null : Collections.unmodifiableList(out);
+            }
+        }
+
         public static final class Version {
             public String version;
+            /** The catalogue's games of this version; null when the catalogue gives none. */
+            public Games games;
             /** 4 for a version read from a lip.toml; null for one read from a tooth.json (format 3 and older). */
             public Integer format;
             /** Variant name ("" is the default variant) to its entries, in the document's order. */
@@ -177,6 +203,8 @@ public final class CatalogModels {
         public double downloads;
         public List<String> tags;
         public List<String> gameVersions;
+        /** The catalogue's games of the mod (over its versions); null when the catalogue gives none. */
+        public Games games;
         public Latest latest;
         /** Lower-case bare id to the dependency. */
         public Map<String, Ref> dependencies;
@@ -240,6 +268,11 @@ public final class CatalogModels {
          * the game of the instance satisfies (lip-package(7), "The client game"). Empty when it names none.
          */
         public final List<String> gameRanges;
+        /**
+         * The catalogue's games of the client for this version ("major.minor.patch"), derived along its dependencies;
+         * null when the catalogue gives none, and then its own ranges decide ({@link Versions#runsOn}).
+         */
+        public final List<String> catalogGames;
         /** Its dependencies on packages to install: neither LeviLamina nor the client game. */
         public final Map<String, String> otherDependencies;
         /** Whether the version is a modpack: its deps have the virtual dependency "@modpack" (lip.toml(5), "Keys"). */
@@ -249,7 +282,13 @@ public final class CatalogModels {
 
         /** deps: what lip derives for the device's entry (blank keys and ranges dropped). */
         PackageFile(String version, Map<String, String> deps, Collection<String> platforms) {
+            this(version, deps, platforms, null);
+        }
+
+        /** catalogGames: the catalogue's {@code games.client} of the version, or null. */
+        PackageFile(String version, Map<String, String> deps, Collection<String> platforms, List<String> catalogGames) {
             this.version = version == null ? "" : version;
+            this.catalogGames = catalogGames == null ? null : Collections.unmodifiableList(new ArrayList<>(catalogGames));
             Map<String, String> all = new LinkedHashMap<>();
             List<String> ll = new ArrayList<>();
             List<String> game = new ArrayList<>();
@@ -298,6 +337,13 @@ public final class CatalogModels {
                     Arrays.asList(platforms));
         }
 
+        /** A file with the catalogue's games of the client (null when unknown). */
+        public static PackageFile of(String version, Map<String, String> dependencies, List<String> catalogGames,
+                                     String... platforms) {
+            return new PackageFile(version, dependencies == null ? Collections.emptyMap() : dependencies,
+                    Arrays.asList(platforms), catalogGames);
+        }
+
         public Set<String> platforms() {
             return platforms;
         }
@@ -308,7 +354,8 @@ public final class CatalogModels {
 
         @Override
         public String toString() {
-            return "PackageFile{" + version + ", ll=" + llRanges + (gameRanges.isEmpty() ? "" : ", game=" + gameRanges) + ", deps=" + otherDependencies + ", platforms=" + platforms() + "}";
+            return "PackageFile{" + version + ", ll=" + llRanges + (gameRanges.isEmpty() ? "" : ", game=" + gameRanges)
+                    + (catalogGames == null ? "" : ", games=" + catalogGames) + ", deps=" + otherDependencies + ", platforms=" + platforms() + "}";
         }
     }
 
@@ -538,10 +585,48 @@ public final class CatalogModels {
             return false;
         }
 
-        /** The game versions of db that a file supports: those LeviLamina ranges allow, that its game ranges allow. */
+        /**
+         * Whether the game version {@code game} ("1.21.132.1", "1.21.132.01", "1.21.132" or "1.21.132-patch.1") is one
+         * of the catalogue's games {@code games} ("major.minor.patch"): they are compared by major.minor.patch.
+         */
+        public static boolean inCatalogGames(String game, List<String> games) {
+            if (games == null) return false;
+            String core = gameCore(game);
+            if (core.isEmpty()) return false;
+            for (String g : games) {
+                if (core.equals(gameCore(g))) return true;
+            }
+            return false;
+        }
+
+        /** "major.minor.patch" of a game version, leading zeros dropped; "" when it is none. */
+        static String gameCore(String game) {
+            String g = normalizeSemverInput(game);
+            int patch = g.indexOf("-patch.");
+            if (patch >= 0) g = g.substring(0, patch);
+            List<String> v = ClientGame.versions(g);
+            return v.isEmpty() ? "" : v.get(0);
+        }
+
+        /**
+         * Whether a file's game condition allows the game version {@code game}: the catalogue's games when it gives
+         * them (derived along the dependencies, so they take the place of the file's own game ranges), else its game
+         * ranges ({@link #gameCompatible}). LeviLamina ranges are checked apart.
+         */
+        public static boolean runsOn(PackageFile f, String game) {
+            if (f.catalogGames != null) return inCatalogGames(game, f.catalogGames);
+            return gameCompatible(game, f.gameRanges);
+        }
+
+        /** Whether a file names a game condition: the catalogue's games, or its own game ranges. */
+        public static boolean namesGame(PackageFile f) {
+            return f.catalogGames != null || !f.gameRanges.isEmpty();
+        }
+
+        /** The game versions of db that a file supports: those LeviLamina ranges allow, that its game condition allows. */
         public static List<String> supportedGameVersionsOf(PackageFile f, LeviLamina.Db db) {
             List<String> out = supportedGameVersions(f.llRanges, db);
-            out.removeIf(g -> !gameCompatible(g, f.gameRanges));
+            out.removeIf(g -> !runsOn(f, g));
             return out;
         }
 

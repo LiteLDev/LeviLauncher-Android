@@ -41,11 +41,12 @@ public final class InstallPlanner {
         }
 
         /**
-         * Whether f runs on the game: the game satisfies its game dependency (the client game), and the database
+         * Whether f runs on the game: the game is one of the catalogue's games of f, else satisfies its game
+         * dependency (the client game); and the database
          * lists a LeviLamina its LeviLamina ranges allow for the game. True when it names neither.
          */
         boolean supportsGame(CatalogModels.PackageFile f, String game) {
-            if (!f.gameRanges.isEmpty() && (game.isEmpty() || !CatalogModels.Versions.gameCompatible(game, f.gameRanges))) {
+            if (CatalogModels.Versions.namesGame(f) && (game.isEmpty() || !CatalogModels.Versions.runsOn(f, game))) {
                 return false;
             }
             if (f.llRanges.isEmpty()) {
@@ -159,7 +160,7 @@ public final class InstallPlanner {
     public static boolean fitsLoader(CatalogModels.PackageFile f, String installedLoader, LeviLamina.Db db,
                                      String gameVersion) {
         String instanceGame = CatalogModels.Versions.normalizeSemverInput(gameVersion);
-        if (!instanceGame.isEmpty() && !CatalogModels.Versions.gameCompatible(instanceGame, f.gameRanges)) {
+        if (!instanceGame.isEmpty() && !CatalogModels.Versions.runsOn(f, instanceGame)) {
             return false;
         }
         if (f.llRanges.isEmpty()) {
@@ -212,6 +213,10 @@ public final class InstallPlanner {
      */
     public static SetupTarget setupTarget(CatalogModels.PackageFile f, LeviLamina.Db db, List<GameRelease> releases) {
         if (f == null || !f.modpack) return null;
+        if (f.catalogGames != null) {
+            // The catalogue's games, derived along the dependencies, take the place of the modpack's own game ranges.
+            return setupTarget(f.llRanges, g -> CatalogModels.Versions.inCatalogGames(g, f.catalogGames), true, db, releases);
+        }
         return setupTarget(f.llRanges, f.gameRanges, db, releases);
     }
 
@@ -226,20 +231,26 @@ public final class InstallPlanner {
      */
     public static SetupTarget setupTarget(List<String> llRanges, List<String> gameRanges, LeviLamina.Db db,
                                           List<GameRelease> releases) {
+        return setupTarget(llRanges, g -> CatalogModels.Versions.gameCompatible(g, gameRanges),
+                gameRanges != null && !gameRanges.isEmpty(), db, releases);
+    }
+
+    /** The setup target by LeviLamina ranges and a game condition gameOk (byGame: whether it names one). */
+    private static SetupTarget setupTarget(List<String> llRanges, java.util.function.Predicate<String> gameOk, boolean byGame,
+                                           LeviLamina.Db db, List<GameRelease> releases) {
         boolean byLoader = llRanges != null && !llRanges.isEmpty();
-        boolean byGame = gameRanges != null && !gameRanges.isEmpty();
         if (releases == null || !byLoader && !byGame) {
             return null;
         }
         if (!byLoader) {
-            return newestRelease(gameRanges, releases);
+            return newestRelease(gameOk, releases);
         }
         if (db == null || db.isEmpty()) {
             return null;
         }
         List<String> games = new ArrayList<>();
         for (String g : db.gameVersions()) {
-            if (CatalogModels.Versions.gameCompatible(g, gameRanges)) games.add(g);
+            if (gameOk.test(g)) games.add(g);
         }
         Set<String> seen = new LinkedHashSet<>();
         for (String g : games) {
@@ -263,11 +274,11 @@ public final class InstallPlanner {
         return null;
     }
 
-    /** The newest release (not a beta) among releases whose game satisfies gameRanges, without LeviLamina; or null. */
-    private static SetupTarget newestRelease(List<String> gameRanges, List<GameRelease> releases) {
+    /** The newest release (not a beta) among releases whose game gameOk allows, without LeviLamina; or null. */
+    private static SetupTarget newestRelease(java.util.function.Predicate<String> gameOk, List<GameRelease> releases) {
         GameRelease best = null;
         for (GameRelease r : releases) {
-            if (!isRelease(r) || !CatalogModels.Versions.gameCompatible(r.versionName, gameRanges)) continue;
+            if (!isRelease(r) || !gameOk.test(r.versionName)) continue;
             if (best == null || GameRelease.compareNewestFirst(r, best) < 0) best = r;
         }
         return best == null ? null : new SetupTarget(best, best.versionName, "");
@@ -345,7 +356,7 @@ public final class InstallPlanner {
         p.version = file.version;
         p.availability = file.availability(rid);
         p.requiresLoader = !file.llRanges.isEmpty();
-        p.requiresGame = !file.gameRanges.isEmpty();
+        p.requiresGame = CatalogModels.Versions.namesGame(file);
         p.gameCompatible = in.supportsGame(file, game);
         if (p.requiresLoader && in.hasDb()) {
             p.supportedGames = CatalogModels.Versions.supportedGameVersionsOf(file, in.db);

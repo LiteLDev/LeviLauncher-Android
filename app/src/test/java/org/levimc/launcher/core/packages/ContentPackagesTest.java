@@ -352,10 +352,10 @@ public class ContentPackagesTest {
             String toml = new String(readAll(z, "lip.toml"), StandardCharsets.UTF_8);
             assertFalse(toml, toml.contains("levimc.internal"));
             assertFalse(toml, toml.contains("files/"));
-            assertTrue(toml, toml.contains("type = \"mcaddon\"\nsrc = \"content/addons/a.mcaddon\""));
-            assertTrue(z.getEntry("content/mods/CoolMod.mcmod") != null);
-            assertTrue(z.getEntry("content/mods/Hand.mcmod") != null);
-            assertTrue(z.getEntry("config/mods/Hand/config.json") != null);
+            assertTrue(toml, toml.contains("type = \"mcaddon\"\nsrc = \"content/mcaddon/a.mcaddon\""));
+            assertTrue(z.getEntry("content/mcmod/CoolMod.mcmod") != null);
+            assertTrue(z.getEntry("content/mcmod/Hand.mcmod") != null);
+            assertTrue(z.getEntry("config/mcmod/Hand/config.json") != null);
         }
 
         File target = tmp.newFolder("target");
