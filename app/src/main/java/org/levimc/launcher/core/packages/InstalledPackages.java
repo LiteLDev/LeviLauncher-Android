@@ -329,8 +329,9 @@ public final class InstalledPackages {
     // #region Load order
 
     /**
-     * current reordered so that every package's mod folders come after the folders of the packages it
-     * depends on (stable otherwise; dependency cycles have no order).
+     * The load order of mods ({@link ModManager#getMods}): current (the mod folders, by name) reordered so that every
+     * package's mod folders come after the folders of the packages it depends on (stable otherwise; dependency cycles
+     * have no order).
      */
     public static List<String> order(List<String> current, InstalledPackages ws) {
         List<String> out = new ArrayList<>();
@@ -375,26 +376,6 @@ public final class InstalledPackages {
         return out;
     }
 
-    /** Applies {@link #order} to the mod manager's list; true when it moved something. */
-    public static boolean applyLoadOrder(ModManager modManager, InstalledPackages ws) {
-        if (ws == null || ws.isEmpty()) return false;
-        synchronized (modManager) {
-            List<String> ids = new ArrayList<>();
-            Map<String, Mod> byId = new HashMap<>();
-            for (Mod m : modManager.getMods()) {
-                ids.add(m.getId());
-                byId.put(m.getId(), m);
-            }
-            List<String> ordered = order(ids, ws);
-            if (ordered.equals(ids)) return false;
-            List<Mod> reordered = new ArrayList<>();
-            for (String id : ordered) reordered.add(byId.get(id));
-            modManager.reorderMods(reordered);
-            PackageService.info("reordered mods after their dependencies: " + ordered);
-            return true;
-        }
-    }
-
     /** After an operation on dir: reloads the mod list of the instance the mod manager shows, in load order. */
     static void sync(File dir) {
         try {
@@ -411,13 +392,8 @@ public final class InstalledPackages {
     public static void sync(ModManager modManager, GameVersion version) {
         synchronized (modManager) {
             if (modManager.getCurrentVersion() != version) return;
+            // The mod manager lists the mods in load order (order), which follows the packages' dependencies.
             modManager.reloadMods();
-            File dir = version.modsDir.getParentFile();
-            try {
-                applyLoadOrder(modManager, read(dir));
-            } catch (PackageService.Failure e) {
-                PackageService.warn("cannot order the mods of " + dir + ": " + e.getMessage());
-            }
             modManager.refreshMods();
         }
     }

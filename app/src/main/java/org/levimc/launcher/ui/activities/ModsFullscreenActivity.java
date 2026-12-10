@@ -262,7 +262,7 @@ public class ModsFullscreenActivity extends BaseActivity {
             shown.sort(sortMode == SORT_ASC ? byName : byName.reversed());
         }
         boolean filtered = !query.isEmpty() || statusFilter != STATUS_ALL || tab != TAB_ALL || sortMode != SORT_NONE;
-        modsAdapter.setReorderEnabled(!filtered && !loading);
+        modsAdapter.setShowLoadOrder(!filtered && !loading);
         modsAdapter.updateMods(shown);
         countLabel.setText(getResources().getQuantityString(R.plurals.mods_visible_count, shown.size(), shown.size()));
         filtersButton.setText(statusFilter == STATUS_ALL ? getString(R.string.mods_filters)
@@ -384,46 +384,12 @@ public class ModsFullscreenActivity extends BaseActivity {
             updateModsCount();
             applyFilters();
         });
-        modsAdapter.setOnModReorderListener(reorderedMods -> {
-            if (viewModel == null) return;
-            allMods.clear();
-            allMods.addAll(reorderedMods);
-            viewModel.reorderMods(reorderedMods);
-            Toast.makeText(this, R.string.mod_reordered, Toast.LENGTH_SHORT).show();
-        });
-        ItemTouchHelper.SimpleCallback callback = new ItemTouchHelper.SimpleCallback(
-                ItemTouchHelper.UP | ItemTouchHelper.DOWN, ItemTouchHelper.LEFT) {
-            private RecyclerView.ViewHolder reorderedHolder;
-
-            @Override
-            public boolean isLongPressDragEnabled() {
-                return false;
-            }
-
-            @Override
-            public int getDragDirs(@NonNull RecyclerView recycler, @NonNull RecyclerView.ViewHolder holder) {
-                return modsAdapter.isReorderEnabled() ? super.getDragDirs(recycler, holder) : 0;
-            }
-
+        // Swiping a mod away deletes it. The load order is not edited by hand: dependencies first, then by name.
+        ItemTouchHelper.SimpleCallback callback = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             @Override
             public boolean onMove(@NonNull RecyclerView recycler, @NonNull RecyclerView.ViewHolder from,
                                   @NonNull RecyclerView.ViewHolder to) {
-                int start = from.getBindingAdapterPosition();
-                int end = to.getBindingAdapterPosition();
-                if (!modsAdapter.isReorderEnabled() || start < 0 || end < 0 || start == end
-                        || start >= modsAdapter.getItemCount() || end >= modsAdapter.getItemCount()) return false;
-                modsAdapter.moveItem(start, end);
-                reorderedHolder = from;
-                return true;
-            }
-
-            @Override
-            public void clearView(@NonNull RecyclerView recycler, @NonNull RecyclerView.ViewHolder holder) {
-                super.clearView(recycler, holder);
-                if (holder == reorderedHolder) {
-                    if (modsAdapter.isReorderEnabled()) modsAdapter.commitReorder();
-                    reorderedHolder = null;
-                }
+                return false;
             }
 
             @Override
@@ -441,7 +407,6 @@ public class ModsFullscreenActivity extends BaseActivity {
         };
         ItemTouchHelper touchHelper = new ItemTouchHelper(callback);
         touchHelper.attachToRecyclerView(modsRecycler);
-        modsAdapter.setItemTouchHelper(touchHelper);
     }
 
     /** The instance whose mods are listed (the one the mod manager is bound to). */
