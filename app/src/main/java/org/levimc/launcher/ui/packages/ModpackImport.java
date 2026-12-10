@@ -12,6 +12,7 @@ import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.LocalSources;
 import org.levimc.launcher.core.packages.ModpackExport;
 import org.levimc.launcher.core.packages.PackageService;
+import org.levimc.launcher.core.packages.engine.ClientGame;
 import org.levimc.launcher.core.packages.engine.PackageEngine;
 import org.levimc.launcher.core.packages.engine.PackageException;
 import org.levimc.launcher.core.play.GameRelease;
@@ -32,7 +33,8 @@ import java.util.zip.ZipInputStream;
 
 /**
  * Imports a package file, such as a modpack exported by a launcher (LiteLDev/LeviLauncher#311). A modpack (with
- * "@modpack") is set up as lip sets up a pack: a new instance of the game it runs on, LeviLamina, then the package.
+ * "@modpack") is set up as lip sets up a pack: a new instance of the game it runs on, LeviLamina when it depends on it,
+ * then the package.
  * Any other package is installed into an instance the user picks.
  */
 public final class ModpackImport {
@@ -59,6 +61,8 @@ public final class ModpackImport {
         PackageEngine.PackageInfo info;
         InstallPlanner.SetupTarget target;
         List<String> llRanges = new ArrayList<>();
+        /** The ranges of its game dependency (the client game). */
+        List<String> gameRanges = new ArrayList<>();
         String error;
     }
 
@@ -107,23 +111,31 @@ public final class ModpackImport {
         if (!r.info.modpack) return r;
         for (Map.Entry<String, String> d : r.info.deps.entrySet()) {
             String id = d.getKey();
+            if (ClientGame.isGameDependency(id)) r.gameRanges.add(d.getValue());
             int hash = id.indexOf('#');
             if (hash >= 0) id = id.substring(0, hash);
             if (id.toLowerCase(Locale.ROOT).equals(ModpackExport.LEVILAMINA_ID.toLowerCase(Locale.ROOT))) r.llRanges.add(d.getValue());
         }
-        if (r.llRanges.isEmpty()) {
-            r.error = app.getString(R.string.pkg_modpack_import_no_levilamina);
+        // The game is set up from the game dependency, or from what LeviLamina runs on; one of them is enough.
+        if (r.llRanges.isEmpty() && r.gameRanges.isEmpty()) {
+            r.error = app.getString(R.string.pkg_modpack_import_no_game_dependency);
             return r;
         }
         LeviLamina.Db db = null;
-        try {
-            db = LeviLamina.DbClient.get().load(new org.levimc.launcher.core.packages.engine.Cancel(), false).db;
-        } catch (PackageService.Failure | RuntimeException e) {
-            PackageService.warn("modpack import: LeviLamina database unavailable: " + e.getMessage());
+        if (!r.llRanges.isEmpty()) {
+            try {
+                db = LeviLamina.DbClient.get().load(new org.levimc.launcher.core.packages.engine.Cancel(), false).db;
+            } catch (PackageService.Failure | RuntimeException e) {
+                PackageService.warn("modpack import: LeviLamina database unavailable: " + e.getMessage());
+            }
         }
         List<GameRelease> releases = new VersionCatalog(app).cached();
-        r.target = InstallPlanner.setupTarget(r.llRanges, db, releases);
-        if (r.target == null) r.error = app.getString(R.string.pkg_modpack_import_no_game, String.join(" ", r.llRanges));
+        r.target = InstallPlanner.setupTarget(r.llRanges, r.gameRanges, db, releases);
+        if (r.target == null) {
+            r.error = r.llRanges.isEmpty()
+                    ? app.getString(R.string.pkg_modpack_import_no_game_release, String.join(" || ", r.gameRanges))
+                    : app.getString(R.string.pkg_modpack_import_no_game, String.join(" ", r.llRanges));
+        }
         return r;
     }
 
@@ -134,7 +146,9 @@ public final class ModpackImport {
 
     private static void confirmModpack(Activity a, Read r) {
         InstallPlanner.SetupTarget t = r.target;
-        String body = a.getString(R.string.pkg_modpack_import_modpack_body, title(r.info), t.game.versionName, t.loaderVersion);
+        String body = t.needsLoader()
+                ? a.getString(R.string.pkg_modpack_import_modpack_body, title(r.info), t.game.versionName, t.loaderVersion)
+                : a.getString(R.string.pkg_modpack_import_modpack_body_game, title(r.info), t.game.versionName);
         if (!org.levimc.launcher.core.packages.ModpackSetup.canDownload(a)) {
             body += "\n\n" + a.getString(R.string.pkg_notice_new_instance_sign_in);
         }

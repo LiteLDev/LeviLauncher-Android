@@ -40,7 +40,14 @@ public final class InstallPlanner {
             return db != null && !db.isEmpty();
         }
 
+        /**
+         * Whether f runs on the game: the game satisfies its game dependency (the client game), and the database
+         * lists a LeviLamina its LeviLamina ranges allow for the game. True when it names neither.
+         */
         boolean supportsGame(CatalogModels.PackageFile f, String game) {
+            if (!f.gameRanges.isEmpty() && (game.isEmpty() || !CatalogModels.Versions.gameCompatible(game, f.gameRanges))) {
+                return false;
+            }
             if (f.llRanges.isEmpty()) {
                 return true;
             }
@@ -56,6 +63,8 @@ public final class InstallPlanner {
         public final String version;
         public final CatalogModels.PackageFile file;
         public final boolean requiresLoader;
+        /** Whether the version has a game dependency (on the client game), which the instance's game must satisfy. */
+        public final boolean requiresGame;
         public final boolean gameCompatible;
         public final List<String> supportedGames;
         public final boolean loaderCompatible;
@@ -76,6 +85,7 @@ public final class InstallPlanner {
             version = b.version;
             file = b.file;
             requiresLoader = b.requiresLoader;
+            requiresGame = b.requiresGame;
             gameCompatible = b.gameCompatible;
             supportedGames = Collections.unmodifiableList(b.supportedGames);
             loaderCompatible = b.loaderCompatible;
@@ -98,6 +108,7 @@ public final class InstallPlanner {
         String version = "";
         CatalogModels.PackageFile file;
         boolean requiresLoader;
+        boolean requiresGame;
         boolean gameCompatible;
         List<String> supportedGames = new ArrayList<>();
         boolean loaderCompatible;
@@ -141,11 +152,16 @@ public final class InstallPlanner {
     }
 
     /**
-     * Whether a version's LeviLamina ranges fit an instance: the installed LeviLamina when there is one, else a
-     * LeviLamina the database lists for the instance's game. True when it needs no LeviLamina, or when neither is known.
+     * Whether a version fits an instance: the instance's game satisfies its game dependency (when the game is known),
+     * and its LeviLamina ranges fit the installed LeviLamina when there is one, else a LeviLamina the database lists
+     * for the instance's game. True when it needs no LeviLamina, or when neither is known.
      */
     public static boolean fitsLoader(CatalogModels.PackageFile f, String installedLoader, LeviLamina.Db db,
                                      String gameVersion) {
+        String instanceGame = CatalogModels.Versions.normalizeSemverInput(gameVersion);
+        if (!instanceGame.isEmpty() && !CatalogModels.Versions.gameCompatible(instanceGame, f.gameRanges)) {
+            return false;
+        }
         if (f.llRanges.isEmpty()) {
             return true;
         }
@@ -164,14 +180,20 @@ public final class InstallPlanner {
     public static final class SetupTarget {
         /** The release of the game to download and import. */
         public final GameRelease game;
-        /** The version-db key of that game ("1.21.132.01"). */
+        /** The version-db key of that game ("1.21.132.01"); the release's version name when no LeviLamina is needed. */
         public final String gameKey;
+        /** The LeviLamina to install on it; "" when the modpack needs none (it only depends on the client game). */
         public final String loaderVersion;
 
         SetupTarget(GameRelease game, String gameKey, String loaderVersion) {
             this.game = game;
             this.gameKey = gameKey;
             this.loaderVersion = loaderVersion;
+        }
+
+        /** Whether a LeviLamina is installed on the new instance. */
+        public boolean needsLoader() {
+            return !loaderVersion.isEmpty();
         }
 
         @Override
@@ -182,22 +204,38 @@ public final class InstallPlanner {
 
     /**
      * The game and LeviLamina of a new instance for a modpack version, as lip sets up the game and the loader of a
-     * pack (lip-install(1), "Setting up"): the first pair found by searching the LeviLamina versions of db that
-     * satisfy the version's ranges, stable ones first and then newest first, and taking for each the newest game
-     * version db lists it for that is a release among releases. Null for a version that is no modpack, or when
-     * there is none.
+     * pack (lip-install(1), "Setting up"). With LeviLamina ranges: the first pair found by searching the LeviLamina
+     * versions of db that satisfy them, stable ones first and then newest first, and taking for each the newest game
+     * version db lists it for that satisfies the game ranges and is a release among releases. With game ranges only
+     * (its game dependency, the client game): the newest release among releases that satisfies them, and no
+     * LeviLamina. Null for a version that is no modpack, that names neither, or when there is none.
      */
     public static SetupTarget setupTarget(CatalogModels.PackageFile f, LeviLamina.Db db, List<GameRelease> releases) {
         if (f == null || !f.modpack) return null;
-        return setupTarget(f.llRanges, db, releases);
+        return setupTarget(f.llRanges, f.gameRanges, db, releases);
     }
 
-    /** The setup target of a modpack whose LeviLamina dependencies have the ranges llRanges (a modpack file imported). */
-    public static SetupTarget setupTarget(List<String> llRanges, LeviLamina.Db db, List<GameRelease> releases) {
-        if (llRanges == null || llRanges.isEmpty() || db == null || db.isEmpty() || releases == null) {
+    /**
+     * The setup target of a modpack whose LeviLamina dependencies have the ranges llRanges and whose game dependency
+     * has the ranges gameRanges (either may be empty, not both), such as a modpack file imported.
+     */
+    public static SetupTarget setupTarget(List<String> llRanges, List<String> gameRanges, LeviLamina.Db db,
+                                          List<GameRelease> releases) {
+        boolean byLoader = llRanges != null && !llRanges.isEmpty();
+        boolean byGame = gameRanges != null && !gameRanges.isEmpty();
+        if (releases == null || !byLoader && !byGame) {
             return null;
         }
-        List<String> games = db.gameVersions();
+        if (!byLoader) {
+            return newestRelease(gameRanges, releases);
+        }
+        if (db == null || db.isEmpty()) {
+            return null;
+        }
+        List<String> games = new ArrayList<>();
+        for (String g : db.gameVersions()) {
+            if (CatalogModels.Versions.gameCompatible(g, gameRanges)) games.add(g);
+        }
         Set<String> seen = new LinkedHashSet<>();
         for (String g : games) {
             for (String v : db.versions(g)) {
@@ -220,12 +258,25 @@ public final class InstallPlanner {
         return null;
     }
 
+    /** The newest release (not a beta) among releases whose game satisfies gameRanges, without LeviLamina; or null. */
+    private static SetupTarget newestRelease(List<String> gameRanges, List<GameRelease> releases) {
+        GameRelease best = null;
+        for (GameRelease r : releases) {
+            if (!isRelease(r) || !CatalogModels.Versions.gameCompatible(r.versionName, gameRanges)) continue;
+            if (best == null || GameRelease.compareNewestFirst(r, best) < 0) best = r;
+        }
+        return best == null ? null : new SetupTarget(best, best.versionName, "");
+    }
+
+    private static boolean isRelease(GameRelease r) {
+        return r != null && r.versionName != null && !r.isBeta() && !GameRelease.channelOf(r.versionName).equals(GameRelease.CHANNEL_BETA);
+    }
+
     /** The newest release (not a beta) among releases that is the game version-db key g. */
     private static GameRelease release(String g, List<GameRelease> releases) {
         GameRelease best = null;
         for (GameRelease r : releases) {
-            if (r == null || r.versionName == null || r.isBeta() || GameRelease.channelOf(r.versionName).equals(GameRelease.CHANNEL_BETA)
-                    || !LeviLamina.Db.versionEqual(r.versionName, g)) continue;
+            if (!isRelease(r) || !LeviLamina.Db.versionEqual(r.versionName, g)) continue;
             if (best == null || r.versionCode > best.versionCode) best = r;
         }
         return best;
@@ -289,9 +340,10 @@ public final class InstallPlanner {
         p.version = file.version;
         p.availability = file.availability(rid);
         p.requiresLoader = !file.llRanges.isEmpty();
+        p.requiresGame = !file.gameRanges.isEmpty();
         p.gameCompatible = in.supportsGame(file, game);
         if (p.requiresLoader && in.hasDb()) {
-            p.supportedGames = CatalogModels.Versions.supportedGameVersions(file.llRanges, in.db);
+            p.supportedGames = CatalogModels.Versions.supportedGameVersionsOf(file, in.db);
         }
         p.installedLoader = PackageService.trim(loader.installedVersion);
         boolean llInstalled = loader.installed;
@@ -351,7 +403,7 @@ public final class InstallPlanner {
             p.blocker = BLOCK_NO_ANDROID_BUILD;
         } else if (p.requiresLoader && !in.hasDb()) {
             p.blocker = BLOCK_LOADER_DB_UNAVAILABLE;
-        } else if (p.requiresLoader && !p.gameCompatible) {
+        } else if ((p.requiresLoader || p.requiresGame) && !p.gameCompatible) {
             p.blocker = BLOCK_GAME_UNSUPPORTED;
         } else if (checkFailed) {
             p.blocker = BLOCK_LOADER_CHECK_FAILED;

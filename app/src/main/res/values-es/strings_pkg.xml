@@ -238,6 +238,7 @@
     <string name="pkg_notice_game_incompatible">La versión %1$s no es compatible con la versión del juego %2$s.</string>
     <string name="pkg_file_title_modpack">%1$s · Modpack</string>
     <string name="pkg_notice_new_instance">%1$s funciona en Minecraft %2$s con LeviLamina %3$s. Una nueva instancia de ese juego puede ejecutarlo.</string>
+    <string name="pkg_notice_new_instance_game">%1$s funciona en Minecraft %2$s. Una nueva instancia de ese juego puede ejecutarlo.</string>
     <string name="pkg_notice_new_instance_sign_in">Descargar el juego requiere iniciar sesión en Google Play.</string>
     <string name="pkg_action_new_instance">Nueva instancia de Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">Inicia sesión en Google Play en la página de descargas para descargar el juego y vuelve a intentarlo.</string>
@@ -475,9 +476,11 @@
     <string name="pkg_modpack_import_reading">Leyendo el archivo…</string>
     <string name="pkg_modpack_import_failed">No se puede importar este archivo: %1$s</string>
     <string name="pkg_modpack_import_no_entry">No tiene nada para este dispositivo (client, %1$s).</string>
-    <string name="pkg_modpack_import_no_levilamina">Es un modpack, pero no depende de LeviLamina.</string>
+    <string name="pkg_modpack_import_no_game_dependency">Es un modpack, pero no depende ni de Minecraft (github.com/LiteLDev/minecraft) ni de LeviLamina, así que no se sabe en qué juego funciona.</string>
     <string name="pkg_modpack_import_no_game">Ninguna versión de Minecraft de la página de descargas ejecuta LeviLamina %1$s.</string>
+    <string name="pkg_modpack_import_no_game_release">Ninguna versión de Minecraft %1$s está en la página de descargas.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s es un modpack. Se configurará como una instancia nueva de Minecraft %2$s con LeviLamina %3$s.</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s es un modpack. Se configurará como una instancia nueva de Minecraft %2$s.</string>
     <string name="pkg_modpack_import_create">Crear instancia</string>
     <string name="pkg_modpack_import_no_instance">No hay ninguna instancia donde instalarlo.</string>
     <string name="pkg_modpack_import_choose_title">Instalar %1$s en</string>

@@ -168,6 +168,58 @@ public class InstallModelTest {
         assertTrue(types(m).contains(InstallDialog.Model.NoticeType.NEW_INSTANCE));
     }
 
+    private static final String MC = "github.com/LiteLDev/minecraft";
+
+    @Test
+    public void testGameDependencyAloneNeedsNoLeviLamina() {
+        // Only the client game: the instance's game (1.26.60.5) must satisfy it; LeviLamina is neither needed nor checked.
+        InstallDialog.Model.Input in = input("4.0.0");
+        in.variant = VersionGroupingTest.variant(
+                CatalogModels.PackageFile.of("4.0.0", VersionGroupingTest.deps(MC, "1.26.60"), RID));
+        in.loader = CatalogModels.InstallState.NOT_INSTALLED;
+        in.db = null;
+        InstallDialog.Model m = InstallDialog.Model.of(in);
+        assertEquals(InstallDialog.Model.Primary.INSTALL, m.primary);
+        assertTrue(m.primaryEnabled);
+        assertTrue(types(m).isEmpty());
+        assertTrue(m.plan.requiresGame);
+        assertFalse(m.plan.requiresLoader);
+        assertFalse(m.plan.needsLoader);
+
+        in.gameVersion = "1.26.51.1";
+        m = InstallDialog.Model.of(in);
+        assertFalse(m.primaryEnabled);
+        assertEquals(Arrays.asList(InstallDialog.Model.NoticeType.GAME_INCOMPATIBLE), types(m));
+    }
+
+    @Test
+    public void testGameDependencyNarrowsALeviLaminaMod() {
+        // LeviLamina 26.60.* runs on 1.26.60.5, but the game dependency asks for 1.26.61.
+        InstallDialog.Model.Input in = input("4.0.0");
+        in.variant = VersionGroupingTest.variant(
+                CatalogModels.PackageFile.of("4.0.0", VersionGroupingTest.deps(LL, "26.60.*", MC, "1.26.61"), RID));
+        InstallDialog.Model m = InstallDialog.Model.of(in);
+        assertFalse(m.primaryEnabled);
+        assertEquals(Arrays.asList(InstallDialog.Model.NoticeType.GAME_INCOMPATIBLE), types(m));
+        assertTrue(InstallPlanner.fitsLoader(in.variant.files.get(0), "26.60.4", in.db, "1.26.61.2"));
+        assertFalse(InstallPlanner.fitsLoader(in.variant.files.get(0), "26.60.4", in.db, "1.26.60.5"));
+    }
+
+    @Test
+    public void testGameOnlyModpackForAnotherGameOffersANewInstanceWithoutLeviLamina() {
+        InstallDialog.Model.Input in = input("3.0.0");
+        in.variant = VersionGroupingTest.variant(
+                CatalogModels.PackageFile.of("3.0.0", VersionGroupingTest.deps("@modpack", "*", MC, "1.26.51"), RID));
+        in.releases = Arrays.asList(
+                new org.levimc.launcher.core.play.GameRelease(951, "1.26.51.1", 0, 0),
+                new org.levimc.launcher.core.play.GameRelease(960, "1.26.60.5", 0, 0));
+        InstallDialog.Model m = InstallDialog.Model.of(in);
+        assertEquals(InstallDialog.Model.Primary.NEW_INSTANCE, m.primary);
+        assertTrue(m.primaryEnabled);
+        assertEquals(951, m.setupTarget.game.versionCode);
+        assertFalse(m.setupTarget.needsLoader());
+    }
+
     @Test
     public void testModForAnotherGameStaysBlocked() {
         InstallDialog.Model.Input in = input("3.0.0");

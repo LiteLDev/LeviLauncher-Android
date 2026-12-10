@@ -236,6 +236,7 @@
     <string name="pkg_notice_game_incompatible">เวอร์ชัน %1$s ไม่รองรับเกมเวอร์ชัน %2$s</string>
     <string name="pkg_file_title_modpack">%1$s · ม็อดแพ็ก</string>
     <string name="pkg_notice_new_instance">%1$s ทำงานบน Minecraft %2$s กับ LeviLamina %3$s อินสแตนซ์ใหม่ของเกมเวอร์ชันนั้นสามารถรันได้</string>
+    <string name="pkg_notice_new_instance_game">%1$s ทำงานบน Minecraft %2$s อินสแตนซ์ใหม่ของเกมเวอร์ชันนั้นสามารถรันได้</string>
     <string name="pkg_notice_new_instance_sign_in">การดาวน์โหลดเกมต้องลงชื่อเข้าใช้ Google Play</string>
     <string name="pkg_action_new_instance">อินสแตนซ์ใหม่สำหรับ Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">ลงชื่อเข้าใช้ Google Play ในหน้าดาวน์โหลดเพื่อดาวน์โหลดเกม แล้วลองอีกครั้ง</string>
@@ -467,9 +468,11 @@
     <string name="pkg_modpack_import_reading">กำลังอ่านไฟล์…</string>
     <string name="pkg_modpack_import_failed">นำเข้าไฟล์นี้ไม่ได้: %1$s</string>
     <string name="pkg_modpack_import_no_entry">ไม่มีเนื้อหาสำหรับอุปกรณ์นี้ (client, %1$s)</string>
-    <string name="pkg_modpack_import_no_levilamina">เป็นม็อดแพ็ก แต่ไม่ได้พึ่งพา LeviLamina</string>
+    <string name="pkg_modpack_import_no_game_dependency">เป็นม็อดแพ็ก แต่ไม่ได้พึ่งพาทั้ง Minecraft (github.com/LiteLDev/minecraft) และ LeviLamina จึงไม่ทราบว่าทำงานบนเกมเวอร์ชันใด</string>
     <string name="pkg_modpack_import_no_game">ไม่มี Minecraft รุ่นใดในหน้าดาวน์โหลดที่รัน LeviLamina %1$s ได้</string>
+    <string name="pkg_modpack_import_no_game_release">ไม่มี Minecraft %1$s รุ่นใดในหน้าดาวน์โหลด</string>
     <string name="pkg_modpack_import_modpack_body">%1$s เป็นม็อดแพ็ก จะถูกตั้งค่าเป็นอินสแตนซ์ใหม่ของ Minecraft %2$s พร้อม LeviLamina %3$s</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s เป็นม็อดแพ็ก จะถูกตั้งค่าเป็นอินสแตนซ์ใหม่ของ Minecraft %2$s</string>
     <string name="pkg_modpack_import_create">สร้างอินสแตนซ์</string>
     <string name="pkg_modpack_import_no_instance">ไม่มีอินสแตนซ์ให้ติดตั้ง</string>
     <string name="pkg_modpack_import_choose_title">ติดตั้ง %1$s ลงใน</string>

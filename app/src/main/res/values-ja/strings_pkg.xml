@@ -235,6 +235,7 @@
     <string name="pkg_notice_game_incompatible">バージョン %1$s はゲームバージョン %2$s と互換性がありません。</string>
     <string name="pkg_file_title_modpack">%1$s · Modパック</string>
     <string name="pkg_notice_new_instance">%1$s は Minecraft %2$s + LeviLamina %3$s で動作します。そのゲームバージョンの新しいインスタンスで実行できます。</string>
+    <string name="pkg_notice_new_instance_game">%1$s は Minecraft %2$s で動作します。そのゲームバージョンの新しいインスタンスで実行できます。</string>
     <string name="pkg_notice_new_instance_sign_in">ゲームのダウンロードには Google Play へのサインインが必要です。</string>
     <string name="pkg_action_new_instance">Minecraft %1$s の新しいインスタンス</string>
     <string name="pkg_new_instance_sign_in_redirect">ダウンロードページで Google Play にサインインしてゲームをダウンロードしてから、もう一度お試しください。</string>
@@ -466,9 +467,11 @@
     <string name="pkg_modpack_import_reading">ファイルを読み込み中…</string>
     <string name="pkg_modpack_import_failed">このファイルはインポートできません：%1$s</string>
     <string name="pkg_modpack_import_no_entry">このデバイス（client、%1$s）向けの内容がありません。</string>
-    <string name="pkg_modpack_import_no_levilamina">Modpack ですが、LeviLamina に依存していません。</string>
+    <string name="pkg_modpack_import_no_game_dependency">Modpack ですが、Minecraft (github.com/LiteLDev/minecraft) にも LeviLamina にも依存していないため、動作するゲームが分かりません。</string>
     <string name="pkg_modpack_import_no_game">ダウンロードページに LeviLamina %1$s が動作する Minecraft のリリースがありません。</string>
+    <string name="pkg_modpack_import_no_game_release">ダウンロードページに Minecraft %1$s のリリースがありません。</string>
     <string name="pkg_modpack_import_modpack_body">%1$s は Modpack です。Minecraft %2$s の新しいインスタンスに LeviLamina %3$s とともにセットアップされます。</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s は Modpack です。Minecraft %2$s の新しいインスタンスにセットアップされます。</string>
     <string name="pkg_modpack_import_create">インスタンスを作成</string>
     <string name="pkg_modpack_import_no_instance">インストール先のインスタンスがありません。</string>
     <string name="pkg_modpack_import_choose_title">%1$s のインストール先</string>

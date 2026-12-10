@@ -1,5 +1,6 @@
 package org.levimc.launcher.core.packages;
 
+import org.levimc.launcher.core.packages.engine.ClientGame;
 import org.levimc.launcher.core.packages.engine.SemVer;
 
 import java.math.BigInteger;
@@ -232,6 +233,12 @@ public final class CatalogModels {
         public final String version;
         public final Map<String, String> dependencies;
         public final List<String> llRanges;
+        /**
+         * The ranges of its game dependency: the client game {@code github.com/LiteLDev/minecraft}, a virtual package
+         * the game of the instance satisfies (lip-package(7), "The client game"). Empty when it names none.
+         */
+        public final List<String> gameRanges;
+        /** Its dependencies on packages to install: neither LeviLamina nor the client game. */
         public final Map<String, String> otherDependencies;
         /** Whether the version is a modpack: its deps have the virtual dependency "@modpack" (lip.toml(5), "Keys"). */
         public final boolean modpack;
@@ -243,6 +250,7 @@ public final class CatalogModels {
             this.version = version == null ? "" : version;
             Map<String, String> all = new LinkedHashMap<>();
             List<String> ll = new ArrayList<>();
+            List<String> game = new ArrayList<>();
             Map<String, String> other = new LinkedHashMap<>();
             boolean modpack = false;
             for (Map.Entry<String, String> e : deps.entrySet()) {
@@ -262,10 +270,18 @@ public final class CatalogModels {
                     }
                     continue;
                 }
+                if (ClientGame.isDependency(nk)) {
+                    // Never installed; a key with a variant names nothing the game satisfies (kept in dependencies).
+                    if (ClientGame.isGameDependency(nk) && !game.contains(rng)) {
+                        game.add(rng);
+                    }
+                    continue;
+                }
                 other.put(nk, rng);
             }
             this.dependencies = Collections.unmodifiableMap(all);
             this.llRanges = Collections.unmodifiableList(ll);
+            this.gameRanges = Collections.unmodifiableList(game);
             this.otherDependencies = Collections.unmodifiableMap(other);
             this.modpack = modpack;
             this.platforms = Collections.unmodifiableSet(new LinkedHashSet<>(platforms));
@@ -286,7 +302,7 @@ public final class CatalogModels {
 
         @Override
         public String toString() {
-            return "PackageFile{" + version + ", ll=" + llRanges + ", deps=" + otherDependencies + ", platforms=" + platforms() + "}";
+            return "PackageFile{" + version + ", ll=" + llRanges + (gameRanges.isEmpty() ? "" : ", game=" + gameRanges) + ", deps=" + otherDependencies + ", platforms=" + platforms() + "}";
         }
     }
 
@@ -489,6 +505,38 @@ public final class CatalogModels {
                 }
             }
             return false;
+        }
+
+        /**
+         * Whether the game version {@code game} ("1.21.132.1", or a database key "1.21.132.01") satisfies one of the
+         * ranges of a game dependency ({@link PackageFile#gameRanges}); true when there are none (any game does).
+         */
+        public static boolean gameCompatible(String game, List<String> gameRanges) {
+            if (gameRanges == null || gameRanges.isEmpty()) {
+                return true;
+            }
+            String g = normalizeSemverInput(game);
+            for (String r : gameRanges) {
+                if (ClientGame.satisfies(g, r)) {
+                    return true;
+                }
+                if (SemVer.Range.parse(PackageService.trim(r)) == null) {
+                    // Not a lip range: read as the catalogue's ranges are.
+                    for (String v : ClientGame.versions(g)) {
+                        if (inRange(v, r)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        /** The game versions of db that a file supports: those LeviLamina ranges allow, that its game ranges allow. */
+        public static List<String> supportedGameVersionsOf(PackageFile f, LeviLamina.Db db) {
+            List<String> out = supportedGameVersions(f.llRanges, db);
+            out.removeIf(g -> !gameCompatible(g, f.gameRanges));
+            return out;
         }
 
         public static List<String> supportedGameVersions(List<String> ranges, LeviLamina.Db db) {

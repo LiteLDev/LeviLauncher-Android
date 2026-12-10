@@ -39,9 +39,8 @@ public final class InstanceContent {
         return LauncherStorage.getContentGameDataDir(context, version.getStorageProfileId(), type);
     }
 
-    /** The Bedrock layout of the instance whose workspace is {@code workspace}. */
-    public static BedrockLayout layout(Context context, File workspace) {
-        GameVersion version = versionAt(context, workspace);
+    /** The Bedrock layout of the instance whose workspace is {@code workspace}: {@code version} ({@link #versionAt}), or null. */
+    public static BedrockLayout layout(Context context, File workspace, GameVersion version) {
         File data = gameDataDir(context, version);
         String rel = data == null ? null : ModpackExport.relative(workspace.getAbsoluteFile(), data.getAbsoluteFile());
         return rel == null ? BedrockLayout.unavailable(NOT_ISOLATED) : BedrockLayout.gameData(rel);

@@ -238,6 +238,7 @@
     <string name="pkg_notice_game_incompatible">%1$s sürümü %2$s oyun sürümüyle uyumlu değil.</string>
     <string name="pkg_file_title_modpack">%1$s · Mod paketi</string>
     <string name="pkg_notice_new_instance">%1$s, LeviLamina %3$s ile Minecraft %2$s üzerinde çalışır. O oyun sürümünün yeni bir örneği onu çalıştırabilir.</string>
+    <string name="pkg_notice_new_instance_game">%1$s, Minecraft %2$s üzerinde çalışır. O oyun sürümünün yeni bir örneği onu çalıştırabilir.</string>
     <string name="pkg_notice_new_instance_sign_in">Oyunu indirmek için Google Play oturumu gerekir.</string>
     <string name="pkg_action_new_instance">Minecraft %1$s için yeni örnek</string>
     <string name="pkg_new_instance_sign_in_redirect">Oyunu indirmek için İndirme sayfasında Google Play\'de oturum açın ve tekrar deneyin.</string>
@@ -475,9 +476,11 @@
     <string name="pkg_modpack_import_reading">Dosya okunuyor…</string>
     <string name="pkg_modpack_import_failed">Bu dosya içe aktarılamıyor: %1$s</string>
     <string name="pkg_modpack_import_no_entry">Bu cihaz için (client, %1$s) içeriği yok.</string>
-    <string name="pkg_modpack_import_no_levilamina">Bu bir mod paketi, ancak LeviLamina\'ya bağlı değil.</string>
+    <string name="pkg_modpack_import_no_game_dependency">Bu bir mod paketi, ancak ne Minecraft\'a (github.com/LiteLDev/minecraft) ne de LeviLamina\'ya bağlı; bu yüzden hangi oyunda çalıştığı bilinmiyor.</string>
     <string name="pkg_modpack_import_no_game">İndirme sayfasında LeviLamina %1$s çalıştıran bir Minecraft sürümü yok.</string>
+    <string name="pkg_modpack_import_no_game_release">İndirme sayfasında Minecraft %1$s sürümü yok.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s bir mod paketidir. LeviLamina %3$s ile yeni bir Minecraft %2$s örneği olarak kurulacak.</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s bir mod paketidir. Yeni bir Minecraft %2$s örneği olarak kurulacak.</string>
     <string name="pkg_modpack_import_create">Örnek oluştur</string>
     <string name="pkg_modpack_import_no_instance">Kurulacak örnek yok.</string>
     <string name="pkg_modpack_import_choose_title">%1$s şuraya kur</string>

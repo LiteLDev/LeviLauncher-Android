@@ -244,6 +244,7 @@
     <string name="pkg_notice_game_incompatible">Версия %1$s несовместима с версией игры %2$s.</string>
     <string name="pkg_file_title_modpack">%1$s · Сборка</string>
     <string name="pkg_notice_new_instance">%1$s работает на Minecraft %2$s с LeviLamina %3$s. Её можно запустить в новом экземпляре этой версии игры.</string>
+    <string name="pkg_notice_new_instance_game">%1$s работает на Minecraft %2$s. Её можно запустить в новом экземпляре этой версии игры.</string>
     <string name="pkg_notice_new_instance_sign_in">Для загрузки игры нужен вход в Google Play.</string>
     <string name="pkg_action_new_instance">Новый экземпляр Minecraft %1$s</string>
     <string name="pkg_new_instance_sign_in_redirect">Войдите в Google Play на странице загрузок, чтобы скачать игру, и повторите попытку.</string>
@@ -493,9 +494,11 @@
     <string name="pkg_modpack_import_reading">Чтение файла…</string>
     <string name="pkg_modpack_import_failed">Этот файл нельзя импортировать: %1$s</string>
     <string name="pkg_modpack_import_no_entry">В нём нет ничего для этого устройства (client, %1$s).</string>
-    <string name="pkg_modpack_import_no_levilamina">Это модпак, но он не зависит от LeviLamina.</string>
+    <string name="pkg_modpack_import_no_game_dependency">Это модпак, но он не зависит ни от Minecraft (github.com/LiteLDev/minecraft), ни от LeviLamina, поэтому неизвестно, на какой игре он работает.</string>
     <string name="pkg_modpack_import_no_game">На странице загрузки нет релиза Minecraft, на котором работает LeviLamina %1$s.</string>
+    <string name="pkg_modpack_import_no_game_release">На странице загрузки нет релиза Minecraft %1$s.</string>
     <string name="pkg_modpack_import_modpack_body">%1$s — модпак. Он будет установлен как новый экземпляр Minecraft %2$s с LeviLamina %3$s.</string>
+    <string name="pkg_modpack_import_modpack_body_game">%1$s — модпак. Он будет установлен как новый экземпляр Minecraft %2$s.</string>
     <string name="pkg_modpack_import_create">Создать экземпляр</string>
     <string name="pkg_modpack_import_no_instance">Нет экземпляра для установки.</string>
     <string name="pkg_modpack_import_choose_title">Установить %1$s в</string>
