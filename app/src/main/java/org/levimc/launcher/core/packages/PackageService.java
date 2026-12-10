@@ -201,7 +201,8 @@ public final class PackageService {
         GameVersion instance = InstanceContent.versionAt(context, workspace);
         String game = instance == null || instance.versionCode == null ? null : instance.versionCode.trim();
         return new PackageEngine(workspace, config(), http(), rid(), mirrorEnabled() ? DEFAULT_GITHUB_PROXY : null,
-                InstanceContent.layout(context, workspace, instance), game);
+                InstanceContent.layout(context, workspace, instance), game)
+                .curseForge(org.levimc.launcher.core.curseforge.CurseForgeClient.packageReader());
     }
 
     /** The GitHub proxy operations use: config.toml's, else the mirror default when mirroring; null for none. */

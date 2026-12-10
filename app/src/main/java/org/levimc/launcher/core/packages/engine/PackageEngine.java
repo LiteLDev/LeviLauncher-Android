@@ -38,6 +38,8 @@ public final class PackageEngine {
     private final BedrockLayout layout;
     /** The game version of the instance, which satisfies dependencies on the client game ({@link ClientGame}); or null. */
     private final String gameVersion;
+    /** Reads the CurseForge API for packages curseforge.com/<project> ({@link CurseForge}); null without an API key. */
+    private CurseForge.Reader curseForge;
     /** Why a workspace without a layout holds no Bedrock content. */
     static final String NO_LAYOUT = "this instance cannot hold, as where its game keeps its data is not known";
 
@@ -65,6 +67,12 @@ public final class PackageEngine {
         this.client = client;
         this.devicePlatform = devicePlatform;
         this.defaultGithubProxy = defaultGithubProxy;
+    }
+
+    /** Sets how the engine reads the CurseForge API (null: packages of CurseForge cannot be resolved); returns this. */
+    public PackageEngine curseForge(CurseForge.Reader reader) {
+        this.curseForge = reader;
+        return this;
     }
 
     /** The platform (RID) of an Android ABI ({@code Build.SUPPORTED_ABIS[0]}). */
@@ -256,6 +264,7 @@ public final class PackageEngine {
                         + " workspaces only (\"" + SIDE + "\"). Server workspaces are managed by lip.");
             }
             try (Resolver r = new Resolver(SIDE, old.platform, http, gameVersion)) {
+                r.curseForge = curseForge;
                 List<Resolver.Member> members = solve(op, args, old, r);
                 Map<String, StateFile.Pkg> byKey = new HashMap<>();
                 for (StateFile.Pkg p : old.packages) byKey.put(Resolver.key(p.identity()), p);

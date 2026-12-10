@@ -24,29 +24,19 @@ import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 
 import org.levimc.launcher.R;
-import org.levimc.launcher.core.content.ContentImporter;
 import org.levimc.launcher.core.curseforge.CurseForgeClient;
 import org.levimc.launcher.core.curseforge.models.Content;
 import org.levimc.launcher.core.curseforge.models.ContentFile;
 import org.levimc.launcher.core.packages.Catalog;
+import org.levimc.launcher.core.packages.engine.CurseForge;
+import org.levimc.launcher.ui.packages.PackageActions;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
-import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.launcher.util.CatalogFormat;
-import org.levimc.launcher.util.LauncherStorage;
 
 
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.Response;
 
 public class ContentDetailsActivity extends BaseActivity {
 
@@ -64,8 +54,6 @@ public class ContentDetailsActivity extends BaseActivity {
     private MaterialButton btnBrowser;
     private ProgressBar progressBar;
 
-    private ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
-    private ContentImporter contentImporter;
     private VersionManager versionManager;
     private CurseForgeClient client;
 
@@ -80,7 +68,6 @@ public class ContentDetailsActivity extends BaseActivity {
             return;
         }
 
-        contentImporter = new ContentImporter(this);
         versionManager = VersionManager.get(this);
         client = CurseForgeClient.getInstance();
 
@@ -280,7 +267,7 @@ public class ContentDetailsActivity extends BaseActivity {
 
         org.levimc.launcher.ui.adapter.FileListAdapter adapter = new org.levimc.launcher.ui.adapter.FileListAdapter(file -> {
             dialog.dismiss();
-            downloadAndImport(file);
+            installFile(file);
         }, accent);
 
         recycler.setLayoutManager(new LinearLayoutManager(this));
@@ -333,121 +320,28 @@ public class ContentDetailsActivity extends BaseActivity {
         }
     }
 
-    private void downloadAndImport(ContentFile file) {
-        runOnUiThread(() -> {
-            progressBar.setVisibility(View.VISIBLE);
-            progressBar.setIndeterminate(true);
-            btnInstall.setEnabled(false);
-            Toast.makeText(this, getString(R.string.curseforge_downloading), Toast.LENGTH_SHORT).show();
-        });
-        
-        downloadExecutor.execute(() -> {
-            try {
-                File cacheDir = getCacheDir();
-                File outputFile = new File(cacheDir, file.fileName);
-                
-                OkHttpClient client = new OkHttpClient();
-                Request request = new Request.Builder().url(file.downloadUrl).build();
-                
-                try (Response response = client.newCall(request).execute()) {
-                    if (!response.isSuccessful()) throw new IOException("Failed to download");
-                    
-                    try (InputStream is = response.body().byteStream();
-                         FileOutputStream fos = new FileOutputStream(outputFile)) {
-                        byte[] buffer = new byte[8192];
-                        int read;
-                        while ((read = is.read(buffer)) != -1) {
-                            fos.write(buffer, 0, read);
-                        }
-                    }
-                }
-
-                runOnUiThread(() -> {
-                    Toast.makeText(this, getString(R.string.curseforge_importing), Toast.LENGTH_SHORT).show();
-                    importFile(outputFile);
-                });
-
-            } catch (Exception e) {
-                runOnUiThread(() -> {
-                    progressBar.setVisibility(View.GONE);
-                    btnInstall.setEnabled(true);
-                    Toast.makeText(this, getString(R.string.curseforge_download_failed) + ": " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                });
-            }
-        });
-    }
-
-    private void importFile(File file) {
-        Uri uri = Uri.fromFile(file);
-        
+    /**
+     * Installs a file of the project through the package engine as the package {@code curseforge.com/<project>} of the
+     * file's version ({@code <file id>.0.0}, -beta or -alpha), so it is updated and uninstalled like other packages and
+     * its required dependencies are installed with it.
+     */
+    private void installFile(ContentFile file) {
         GameVersion currentVersion = versionManager.getSelectedVersion();
         if (currentVersion == null) {
-            progressBar.setVisibility(View.GONE);
-            btnInstall.setEnabled(true);
             Toast.makeText(this, R.string.not_found_version, Toast.LENGTH_SHORT).show();
             return;
         }
-        
-        File worldsDir = getWorldsDirectory();
-        File resourcePacksDir = getPackDirectory("resource_packs");
-        File behaviorPacksDir = getPackDirectory("behavior_packs");
-        File skinPacksDir = getPackDirectory("skin_packs");
-
-        contentImporter.importContent(java.util.Collections.singletonList(uri), resourcePacksDir, behaviorPacksDir, skinPacksDir, worldsDir,
-            new ContentImporter.ImportCallback() {
-                @Override
-                public void onSuccess(String message) {
-                    runOnUiThread(() -> {
-                        progressBar.setVisibility(View.GONE);
-                        btnInstall.setEnabled(true);
-                        Toast.makeText(ContentDetailsActivity.this, message, Toast.LENGTH_SHORT).show();
-                        if (file.exists()) file.delete();
-                    });
-                }
-
-                @Override
-                public void onError(String error) {
-                    runOnUiThread(() -> {
-                        progressBar.setVisibility(View.GONE);
-                        btnInstall.setEnabled(true);
-                        Toast.makeText(ContentDetailsActivity.this, error, Toast.LENGTH_LONG).show();
-                    });
-                }
-
-                @Override
-                public void onProgress(int progress) {
-                }
-            });
-    }
-    private File getPackDirectory(String packType) {
-        File gameDataDir = getGameDataDirForSavedStorageType();
-        return gameDataDir == null ? null : new File(gameDataDir, packType);
-    }
-
-    private File getWorldsDirectory() {
-        File gameDataDir = getGameDataDirForSavedStorageType();
-        return gameDataDir == null ? null : new File(gameDataDir, "minecraftWorlds");
-    }
-
-    private File getGameDataDirForSavedStorageType() {
-        android.content.SharedPreferences prefs = getSharedPreferences("content_management", MODE_PRIVATE);
-        String savedType = prefs.getString("storage_type", "INTERNAL");
-        FeatureSettings.StorageType currentStorageType = parseStorageType(savedType);
-        GameVersion currentVersion = versionManager.getSelectedVersion();
-        if (currentVersion == null) return null;
-        currentStorageType = LauncherStorage.normalizeContentStorageType(
-                currentStorageType,
-                currentVersion.versionIsolation
-        );
-        return LauncherStorage.getContentGameDataDir(this, currentVersion.getStorageProfileId(), currentStorageType);
-    }
-
-    private FeatureSettings.StorageType parseStorageType(String value) {
-        try {
-            return FeatureSettings.StorageType.valueOf(value);
-        } catch (Exception ignored) {
-            return FeatureSettings.StorageType.INTERNAL;
-        }
+        String source = CurseForge.id(content.id) + "@" + CurseForge.fileVersion(file.id, file.releaseType);
+        String label = (content.name != null ? content.name : CurseForge.id(content.id))
+                + (file.displayName != null ? " (" + file.displayName + ")" : "");
+        progressBar.setVisibility(View.VISIBLE);
+        progressBar.setIndeterminate(true);
+        btnInstall.setEnabled(false);
+        PackageActions.installSource(this, currentVersion, label, () -> source, changed -> {
+            if (isFinishing() || isDestroyed()) return;
+            progressBar.setVisibility(View.GONE);
+            btnInstall.setEnabled(true);
+        });
     }
 
     private String getHexColor(int colorResId) {
