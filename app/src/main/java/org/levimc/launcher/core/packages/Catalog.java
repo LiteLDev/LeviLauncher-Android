@@ -1167,7 +1167,8 @@ public final class Catalog {
             if (!q.categories.isEmpty() && !q.categories.contains(category(p))) {
                 return false;
             }
-            if (!q.gv.isEmpty() && Collections.disjoint(q.gv, p.gameVersions)) {
+            // A package that lists no game versions is not restricted to any.
+            if (!q.gv.isEmpty() && !p.gameVersions.isEmpty() && Collections.disjoint(q.gv, p.gameVersions)) {
                 return false;
             }
             List<String> keys = CatalogFacets.tagKeys(p.tags);
