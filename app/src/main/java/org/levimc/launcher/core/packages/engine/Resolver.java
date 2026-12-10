@@ -35,6 +35,10 @@ final class Resolver implements Closeable {
     private final Map<String, Candidates> resolved = new HashMap<>();
     private final Map<String, Archive> assets = new HashMap<>();
     private final List<Archive> opened = new ArrayList<>();
+    /** Reads the CurseForge API for sources curseforge.com/<project>, or null when this build has no API key. */
+    CurseForge.Reader curseForge;
+    /** The packages of each CurseForge project read in this operation, or the failure to read it. */
+    private final Map<String, Object> curseForgeProjects = new HashMap<>();
 
     Resolver(String side, String platform, Http http) {
         this(side, platform, http, null);
@@ -77,7 +81,7 @@ final class Resolver implements Closeable {
         /** The archive of the package (for a package of the state file: as its source names it now). */
         Archive archive() throws PackageException {
             if (archive == null) {
-                Read r = read(source, commit, null, false);
+                Read r = read(source, commit, isCurseForge(source) ? version() : null, false);
                 if (r.archive == null && r.manifest != null) r.archive = git.archive(source.location, commit, source.toString());
                 if (r.archive == null) throw r.failure.withArgument(source.toString());
                 archive = r.archive;
@@ -239,7 +243,11 @@ final class Resolver implements Closeable {
         r = new Read();
         try {
             Archive a;
-            if (s.kind == Source.Kind.REPO) {
+            if (isCurseForge(s)) {
+                byte[] file = tagVersion == null ? null : curseForgeProject(s).packageFile(tagVersion);
+                if (file == null) throw notPackage(s, s.location + " has no version " + tagVersion + " (any more)");
+                a = CurseForge.archive(file);
+            } else if (s.kind == Source.Kind.REPO) {
                 a = git.archive(s.location, commit, s.toString());
             } else if (s.kind == Source.Kind.URL) {
                 a = http.zip(s.location, fresh, s.toString());
@@ -270,6 +278,28 @@ final class Resolver implements Closeable {
         }
         reads.put(k, r);
         return r;
+    }
+
+    /** Whether a source names the packages of a CurseForge project ({@link CurseForge}): in no repository, no commit. */
+    static boolean isCurseForge(Source s) {
+        return s.kind == Source.Kind.REPO && CurseForge.is(s.location);
+    }
+
+    /** The packages of the CurseForge project of a source, read once per operation. */
+    private CurseForge.Project curseForgeProject(Source s) throws PackageException {
+        String k = key(s.location);
+        Object v = curseForgeProjects.get(k);
+        if (v == null) {
+            try {
+                v = CurseForge.load(s.location, curseForge, platform, game);
+            } catch (PackageException e) {
+                if (e.kind != PackageException.Kind.NETWORK && e.kind != PackageException.Kind.INVALID_PACKAGE) throw e;
+                v = e;
+            }
+            curseForgeProjects.put(k, v);
+        }
+        if (v instanceof PackageException) throw (PackageException) v;
+        return (CurseForge.Project) v;
     }
 
     /** Keeps an archive open until the resolver closes (the .mcpack files of an .mcaddon). */
@@ -336,6 +366,20 @@ final class Resolver implements Closeable {
             }
             if (s.kind != Source.Kind.REPO) {
                 archives.add(new String[2]);
+            } else if (isCurseForge(s)) {
+                if (s.branch != null || s.tag != null || s.rev != null) {
+                    throw new PackageException(PackageException.Kind.INVALID_ARGUMENT, s.toString(), "A package of"
+                            + " CurseForge is installed by version only (e.g. '" + s.location + "@1234567.0.0', the version"
+                            + " of the file 1234567), not by branch, tag or commit.");
+                }
+                try {
+                    for (SemVer v : curseForgeProject(s).versions) {
+                        if (s.version != null && v.compareTo(s.version) != 0) continue;
+                        if (range == null || range.matches(v)) archives.add(new String[] {null, v.toString()});
+                    }
+                } catch (PackageException e) {
+                    failure = e;
+                }
             } else if (s.rev != null) {
                 archives.add(new String[] {s.rev, null});
             } else {
@@ -378,7 +422,7 @@ final class Resolver implements Closeable {
                     continue;
                 }
                 // A git archive (its file list) is kept only for candidates; Candidate.archive() fetches it again.
-                if (source.kind == Source.Kind.REPO) r.archive = null;
+                if (source.kind == Source.Kind.REPO && !isCurseForge(source)) r.archive = null;
             }
             return i < loaded.size() ? loaded.get(i) : null;
         }

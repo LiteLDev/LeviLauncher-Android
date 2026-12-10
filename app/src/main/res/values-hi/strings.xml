@@ -1108,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">स्क्रीनशॉट सहेजा गया</string>
     <string name="backup_select_downloads">बैकअप को Downloads/LeviLauncher/Backups में सहेजने के लिए Downloads फ़ोल्डर चुनें।</string>
+    <string name="beta_updates">बीटा अपडेट प्राप्त करें</string>
+    <string name="beta_updates_desc">प्री-रिलीज़ अपडेट पाने के लिए सक्षम करें</string>
 </resources>

@@ -1107,4 +1107,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Đã lưu ảnh chụp màn hình</string>
     <string name="backup_select_downloads">Chọn thư mục Download để lưu bản sao lưu vào Download/LeviLauncher/Backups.</string>
+    <string name="beta_updates">Nhận bản cập nhật Beta</string>
+    <string name="beta_updates_desc">Bật để nhận các bản cập nhật tiền phát hành</string>
 </resources>

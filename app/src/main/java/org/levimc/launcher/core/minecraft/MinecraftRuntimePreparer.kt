@@ -99,7 +99,6 @@ object MinecraftRuntimePreparer {
         listener.onProgress(34, "Checking mods")
         val modManager = ModManager.getInstance()
         modManager.setCurrentVersion(version)
-        orderPackageMods(context, version, modManager, listener, trace)
         trace.mark("ModManager state prepared")
 
         if (gameManager.shouldLoadMallocRedirect()) {
@@ -190,22 +189,6 @@ object MinecraftRuntimePreparer {
             throw IllegalStateException(error.message, error)
         }
         trace.mark("package workspace ready")
-    }
-
-    /**
-     * Loads every package's mods after the mods of the packages it depends on: a manual reorder in
-     * the mod list may have broken the order fixed after each operation.
-     */
-    private fun orderPackageMods(context: Context, version: GameVersion, modManager: ModManager, listener: ProgressListener, trace: LaunchTrace) {
-        val workspace = PackageService.get().workspaceDir(version)
-        if (!workspace.isDirectory) return
-        try {
-            if (InstalledPackages.applyLoadOrder(modManager, InstalledPackages.read(workspace))) {
-                listener.onLog("Moved package mods after the mods they depend on")
-            }
-        } catch (error: Exception) {
-            trace.warning("package mod load order unchecked", PackageService.message(error))
-        }
     }
 
     @JvmStatic

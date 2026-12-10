@@ -10,7 +10,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.reflect.TypeToken;
 
 import org.levimc.launcher.core.packages.InstalledPackages;
 import org.levimc.launcher.core.packages.LegacyVariants;
@@ -24,7 +23,6 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -38,7 +36,20 @@ import java.util.Set;
 public class ModManager {
     private static final String TAG = "ModManager";
     private static final String MANIFEST_FILE_NAME = "manifest.json";
+    /** A disabled mod's manifest: the desktop launcher's convention (internal/mods/mods.go), which loaders skip. */
+    public static final String DISABLED_MANIFEST_FILE_NAME = MANIFEST_FILE_NAME + ".close";
+    /**
+     * The file that earlier versions kept the enabled state and a manual load order of mods in. Read once
+     * ({@link #migrateLegacyConfig}): its disabled mods get {@link #DISABLED_MANIFEST_FILE_NAME}, and it is renamed
+     * to {@code mods_config.json.migrated}; the load order is no longer manual.
+     */
+    private static final String LEGACY_CONFIG_FILE_NAME = "mods_config.json";
     private static final String PRELOAD_NATIVE_TYPE = "preload-native";
+    /**
+     * @deprecated The game versions a mod's manifest.json names: replaced by the package's dependency on the client
+     * game ({@code github.com/LiteLDev/minecraft}) in its lip.toml. Still read, for mods placed by hand before.
+     */
+    @Deprecated
     private static final String MINECRAFT_VERSIONS_FIELD = "minecraft_versions";
     private static final String DEFAULT_MOD_AUTHOR = "Unknown";
     private static final String DEFAULT_MOD_ICON = "";
@@ -49,9 +60,6 @@ public class ModManager {
     private static volatile boolean preloaderLoadAttempted;
     private static volatile boolean preloaderLoaded;
     private File modsDir;
-    private File configFile;
-    private final Map<String, Boolean> enabledMap = new LinkedHashMap<>();
-    private final List<String> modOrder = new ArrayList<>();
     private FileObserver modDirObserver;
     private GameVersion currentVersion;
     private final MutableLiveData<Void> modsChangedLiveData = new MutableLiveData<>();
@@ -77,10 +85,13 @@ public class ModManager {
         final File modRoot;
         final File configDir;
         final int configFileCount;
+        /** Whether its manifest is manifest.json, not {@link #DISABLED_MANIFEST_FILE_NAME}. */
+        final boolean enabled;
 
         ModDescriptor(String id, String fileName, String entryPath, String displayName, List<String> minecraftVersions,
                       String author, String version, String iconPath, String manifestPath, String description,
-                      File modRoot, File configDir, int configFileCount) {
+                      File modRoot, File configDir, int configFileCount, boolean enabled) {
+            this.enabled = enabled;
             this.id = id;
             this.fileName = fileName;
             this.entryPath = entryPath;
@@ -185,15 +196,11 @@ public class ModManager {
         if (version != null && version.modsDir != null) {
             modsDir = version.modsDir;
             modsDir.mkdirs();
-            configFile = new File(modsDir, "mods_config.json");
-            loadConfig();
+            migrateLegacyConfig();
             reconcileModsState();
             initFileObserver();
         } else {
             modsDir = null;
-            configFile = null;
-            enabledMap.clear();
-            modOrder.clear();
             invalidateDescriptorCache();
         }
         notifyModsChanged();
@@ -212,9 +219,8 @@ public class ModManager {
      * through it without rebinding the app's manager. There is one detached manager
      * per mods directory, so concurrent callers (switch toggles, list
      * reloads, load-order fixes on worker threads) are serialized by its
-     * lock instead of overwriting each other's mods_config.json; each call
-     * reads that file again to see later changes. Blocking (reads the
-     * config): call it off the main thread.
+     * lock; each call reads the mods folder again to see later changes.
+     * Blocking (reads the folder): call it off the main thread.
      */
     public static ModManager forVersion(GameVersion version) {
         ModManager app = getInstance();
@@ -250,31 +256,20 @@ public class ModManager {
         }
     };
 
-    /** The mods_config.json time of the last {@link #bindDetached} read; another time means another writer. */
-    private long detachedConfigTime = -1;
-
     /** Whether this is the app's manager (bound by setCurrentVersion), not a {@link #forVersion} copy. */
     public boolean isAppManager() {
         return this == instance;
     }
 
     private synchronized void bindDetached(GameVersion version) {
-        if (version != null && version == currentVersion && configFile != null && configFile.lastModified() == detachedConfigTime) {
-            return;
-        }
         currentVersion = version;
         invalidateDescriptorCache();
         if (version != null && version.modsDir != null && version.modsDir.isDirectory()) {
             modsDir = version.modsDir;
-            configFile = new File(modsDir, "mods_config.json");
-            loadConfig();
+            migrateLegacyConfig();
             reconcileModsState();
-            detachedConfigTime = configFile.lastModified();
         } else {
             modsDir = null;
-            configFile = null;
-            enabledMap.clear();
-            modOrder.clear();
         }
     }
 
@@ -288,9 +283,10 @@ public class ModManager {
             descriptorMap.put(descriptor.id, descriptor);
         }
 
+        List<String> order = loadOrder(new ArrayList<>(descriptorMap.keySet()));
         List<Mod> mods = new ArrayList<>();
-        for (int i = 0; i < modOrder.size(); i++) {
-            String modId = modOrder.get(i);
+        for (int i = 0; i < order.size(); i++) {
+            String modId = order.get(i);
             ModDescriptor descriptor = descriptorMap.get(modId);
             if (descriptor == null) {
                 continue;
@@ -310,7 +306,7 @@ public class ModManager {
                     descriptor.configDir.getAbsolutePath(),
                     descriptor.configFileCount > 0,
                     descriptor.configFileCount,
-                    enabledMap.getOrDefault(modId, true),
+                    descriptor.enabled,
                     i
             ));
         }
@@ -318,68 +314,90 @@ public class ModManager {
         return mods;
     }
 
-    public synchronized void setModEnabled(String modId, boolean enabled) {
-        if (modsDir == null) return;
-        if (enabledMap.containsKey(modId)) {
-            enabledMap.put(modId, enabled);
-            saveConfig();
-            notifyModsChanged();
+    /**
+     * The load order of the mod folders {@code byName} (sorted by name): every package's mods after the mods of the
+     * packages it depends on, by name otherwise ({@link InstalledPackages#order}). By name alone when the package state
+     * cannot be read.
+     */
+    private List<String> loadOrder(List<String> byName) {
+        File workspace = modsDir == null ? null : modsDir.getParentFile();
+        if (workspace == null || byName.size() < 2) return byName;
+        try {
+            return InstalledPackages.order(byName, InstalledPackages.read(workspace));
+        } catch (PackageService.Failure | RuntimeException e) {
+            Log.w(TAG, "Loading mods by name: the package state cannot be read: " + e.getMessage());
+            return byName;
         }
     }
 
-    private void loadConfig() {
-        enabledMap.clear();
-        modOrder.clear();
-
-        if (!configFile.exists()) {
-            updateConfigFromDirectory();
-            return;
+    /**
+     * Enables or disables the mod folder modId by renaming its manifest.json to {@link #DISABLED_MANIFEST_FILE_NAME}
+     * and back, as the desktop launcher does; false when the folder has no such manifest or it cannot be renamed.
+     */
+    public synchronized boolean setModEnabled(String modId, boolean enabled) {
+        if (modsDir == null || modId == null || modId.isEmpty() || modId.contains("/") || modId.contains("\\")
+                || modId.equals(".") || modId.equals("..")) {
+            return false;
         }
+        File dir = new File(modsDir, modId);
+        File open = new File(dir, MANIFEST_FILE_NAME), closed = new File(dir, DISABLED_MANIFEST_FILE_NAME);
+        boolean ok;
+        if (enabled) {
+            ok = open.isFile() && !closed.exists() || closed.isFile() && !open.exists() && closed.renameTo(open);
+        } else {
+            ok = closed.isFile() && !open.exists() || open.isFile() && !closed.exists() && open.renameTo(closed);
+        }
+        if (!ok) Log.w(TAG, "Cannot " + (enabled ? "enable" : "disable") + " the mod " + modId);
+        invalidateDescriptorCache();
+        notifyModsChanged();
+        return ok;
+    }
 
-        try (FileReader reader = new FileReader(configFile)) {
-            Type type = new TypeToken<List<Map<String, Object>>>() {}.getType();
-            List<Map<String, Object>> configList = gson.fromJson(reader, type);
+    /**
+     * Moves the enabled state of the mods of the folder from mods_config.json, which earlier versions kept, to their
+     * manifests: a mod it disables gets {@link #DISABLED_MANIFEST_FILE_NAME}. Then the file is renamed, so this
+     * happens once; its manual load order is dropped.
+     */
+    private void migrateLegacyConfig() {
+        if (modsDir == null) return;
+        File legacy = new File(modsDir, LEGACY_CONFIG_FILE_NAME);
+        if (!legacy.isFile()) return;
+        for (String modId : disabledInLegacyConfig(legacy)) {
+            File dir = new File(modsDir, modId);
+            if (!dir.isDirectory() || !dir.getParentFile().equals(modsDir)) continue;
+            File open = new File(dir, MANIFEST_FILE_NAME), closed = new File(dir, DISABLED_MANIFEST_FILE_NAME);
+            if (open.isFile() && !closed.exists() && !open.renameTo(closed)) {
+                Log.w(TAG, "Cannot disable the mod " + modId + " that " + LEGACY_CONFIG_FILE_NAME + " disables");
+            }
+        }
+        File done = new File(modsDir, LEGACY_CONFIG_FILE_NAME + ".migrated");
+        if (done.exists()) done.delete();
+        if (!legacy.renameTo(done) && !legacy.delete()) {
+            Log.w(TAG, "Cannot retire " + legacy.getAbsolutePath());
+        }
+        invalidateDescriptorCache();
+    }
 
-            if (configList != null) {
-                for (Map<String, Object> item : configList) {
-                    String name = (String) item.get("name");
-                    Boolean enabled = (Boolean) item.get("enabled");
-                    if (name != null && enabled != null) {
-                        enabledMap.put(name, enabled);
-                        modOrder.add(name);
-                    }
+    /** The mod folders that a mods_config.json (a list of {name, enabled, order}) disables; none when unreadable. */
+    static List<String> disabledInLegacyConfig(File legacy) {
+        List<String> out = new ArrayList<>();
+        try (FileReader reader = new FileReader(legacy)) {
+            JsonElement root = new Gson().fromJson(reader, JsonElement.class);
+            if (root == null || !root.isJsonArray()) return out;
+            for (JsonElement e : root.getAsJsonArray()) {
+                if (!e.isJsonObject()) continue;
+                JsonObject o = e.getAsJsonObject();
+                JsonElement name = o.get("name"), enabled = o.get("enabled");
+                if (name != null && name.isJsonPrimitive() && enabled != null && enabled.isJsonPrimitive()
+                        && enabled.getAsJsonPrimitive().isBoolean() && !enabled.getAsBoolean()) {
+                    String id = name.getAsString();
+                    if (!id.isEmpty() && !id.contains("/") && !id.contains("\\") && !id.equals(".") && !id.equals("..")) out.add(id);
                 }
-            } else {
-                updateConfigFromDirectory();
             }
         } catch (Exception e) {
-            updateConfigFromDirectory();
+            Log.w(TAG, "Cannot read " + legacy.getAbsolutePath() + ": " + e.getMessage());
         }
-    }
-
-    private void updateConfigFromDirectory() {
-        for (ModDescriptor descriptor : discoverMods()) {
-            enabledMap.put(descriptor.id, true);
-            modOrder.add(descriptor.id);
-        }
-        saveConfig();
-    }
-
-    private void saveConfig() {
-        if (configFile == null) return;
-        try (FileWriter writer = new FileWriter(configFile)) {
-            List<Map<String, Object>> configList = new ArrayList<>();
-            for (int i = 0; i < modOrder.size(); i++) {
-                String modId = modOrder.get(i);
-                Map<String, Object> item = new LinkedHashMap<>();
-                item.put("name", modId);
-                item.put("enabled", enabledMap.get(modId));
-                item.put("order", i);
-                configList.add(item);
-            }
-            gson.toJson(configList, writer);
-        } catch (Exception ignored) {}
-        if (detachedConfigTime >= 0) detachedConfigTime = configFile.lastModified();
+        return out;
     }
 
     private void initFileObserver() {
@@ -423,9 +441,6 @@ public class ModManager {
 
         if (deleted) {
             invalidateDescriptorCache();
-            enabledMap.remove(modId);
-            modOrder.remove(modId);
-            saveConfig();
             notifyModsChanged();
         }
         return deleted;
@@ -460,17 +475,6 @@ public class ModManager {
         }
     }
 
-    public synchronized void reorderMods(List<Mod> reorderedMods) {
-        if (modsDir == null) return;
-
-        modOrder.clear();
-        for (Mod mod : reorderedMods) {
-            modOrder.add(mod.getId());
-        }
-        saveConfig();
-        notifyModsChanged();
-    }
-
     private void notifyModsChanged() {
         modsChangedLiveData.postValue(null);
     }
@@ -496,11 +500,26 @@ public class ModManager {
 
     private void reconcileModsState() {
         boolean changed = migrateTopLevelSoMods();
+        changed |= keepDisabledAfterReinstall();
         if (changed) invalidateDescriptorCache();
-        changed |= syncConfigWithDiscoveredMods(discoverMods());
-        if (changed) {
-            saveConfig();
+    }
+
+    /**
+     * A disabled mod whose package was updated (or reinstalled) has a new manifest.json beside its
+     * {@link #DISABLED_MANIFEST_FILE_NAME}: it stays disabled, with the new manifest. Not while a package
+     * operation runs, which may be writing it.
+     */
+    private boolean keepDisabledAfterReinstall() {
+        File[] dirs = modsDir == null ? null : modsDir.listFiles(File::isDirectory);
+        if (dirs == null) return false;
+        boolean changed = false;
+        for (File dir : dirs) {
+            File open = new File(dir, MANIFEST_FILE_NAME), closed = new File(dir, DISABLED_MANIFEST_FILE_NAME);
+            if (!open.isFile() || !closed.isFile()) continue;
+            if (PackageService.get().busyReason(modsDir.getParentFile()) != null) return changed;
+            if (closed.delete() && open.renameTo(closed)) changed = true;
         }
+        return changed;
     }
 
     private List<ModDescriptor> discoverMods() {
@@ -579,28 +598,7 @@ public class ModManager {
 
         moveFile(looseLibrary, migratedLibrary);
         writeManifest(targetDirectory, displayName, fileName);
-        migrateConfigId(fileName, targetDirectory.getName());
         return true;
-    }
-
-    private void migrateConfigId(String oldId, String newId) {
-        if (oldId.equals(newId)) {
-            return;
-        }
-        if (!enabledMap.containsKey(oldId) || enabledMap.containsKey(newId)) {
-            return;
-        }
-
-        Boolean enabled = enabledMap.remove(oldId);
-        if (enabled == null) {
-            return;
-        }
-        enabledMap.put(newId, enabled);
-
-        int orderIndex = modOrder.indexOf(oldId);
-        if (orderIndex >= 0) {
-            modOrder.set(orderIndex, newId);
-        }
     }
 
     private File allocateModDirectory(String preferredId) {
@@ -663,6 +661,8 @@ public class ModManager {
 
     private ModDescriptor parseDirectoryMod(File modDirectory) {
         File manifestFile = new File(modDirectory, MANIFEST_FILE_NAME);
+        boolean enabled = manifestFile.isFile();
+        if (!enabled) manifestFile = new File(modDirectory, DISABLED_MANIFEST_FILE_NAME);
         if (!manifestFile.isFile()) {
             return null;
         }
@@ -717,7 +717,8 @@ public class ModManager {
                     description,
                     modDirectory,
                     configDir,
-                    configFileCount
+                    configFileCount,
+                    enabled
             );
         } catch (Exception e) {
             Log.w(TAG, "Failed to parse mod manifest: " + manifestFile.getAbsolutePath(), e);
@@ -725,6 +726,8 @@ public class ModManager {
         }
     }
 
+    /** @deprecated {@link #MINECRAFT_VERSIONS_FIELD}: read for mods placed by hand before lip.toml's game dependency. */
+    @Deprecated
     private List<String> parseMinecraftVersions(JsonObject manifest) {
         List<String> versions = new ArrayList<>();
         if (manifest == null || !manifest.has(MINECRAFT_VERSIONS_FIELD)) {
@@ -781,59 +784,6 @@ public class ModManager {
             }
         } catch (UnsupportedOperationException | IllegalStateException ignored) {
         }
-    }
-
-    private boolean syncConfigWithDiscoveredMods(List<ModDescriptor> descriptors) {
-        Map<String, ModDescriptor> discoveredMap = new LinkedHashMap<>();
-        for (ModDescriptor descriptor : descriptors) {
-            discoveredMap.put(descriptor.id, descriptor);
-        }
-
-        boolean changed = false;
-        for (ModDescriptor descriptor : descriptors) {
-            if (enabledMap.containsKey(descriptor.id)) {
-                continue;
-            }
-
-            enabledMap.put(descriptor.id, true);
-            modOrder.add(descriptor.id);
-            changed = true;
-        }
-
-        List<String> staleKeys = new ArrayList<>();
-        for (String configKey : enabledMap.keySet()) {
-            if (!discoveredMap.containsKey(configKey)) {
-                staleKeys.add(configKey);
-            }
-        }
-        for (String staleKey : staleKeys) {
-            enabledMap.remove(staleKey);
-            changed = true;
-        }
-
-        List<String> normalizedOrder = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
-        for (String modId : modOrder) {
-            if (discoveredMap.containsKey(modId) && seen.add(modId)) {
-                normalizedOrder.add(modId);
-            } else {
-                changed = true;
-            }
-        }
-        for (ModDescriptor descriptor : descriptors) {
-            if (seen.add(descriptor.id)) {
-                normalizedOrder.add(descriptor.id);
-                changed = true;
-            }
-        }
-
-        if (!normalizedOrder.equals(modOrder)) {
-            modOrder.clear();
-            modOrder.addAll(normalizedOrder);
-            changed = true;
-        }
-
-        return changed;
     }
 
     private boolean deleteRecursively(File file) {

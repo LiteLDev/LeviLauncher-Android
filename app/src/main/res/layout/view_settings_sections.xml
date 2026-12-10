@@ -954,6 +954,25 @@
 
                             <TextView
                                 style="@style/settings_RowTitle"
+                                android:text="@string/beta_updates" />
+                            <TextView
+                                style="@style/settings_RowDesc"
+                                android:text="@string/beta_updates_desc" />
+                        </LinearLayout>
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/switch_beta_updates"
+                            style="@style/settings_Switch" />
+                    </LinearLayout>
+                    <View
+                        style="@style/settings_Divider" />
+                    <LinearLayout
+                        style="@style/settings_Row">
+
+                        <LinearLayout
+                            style="@style/settings_RowText">
+
+                            <TextView
+                                style="@style/settings_RowTitle"
                                 android:text="@string/preloader_sigs_title" />
                             <TextView
                                 android:id="@+id/preloader_sigs_last_update"

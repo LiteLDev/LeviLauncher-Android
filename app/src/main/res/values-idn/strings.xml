@@ -1108,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Tangkapan layar disimpan</string>
     <string name="backup_select_downloads">Pilih folder Download untuk menyimpan cadangan di Download/LeviLauncher/Backups.</string>
+    <string name="beta_updates">Terima pembaruan Beta</string>
+    <string name="beta_updates_desc">Aktifkan untuk menerima pembaruan prarilis</string>
 </resources>

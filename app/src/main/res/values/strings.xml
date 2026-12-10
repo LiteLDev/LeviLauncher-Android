@@ -1108,4 +1108,10 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Screenshot saved</string>
     <string name="backup_select_downloads">Select the Downloads folder to save backups in Downloads/LeviLauncher/Backups.</string>
+    <string name="beta_updates">Receive Beta Updates</string>
+    <string name="beta_updates_desc">Enable to receive prerelease updates</string>
+    <string name="chinese_traditional">繁體中文 (Traditional Chinese)</string>
+    <string name="german">Deutsch (German)</string>
+    <string name="italian">Italiano (Italian)</string>
+    <string name="polish">Polski (Polish)</string>
 </resources>

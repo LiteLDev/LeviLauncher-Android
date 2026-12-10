@@ -22,8 +22,15 @@ import android.util.Log;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 
+import org.levimc.launcher.core.mods.config.ConfigFiles;
+import org.levimc.launcher.core.packages.InstalledPackages;
+import org.levimc.launcher.core.packages.InstanceContent;
 import org.levimc.launcher.core.packages.PackageService;
+import org.levimc.launcher.core.packages.engine.Bedrock;
+import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.launcher.core.packages.engine.Listener;
 import org.levimc.launcher.core.minecraft.MinecraftLauncher;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
@@ -43,9 +50,12 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -53,12 +63,18 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
+/**
+ * Backs up and restores instances as .levibackup files of the format shared with the desktop launcher
+ * ({@link LeviBackupFormat}, schema 2). Backups of the earlier Android format ({@code levilauncher_instance_backup},
+ * schema 1) are still restored.
+ */
 public class InstanceBackupManager {
     public static final String BACKUP_EXTENSION = ".levibackup";
     public static final String ZIP_EXTENSION = ".zip";
 
     private static final String TAG = "InstanceBackupManager";
-    private static final String FORMAT_ID = "levilauncher_instance_backup";
+    /** The earlier Android format, still restored; new backups are {@link LeviBackupFormat#FORMAT}. */
+    private static final String FORMAT_ID = LeviBackupFormat.LEGACY_FORMAT;
     private static final int SCHEMA_VERSION = 1;
     private static final int BUFFER_SIZE = 131072;
     private static final String MANIFEST_ENTRY = "manifest.json";
@@ -66,6 +82,8 @@ public class InstanceBackupManager {
     private static final String SHARED_PREFIX = "shared/";
     private static final String RUNTIME_LIBS_PREFIX = "runtime_libs/";
     private static final String PACKAGE_PREFIX = "package/";
+    /** The games/com.mojang of the internal storage, in an instance folder or the shared folder. */
+    private static final String INTERNAL_GAME_DATA = LauncherStorage.INTERNAL_STORAGE_DIR + "/" + LauncherStorage.GAME_DATA_RELATIVE_PATH_UNIX;
     private static final String DOWNLOAD_RELATIVE_PATH =
             Environment.DIRECTORY_DOWNLOADS + "/LeviLauncher/Backups";
     private static final Gson GSON = new GsonBuilder().serializeNulls().setPrettyPrinting().create();
@@ -86,8 +104,20 @@ public class InstanceBackupManager {
         void onProgress(int progress);
         void onSuccess(String restoredName);
         void onError(String message);
+
+        /**
+         * Restored, with what could not be: packages that could not be installed again, configuration files of mods
+         * that are missing.
+         */
+        default void onSuccess(String restoredName, List<String> warnings) {
+            onSuccess(restoredName);
+        }
     }
 
+    /**
+     * The instance a backup is of: the whole manifest of the earlier format, and the {@code instance} of this
+     * platform's record in a .levibackup.
+     */
     public static class BackupManifest {
         public String format = FORMAT_ID;
         public int schemaVersion = SCHEMA_VERSION;
@@ -198,9 +228,10 @@ public class InstanceBackupManager {
 
                 BackupManifest manifest = createManifest(version);
                 String fileName = buildBackupFileName(manifest);
-                // The package state (.lip and the packages' files) is archived
-                // as it is; no package operation may change it meanwhile.
-                pkgLock = lockPackages(getProfileRoot(version));
+                // The package state (.lip and the packages' files) is read as it is; no package operation may change
+                // it meanwhile.
+                File profileRoot = getProfileRoot(version);
+                pkgLock = lockPackages(profileRoot);
                 target = createOutputTarget(fileName);
 
                 List<NamedSource> packageSources = collectInstalledPackageSources(version);
@@ -208,28 +239,49 @@ public class InstanceBackupManager {
                 long[] copiedBytes = {0L};
                 int[] lastProgress = {-1};
                 Set<String> addedEntries = new HashSet<>();
+                File sharedRoot = LauncherStorage.getSharedRoot(context);
+                Packages pkgs = packagesOf(profileRoot);
+                LeviBackupFormat.Writer layout = new LeviBackupFormat.Writer(PackageService.rid(),
+                        (scope, packPath) -> packUuid(new File(LeviBackupFormat.SHARED.equals(scope) ? sharedRoot : profileRoot, packPath)));
+                for (String folder : pkgs.modFolders) layout.packageModFolder(folder);
+                Map<String, Set<String>> configFiles = new HashMap<>();
+                EntryNamer profileNames = (file, rel) -> {
+                    boolean config = false;
+                    String[] parts = rel.split("/", 3);
+                    if (parts.length == 3 && parts[0].equals("mods")) {
+                        config = configFiles.computeIfAbsent(parts[1], f -> new HashSet<>(ConfigFiles.list(new File(profileRoot, "mods/" + f))))
+                                .contains(parts[2]);
+                    }
+                    return layout.entryOf(LeviBackupFormat.PROFILE, rel, config, pkgs.owns(file));
+                };
 
                 try (ZipOutputStream zos = new ZipOutputStream(target.outputStream)) {
-                    writeManifest(zos, manifest, addedEntries);
                     postProgress(callback, 2, lastProgress);
-
-                    File profileRoot = getProfileRoot(version);
-                    zipDirectory(profileRoot, PROFILE_PREFIX, zos, addedEntries,
-                            copiedBytes, totalBytes, lastProgress, callback);
+                    zipDirectory(profileRoot, profileNames, zos, addedEntries, copiedBytes, totalBytes, lastProgress, callback);
 
                     if (!version.versionIsolation) {
-                        zipDirectory(LauncherStorage.getSharedRoot(context), SHARED_PREFIX, zos, addedEntries,
-                                copiedBytes, totalBytes, lastProgress, callback);
+                        zipDirectory(sharedRoot, (file, rel) -> layout.entryOf(LeviBackupFormat.SHARED, rel, false, pkgs.owns(file)),
+                                zos, addedEntries, copiedBytes, totalBytes, lastProgress, callback);
                     }
 
                     File runtimeLibDir = MinecraftLauncher.getRuntimeLibDir(context, manifest.profileId);
-                    zipDirectory(runtimeLibDir, RUNTIME_LIBS_PREFIX, zos, addedEntries,
-                            copiedBytes, totalBytes, lastProgress, callback);
+                    zipDirectory(runtimeLibDir, (file, rel) -> layout.entryOf(LeviBackupFormat.RUNTIME_LIBS, rel, false, false),
+                            zos, addedEntries, copiedBytes, totalBytes, lastProgress, callback);
 
                     for (NamedSource source : packageSources) {
-                        zipSingleFile(source.file, source.entryPath, zos, addedEntries,
+                        String rel = source.entryPath.substring(PACKAGE_PREFIX.length());
+                        zipSingleFile(source.file, layout.entryOf(LeviBackupFormat.PACKAGE, rel, false, false), zos, addedEntries,
                                 copiedBytes, totalBytes, lastProgress, callback);
                     }
+
+                    if (!pkgs.explicit.isEmpty()) {
+                        writeText(zos, LeviBackupFormat.PACKAGES, LeviBackupFormat.packagesJson(pkgs.explicit), addedEntries);
+                    }
+                    JsonObject instance = GSON.toJsonTree(manifest).getAsJsonObject();
+                    instance.remove("format");
+                    instance.remove("schemaVersion");
+                    writeText(zos, MANIFEST_ENTRY, layout.manifest(manifest.createdAt, manifest.versionName,
+                            manifest.instanceName, instance, !pkgs.explicit.isEmpty()), addedEntries);
                 }
 
                 finishOutputTarget(target, true);
@@ -259,16 +311,23 @@ public class InstanceBackupManager {
 
                 try (ZipFile zipFile = new ZipFile(tempFile)) {
                     validateZipFile(zipFile);
+                    LeviBackupFormat.Manifest read = readSharedManifest(zipFile);
+                    if (read.isShared()) {
+                        List<String> warnings = new ArrayList<>();
+                        String restoredName = restoreShared(zipFile, read, callback, warnings);
+                        postRestoreSuccess(callback, restoredName, warnings);
+                        return;
+                    }
                     BackupManifest manifest = readManifest(zipFile);
                     validateManifest(manifest);
 
                     boolean restoredInstalledData = manifest.installed;
                     String restoredName = restoredInstalledData
-                            ? restoreInstalledData(zipFile, manifest, callback)
-                            : restoreCustomInstance(zipFile, manifest, callback);
+                            ? restoreInstalledData(zipFile, manifest, null, callback)
+                            : restoreCustomInstance(zipFile, manifest, null, callback);
 
                     VersionManager.get(context).loadAllVersions();
-                    postRestoreSuccess(callback, restoredName);
+                    postRestoreSuccess(callback, restoredName, new ArrayList<>());
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Failed to restore instance backup", e);
@@ -526,19 +585,22 @@ public class InstanceBackupManager {
         return total;
     }
 
-    private void writeManifest(ZipOutputStream zos, BackupManifest manifest, Set<String> addedEntries) throws IOException {
-        String json = toManifestJson(manifest);
-        ZipEntry entry = new ZipEntry(MANIFEST_ENTRY);
+    /** The entry of a file of a directory being archived (its path relative to the directory), or null to leave it out. */
+    private interface EntryNamer {
+        String entryOf(File file, String relativePath);
+    }
+
+    private void writeText(ZipOutputStream zos, String name, String text, Set<String> addedEntries) throws IOException {
+        ZipEntry entry = new ZipEntry(name);
         zos.putNextEntry(entry);
-        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
-        zos.write(bytes);
+        zos.write(text.getBytes(StandardCharsets.UTF_8));
         zos.closeEntry();
-        addedEntries.add(MANIFEST_ENTRY);
+        addedEntries.add(name);
     }
 
     private void zipDirectory(
             File root,
-            String prefix,
+            EntryNamer names,
             ZipOutputStream zos,
             Set<String> addedEntries,
             long[] copiedBytes,
@@ -546,17 +608,12 @@ public class InstanceBackupManager {
             int[] lastProgress,
             BackupCallback callback
     ) throws IOException {
-        if (root == null || !root.exists()) return;
-        if (root.isFile()) {
-            zipSingleFile(root, prefix + root.getName(), zos, addedEntries, copiedBytes, totalBytes, lastProgress, callback);
-            return;
-        }
-
+        if (root == null || !root.isDirectory()) return;
         File[] children = root.listFiles();
         if (children == null) return;
         String rootPath = root.getCanonicalPath();
         for (File child : children) {
-            zipDirectoryChild(root, rootPath, child, prefix, zos, addedEntries,
+            zipDirectoryChild(root, rootPath, child, names, zos, addedEntries,
                     copiedBytes, totalBytes, lastProgress, callback);
         }
     }
@@ -565,7 +622,7 @@ public class InstanceBackupManager {
             File root,
             String rootPath,
             File file,
-            String prefix,
+            EntryNamer names,
             ZipOutputStream zos,
             Set<String> addedEntries,
             long[] copiedBytes,
@@ -578,32 +635,21 @@ public class InstanceBackupManager {
             return;
         }
 
-        String relativePath = root.toURI().relativize(file.toURI()).getPath();
-        String entryPath = prefix + normalizeZipEntryName(relativePath);
         if (file.isDirectory()) {
-            if (!entryPath.endsWith("/")) {
-                entryPath += "/";
-            }
-            putDirectoryEntry(zos, addedEntries, entryPath);
             File[] children = file.listFiles();
             if (children != null) {
                 for (File child : children) {
-                    zipDirectoryChild(root, rootPath, child, prefix, zos, addedEntries,
+                    zipDirectoryChild(root, rootPath, child, names, zos, addedEntries,
                             copiedBytes, totalBytes, lastProgress, callback);
                 }
             }
         } else {
-            zipSingleFile(file, entryPath, zos, addedEntries, copiedBytes, totalBytes, lastProgress, callback);
+            String relativePath = normalizeZipEntryName(root.toURI().relativize(file.toURI()).getPath());
+            String entryPath = names.entryOf(file, relativePath);
+            if (entryPath != null) {
+                zipSingleFile(file, entryPath, zos, addedEntries, copiedBytes, totalBytes, lastProgress, callback);
+            }
         }
-    }
-
-    private void putDirectoryEntry(ZipOutputStream zos, Set<String> addedEntries, String entryPath) throws IOException {
-        if (TextUtils.isEmpty(entryPath) || !addedEntries.add(entryPath)) {
-            return;
-        }
-        ZipEntry entry = new ZipEntry(entryPath);
-        zos.putNextEntry(entry);
-        zos.closeEntry();
     }
 
     private void zipSingleFile(
@@ -616,7 +662,7 @@ public class InstanceBackupManager {
             int[] lastProgress,
             BackupCallback callback
     ) throws IOException {
-        if (file == null || !file.isFile()) return;
+        if (file == null || !file.isFile() || entryPath == null) return;
         String normalizedEntryPath = normalizeZipEntryName(entryPath);
         if (!isSafeZipEntryName(normalizedEntryPath) || !addedEntries.add(normalizedEntryPath)) {
             return;
@@ -730,13 +776,16 @@ public class InstanceBackupManager {
         }
     }
 
-    private String restoreCustomInstance(ZipFile zipFile, BackupManifest manifest, RestoreCallback callback) throws IOException {
+    private String restoreCustomInstance(ZipFile zipFile, BackupManifest manifest, LeviBackupFormat.Manifest shared,
+                                         RestoreCallback callback) throws IOException {
         File minecraftRoot = LauncherStorage.getMinecraftRoot(context);
         String originalName = firstNonEmpty(manifest.directoryName, manifest.profileId, "restored_instance");
         String targetName = generateRestoredDirectoryName(minecraftRoot, originalName);
         File targetProfileRoot = new File(minecraftRoot, targetName);
         File targetRuntimeRoot = MinecraftLauncher.getRuntimeLibDir(context, targetName);
-        boolean sharedRestoredIntoProfile = containsPrefix(zipFile, SHARED_PREFIX);
+        boolean sharedRestoredIntoProfile = shared == null ? containsPrefix(zipFile, SHARED_PREFIX)
+                : containsPrefix(zipFile, LeviBackupFormat.PLATFORM + "/" + PackageService.rid() + "/" + SHARED_PREFIX)
+                || hasSharedOrigin(shared);
 
         boolean success = false;
         try {
@@ -744,18 +793,10 @@ public class InstanceBackupManager {
                 throw new IOException("Failed to create instance directory");
             }
             try (PackageService.Held ignored = lockPackages(targetProfileRoot)) {
-                extractBackupEntries(zipFile, callback, (entryName, relativePath) -> {
-                    if (entryName.startsWith(PROFILE_PREFIX)) {
-                        return new RestoreTarget(targetProfileRoot, relativePath);
-                    }
-                    if (entryName.startsWith(SHARED_PREFIX)) {
-                        return new RestoreTarget(targetProfileRoot, relativePath);
-                    }
-                    if (entryName.startsWith(RUNTIME_LIBS_PREFIX)) {
-                        return new RestoreTarget(targetRuntimeRoot, relativePath);
-                    }
-                    return null;
-                });
+                Portable portable = shared == null ? null : new Portable(shared, targetProfileRoot, targetProfileRoot,
+                        new File(targetProfileRoot, INTERNAL_GAME_DATA));
+                extractBackupEntries(zipFile, callback, resolver(shared, targetProfileRoot, targetProfileRoot,
+                        targetRuntimeRoot, false, portable));
             }
             recoverRestoredPackages(targetProfileRoot);
             updateCustomMetadata(targetName, manifest, sharedRestoredIntoProfile);
@@ -770,7 +811,8 @@ public class InstanceBackupManager {
         }
     }
 
-    private String restoreInstalledData(ZipFile zipFile, BackupManifest manifest, RestoreCallback callback) throws IOException {
+    private String restoreInstalledData(ZipFile zipFile, BackupManifest manifest, LeviBackupFormat.Manifest shared,
+                                        RestoreCallback callback) throws IOException {
         String packageName = firstNonEmpty(manifest.packageName, MinecraftLauncher.MC_PACKAGE_NAME);
         try {
             context.getPackageManager().getPackageInfo(packageName, 0);
@@ -783,21 +825,9 @@ public class InstanceBackupManager {
         File runtimeRoot = MinecraftLauncher.getRuntimeLibDir(context, LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID);
 
         try (PackageService.Held ignored = lockPackages(profileRoot)) {
-            extractBackupEntries(zipFile, callback, (entryName, relativePath) -> {
-                if (entryName.startsWith(PROFILE_PREFIX)) {
-                    if (shouldSkipInstalledProfileEntry(relativePath)) {
-                        return null;
-                    }
-                    return new RestoreTarget(profileRoot, relativePath);
-                }
-                if (entryName.startsWith(SHARED_PREFIX)) {
-                    return new RestoreTarget(sharedRoot, relativePath);
-                }
-                if (entryName.startsWith(RUNTIME_LIBS_PREFIX)) {
-                    return new RestoreTarget(runtimeRoot, relativePath);
-                }
-                return null;
-            });
+            Portable portable = shared == null ? null : new Portable(shared, profileRoot, sharedRoot,
+                    new File(sharedRoot, INTERNAL_GAME_DATA));
+            extractBackupEntries(zipFile, callback, resolver(shared, profileRoot, sharedRoot, runtimeRoot, true, portable));
         }
         recoverRestoredPackages(profileRoot);
         return firstNonEmpty(manifest.instanceName, LauncherStorage.INSTALLED_MINECRAFT_PROFILE_ID);
@@ -835,11 +865,7 @@ public class InstanceBackupManager {
                 continue;
             }
 
-            String relativePath = relativePathForKnownPrefix(entryName);
-            if (relativePath == null || relativePath.isEmpty()) {
-                continue;
-            }
-            RestoreTarget target = resolver.resolve(entryName, relativePath);
+            RestoreTarget target = resolver.resolve(entryName);
             if (target == null) {
                 continue;
             }
@@ -858,12 +884,8 @@ public class InstanceBackupManager {
             if (entry.isDirectory() || MANIFEST_ENTRY.equals(entryName) || entryName.startsWith(PACKAGE_PREFIX)) {
                 continue;
             }
-            String relativePath = relativePathForKnownPrefix(entryName);
-            if (relativePath == null || relativePath.isEmpty()) {
-                continue;
-            }
             try {
-                if (resolver.resolve(entryName, relativePath) == null) {
+                if (resolver.resolve(entryName) == null) {
                     continue;
                 }
             } catch (IOException ignored) {
@@ -973,22 +995,6 @@ public class InstanceBackupManager {
         return null;
     }
 
-    private String relativePathForKnownPrefix(String entryName) {
-        if (entryName.startsWith(PROFILE_PREFIX)) {
-            return entryName.substring(PROFILE_PREFIX.length());
-        }
-        if (entryName.startsWith(SHARED_PREFIX)) {
-            return entryName.substring(SHARED_PREFIX.length());
-        }
-        if (entryName.startsWith(RUNTIME_LIBS_PREFIX)) {
-            return entryName.substring(RUNTIME_LIBS_PREFIX.length());
-        }
-        if (entryName.startsWith(PACKAGE_PREFIX)) {
-            return entryName.substring(PACKAGE_PREFIX.length());
-        }
-        return null;
-    }
-
     private byte[] readAllBytes(InputStream input, long expectedSize) throws IOException {
         java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream(
                 expectedSize > 0 && expectedSize < Integer.MAX_VALUE ? (int) expectedSize : BUFFER_SIZE
@@ -1093,10 +1099,10 @@ public class InstanceBackupManager {
         }
     }
 
-    private void postRestoreSuccess(RestoreCallback callback, String restoredName) {
-        if (callback != null) {
-            mainHandler.post(() -> callback.onSuccess(restoredName));
-        }
+    private void postRestoreSuccess(RestoreCallback callback, String restoredName, List<String> warnings) {
+        mainHandler.post(() -> {
+            if (callback != null) callback.onSuccess(restoredName, warnings);
+        });
     }
 
     private void postRestoreError(RestoreCallback callback, String message) {
@@ -1147,8 +1153,284 @@ public class InstanceBackupManager {
     }
 
     private interface RestoreTargetResolver {
-        RestoreTarget resolve(String entryName, String relativePath) throws IOException;
+        /** Where the file of an entry goes, or null to leave it out. */
+        RestoreTarget resolve(String entryName) throws IOException;
     }
+
+    // #region .levibackup (schema 2)
+
+    /** The packages of an instance as a backup sees them. */
+    private static final class Packages {
+        /** The canonical paths of the files of packages that a restore installs again. */
+        final Set<String> owned = new HashSet<>();
+        /** The mod folders of those packages, whose configuration files are kept. */
+        final Set<String> modFolders = new LinkedHashSet<>();
+        /** The explicit packages, for packages.json. */
+        final List<LeviBackupFormat.Pkg> explicit = new ArrayList<>();
+
+        boolean owns(File f) {
+            if (owned.isEmpty()) return false;
+            try {
+                return owned.contains(f.getCanonicalPath());
+            } catch (IOException e) {
+                return false;
+            }
+        }
+    }
+
+    /**
+     * The packages of a workspace that a restore installs again: those from remote repositories (GitHub, CurseForge),
+     * not local files, URLs or content of the launcher ({@code levimc.internal}), whose files stay in the backup.
+     */
+    private Packages packagesOf(File workspace) {
+        Packages out = new Packages();
+        InstalledPackages ws;
+        try {
+            ws = InstalledPackages.read(workspace);
+        } catch (PackageService.Failure e) {
+            Log.w(TAG, "Backing up without packages: " + PackageService.message(e));
+            return out;
+        }
+        for (InstalledPackages.Pkg p : ws.packages()) {
+            String ref = p.ref.toLowerCase(Locale.ROOT);
+            if (p.isLocal() || ref.startsWith("https://") || p.id.toLowerCase(Locale.ROOT).startsWith("levimc.internal/")) continue;
+            for (String f : p.files) {
+                try {
+                    out.owned.add(new File(workspace, f).getCanonicalPath());
+                } catch (IOException ignored) {
+                    // not a path of this device
+                }
+            }
+            out.modFolders.addAll(p.folders);
+            if (p.explicit) out.explicit.add(new LeviBackupFormat.Pkg(p.id, p.variant, p.version));
+        }
+        return out;
+    }
+
+    /** The header UUID of the pack folder dir, or null. */
+    private static String packUuid(File dir) {
+        try {
+            Bedrock.Pack pack = Bedrock.pack(java.nio.file.Files.readAllBytes(new File(dir, "manifest.json").toPath()), "");
+            return pack == null ? null : pack.id;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    private LeviBackupFormat.Manifest readSharedManifest(ZipFile zipFile) throws IOException {
+        ZipEntry manifestEntry = findEntry(zipFile, MANIFEST_ENTRY);
+        if (manifestEntry == null || manifestEntry.isDirectory()) {
+            throw new IOException("Invalid backup manifest");
+        }
+        LeviBackupFormat.Manifest m;
+        try (InputStream input = zipFile.getInputStream(manifestEntry)) {
+            m = LeviBackupFormat.Manifest.parse(new String(readAllBytes(input, Math.max(1L, manifestEntry.getSize())), StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            throw new IOException("Invalid backup manifest", e);
+        }
+        if (m.isShared() && (m.schemaVersion() < 1 || m.schemaVersion() > LeviBackupFormat.SCHEMA_VERSION)) {
+            throw new IOException("Unsupported backup version");
+        }
+        if (!m.isShared() && !m.isLegacy()) throw new IOException("Unknown backup format");
+        return m;
+    }
+
+    /** Whether a world or pack of the backup came from the shared folder of this platform. */
+    private static boolean hasSharedOrigin(LeviBackupFormat.Manifest shared) {
+        JsonObject own = shared.ownPlatform(PackageService.rid());
+        JsonObject origins = own != null && own.get("origins") instanceof JsonObject ? own.getAsJsonObject("origins") : null;
+        if (origins == null) return false;
+        for (String k : origins.keySet()) {
+            if (origins.get(k).isJsonPrimitive() && origins.get(k).getAsString().startsWith(LeviBackupFormat.SHARED + "/")) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Where the entries of a backup go: the platform data of the earlier format ({@code shared} null) or of this
+     * platform in a .levibackup into the instance folder, the shared folder and the runtime libraries; the worlds and
+     * packs of a .levibackup through {@code portable}.
+     */
+    private RestoreTargetResolver resolver(LeviBackupFormat.Manifest shared, File profile, File sharedRoot, File runtime,
+                                           boolean installedProfile, Portable portable) {
+        String rid = PackageService.rid();
+        return entryName -> {
+            String scope, rel;
+            if (shared == null) {
+                if (entryName.startsWith(PROFILE_PREFIX)) {
+                    scope = LeviBackupFormat.PROFILE;
+                    rel = entryName.substring(PROFILE_PREFIX.length());
+                } else if (entryName.startsWith(SHARED_PREFIX)) {
+                    scope = LeviBackupFormat.SHARED;
+                    rel = entryName.substring(SHARED_PREFIX.length());
+                } else if (entryName.startsWith(RUNTIME_LIBS_PREFIX)) {
+                    scope = LeviBackupFormat.RUNTIME_LIBS;
+                    rel = entryName.substring(RUNTIME_LIBS_PREFIX.length());
+                } else {
+                    return null;
+                }
+            } else {
+                String[] p = LeviBackupFormat.platformEntry(entryName, rid);
+                if (p == null) return portable == null ? null : portable.resolve(entryName);
+                scope = p[0];
+                rel = p[1];
+            }
+            if (rel.isEmpty()) return null;
+            switch (scope) {
+                case LeviBackupFormat.PROFILE:
+                    return installedProfile && shouldSkipInstalledProfileEntry(rel) ? null : new RestoreTarget(profile, rel);
+                case LeviBackupFormat.SHARED:
+                    return new RestoreTarget(sharedRoot, rel);
+                case LeviBackupFormat.RUNTIME_LIBS:
+                    return new RestoreTarget(runtime, rel);
+                default:
+                    return null;
+            }
+        };
+    }
+
+    /**
+     * Where the worlds and packs of a .levibackup go: back where they came from on this platform (the origins of its
+     * record), else into {@code gameData}, a world under a new folder name when its folder is taken.
+     */
+    private final class Portable {
+        private final LeviBackupFormat.Manifest manifest;
+        private final File profile, sharedRoot, gameData;
+        private final Map<String, File> placed = new HashMap<>();
+
+        Portable(LeviBackupFormat.Manifest manifest, File profile, File sharedRoot, File gameData) {
+            this.manifest = manifest;
+            this.profile = profile;
+            this.sharedRoot = sharedRoot;
+            this.gameData = gameData;
+        }
+
+        RestoreTarget resolve(String entryName) throws IOException {
+            String[] e = LeviBackupFormat.portableEntry(entryName);
+            if (e == null || e[1].isEmpty()) return null;
+            File dir = placed.get(e[0]);
+            if (dir == null) placed.put(e[0], dir = destination(e[0]));
+            return new RestoreTarget(dir, e[1]);
+        }
+
+        private File destination(String key) throws IOException {
+            String origin = manifest.origin(PackageService.rid(), key);
+            if (origin != null && isSafeZipEntryName(origin)) {
+                int slash = origin.indexOf('/');
+                String scope = slash < 0 ? "" : origin.substring(0, slash);
+                File root = LeviBackupFormat.PROFILE.equals(scope) ? profile : LeviBackupFormat.SHARED.equals(scope) ? sharedRoot : null;
+                if (root != null) return resolveTargetFile(root, origin.substring(slash + 1));
+            }
+            String[] parts = key.split("/");
+            if (parts[0].equals(LeviBackupFormat.WORLDS)) {
+                File worlds = new File(gameData, "minecraftWorlds");
+                String name = parts[1];
+                File dir = new File(worlds, name);
+                for (int i = 0; dir.exists(); i++) dir = new File(worlds, name + "_restored" + (i == 0 ? "" : "_" + i));
+                return resolveTargetFile(worlds, dir.getName());
+            }
+            return resolveTargetFile(new File(gameData, LeviBackupFormat.packFolder(parts[1])), parts[2]);
+        }
+    }
+
+    /**
+     * Restores a .levibackup. Made on this platform, it restores the instance as the earlier format did (a new
+     * instance, or the data of the installed game); made on another one, its worlds and packs go into the selected
+     * instance. Then its packages are installed again and the configuration files of their mods put back.
+     */
+    private String restoreShared(ZipFile zipFile, LeviBackupFormat.Manifest shared, RestoreCallback callback,
+                                 List<String> warnings) throws IOException {
+        JsonObject own = shared.ownPlatform(PackageService.rid());
+        BackupManifest instance = null;
+        if (own != null && own.get("instance") instanceof JsonObject) {
+            instance = GSON.fromJson(own.get("instance"), BackupManifest.class);
+            if (instance != null && TextUtils.isEmpty(instance.profileId) && TextUtils.isEmpty(instance.directoryName)) instance = null;
+        }
+        VersionManager versions = VersionManager.get(context);
+        String restoredName;
+        GameVersion target = null;
+        if (instance != null) {
+            restoredName = instance.installed
+                    ? restoreInstalledData(zipFile, instance, shared, callback)
+                    : restoreCustomInstance(zipFile, instance, shared, callback);
+            versions.loadAllVersions();
+            for (GameVersion v : instance.installed ? versions.getInstalledVersions() : versions.getCustomVersions()) {
+                if (instance.installed || restoredName.equals(v.directoryName)) {
+                    target = v;
+                    break;
+                }
+            }
+        } else {
+            target = versions.getSelectedVersion();
+            if (target == null) throw new IOException(context.getString(org.levimc.launcher.R.string.not_found_version));
+            File profile = getProfileRoot(target);
+            File gameData = InstanceContent.gameDataDir(context, target);
+            if (gameData == null) throw new IOException("The selected instance has no game data folder");
+            try (PackageService.Held ignored = lockPackages(profile)) {
+                Portable portable = new Portable(shared, profile, LauncherStorage.getSharedRoot(context), gameData);
+                extractBackupEntries(zipFile, callback, portable::resolve);
+            }
+            restoredName = firstNonEmpty(target.displayName, target.directoryName, "instance");
+        }
+        if (target == null) {
+            warnings.add("The restored instance is not found, so its packages are not installed again");
+            return restoredName;
+        }
+        reinstallPackages(zipFile, target, warnings);
+        restoreModConfigs(zipFile, target, warnings);
+        return restoredName;
+    }
+
+    /** Installs the packages of packages.json into the instance; a failure is a warning. */
+    private void reinstallPackages(ZipFile zipFile, GameVersion target, List<String> warnings) throws IOException {
+        ZipEntry entry = findEntry(zipFile, LeviBackupFormat.PACKAGES);
+        if (entry == null || entry.isDirectory()) return;
+        String json;
+        try (InputStream input = zipFile.getInputStream(entry)) {
+            json = new String(readAllBytes(input, Math.max(1L, entry.getSize())), StandardCharsets.UTF_8);
+        }
+        Listener listener = new Listener() {
+            @Override
+            public void log(Level level, String message) {
+                if (level == Level.WARN || level == Level.ERROR) Log.w(TAG, message);
+            }
+
+            @Override
+            public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
+            }
+        };
+        for (LeviBackupFormat.Pkg p : LeviBackupFormat.parsePackages(json)) {
+            String code = PackageService.get().installSource(new Cancel(), listener, target, p.source());
+            if (!code.isEmpty()) warnings.add(p.source() + ": " + code);
+        }
+    }
+
+    /** Puts the configuration files of config/mcmod/ into the mod folders the packages installed again. */
+    private void restoreModConfigs(ZipFile zipFile, GameVersion target, List<String> warnings) throws IOException {
+        File mods = new File(PackageService.get().workspaceDir(target), LauncherStorage.PROFILE_MODS_DIR);
+        Set<String> missing = new LinkedHashSet<>();
+        Enumeration<? extends ZipEntry> entries = zipFile.entries();
+        while (entries.hasMoreElements()) {
+            ZipEntry entry = entries.nextElement();
+            String[] c = entry.isDirectory() ? null : LeviBackupFormat.configEntry(normalizeZipEntryName(entry.getName()));
+            if (c == null) continue;
+            File modDir = new File(mods, c[0]);
+            if (!modDir.isDirectory() || c[0].contains("..")) {
+                missing.add(c[0]);
+                continue;
+            }
+            File file = resolveTargetFile(modDir, c[1]);
+            File parent = file.getParentFile();
+            if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("Failed to create " + parent);
+            try (InputStream input = zipFile.getInputStream(entry); OutputStream output = new FileOutputStream(file)) {
+                byte[] buffer = new byte[8192];
+                for (int len; (len = input.read(buffer)) != -1; ) output.write(buffer, 0, len);
+            }
+        }
+        for (String m : missing) warnings.add("The configuration of the mod " + m + " is not restored, as the mod is missing");
+    }
+
+    // #endregion
 
     private static class RestoreTarget {
         final File baseDir;

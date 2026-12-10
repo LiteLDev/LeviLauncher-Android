@@ -945,6 +945,7 @@ public class FileHandler {
                     versions.add(minecraftVersion.trim());
                 }
             }
+            // Deprecated (lip.toml's dependency on the client game replaces it); kept for mods imported by hand.
             if (versions.size() > 0) normalized.add("minecraft_versions", versions);
         }
         return normalized;

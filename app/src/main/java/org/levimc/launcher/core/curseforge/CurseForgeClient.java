@@ -58,6 +58,23 @@ public class CurseForgeClient {
         return instance;
     }
 
+    /**
+     * How the package engine reads the CurseForge API for packages curseforge.com/&lt;project&gt; (blocking, on the
+     * engine's thread); null when this build has no API key.
+     */
+    public static org.levimc.launcher.core.packages.engine.CurseForge.Reader packageReader() {
+        if (API_KEY == null || API_KEY.isEmpty()) return null;
+        OkHttpClient http = getInstance().client;
+        return url -> {
+            Request request = new Request.Builder().url(url).addHeader("x-api-key", API_KEY)
+                    .addHeader("Accept", "application/json").build();
+            try (Response response = http.newCall(request).execute()) {
+                if (!response.isSuccessful()) throw httpError(response);
+                return response.body().bytes();
+            }
+        };
+    }
+
     private static IOException httpError(Response response) {
         int code = response.code();
         if (code == 401 || code == 403) {

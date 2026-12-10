@@ -29,7 +29,6 @@ public class MainViewModel extends ViewModel {
     /** The LeviLamina version the current instance has installed as a package; null when none. */
     private final MutableLiveData<String> loaderLiveData = new MutableLiveData<>();
     /** Keys of the mod folders of the loader, left out of {@link #modsLiveData} (shown as the loader instead). */
-    private volatile Set<String> loaderFolders = Collections.emptySet();
     private final ExecutorService modsExecutor = Executors.newSingleThreadExecutor();
     private final AtomicLong refreshGeneration = new AtomicLong();
     private final Observer<Void> modsChangedObserver = trigger -> refreshMods();
@@ -72,7 +71,6 @@ public class MainViewModel extends ViewModel {
                 if (!m.isEnabled() || !hidden.contains(key(m.getId()))) shown.add(m);
             }
             if (generation == refreshGeneration.get()) {
-                loaderFolders = hidden;
                 modsLiveData.postValue(shown);
                 loaderLiveData.postValue(ll == null ? null : ll.version);
             }
@@ -116,28 +114,6 @@ public class MainViewModel extends ViewModel {
 
     public void setModEnabled(String fileName, boolean enabled) {
         new Thread(() -> modManager.setModEnabled(fileName, enabled)).start();
-    }
-
-    public void reorderMods(List<Mod> reorderedMods) {
-        new Thread(() -> {
-            modManager.reorderMods(withUnlisted(reorderedMods));
-            refreshMods();
-        }).start();
-    }
-
-    /** The order of every mod after the listed ones were reordered: an unlisted mod (the loader) keeps its place. */
-    private List<Mod> withUnlisted(List<Mod> listed) {
-        if (loaderFolders.isEmpty()) return listed;
-        Set<String> listedIds = new HashSet<>();
-        for (Mod m : listed) listedIds.add(key(m.getId()));
-        List<Mod> out = new ArrayList<>();
-        Iterator<Mod> next = listed.iterator();
-        for (Mod m : modManager.getMods()) {
-            if (!listedIds.contains(key(m.getId()))) out.add(m);
-            else if (next.hasNext()) out.add(next.next());
-        }
-        while (next.hasNext()) out.add(next.next());
-        return out;
     }
 
     @Override

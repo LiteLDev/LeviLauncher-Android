@@ -1108,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Capture d\'écran enregistrée</string>
     <string name="backup_select_downloads">Sélectionnez le dossier Téléchargements pour enregistrer les sauvegardes dans Downloads/LeviLauncher/Backups.</string>
+    <string name="beta_updates">Recevoir les mises à jour Bêta</string>
+    <string name="beta_updates_desc">Activer pour recevoir les versions préliminaires des mises à jour</string>
 </resources>

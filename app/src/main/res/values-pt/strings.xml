@@ -1108,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Captura de tela salva</string>
     <string name="backup_select_downloads">Selecione a pasta Downloads para salvar os backups em Downloads/LeviLauncher/Backups.</string>
+    <string name="beta_updates">Receber atualizações Beta</string>
+    <string name="beta_updates_desc">Ativar para receber versões preliminares das atualizações</string>
 </resources>

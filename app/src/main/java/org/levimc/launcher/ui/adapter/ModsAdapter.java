@@ -10,7 +10,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.core.view.ViewCompat;
-import androidx.recyclerview.widget.ItemTouchHelper;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.mods.Mod;
@@ -26,23 +25,20 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
 
     private List<Mod> mods = new ArrayList<>();
     private OnModEnableChangeListener onModEnableChangeListener;
-    private OnModReorderListener onModReorderListener;
     private OnModClickListener onModClickListener;
     private OnModUninstallListener onModUninstallListener;
-    private ItemTouchHelper itemTouchHelper;
     private OnPkgUpdateClickListener onPkgUpdateClickListener;
     /** The packages owning mod folders (lower-case folder), from InstalledFragment.Model.byFolder. */
     private Map<String, InstalledFragment.Model.Row> pkgRows = Collections.emptyMap();
-    /** False while the list is filtered or sorted: a reorder only makes sense on the full load order. */
-    private boolean reorderEnabled = true;
+    /**
+     * Whether positions are the load order (dependencies first, then by name): false while the list is filtered or
+     * sorted. The load order is not edited by hand.
+     */
+    private boolean showLoadOrder = true;
 
 
     public interface OnModEnableChangeListener {
         void onEnableChanged(Mod mod, boolean enabled);
-    }
-
-    public interface OnModReorderListener {
-        void onModsReordered(List<Mod> reorderedMods);
     }
 
     public interface OnModClickListener {
@@ -67,10 +63,6 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
         this.onModEnableChangeListener = l;
     }
 
-    public void setOnModReorderListener(OnModReorderListener listener) {
-        this.onModReorderListener = listener;
-    }
-
     public void setOnModClickListener(OnModClickListener listener) {
         this.onModClickListener = listener;
     }
@@ -79,22 +71,14 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
         onModUninstallListener = listener;
     }
 
-    public void setItemTouchHelper(ItemTouchHelper itemTouchHelper) {
-        this.itemTouchHelper = itemTouchHelper;
-    }
-
     public void setOnPkgUpdateClickListener(OnPkgUpdateClickListener listener) {
         this.onPkgUpdateClickListener = listener;
     }
 
-    public void setReorderEnabled(boolean enabled) {
-        if (reorderEnabled == enabled) return;
-        reorderEnabled = enabled;
+    public void setShowLoadOrder(boolean show) {
+        if (showLoadOrder == show) return;
+        showLoadOrder = show;
         notifyDataSetChanged();
-    }
-
-    public boolean isReorderEnabled() {
-        return reorderEnabled;
     }
 
     /** Shows the package badge and update chip of the folders packages own (loaded asynchronously). */
@@ -127,7 +111,7 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
         if (holder.orderText != null) {
             // The position is the load order only while the full, unsorted list is shown.
             holder.orderText.setText(holder.itemView.getContext().getString(R.string.mod_load_order, position + 1));
-            holder.orderText.setVisibility(reorderEnabled ? View.VISIBLE : View.GONE);
+            holder.orderText.setVisibility(showLoadOrder ? View.VISIBLE : View.GONE);
         }
 
         if (holder.configBadge != null) {
@@ -155,16 +139,7 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
         });
 
         if (holder.dragHandle != null) {
-            holder.dragHandle.setVisibility(reorderEnabled ? View.VISIBLE : View.GONE);
-            holder.dragHandle.setOnTouchListener((v, event) -> {
-                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN && itemTouchHelper != null
-                        && reorderEnabled) {
-                    if (holder.getBindingAdapterPosition() == RecyclerView.NO_POSITION) return false;
-                    itemTouchHelper.startDrag(holder);
-                    return true;
-                }
-                return false;
-            });
+            holder.dragHandle.setVisibility(View.GONE);
         }
 
         ViewCompat.setTransitionName(holder.itemView, "mod_card_" + mod.getId());
@@ -214,30 +189,6 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
     public void updateMods(List<Mod> list) {
         this.mods = list;
         notifyDataSetChanged();
-    }
-
-    public void moveItem(int fromPosition, int toPosition) {
-        if (mods == null || mods.isEmpty()) return;
-        if (fromPosition < 0 || toPosition < 0) return;
-        if (fromPosition >= mods.size() || toPosition >= mods.size()) return;
-        if (fromPosition == toPosition) return;
-
-        if (fromPosition < toPosition) {
-            for (int i = fromPosition; i < toPosition; i++) {
-                Collections.swap(mods, i, i + 1);
-            }
-        } else {
-            for (int i = fromPosition; i > toPosition; i--) {
-                Collections.swap(mods, i, i - 1);
-            }
-        }
-        notifyItemMoved(fromPosition, toPosition);
-    }
-
-    public void commitReorder() {
-        if (onModReorderListener != null) {
-            onModReorderListener.onModsReordered(new ArrayList<>(mods));
-        }
     }
 
     private void bindPackage(ModViewHolder holder, Mod mod) {

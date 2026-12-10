@@ -488,11 +488,15 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.arabic),
                 getString(R.string.bangla),
                 getString(R.string.chinese),
+                getString(R.string.chinese_traditional),
                 getString(R.string.french),
+                getString(R.string.german),
                 getString(R.string.hindi),
                 getString(R.string.indonesian),
+                getString(R.string.italian),
                 getString(R.string.japanese),
                 getString(R.string.korean),
+                getString(R.string.polish),
                 getString(R.string.portuguese),
                 getString(R.string.russian),
                 getString(R.string.spanish),
@@ -500,16 +504,10 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.turkish),
                 getString(R.string.vietnamese)
         };
-        String[] languageCodes = {"en", "ar", "bn", "zh-CN", "fr", "hi", "id", "ja", "ko", "pt", "ru", "es", "th", "tr", "vi"};
+        String[] languageCodes = {"en", "ar", "bn", "zh-CN", "zh-TW", "fr", "de", "hi", "id", "it", "ja", "ko", "pl", "pt",
+                "ru", "es", "th", "tr", "vi"};
 
-        String currentCode = Locale.forLanguageTag(languageManager.getCurrentLanguage()).getLanguage();
-        int defaultIdx = 0;
-        for (int i = 0; i < languageCodes.length; i++) {
-            if (Locale.forLanguageTag(languageCodes[i]).getLanguage().equals(currentCode)) {
-                defaultIdx = i;
-                break;
-            }
-        }
+        int defaultIdx = LanguageManager.optionIndex(languageCodes, languageManager.getCurrentLanguage());
 
         TextView languageCurrent = findViewById(R.id.language_current);
         languageCurrent.setText(languageOptions[defaultIdx]);
@@ -1260,6 +1258,11 @@ public class SettingsActivity extends BaseActivity {
         }
 
         findViewById(R.id.btn_check_update).setOnClickListener(v -> handleUpdateButtonClick());
+        SwitchMaterial switchBetaUpdates = findViewById(R.id.switch_beta_updates);
+        if (switchBetaUpdates != null) {
+            switchBetaUpdates.setChecked(FeatureSettings.getInstance().isBetaUpdatesEnabled());
+            switchBetaUpdates.setOnCheckedChangeListener((btn, checked) -> FeatureSettings.getInstance().setBetaUpdatesEnabled(checked));
+        }
 
         preloaderSigsLastUpdateText = findViewById(R.id.preloader_sigs_last_update);
         preloaderSigsUpdateButton = findViewById(R.id.btn_update_preloader_sigs);

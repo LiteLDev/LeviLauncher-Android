@@ -1105,4 +1105,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">บันทึกภาพหน้าจอแล้ว</string>
     <string name="backup_select_downloads">เลือกโฟลเดอร์ Downloads เพื่อบันทึกข้อมูลสำรองใน Downloads/LeviLauncher/Backups</string>
+    <string name="beta_updates">รับอัปเดตรุ่นเบต้า</string>
+    <string name="beta_updates_desc">เปิดใช้งานเพื่อรับอัปเดตรุ่นก่อนเผยแพร่</string>
 </resources>
