@@ -1108,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">需要 Android 12+</string>
     <string name="screenshot_saved">截图已保存</string>
     <string name="backup_select_downloads">请选择“下载”文件夹，以便将备份保存到 Downloads/LeviLauncher/Backups。</string>
+    <string name="beta_updates">接收测试版更新</string>
+    <string name="beta_updates_desc">开启后将接收正式发布前的测试版本</string>
 </resources>

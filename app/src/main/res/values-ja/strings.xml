@@ -1108,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12 以降</string>
     <string name="screenshot_saved">スクリーンショットを保存しました</string>
     <string name="backup_select_downloads">Downloads フォルダーを選択すると、バックアップが Downloads/LeviLauncher/Backups に保存されます。</string>
+    <string name="beta_updates">ベータ版アップデートを受信</string>
+    <string name="beta_updates_desc">プレリリース版のアップデートを受け取るには有効にしてください</string>
 </resources>

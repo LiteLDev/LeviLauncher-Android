@@ -1114,4 +1114,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Снимок экрана сохранён</string>
     <string name="backup_select_downloads">Выберите папку «Загрузки» (Downloads), чтобы сохранять резервные копии в Downloads/LeviLauncher/Backups.</string>
+    <string name="beta_updates">Получать бета-обновления</string>
+    <string name="beta_updates_desc">Включить получение предварительных версий (prerelease)</string>
 </resources>

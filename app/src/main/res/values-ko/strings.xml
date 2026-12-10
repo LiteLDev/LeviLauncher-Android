@@ -1105,4 +1105,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">스크린샷 저장됨</string>
     <string name="backup_select_downloads">Downloads 폴더를 선택하여 Downloads/LeviLauncher/Backups에 백업을 저장하세요.</string>
+    <string name="beta_updates">베타 업데이트 수신</string>
+    <string name="beta_updates_desc">사전 릴리스 업데이트를 받으려면 활성화</string>
 </resources>

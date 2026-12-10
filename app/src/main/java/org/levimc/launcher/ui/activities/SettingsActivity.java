@@ -1260,6 +1260,11 @@ public class SettingsActivity extends BaseActivity {
         }
 
         findViewById(R.id.btn_check_update).setOnClickListener(v -> handleUpdateButtonClick());
+        SwitchMaterial switchBetaUpdates = findViewById(R.id.switch_beta_updates);
+        if (switchBetaUpdates != null) {
+            switchBetaUpdates.setChecked(FeatureSettings.getInstance().isBetaUpdatesEnabled());
+            switchBetaUpdates.setOnCheckedChangeListener((btn, checked) -> FeatureSettings.getInstance().setBetaUpdatesEnabled(checked));
+        }
 
         preloaderSigsLastUpdateText = findViewById(R.id.preloader_sigs_last_update);
         preloaderSigsUpdateButton = findViewById(R.id.btn_update_preloader_sigs);

@@ -1108,4 +1108,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Ekran görüntüsü kaydedildi</string>
     <string name="backup_select_downloads">Yedekleri İndirilenler/LeviLauncher/Yedekler konumuna kaydetmek için İndirilenler klasörünü seçin.</string>
+    <string name="beta_updates">Beta güncellemelerini al</string>
+    <string name="beta_updates_desc">Ön sürüm güncellemelerini almak için etkinleştirin</string>
 </resources>
