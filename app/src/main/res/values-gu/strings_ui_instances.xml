@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="instances_ui_sort_oldest">વર્ઝન (સૌથી જૂના પહેલા)</string>
+    <string name="instances_ui_auto_saved">ફેરફારો આપમેળે સેવ થઈ ગયા</string>
+    <string name="instances_ui_info_name">નામ: %1$s</string>
+    <string name="instances_ui_icon_hint">આ આઇકનનો ઉપયોગ હોમ સ્ક્રીન શોર્ટકટ માટે પણ થાય છે. તેને બદલવા માટે આઇકન પર ટેપ કરો.</string>
+    <string name="instances_ui_icon_import_failed">આ ઇમેજ ઇમ્પોર્ટ કરી શકાઈ નથી.</string>
+</resources>
