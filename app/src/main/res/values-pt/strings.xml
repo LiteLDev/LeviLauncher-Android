@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">Atualizar dados de execução</string>
     <string name="preloader_sigs_updating">Atualizando…</string>
     <string name="preloader_sigs_update_success">Dados de execução atualizados</string>
+    <string name="preloader_sigs_already_current">Os dados de execução já estão atualizados</string>
     <string name="preloader_sigs_update_failed">Falha ao atualizar dados de execução: %1$s</string>
     <string name="preloader_sigs_no_remote_url">A URL de atualização dos dados de execução não está configurada</string>
 

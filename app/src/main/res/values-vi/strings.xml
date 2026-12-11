@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">Cập nhật dữ liệu thời gian chạy</string>
     <string name="preloader_sigs_updating">Đang cập nhật…</string>
     <string name="preloader_sigs_update_success">Đã cập nhật dữ liệu thời gian chạy</string>
+    <string name="preloader_sigs_already_current">Dữ liệu thời gian chạy đã là mới nhất</string>
     <string name="preloader_sigs_update_failed">Không thể cập nhật dữ liệu thời gian chạy: %1$s</string>
     <string name="preloader_sigs_no_remote_url">Chưa cấu hình URL cập nhật dữ liệu thời gian chạy</string>
 

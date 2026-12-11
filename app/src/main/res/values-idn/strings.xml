@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">Perbarui data runtime</string>
     <string name="preloader_sigs_updating">Memperbarui…</string>
     <string name="preloader_sigs_update_success">Data runtime diperbarui</string>
+    <string name="preloader_sigs_already_current">Data runtime sudah versi terbaru</string>
     <string name="preloader_sigs_update_failed">Gagal memperbarui data runtime: %1$s</string>
     <string name="preloader_sigs_no_remote_url">URL pembaruan data runtime belum dikonfigurasi</string>
 

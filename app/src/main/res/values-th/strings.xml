@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">อัปเดตข้อมูลรันไทม์</string>
     <string name="preloader_sigs_updating">กำลังอัปเดต…</string>
     <string name="preloader_sigs_update_success">อัปเดตข้อมูลรันไทม์แล้ว</string>
+    <string name="preloader_sigs_already_current">ข้อมูลรันไทม์เป็นเวอร์ชันล่าสุดอยู่แล้ว</string>
     <string name="preloader_sigs_update_failed">อัปเดตข้อมูลรันไทม์ไม่สำเร็จ: %1$s</string>
     <string name="preloader_sigs_no_remote_url">ไม่ได้กำหนด URL อัปเดตข้อมูลรันไทม์</string>
 

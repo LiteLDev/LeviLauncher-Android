@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">রানটাইম ডেটা আপডেট করুন</string>
     <string name="preloader_sigs_updating">আপডেট হচ্ছে…</string>
     <string name="preloader_sigs_update_success">রানটাইম ডেটা আপডেট হয়েছে।</string>
+    <string name="preloader_sigs_already_current">রানটাইম ডেটা ইতিমধ্যেই আপ টু ডেট।</string>
     <string name="preloader_sigs_update_failed">রানটাইম ডেটা আপডেট ব্যর্থ: %1$s</string>
     <string name="preloader_sigs_no_remote_url">রানটাইম ডেটা আপডেটের URL সেট করা নেই।</string>
 
