@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="instance_mod_menu_title">ઇન-ગેમ મોડ મેનૂ</string>
+    <string name="instance_mod_menu_description">આ ઇન્સ્ટન્સ માટે લોન્ચરના ઇન-ગેમ મોડ મેનૂને સક્ષમ કરો.</string>
+    <string name="mod_detail_about">આ મોડ વિશે</string>
+</resources>

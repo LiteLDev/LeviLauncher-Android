@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="content_import_preparing">Minecraft ઇમ્પોર્ટ તૈયાર કરી રહ્યા છીએ…</string>
+    <string name="content_import_failed">ઇમ્પોર્ટ તૈયાર કરી શક્યા નથી: %1$s</string>
+    <string name="world_workspace_title">વર્લ્ડ એડિટર</string>
+    <string name="world_workspace_map">મેપ</string>
+    <string name="world_workspace_nbt">NBT</string>
+    <string name="world_workspace_structures">સ્ટ્રક્ચર્સ</string>
+    <string name="world_workspace_tools">ટૂલ્સ</string>
+    <string name="world_workspace_world_nbt">વર્લ્ડ NBT</string>
+    <string name="world_workspace_player_nbt">પ્લેયર NBT</string>
+    <string name="flat_game_survival">સર્વાઇવલ</string>
+    <string name="flat_game_creative">ક્રિએટિવ</string>
+    <string name="flat_game_adventure">એડવેન્ચર</string>
+</resources>

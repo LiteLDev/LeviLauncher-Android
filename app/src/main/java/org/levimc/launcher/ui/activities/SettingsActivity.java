@@ -491,6 +491,7 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.chinese_traditional),
                 getString(R.string.french),
                 getString(R.string.german),
+                getString(R.string.gujarati),
                 getString(R.string.hindi),
                 getString(R.string.indonesian),
                 getString(R.string.italian),
@@ -504,8 +505,8 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.turkish),
                 getString(R.string.vietnamese)
         };
-        String[] languageCodes = {"en", "ar", "bn", "zh-CN", "zh-TW", "fr", "de", "hi", "id", "it", "ja", "ko", "pl", "pt",
-                "ru", "es", "th", "tr", "vi"};
+        String[] languageCodes = {"en", "ar", "bn", "zh-CN", "zh-TW", "fr", "de", "gu", "hi", "id", "it", "ja", "ko", "pl",
+                "pt", "ru", "es", "th", "tr", "vi"};
 
         int defaultIdx = LanguageManager.optionIndex(languageCodes, languageManager.getCurrentLanguage());
 

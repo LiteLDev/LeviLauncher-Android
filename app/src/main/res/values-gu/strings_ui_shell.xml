@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_back">પાછળ</string>
+    <string name="nav_forward">આગળ</string>
+    <string name="nav_toggle_theme">થીમ ટૉગલ કરો</string>
+    <string name="nav_account">એકાઉન્ટ</string>
+    <string name="nav_sign_in_account">Microsoft એકાઉન્ટમાં સાઇન ઇન કરો</string>
+    <string name="crumb_home">હોમ</string>
+    <string name="crumb_download">ડાઉનલોડ</string>
+    <string name="crumb_instances">ઇન્સ્ટન્સ</string>
+    <string name="crumb_instance_settings">ઇન્સ્ટન્સ સેટિંગ્સ</string>
+    <string name="crumb_content">કન્ટેન્ટ મેનેજમેન્ટ</string>
+    <string name="crumb_mods">મોડ્સ</string>
+    <string name="crumb_curseforge">CurseForge</string>
+    <string name="crumb_levimc_mods">LeviMC મોડ્સ</string>
+    <string name="crumb_settings">સેટિંગ્સ</string>
+    <string name="crumb_about">વિશે</string>
+    <string name="crumb_accounts">એકાઉન્ટ</string>
+    <string name="crumb_news">લોન્ચર ન્યૂઝ</string>
+    <string name="crumb_quick_launch">ક્વિક લોન્ચ</string>
+    <string name="crumb_details">વિગતો</string>
+    <string name="crumb_options_editor">ગેમ વિકલ્પો</string>
+    <string name="crumb_custom_flat_world">કસ્ટમ ફ્લેટ વર્લ્ડ</string>
+    <string name="crumb_mod_config">મોડ સેટિંગ્સ</string>
+</resources>
