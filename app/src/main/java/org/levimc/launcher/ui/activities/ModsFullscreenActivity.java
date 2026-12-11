@@ -399,6 +399,7 @@ public class ModsFullscreenActivity extends BaseActivity {
                 Mod mod = modsAdapter.getItem(position);
                 GameVersion version = currentVersion();
                 if (version == null) {
+                    resetSwipeOffset(position);
                     modsAdapter.notifyItemChanged(position);
                     return;
                 }
@@ -413,6 +414,22 @@ public class ModsFullscreenActivity extends BaseActivity {
     private GameVersion currentVersion() {
         GameVersion v = ModManager.getInstance().getCurrentVersion();
         return v != null ? v : VersionManager.get(this).getSelectedVersion();
+    }
+
+    /**
+     * Puts a swiped row back where it belongs.
+     *
+     * The swipe leaves the row drawn off screen, and notifyItemChanged only replaces
+     * its contents, so cancelling the confirmation left an empty gap where the mod
+     * used to be until something rebuilt the whole list.
+     */
+    private void resetSwipeOffset(int position) {
+        if (modsRecycler == null || modsRecycler.getLayoutManager() == null) return;
+        View row = modsRecycler.getLayoutManager().findViewByPosition(position);
+        if (row == null) return;
+        row.animate().cancel();
+        row.setTranslationX(0f);
+        row.setTranslationY(0f);
     }
 
     /**
@@ -432,6 +449,7 @@ public class ModsFullscreenActivity extends BaseActivity {
             if (swipedId != null && a.modsAdapter != null) {
                 for (int i = 0; i < a.modsAdapter.getItemCount(); i++) {
                     if (swipedId.equals(a.modsAdapter.getItem(i).getId())) {
+                        a.resetSwipeOffset(i);
                         a.modsAdapter.notifyItemChanged(i);
                         break;
                     }
