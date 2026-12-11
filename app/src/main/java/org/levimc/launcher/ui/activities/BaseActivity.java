@@ -268,10 +268,20 @@ public class BaseActivity extends AppCompatActivity {
     private void refreshHistoryButtons() {
         View back = findViewById(R.id.nav_back_button);
         if (back != null) {
-            boolean canBack = !isTaskRoot();
+            boolean canBack = !isTaskRoot() || exitsFromTaskRoot();
             back.setEnabled(canBack);
             back.setAlpha(canBack ? 1f : 0.35f);
         }
+    }
+
+    /**
+     * Whether back on the root of the task means something on this screen.
+     *
+     * The home screen answers it with the exit confirmation, so its header button
+     * stays live instead of sitting greyed out while the gesture still works.
+     */
+    protected boolean exitsFromTaskRoot() {
+        return false;
     }
 
     private void styleNavTab(@Nullable View view, boolean active) {
