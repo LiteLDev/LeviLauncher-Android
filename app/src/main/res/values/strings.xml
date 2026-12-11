@@ -607,6 +607,9 @@
     <string name="foreground_service">Foreground service</string>
     <string name="foreground_service_desc">Keep Minecraft running when you switch apps by preventing Bedrock from suspending the active session and keeping the process, CPU, and Wi-Fi active.</string>
     <string name="foreground_service_warning">Note: May make your phone heat up faster and increase battery usage.</string>
+    <string name="lower_touch_latency">Lower Touch Latency</string>
+    <string name="lower_touch_latency_desc">Lowers touch latency by stopping android from batching touch events according to refresh rate, making touch response feel faster overall.</string>
+    <string name="lower_touch_latency_warning">Note: May increase touch latency, jitter or CPU load in some cases.</string>
     <string name="foreground_service_channel">Minecraft background protection</string>
     <string name="foreground_service_notification_title">Minecraft is being kept active</string>
     <string name="foreground_service_notification_text">Minecraft background mode is active. CPU and network access are being kept available for the current session.</string>

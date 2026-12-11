@@ -538,6 +538,10 @@ public class SettingsActivity extends BaseActivity {
         switchForegroundService.setChecked(fs.isForegroundServiceEnabled());
         switchForegroundService.setOnCheckedChangeListener((btn, checked) -> fs.setForegroundServiceEnabled(checked));
 
+        SwitchMaterial switchLowerTouchLatency = findViewById(R.id.switch_lower_touch_latency);
+        switchLowerTouchLatency.setChecked(fs.isLowerTouchLatencyEnabled());
+        switchLowerTouchLatency.setOnCheckedChangeListener((btn, checked) -> fs.setLowerTouchLatencyEnabled(checked));
+
         SwitchMaterial switchCrashUpload = findViewById(R.id.switch_crash_upload);
         switchCrashUpload.setChecked(fs.isCrashUploadEnabled());
         switchCrashUpload.setOnCheckedChangeListener((btn, checked) -> {

@@ -124,6 +124,31 @@
                             android:id="@+id/switch_foreground_service"
                             style="@style/settings_Switch" />
                     </LinearLayout>
+                    <View
+                        style="@style/settings_Divider" />
+                    <LinearLayout
+                        style="@style/settings_Row">
+
+                        <LinearLayout
+                            style="@style/settings_RowText">
+
+                            <TextView
+                                style="@style/settings_RowTitle"
+                                android:text="@string/lower_touch_latency" />
+                            <TextView
+                                style="@style/settings_RowDesc"
+                                android:text="@string/lower_touch_latency_desc" />
+                            <TextView
+                                style="@style/settings_RowDesc"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/lower_touch_latency_warning"
+                                android:textColor="#FFB74D"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/switch_lower_touch_latency"
+                            style="@style/settings_Switch" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

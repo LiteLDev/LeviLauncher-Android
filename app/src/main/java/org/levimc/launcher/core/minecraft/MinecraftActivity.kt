@@ -377,9 +377,23 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
         }
     }
 
+    private val lowerTouchLatencyEnabled: Boolean by lazy {
+        FeatureSettings.getInstance().isLowerTouchLatencyEnabled()
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (shouldConsumeMouseMotion(event)) {
             return true
+        }
+
+        // "Lower Touch Latency" setting: ask the input system to deliver touch MOVEs as they
+        // arrive instead of batching them once per display frame. The request lasts for one
+        // gesture. The setting is read once per game session (it can only be changed from the
+        // launcher settings, before the game starts).
+        if (event.actionMasked == MotionEvent.ACTION_DOWN &&
+            lowerTouchLatencyEnabled &&
+            (event.source and InputDevice.SOURCE_TOUCHSCREEN) == InputDevice.SOURCE_TOUCHSCREEN) {
+            window?.decorView?.requestUnbufferedDispatch(event)
         }
 
         if (PojavControls.ownsTouchInput()) {
