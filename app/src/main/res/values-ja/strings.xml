@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">ランタイムデータを更新</string>
     <string name="preloader_sigs_updating">更新中…</string>
     <string name="preloader_sigs_update_success">ランタイムデータを更新しました</string>
+    <string name="preloader_sigs_already_current">ランタイムデータはすでに最新です</string>
     <string name="preloader_sigs_update_failed">ランタイムデータの更新に失敗しました: %1$s</string>
     <string name="preloader_sigs_no_remote_url">ランタイムデータ更新URLが設定されていません</string>
 

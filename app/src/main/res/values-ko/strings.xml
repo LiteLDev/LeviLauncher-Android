@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">런타임 데이터 업데이트</string>
     <string name="preloader_sigs_updating">업데이트 중…</string>
     <string name="preloader_sigs_update_success">런타임 데이터가 업데이트되었습니다.</string>
+    <string name="preloader_sigs_already_current">런타임 데이터가 이미 최신 상태입니다.</string>
     <string name="preloader_sigs_update_failed">런타임 데이터 업데이트 실패: %1$s</string>
     <string name="preloader_sigs_no_remote_url">런타임 데이터 업데이트 URL이 설정되지 않았습니다.</string>
 

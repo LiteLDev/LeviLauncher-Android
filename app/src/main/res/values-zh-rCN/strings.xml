@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">更新运行时数据</string>
     <string name="preloader_sigs_updating">正在更新…</string>
     <string name="preloader_sigs_update_success">运行时数据已更新</string>
+    <string name="preloader_sigs_already_current">运行时数据已是最新</string>
     <string name="preloader_sigs_update_failed">运行时数据更新失败：%1$s</string>
     <string name="preloader_sigs_no_remote_url">未配置运行时数据更新地址</string>
 

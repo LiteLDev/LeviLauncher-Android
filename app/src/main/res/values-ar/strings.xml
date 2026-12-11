@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">تحديث بيانات وقت التشغيل</string>
     <string name="preloader_sigs_updating">جارٍ التحديث…</string>
     <string name="preloader_sigs_update_success">تم تحديث بيانات وقت التشغيل</string>
+    <string name="preloader_sigs_already_current">بيانات وقت التشغيل محدَّثة بالفعل</string>
     <string name="preloader_sigs_update_failed">فشل تحديث بيانات وقت التشغيل: %1$s</string>
     <string name="preloader_sigs_no_remote_url">لم يُضبط رابط تحديث بيانات وقت التشغيل</string>
 

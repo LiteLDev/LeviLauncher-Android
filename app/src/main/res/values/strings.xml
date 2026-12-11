@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">Update runtime data</string>
     <string name="preloader_sigs_updating">Updating…</string>
     <string name="preloader_sigs_update_success">Runtime data updated</string>
+    <string name="preloader_sigs_already_current">Runtime data is already up to date</string>
     <string name="preloader_sigs_update_failed">Failed to update runtime data: %1$s</string>
     <string name="preloader_sigs_no_remote_url">Runtime data update URL is not configured</string>
 

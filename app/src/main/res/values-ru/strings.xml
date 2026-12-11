@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">Обновить данные среды выполнения</string>
     <string name="preloader_sigs_updating">Обновление…</string>
     <string name="preloader_sigs_update_success">Данные среды выполнения обновлены</string>
+    <string name="preloader_sigs_already_current">Данные среды выполнения уже актуальны</string>
     <string name="preloader_sigs_update_failed">Не удалось обновить данные среды выполнения: %1$s</string>
     <string name="preloader_sigs_no_remote_url">URL обновления данных среды выполнения не настроен</string>
 

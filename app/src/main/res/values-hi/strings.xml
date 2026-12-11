@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">रनटाइम डेटा अपडेट करें</string>
     <string name="preloader_sigs_updating">अपडेट हो रहा है…</string>
     <string name="preloader_sigs_update_success">रनटाइम डेटा अपडेट हो गया</string>
+    <string name="preloader_sigs_already_current">रनटाइम डेटा पहले से ही अप टू डेट है</string>
     <string name="preloader_sigs_update_failed">रनटाइम डेटा अपडेट विफल: %1$s</string>
     <string name="preloader_sigs_no_remote_url">रनटाइम डेटा अपडेट URL कॉन्फ़िगर नहीं है</string>
 

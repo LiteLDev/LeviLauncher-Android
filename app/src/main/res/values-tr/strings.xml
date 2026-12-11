@@ -125,6 +125,7 @@
     <string name="preloader_sigs_update">Çalışma zamanı verilerini güncelle</string>
     <string name="preloader_sigs_updating">Güncelleniyor…</string>
     <string name="preloader_sigs_update_success">Çalışma zamanı verileri güncellendi</string>
+    <string name="preloader_sigs_already_current">Çalışma zamanı verileri zaten güncel</string>
     <string name="preloader_sigs_update_failed">Çalışma zamanı verileri güncellenemedi: %1$s</string>
     <string name="preloader_sigs_no_remote_url">Çalışma zamanı verileri güncelleme URL adresi yapılandırılmamış</string>
 
