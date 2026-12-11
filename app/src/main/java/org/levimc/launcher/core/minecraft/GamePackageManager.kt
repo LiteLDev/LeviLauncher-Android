@@ -172,8 +172,10 @@ class GamePackageManager private constructor(
         val remaining = extractableLibs.toMutableSet()
         if (version == null || version.isInstalled) {
             val appInfo = packageContext.applicationInfo
-            if (File(appInfo.nativeLibraryDir).isDirectory) {
-                copyFromNativeDir(appInfo.nativeLibraryDir, outputDir, remaining)
+            val nativeDir = appInfo.nativeLibraryDir?.let { File(it) }
+            val installedAbi = nativeDir?.let { MinecraftLauncher.systemLibDirToAbi(it.name) }
+            if (nativeDir != null && nativeDir.isDirectory && (installedAbi == null || installedAbi == getDeviceAbi())) {
+                copyFromNativeDir(nativeDir.absolutePath, outputDir, remaining)
             }
         }
         for (apk in apkFiles) {

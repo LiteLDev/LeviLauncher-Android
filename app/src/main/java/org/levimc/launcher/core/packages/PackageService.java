@@ -5,6 +5,7 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.util.Log;
 
+import org.levimc.launcher.core.minecraft.MinecraftLauncher;
 import org.levimc.launcher.core.packages.engine.Cancel;
 import org.levimc.launcher.core.packages.engine.Config;
 import org.levimc.launcher.core.packages.engine.Listener;
@@ -156,6 +157,13 @@ public final class PackageService {
 
     /** This device's platform, a runtime identifier ("android-arm64" on an arm64 device). */
     public static String rid() {
+        try {
+            String runtimeAbi = MinecraftLauncher.getRuntimeAbi();
+            if (runtimeAbi != null && !runtimeAbi.isEmpty()) {
+                return PackageEngine.platformForAbi(runtimeAbi);
+            }
+        } catch (Throwable ignored) {
+        }
         String[] abis = Build.SUPPORTED_ABIS;
         return abis == null || abis.length == 0 || abis[0] == null ? "android-arm64" : PackageEngine.platformForAbi(abis[0]);
     }
