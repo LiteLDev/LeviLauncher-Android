@@ -18,10 +18,10 @@
             app:icon="@drawable/ic_ui_refresh" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/pkg_btn_guide"
-            style="@style/Widget.Levi.PackageIcon"
-            android:text=""
-            android:contentDescription="@string/pkg_guide_open"
-            app:icon="@drawable/ic_ui_code_slash" />
+            style="@style/Widget.Levi.PackageAction"
+            android:text="@string/pkg_guide_open"
+            app:cornerRadius="18dp"
+            app:icon="@drawable/ic_ui_book_open" />
     </org.levimc.launcher.ui.widget.CatalogToolbarLayout>
     <org.levimc.launcher.ui.widget.CatalogToolbarLayout
         android:id="@+id/pkg_search_toolbar"

@@ -23,6 +23,8 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.browser.customtabs.CustomTabsClient;
+import androidx.browser.customtabs.CustomTabsIntent;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.CatalogFacets;
@@ -270,6 +272,27 @@ final class PkgUi {
         } catch (ActivityNotFoundException e) {
             Toast.makeText(ctx, ctx.getString(R.string.cannot_open_link, url), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    static void openProjectPage(Context ctx, String url) {
+        if (!Readme.Markdown.isOpenableExternal(url)) {
+            return;
+        }
+        Uri uri = Uri.parse(url.trim());
+        String scheme = uri.getScheme();
+        if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
+            String browser = CustomTabsClient.getPackageName(ctx, null);
+            if (browser != null) {
+                try {
+                    CustomTabsIntent tab = new CustomTabsIntent.Builder().setShowTitle(true).build();
+                    tab.intent.setPackage(browser);
+                    tab.launchUrl(ctx, uri);
+                    return;
+                } catch (ActivityNotFoundException ignored) {
+                }
+            }
+        }
+        openUrl(ctx, url);
     }
 
     static int noticeColor(Context ctx, InstallDialog.Model.Level level) {

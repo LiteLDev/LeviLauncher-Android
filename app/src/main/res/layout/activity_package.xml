@@ -155,15 +155,23 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    android:baselineAligned="false"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/pkg_pkg_btn_project"
                         style="@style/Widget.Levi.Button.Secondary"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_marginEnd="8dp"
                         android:layout_weight="1"
+                        android:gravity="center"
+                        android:minHeight="44dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:singleLine="false"
                         android:text="@string/pkg_project_page"
                         app:icon="@drawable/ic_ui_open_in_new" />
 
@@ -171,8 +179,15 @@
                         android:id="@+id/pkg_pkg_btn_share"
                         style="@style/Widget.Levi.Button.Secondary"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:gravity="center"
+                        android:minHeight="44dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:singleLine="false"
                         android:text="@string/pkg_share"
                         app:icon="@drawable/ic_export" />
                 </LinearLayout>

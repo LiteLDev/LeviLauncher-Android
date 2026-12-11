@@ -577,7 +577,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
     }
 
     public void onOpenProject(CatalogModels.Pkg pkg) {
-        PkgUi.openUrl(requireContext(), pkg.projectUrl);
+        PkgUi.openProjectPage(requireContext(), pkg.projectUrl);
     }
 
     public void onPage(int p) {

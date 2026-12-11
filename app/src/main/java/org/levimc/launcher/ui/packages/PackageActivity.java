@@ -173,7 +173,7 @@ public class PackageActivity extends BaseActivity {
         install.setOnClickListener(v -> selectTab(true));
         findViewById(R.id.pkg_pkg_btn_project).setOnClickListener(v -> {
             if (pkg != null) {
-                PkgUi.openUrl(this, pkg.projectUrl);
+                PkgUi.openProjectPage(this, pkg.projectUrl);
             }
         });
         findViewById(R.id.pkg_pkg_btn_share).setOnClickListener(v -> share());
