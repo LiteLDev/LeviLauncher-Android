@@ -10,12 +10,18 @@ import android.provider.OpenableColumns;
 
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
+
+import org.levimc.launcher.R;
 import org.levimc.launcher.core.minecraft.MinecraftLauncher;
 import org.levimc.launcher.core.minecraft.GamePackageManager;
 import org.levimc.launcher.core.versions.VersionProfileMetadataStore;
 
 import java.io.BufferedInputStream;
+import java.util.Locale;
 import java.io.FilterInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -72,20 +78,25 @@ public class ApkInstaller {
                 lastPostedProgress = -1;
                 postProgress(0);
                 File metadataDir = LauncherStorage.getProfileMetadataDir(context, dirName);
-                if (metadataDir.exists() && !deleteDir(metadataDir))
+                if (metadataDir.exists() && !deleteDir(metadataDir)) {
+                    postError(text(R.string.apk_error_clean_metadata));
                     return;
+                }
                 File externalDir = LauncherStorage.getVersionDir(context, dirName);
-                if (externalDir.exists() && !deleteDir(externalDir))
+                if (externalDir.exists() && !deleteDir(externalDir)) {
+                    postError(text(R.string.apk_error_clean_version));
                     return;
+                }
                 postProgress(5);
 
                 File libTargetDir = MinecraftLauncher.getRuntimeLibDir(context, dirName);
-                if (libTargetDir.exists()) {
-                    deleteDir(libTargetDir);
+                if (libTargetDir.exists() && !deleteDir(libTargetDir)) {
+                    postError(text(R.string.apk_error_clean_libs));
+                    return;
                 }
                 File baseDir = externalDir;
                 if (!baseDir.exists() && !baseDir.mkdirs()) {
-                    postError("Open base dir failed");
+                    postError(text(R.string.apk_error_open_base_dir));
                     return;
                 }
 
@@ -98,7 +109,7 @@ public class ApkInstaller {
 
                     try (InputStream rawInput = context.getContentResolver().openInputStream(apkOrApksUri)) {
                         if (rawInput == null) {
-                            postError("Open apks failed");
+                            postError(text(R.string.apk_error_open_apks));
                             return;
                         }
                         CountingInputStream countingInput = new CountingInputStream(rawInput);
@@ -149,7 +160,7 @@ public class ApkInstaller {
                         }
                     }
                     if (!foundBaseApk) {
-                        postError("No base.apk found in APKS bundle");
+                        postError(text(R.string.apk_error_no_base_apk));
                         return;
                     }
                 } else {
@@ -157,7 +168,7 @@ public class ApkInstaller {
                     try (InputStream is = context.getContentResolver().openInputStream(apkOrApksUri);
                          OutputStream os = new FileOutputStream(dstApkFile)) {
                         if (is == null) {
-                            postError("Open apk failed");
+                            postError(text(R.string.apk_error_open_apk));
                             return;
                         }
                         long[] copied = {0};
@@ -172,7 +183,7 @@ public class ApkInstaller {
                 finishInstall(apkFilesToExtract, libTargetDir, baseDir, metadataDir, dirName);
 
             } catch (Exception e) {
-                postError("Install error: " + e.getMessage());
+                postError(text(R.string.apk_error_install, e.getMessage()));
             }
         });
     }
@@ -187,21 +198,26 @@ public class ApkInstaller {
                 lastPostedProgress = -1;
                 postProgress(0);
                 if (apkFiles == null || apkFiles.isEmpty()) {
-                    postError("No APK files to install");
+                    postError(text(R.string.apk_error_no_files));
                     return;
                 }
                 File metadataDir = LauncherStorage.getProfileMetadataDir(context, dirName);
-                if (metadataDir.exists() && !deleteDir(metadataDir))
+                if (metadataDir.exists() && !deleteDir(metadataDir)) {
+                    postError(text(R.string.apk_error_clean_metadata));
                     return;
+                }
                 File baseDir = LauncherStorage.getVersionDir(context, dirName);
-                if (baseDir.exists() && !deleteDir(baseDir))
+                if (baseDir.exists() && !deleteDir(baseDir)) {
+                    postError(text(R.string.apk_error_clean_version));
                     return;
+                }
                 File libTargetDir = MinecraftLauncher.getRuntimeLibDir(context, dirName);
-                if (libTargetDir.exists()) {
-                    deleteDir(libTargetDir);
+                if (libTargetDir.exists() && !deleteDir(libTargetDir)) {
+                    postError(text(R.string.apk_error_clean_libs));
+                    return;
                 }
                 if (!baseDir.mkdirs()) {
-                    postError("Open base dir failed");
+                    postError(text(R.string.apk_error_open_base_dir));
                     return;
                 }
                 postProgress(PROGRESS_PREPARED);
@@ -233,7 +249,7 @@ public class ApkInstaller {
 
                 finishInstall(apkFilesToExtract, libTargetDir, baseDir, metadataDir, dirName);
             } catch (Exception e) {
-                postError("Install error: " + e.getMessage());
+                postError(text(R.string.apk_error_install, e.getMessage()));
             }
         });
     }
@@ -348,6 +364,24 @@ public class ApkInstaller {
         new Handler(Looper.getMainLooper()).post(() -> {
             if (callback != null) callback.onSuccess(versionName);
         });
+    }
+
+    /**
+     * A string in the language the user picked in the launcher.
+     *
+     * The context held here is the application context, and on API 28-32 AppCompat
+     * applies the chosen locale per Activity, so plain getString would fall back to
+     * the system language. Rebuild the configuration from the stored locale instead.
+     */
+    private String text(int resId, Object... args) {
+        LocaleListCompat locales = AppCompatDelegate.getApplicationLocales();
+        Locale chosen = locales.isEmpty() ? null : locales.get(0);
+        if (chosen == null) {
+            return context.getString(resId, args);
+        }
+        Configuration config = new Configuration(context.getResources().getConfiguration());
+        config.setLocale(chosen);
+        return context.createConfigurationContext(config).getString(resId, args);
     }
 
     private void postError(String error) {

@@ -18,6 +18,7 @@ import org.levimc.launcher.ui.views.MainViewModel;
 
 import java.io.File;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ApkImportManager {
@@ -88,15 +89,21 @@ public class ApkImportManager {
                     @Override
                     public void onInstallClicked(String versionName) {
                         showProgress();
-                        ApkInstaller installer = new ApkInstaller(activity, Executors.newSingleThreadExecutor(), new ApkInstaller.InstallCallback() {
+                        ExecutorService installExecutor = Executors.newSingleThreadExecutor();
+                        ApkInstaller installer = new ApkInstaller(activity, installExecutor, new ApkInstaller.InstallCallback() {
                             @Override
                             public void onProgress(int progress) {
-                                activity.runOnUiThread(() -> progressDialog.setProgress(progress));
+                                activity.runOnUiThread(() -> {
+                                    if (gone()) return;
+                                    progressDialog.setProgress(progress);
+                                });
                             }
 
                             @Override
                             public void onSuccess(String versionName) {
+                                installExecutor.shutdown();
                                 activity.runOnUiThread(() -> {
+                                    if (gone()) return;
                                     dismissProgress();
                                     Toast.makeText(
                                             activity,
@@ -112,7 +119,9 @@ public class ApkImportManager {
 
                             @Override
                             public void onError(String errorMsg) {
+                                installExecutor.shutdown();
                                 activity.runOnUiThread(() -> {
+                                    if (gone()) return;
                                     dismissProgress();
                                     Toast.makeText(activity, errorMsg, Toast.LENGTH_LONG).show();
                                 });
@@ -128,12 +137,30 @@ public class ApkImportManager {
         dialog.show(((AppCompatActivity) activity).getSupportFragmentManager(), "ApkVersionConfirmDialog");
     }
 
+    /** True once the screen that started the import is gone; callbacks must not touch it. */
+    private boolean gone() {
+        return activity.isFinishing() || activity.isDestroyed();
+    }
+
     void showProgress() {
         progressDialog.setProgress(0);
         if (!progressDialog.isShowing()) progressDialog.show();
     }
 
     void dismissProgress() {
+        if (progressDialog.isShowing()) progressDialog.dismiss();
+    }
+
+    /**
+     * Called by the host when it is destroyed.
+     *
+     * An installation already running is left alone: interrupting it could leave a
+     * half-imported instance behind. Only the things tied to the screen go away -
+     * the progress dialog, so its window does not outlive the Activity, and the
+     * completion listener, so nothing is posted back to a dead screen.
+     */
+    public void dispose() {
+        importCompleteListener = null;
         if (progressDialog.isShowing()) progressDialog.dismiss();
     }
 

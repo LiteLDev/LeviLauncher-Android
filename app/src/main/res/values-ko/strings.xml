@@ -90,6 +90,16 @@
     <string name="not_mc_apk">Minecraft APK가 아닙니다.</string>
     <string name="not_apk_or_apks">APK 또는 APKS 파일을 선택하세요.</string>
 
+    <string name="apk_error_install">설치 오류: %1$s</string>
+    <string name="apk_error_no_files">설치할 APK 파일이 없습니다</string>
+    <string name="apk_error_open_base_dir">기본 디렉터리를 열 수 없습니다</string>
+    <string name="apk_error_open_apks">APKS 번들을 열 수 없습니다</string>
+    <string name="apk_error_open_apk">APK를 열 수 없습니다</string>
+    <string name="apk_error_no_base_apk">APKS 번들에서 base.apk를 찾을 수 없습니다</string>
+    <string name="apk_error_clean_metadata">메타데이터 디렉터리를 정리할 수 없습니다</string>
+    <string name="apk_error_clean_version">버전 디렉터리를 정리할 수 없습니다</string>
+    <string name="apk_error_clean_libs">네이티브 라이브러리 디렉터리를 정리할 수 없습니다</string>
+
     <string name="not_found_version">버전을 찾을 수 없음</string>
 
     <string name="installing_title">설치 중…</string>

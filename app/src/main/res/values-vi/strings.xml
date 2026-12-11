@@ -90,6 +90,16 @@
     <string name="not_mc_apk">Không phải file Minecraft APK</string>
     <string name="not_apk_or_apks">Vui lòng chọn file APK hoặc APKS.</string>
 
+    <string name="apk_error_install">Lỗi cài đặt: %1$s</string>
+    <string name="apk_error_no_files">Không có tệp APK để cài đặt</string>
+    <string name="apk_error_open_base_dir">Không thể mở thư mục gốc</string>
+    <string name="apk_error_open_apks">Không thể mở gói APKS</string>
+    <string name="apk_error_open_apk">Không thể mở APK</string>
+    <string name="apk_error_no_base_apk">Không tìm thấy base.apk trong gói APKS</string>
+    <string name="apk_error_clean_metadata">Không thể dọn dẹp thư mục siêu dữ liệu</string>
+    <string name="apk_error_clean_version">Không thể dọn dẹp thư mục phiên bản</string>
+    <string name="apk_error_clean_libs">Không thể dọn dẹp thư mục thư viện gốc</string>
+
     <string name="not_found_version">Không tìm thấy phiên bản</string>
 
     <string name="installing_title">Đang cài đặt…</string>

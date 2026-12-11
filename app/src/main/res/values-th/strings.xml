@@ -90,6 +90,16 @@
     <string name="not_mc_apk">ไม่ใช่ APK ของ Minecraft</string>
     <string name="not_apk_or_apks">โปรดเลือกไฟล์ APK หรือ APKS</string>
 
+    <string name="apk_error_install">เกิดข้อผิดพลาดในการติดตั้ง: %1$s</string>
+    <string name="apk_error_no_files">ไม่มีไฟล์ APK ที่จะติดตั้ง</string>
+    <string name="apk_error_open_base_dir">ไม่สามารถเปิดไดเรกทอรีฐานได้</string>
+    <string name="apk_error_open_apks">ไม่สามารถเปิดชุดไฟล์ APKS ได้</string>
+    <string name="apk_error_open_apk">ไม่สามารถเปิดไฟล์ APK ได้</string>
+    <string name="apk_error_no_base_apk">ไม่พบ base.apk ในชุดไฟล์ APKS</string>
+    <string name="apk_error_clean_metadata">ไม่สามารถล้างไดเรกทอรีข้อมูลเมตาได้</string>
+    <string name="apk_error_clean_version">ไม่สามารถล้างไดเรกทอรีเวอร์ชันได้</string>
+    <string name="apk_error_clean_libs">ไม่สามารถล้างไดเรกทอรีไลบรารีเนทีฟได้</string>
+
     <string name="not_found_version">ไม่พบเวอร์ชัน</string>
 
     <string name="installing_title">กำลังติดตั้ง…</string>
