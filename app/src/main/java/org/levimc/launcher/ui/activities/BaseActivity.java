@@ -33,7 +33,6 @@ import org.levimc.launcher.ui.widget.SnowfallView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestManager;
 import org.levimc.launcher.core.minecraft.LauncherRestartActivity;
-import org.levimc.launcher.core.minecraft.MinecraftLoadingActivity;
 import org.levimc.launcher.core.news.NewsFeed;
 import org.levimc.launcher.core.news.NewsRepository;
 import org.levimc.launcher.core.news.NewsState;
@@ -498,8 +497,8 @@ public class BaseActivity extends AppCompatActivity {
             );
             newsReceiverRegistered = true;
         }
-        if (!(this instanceof SplashActivity) && !(this instanceof MinecraftLoadingActivity)
-                && !(this instanceof LauncherRestartActivity) && !snowfallClockRegistered) {
+        if (!(this instanceof SplashActivity) && !(this instanceof LauncherRestartActivity)
+                && !snowfallClockRegistered) {
             if (this instanceof MainActivity) homeScreenOpened = true;
             IntentFilter clockChanges = new IntentFilter(Intent.ACTION_DATE_CHANGED);
             clockChanges.addAction(Intent.ACTION_TIME_CHANGED);
