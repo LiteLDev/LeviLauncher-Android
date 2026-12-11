@@ -7,6 +7,9 @@
     <string name="settings_ui_tab_updates">Updates</string>
     <string name="settings_ui_section_theme">Theme and colors</string>
     <string name="settings_ui_section_wallpaper">Wallpaper</string>
+    <string name="settings_ui_section_seasonal">Seasonal effects</string>
+    <string name="settings_ui_snowfall">Snowfall</string>
+    <string name="settings_ui_snowfall_desc">Show falling snow in dark mode from December 1 through January 15.</string>
     <string name="settings_ui_theme_mode">Theme Mode</string>
     <string name="settings_ui_theme_mode_desc">Choose the application theme</string>
     <string name="settings_ui_mode_light">Light</string>

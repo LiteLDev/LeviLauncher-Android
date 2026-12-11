@@ -39,6 +39,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.Month;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -57,6 +59,7 @@ public class PersonalizationManager {
     private static final String KEY_BG_FOLDER = "bg_folder_uri";
     private static final String KEY_BG_PLAY_ORDER = "bg_play_order";
     private static final String KEY_BG_FOLDER_CURRENT = "bg_folder_current";
+    private static final String KEY_SEASONAL_SNOWFALL = "seasonal_snowfall";
 
     // Ranges shown by LeviLauncher for Windows (Settings > Personalization > Wallpaper).
     public static final int BG_BLUR_MIN = 0;
@@ -106,6 +109,19 @@ public class PersonalizationManager {
             if (previous != null && !previous.equals(poster)) deleteBackgroundFile(previous);
             sChangeGeneration.incrementAndGet();
         }
+    }
+
+    public static boolean isSnowfallSeason(LocalDate date) {
+        return date.getMonth() == Month.DECEMBER
+                || (date.getMonth() == Month.JANUARY && date.getDayOfMonth() <= 15);
+    }
+
+    public boolean isSnowfallEnabled() {
+        return prefs.getBoolean(KEY_SEASONAL_SNOWFALL, true);
+    }
+
+    public void setSnowfallEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_SEASONAL_SNOWFALL, enabled).apply();
     }
 
     /** Theme color of the mode in use. Light and dark modes keep their own color, as on Windows. */

@@ -64,6 +64,7 @@ import org.levimc.launcher.util.WallpaperFolder;
 
 import java.lang.ref.WeakReference;
 import java.text.DateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -86,6 +87,7 @@ public class SettingsActivity extends BaseActivity {
 
     private static final int TAB_PERSONALIZE = 1;
     private static final int SECTION_WALLPAPER = 1;
+    private static final int SECTION_SEASONAL = 2;
 
     // Order of the Windows "外观模式" tabs.
     private static final int[] THEME_MODES = {ThemeManager.MODE_LIGHT, ThemeManager.MODE_DARK,
@@ -215,6 +217,7 @@ public class SettingsActivity extends BaseActivity {
         pkgSettingsSection = new SettingsCard(this, findViewById(R.id.pkg_settings_card));
         setupThemeSection();
         setupWallpaperSection();
+        setupSeasonalSection();
         setupUpdatesSection();
         setupAboutSection();
 
@@ -281,16 +284,43 @@ public class SettingsActivity extends BaseActivity {
                 findViewById(R.id.section_about)};
 
         personalizeTabs = findViewById(R.id.personalize_tabs);
-        personalizeTabs.setItems(
-                getString(R.string.settings_ui_section_theme),
-                getString(R.string.settings_ui_section_wallpaper));
-        personalizeGroups = new View[]{
-                findViewById(R.id.personalize_theme_group),
-                findViewById(R.id.personalize_wallpaper_group)};
+        updatePersonalizeSections(PersonalizationManager.isSnowfallSeason(LocalDate.now()));
         personalizeTabs.setOnSegmentSelectedListener(index -> {
             selectPersonalizeSection(index);
             scrollView.scrollTo(0, 0);
         });
+    }
+
+    private void updatePersonalizeSections(boolean inSeason) {
+        String theme = getString(R.string.settings_ui_section_theme);
+        String wallpaper = getString(R.string.settings_ui_section_wallpaper);
+        View themeGroup = findViewById(R.id.personalize_theme_group);
+        View wallpaperGroup = findViewById(R.id.personalize_wallpaper_group);
+        View seasonalGroup = findViewById(R.id.personalize_seasonal_group);
+        if (inSeason) {
+            personalizeTabs.setItems(theme, wallpaper, getString(R.string.settings_ui_section_seasonal));
+            personalizeGroups = new View[]{themeGroup, wallpaperGroup, seasonalGroup};
+        } else {
+            personalizeTabs.setItems(theme, wallpaper);
+            personalizeGroups = new View[]{themeGroup, wallpaperGroup};
+            seasonalGroup.setVisibility(View.GONE);
+        }
+    }
+
+    private void setupSeasonalSection() {
+        SwitchMaterial snowfall = findViewById(R.id.switch_seasonal_snowfall);
+        snowfall.setChecked(personalizationManager.isSnowfallEnabled());
+        snowfall.setOnCheckedChangeListener((button, checked) -> {
+            personalizationManager.setSnowfallEnabled(checked);
+            refreshSeasonalSnowfall();
+        });
+    }
+
+    @Override
+    protected void onSnowfallSeasonChanged(boolean inSeason) {
+        if (personalizeGroups == null || inSeason == (personalizeGroups.length > SECTION_SEASONAL)) return;
+        updatePersonalizeSections(inSeason);
+        selectPersonalizeSection(personalizeSectionIndex);
     }
 
     private static int migrateTabIndex(int index) {

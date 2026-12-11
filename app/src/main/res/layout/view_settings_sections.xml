@@ -891,6 +891,34 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/personalize_seasonal_group"
+                style="@style/settings_Card"
+                android:layout_marginTop="10dp"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/settings_CardBody">
+
+                    <LinearLayout style="@style/settings_Row">
+
+                        <LinearLayout style="@style/settings_RowText">
+
+                            <TextView
+                                style="@style/settings_RowTitle"
+                                android:text="@string/settings_ui_snowfall" />
+                            <TextView
+                                style="@style/settings_RowDesc"
+                                android:text="@string/settings_ui_snowfall_desc" />
+                        </LinearLayout>
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/switch_seasonal_snowfall"
+                            style="@style/settings_Switch"
+                            android:contentDescription="@string/settings_ui_snowfall"
+                            android:saveEnabled="false" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
         <LinearLayout
             android:id="@+id/section_components"
