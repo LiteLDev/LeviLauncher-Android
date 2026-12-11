@@ -90,6 +90,16 @@
     <string name="not_mc_apk">Minecraft-এর APK নয়</string>
     <string name="not_apk_or_apks">একটি APK বা APKS ফাইল বেছে নিন।</string>
 
+    <string name="apk_error_install">ইনস্টল এরর: %1$s</string>
+    <string name="apk_error_no_files">ইনস্টল করার মতো কোনো APK ফাইল নেই</string>
+    <string name="apk_error_open_base_dir">মূল ডিরেক্টরি খোলা যায়নি</string>
+    <string name="apk_error_open_apks">APKS বান্ডেল খোলা যায়নি</string>
+    <string name="apk_error_open_apk">APK খোলা যায়নি</string>
+    <string name="apk_error_no_base_apk">APKS বান্ডেলে কোনো base.apk পাওয়া যায়নি</string>
+    <string name="apk_error_clean_metadata">মেটাডেটা ডিরেক্টরি পরিষ্কার করা যায়নি</string>
+    <string name="apk_error_clean_version">ভার্সন ডিরেক্টরি পরিষ্কার করা যায়নি</string>
+    <string name="apk_error_clean_libs">নেটিভ লাইব্রেরি ডিরেক্টরি পরিষ্কার করা যায়নি</string>
+
     <string name="not_found_version">কোনো সংস্করণ পাওয়া যায়নি</string>
 
     <string name="installing_title">ইনস্টল হচ্ছে…</string>

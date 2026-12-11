@@ -90,6 +90,16 @@
     <string name="not_mc_apk">Ce n\'est pas un APK Minecraft</string>
     <string name="not_apk_or_apks">Veuillez sélectionner un fichier APK ou APKS</string>
 
+    <string name="apk_error_install">Erreur d\'installation : %1$s</string>
+    <string name="apk_error_no_files">Aucun fichier APK à installer</string>
+    <string name="apk_error_open_base_dir">Impossible d\'ouvrir le répertoire de base</string>
+    <string name="apk_error_open_apks">Impossible d\'ouvrir l\'archive APKS</string>
+    <string name="apk_error_open_apk">Impossible d\'ouvrir l\'APK</string>
+    <string name="apk_error_no_base_apk">base.apk introuvable dans l\'archive APKS</string>
+    <string name="apk_error_clean_metadata">Impossible de nettoyer le répertoire des métadonnées</string>
+    <string name="apk_error_clean_version">Impossible de nettoyer le répertoire de la version</string>
+    <string name="apk_error_clean_libs">Impossible de nettoyer le répertoire des bibliothèques natives</string>
+
     <string name="not_found_version">Aucune version trouvée</string>
 
     <string name="installing_title">Installation…</string>

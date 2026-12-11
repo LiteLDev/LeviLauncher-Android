@@ -285,6 +285,7 @@ public class InstancesActivity extends BaseActivity {
         backupManager.restore(backupUri, new InstanceBackupManager.RestoreCallback() {
             @Override
             public void onStarted() {
+                if (gone()) return;
                 if (restoreProgressDialog != null) {
                     restoreProgressDialog.setProgress(0);
                     restoreProgressDialog.setStatusText(getString(R.string.instance_restore_in_progress));
@@ -293,6 +294,7 @@ public class InstancesActivity extends BaseActivity {
 
             @Override
             public void onProgress(int progress) {
+                if (gone()) return;
                 if (restoreProgressDialog != null) {
                     restoreProgressDialog.setProgress(progress);
                 }
@@ -305,6 +307,7 @@ public class InstancesActivity extends BaseActivity {
 
             @Override
             public void onSuccess(String restoredName, java.util.List<String> warnings) {
+                if (gone()) return;
                 finishRestoreProgress();
                 versionManager.loadAllVersions();
                 loadVersions();
@@ -322,6 +325,7 @@ public class InstancesActivity extends BaseActivity {
 
             @Override
             public void onError(String message) {
+                if (gone()) return;
                 finishRestoreProgress();
                 new CustomAlertDialog(InstancesActivity.this)
                         .setTitleText(getString(R.string.instance_restore_failed_title))
@@ -560,6 +564,8 @@ public class InstancesActivity extends BaseActivity {
     }
 
     private void runNextBatchBackup() {
+        if (isFinishing() || isDestroyed()) return;
+
         if (batchBackupIndex >= pendingBatchBackupVersions.size()) {
             finishBatchBackup();
             return;
@@ -573,16 +579,19 @@ public class InstancesActivity extends BaseActivity {
         backupManager.backup(current, new InstanceBackupManager.BackupCallback() {
             @Override
             public void onStarted() {
+                if (gone()) return;
                 updateBatchBackupProgress(0, currentLabel, currentNumber, total);
             }
 
             @Override
             public void onProgress(int progress) {
+                if (gone()) return;
                 updateBatchBackupProgress(progress, currentLabel, currentNumber, total);
             }
 
             @Override
             public void onSuccess(String displayPath) {
+                if (gone()) return;
                 batchBackupPaths.add(displayPath);
                 batchBackupIndex++;
                 runNextBatchBackup();
@@ -590,6 +599,7 @@ public class InstancesActivity extends BaseActivity {
 
             @Override
             public void onError(String message) {
+                if (gone()) return;
                 batchBackupFailures.add(currentLabel + ": " + firstNonEmpty(message, getString(R.string.instance_backup_failed_title)));
                 batchBackupIndex++;
                 runNextBatchBackup();
@@ -612,6 +622,12 @@ public class InstancesActivity extends BaseActivity {
 
     private void finishBatchBackup() {
         finishBatchBackupProgress();
+
+        if (isFinishing() || isDestroyed()) {
+            pendingBatchBackupVersions = new ArrayList<>();
+            batchBackupIndex = 0;
+            return;
+        }
 
         String savedLines = joinLines(batchBackupPaths);
         String failedLines = joinLines(batchBackupFailures);
@@ -749,6 +765,27 @@ public class InstancesActivity extends BaseActivity {
         setupBackupImportButton();
         setupBatchBackupButton();
         applyFilters();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (restoreProgressDialog != null) {
+            restoreProgressDialog.dismiss();
+            restoreProgressDialog = null;
+        }
+        if (batchBackupProgressDialog != null) {
+            batchBackupProgressDialog.dismiss();
+            batchBackupProgressDialog = null;
+        }
+        if (backupManager != null) {
+            backupManager.shutdown();
+        }
+        super.onDestroy();
+    }
+
+    /** True once the screen is gone; a backup or restore that finishes later must not touch it. */
+    private boolean gone() {
+        return isFinishing() || isDestroyed();
     }
 
     private static class GridSpacingDecoration extends RecyclerView.ItemDecoration {

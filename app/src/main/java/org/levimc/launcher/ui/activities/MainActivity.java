@@ -366,6 +366,14 @@ public class MainActivity extends BaseActivity {
     }
 
     @Override
+    protected void onDestroy() {
+        if (apkImportManager != null) {
+            apkImportManager.dispose();
+        }
+        super.onDestroy();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         tipsVisible = true;

@@ -90,6 +90,16 @@
     <string name="not_mc_apk">Minecraft の APK ではありません</string>
     <string name="not_apk_or_apks">APK または APKS ファイルを選択してください</string>
 
+    <string name="apk_error_install">インストールエラー: %1$s</string>
+    <string name="apk_error_no_files">インストールする APK ファイルがありません</string>
+    <string name="apk_error_open_base_dir">ベースディレクトリを開けませんでした</string>
+    <string name="apk_error_open_apks">APKS バンドルを開けませんでした</string>
+    <string name="apk_error_open_apk">APK を開けませんでした</string>
+    <string name="apk_error_no_base_apk">APKS バンドルに base.apk が見つかりません</string>
+    <string name="apk_error_clean_metadata">メタデータディレクトリを削除できませんでした</string>
+    <string name="apk_error_clean_version">バージョンディレクトリを削除できませんでした</string>
+    <string name="apk_error_clean_libs">ネイティブライブラリディレクトリを削除できませんでした</string>
+
     <string name="not_found_version">バージョンが見つかりません</string>
 
     <string name="installing_title">インストール中…</string>
