@@ -193,7 +193,7 @@ final class Workspace {
     }
 
     /** Installs a package (workspace 4); returns the files it owns, in the order written. */
-    List<String> install(Resolver r, Resolver.Candidate c) throws PackageException {
+    List<String> install(Resolver r, Resolver.Candidate c, boolean restoreMissing) throws PackageException {
         String me = Resolver.key(c.identity);
         Manifest.Entry e = c.entry;
         Map<String, Object[]> writes = new LinkedHashMap<>(); // destination -> {archive, path in it, owned}
@@ -241,20 +241,25 @@ final class Workspace {
         boolean installHooks = !skipInstallHooks.contains(me);
         if (installHooks) hooks(e.preInstall, c.identity, "pre_install");
         List<String> owned = new ArrayList<>();
+        boolean wroteFiles = false;
         for (Map.Entry<String, Object[]> w : writes.entrySet()) {
             cancel.check();
             listener.progress("place:" + c.identity, Listener.Stage.PLACE, c.identity, owned.size(), writes.size(), false);
             String dest = w.getKey();
             boolean own = (Boolean) w.getValue()[2];
             checkWrite(dest, own ? me : null);
-            if (kind(dest) == FILE && matchesAny(e.preserve, dest)) continue;
-            createParents(dest);
-            write(dest, (Archive) w.getValue()[0], (String) w.getValue()[1]);
+            boolean exists = kind(dest) == FILE;
+            if (exists && matchesAny(e.preserve, dest)) continue;
+            if (!restoreMissing || !exists) {
+                createParents(dest);
+                write(dest, (Archive) w.getValue()[0], (String) w.getValue()[1]);
+                wroteFiles = true;
+            }
             if (!own) continue;
             owners.put(dest, me);
             owned.add(dest);
         }
-        if (e.hasPacks()) {
+        if (e.hasPacks() && (!restoreMissing || wroteFiles)) {
             packs.sort((x, y) -> x.id.compareTo(y.id));
             installedPacks.put(me, packs);
         }
