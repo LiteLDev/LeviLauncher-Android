@@ -255,8 +255,8 @@ public class InternalPackagesTest {
         install(engine, pkg("content", id, "1.0.0",
                 "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]", "content.mcmod", mod("Hand", "hand")));
         File update = tmp.newFolder("direct-import");
-        Files.writeString(new File(update, "lib.so").toPath(), "updated");
-        Files.writeString(new File(update, "z").toPath(), "conflict");
+        Files.write(new File(update, "lib.so").toPath(), "updated".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(update, "z").toPath(), "conflict".getBytes(StandardCharsets.UTF_8));
         Files.createDirectory(new File(ws, "mods/Hand/z").toPath());
         try {
             engine.importLocalMod("Hand", update, path -> true, new Cancel(), quiet);
@@ -265,7 +265,7 @@ public class InternalPackagesTest {
             assertEquals(PackageException.Kind.CONFLICT, e.kind);
         }
         assertEquals(id, engine.state().packages.get(0).id);
-        assertEquals("hand", Files.readString(new File(ws, "mods/Hand/lib.so").toPath()));
+        assertEquals("hand", new String(Files.readAllBytes(new File(ws, "mods/Hand/lib.so").toPath()), StandardCharsets.UTF_8));
         assertFalse(PackageEngine.hasJournal(ws));
     }
 
@@ -354,22 +354,22 @@ public class InternalPackagesTest {
         File config = new File(ws, "mods/Hand/settings.json");
         Files.write(config.toPath(), "user".getBytes(StandardCharsets.UTF_8));
         File update = tmp.newFolder("direct-import");
-        Files.writeString(new File(update, "lib.so").toPath(), "updated");
-        Files.writeString(new File(update, "manifest.json").toPath(), "{}");
-        Files.writeString(new File(update, "settings.json").toPath(), "default");
+        Files.write(new File(update, "lib.so").toPath(), "updated".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(update, "manifest.json").toPath(), "{}".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(update, "settings.json").toPath(), "default".getBytes(StandardCharsets.UTF_8));
         assertTrue(e.importLocalMod("Hand", update, path -> !path.equals("settings.json"), new Cancel(), quiet));
         assertTrue(e.state().packages.isEmpty());
         assertTrue(disabled.isFile());
         assertFalse(manifest.exists());
-        assertEquals("{}", Files.readString(disabled.toPath()));
-        assertEquals("updated", Files.readString(new File(ws, "mods/Hand/lib.so").toPath()));
-        assertEquals("user", Files.readString(config.toPath()));
+        assertEquals("{}", new String(Files.readAllBytes(disabled.toPath()), StandardCharsets.UTF_8));
+        assertEquals("updated", new String(Files.readAllBytes(new File(ws, "mods/Hand/lib.so").toPath()), StandardCharsets.UTF_8));
+        assertEquals("user", new String(Files.readAllBytes(config.toPath()), StandardCharsets.UTF_8));
         for (String name : Arrays.asList("Name With Spaces", "Sodium+")) {
             File library = new File(ws, "mods/" + name + "/lib.so");
             Files.createDirectories(library.getParentFile().toPath());
-            Files.writeString(library.toPath(), "old");
+            Files.write(library.toPath(), "old".getBytes(StandardCharsets.UTF_8));
             assertTrue(e.importLocalMod(name, update, path -> true, new Cancel(), quiet));
-            assertEquals("updated", Files.readString(library.toPath()));
+            assertEquals("updated", new String(Files.readAllBytes(library.toPath()), StandardCharsets.UTF_8));
         }
     }
 
@@ -380,7 +380,7 @@ public class InternalPackagesTest {
         String entry = "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]";
         install(e, pkg("real", "example.com/real", "1.0.0", entry, "content.mcmod", mod("Real", "real")));
         File update = tmp.newFolder("direct-import");
-        Files.writeString(new File(update, "lib.so").toPath(), "updated");
+        Files.write(new File(update, "lib.so").toPath(), "updated".getBytes(StandardCharsets.UTF_8));
         assertFalse(e.importLocalMod("Real", update, path -> true, new Cancel(), quiet));
         String internal = "levimc.internal/mcmod/Hand";
         install(e, pkg("content", internal, "1.0.0", entry, "content.mcmod", mod("Hand", "hand")));
