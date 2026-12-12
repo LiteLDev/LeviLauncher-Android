@@ -1,38 +1,31 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher v1.7.4",
-  "summary": "Added modpack import and export, seasonal snowfall, optional unbuffered touchscreen input, and refined LeviMC package management.",
+  "headline": "LeviLauncher v1.7.5",
+  "summary": "Fixed game launch failures, mod import and deletion issues, and package manager regressions introduced in v1.7.4.",
   "sections": [
     {
-      "title": "v1.7.4 - New Features",
+      "title": "v1.7.5 - Fixes",
       "items": [
         {
-          "text": "Added .mcmodpack import and export support for sharing instances with mods, packs, worlds, and configurations."
+          "text": "Fixed Minecraft failing to launch due to package manager operations."
         },
         {
-          "text": "Added seasonal snowfall in dark mode with an option to disable it in Settings."
+          "text": "Fixed issues with importing, updating, and deleting manually installed mods."
         },
         {
-          "text": "Added an optional unbuffered touchscreen input setting for improved responsiveness (disabled by default in settings)."
-        }
-      ]
-    },
-    {
-      "title": "v1.7.4 - Improvements",
-      "items": [
-        {
-          "text": "Improved LeviMC package management and access to the developer guide."
-        }
-      ]
-    },
-    {
-      "title": "v1.7.4 - Fixes",
-      "items": [
-        {
-          "text": "Fixed overlay buttons being drawn outside the game window."
+          "text": "Fixed existing manually installed content being automatically managed by the package manager."
         },
         {
-          "text": "Fixed unnecessary LeviLamina installations when it is not required."
+          "text": "Fixed package manager locks remaining active after interrupted operations."
+        },
+        {
+          "text": "Fixed disabled mods not being removed properly when uninstalled."
+        },
+        {
+          "text": "Fixed mod imports potentially targeting the wrong instance after switching instances."
+        },
+        {
+          "text": "Fixed a launcher crash related to the changelog dialog."
         }
       ]
     }
