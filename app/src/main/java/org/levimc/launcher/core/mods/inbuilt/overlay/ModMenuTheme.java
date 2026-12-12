@@ -9,6 +9,7 @@ import android.graphics.drawable.ClipDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -240,8 +241,11 @@ final class ModMenuTheme {
         view.setThumb(thumb);
         view.setThumbOffset(dp(8));
         view.setSplitTrack(false);
-        view.setMinHeight(dp(36));
-        view.setMinimumHeight(dp(36));
+        int minimumHeight = dp(36);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            view.setMinHeight(minimumHeight);
+        }
+        view.setMinimumHeight(minimumHeight);
         view.setPadding(dp(12), 0, dp(12), 0);
     }
 
