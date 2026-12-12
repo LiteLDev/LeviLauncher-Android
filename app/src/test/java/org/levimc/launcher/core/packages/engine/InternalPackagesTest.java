@@ -232,6 +232,44 @@ public class InternalPackagesTest {
     }
 
     @Test
+    public void sharedContentUsesTheGameRootEvenThroughAStorageAlias() throws Exception {
+        File ws = tmp.newFolder("instances", "ws");
+        File game = tmp.newFolder("app-data", "games", "com.mojang");
+        java.nio.file.Path alias = tmp.getRoot().toPath().resolve("android-user");
+        Files.createSymbolicLink(alias, new File(tmp.getRoot(), "app-data").toPath());
+        BedrockLayout shared = BedrockLayout.gameData("../../android-user/games/com.mojang");
+        String content = pkg("content", "levimc.internal/mcpack/" + PACK_UUID, "1.0.0",
+                "assets = [{ type = \"mcpack\", src = \"content.mcpack\" }]", "content.mcpack", pack(PACK_UUID));
+        PackageEngine engine = engine(ws, shared);
+        install(engine, content);
+        assertTrue(new File(game, "behavior_packs/" + PACK_UUID + "/main.js").isFile());
+        engine.uninstall(Collections.singletonList("levimc.internal/mcpack/" + PACK_UUID), false, new Cancel(), quiet);
+        assertFalse(new File(game, "behavior_packs/" + PACK_UUID).exists());
+    }
+
+    @Test
+    public void directImportRollsBackFilesAndOwnershipOnConflict() throws Exception {
+        File ws = tmp.newFolder("ws");
+        PackageEngine engine = engine(ws, null);
+        String id = "levimc.internal/mcmod/Hand";
+        install(engine, pkg("content", id, "1.0.0",
+                "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]", "content.mcmod", mod("Hand", "hand")));
+        File update = tmp.newFolder("direct-import");
+        Files.writeString(new File(update, "lib.so").toPath(), "updated");
+        Files.writeString(new File(update, "z").toPath(), "conflict");
+        Files.createDirectory(new File(ws, "mods/Hand/z").toPath());
+        try {
+            engine.importLocalMod("Hand", update, path -> true, new Cancel(), quiet);
+            fail("import should fail on the directory");
+        } catch (PackageException e) {
+            assertEquals(PackageException.Kind.CONFLICT, e.kind);
+        }
+        assertEquals(id, engine.state().packages.get(0).id);
+        assertEquals("hand", Files.readString(new File(ws, "mods/Hand/lib.so").toPath()));
+        assertFalse(PackageEngine.hasJournal(ws));
+    }
+
+    @Test
     public void onlyTheDirectoriesOfTheLayoutBesideTheWorkspace() {
         List<String> roots = Journal.outsideRoots(BedrockLayout.gameData("../shared/games/com.mojang"));
         assertEquals(Arrays.asList("../shared/games/com.mojang/behavior_packs", "../shared/games/com.mojang/resource_packs",
@@ -315,12 +353,19 @@ public class InternalPackagesTest {
         Files.move(manifest.toPath(), disabled.toPath());
         File config = new File(ws, "mods/Hand/settings.json");
         Files.write(config.toPath(), "user".getBytes(StandardCharsets.UTF_8));
-        assertTrue(e.releaseLocalMod("Hand", new Cancel(), quiet));
+        File update = tmp.newFolder("direct-import");
+        Files.writeString(new File(update, "lib.so").toPath(), "updated");
+        Files.writeString(new File(update, "manifest.json").toPath(), "{}");
+        Files.writeString(new File(update, "settings.json").toPath(), "default");
+        assertTrue(e.importLocalMod("Hand", update, path -> !path.equals("settings.json"), new Cancel(), quiet));
         assertTrue(e.state().packages.isEmpty());
         assertTrue(disabled.isFile());
-        assertEquals("hand", new String(Files.readAllBytes(new File(ws, "mods/Hand/lib.so").toPath()), StandardCharsets.UTF_8));
-        assertEquals("user", new String(Files.readAllBytes(config.toPath()), StandardCharsets.UTF_8));
-        assertTrue(e.releaseLocalMod("Hand", new Cancel(), quiet));
+        assertFalse(manifest.exists());
+        assertEquals("{}", Files.readString(disabled.toPath()));
+        assertEquals("updated", Files.readString(new File(ws, "mods/Hand/lib.so").toPath()));
+        assertEquals("user", Files.readString(config.toPath()));
+        assertTrue(e.importLocalMod("Name With Spaces", update, path -> true, new Cancel(), quiet));
+        assertTrue(new File(ws, "mods/Name With Spaces/lib.so").isFile());
     }
 
     @Test
@@ -329,11 +374,13 @@ public class InternalPackagesTest {
         PackageEngine e = engine(ws, null);
         String entry = "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]";
         install(e, pkg("real", "example.com/real", "1.0.0", entry, "content.mcmod", mod("Real", "real")));
-        assertFalse(e.releaseLocalMod("Real", new Cancel(), quiet));
+        File update = tmp.newFolder("direct-import");
+        Files.writeString(new File(update, "lib.so").toPath(), "updated");
+        assertFalse(e.importLocalMod("Real", update, path -> true, new Cancel(), quiet));
         String internal = "levimc.internal/mcmod/Hand";
         install(e, pkg("content", internal, "1.0.0", entry, "content.mcmod", mod("Hand", "hand")));
         install(e, pkg("dependent", "example.com/dependent", "1.0.0", "deps = { \"" + internal + "\" = \"1.0.0\" }"));
-        assertFalse(e.releaseLocalMod("Hand", new Cancel(), quiet));
+        assertFalse(e.importLocalMod("Hand", update, path -> true, new Cancel(), quiet));
         assertEquals(3, e.state().packages.size());
         assertTrue(new File(ws, "mods/Real/lib.so").isFile());
         assertTrue(new File(ws, "mods/Hand/lib.so").isFile());

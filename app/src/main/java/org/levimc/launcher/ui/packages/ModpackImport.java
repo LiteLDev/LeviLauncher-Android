@@ -12,6 +12,7 @@ import org.levimc.launcher.core.packages.InstallPlanner;
 import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.LocalSources;
 import org.levimc.launcher.core.packages.ModpackExport;
+import org.levimc.launcher.core.packages.ModpackSetup;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.packages.engine.PackageEngine;
 import org.levimc.launcher.core.packages.engine.PackageException;
@@ -61,12 +62,13 @@ public final class ModpackImport {
         List<String> llRanges = new ArrayList<>();
         /** The ranges of its game dependency (the client game). */
         List<String> gameRanges = new ArrayList<>();
+        final List<GameVersion> compatibleInstances = new ArrayList<>();
         String error;
     }
 
     /**
      * Reads the package at uri, then asks how to import it. When {@code fileName} has the modpack extension, a file
-     * that is not a modpack (no lip.toml, or a client entry without "@modpack" or the game dependency) is rejected.
+     * must have a client entry marked with "@modpack" and a compatible Minecraft or LeviLamina dependency.
      */
     public static void start(Activity a, Uri uri, String fileName) {
         if (a.isFinishing() || a.isDestroyed()) return;
@@ -77,8 +79,10 @@ public final class ModpackImport {
         progress.show();
         Context app = a.getApplicationContext();
         Handler ui = new Handler(Looper.getMainLooper());
+        List<GameVersion> instances = PackagesActivity.Instances.all(a);
         PackageService.EXECUTOR.execute(() -> {
-            Read r = read(app, uri, ModpackExport.isModpackFile(fileName) ? fileName : null, isPackageFile(fileName));
+            Read r = read(app, uri, ModpackExport.isModpackFile(fileName) ? fileName : null, isPackageFile(fileName),
+                    instances);
             ui.post(() -> {
                 progress.dismiss();
                 if (a.isFinishing() || a.isDestroyed()) return;
@@ -90,7 +94,8 @@ public final class ModpackImport {
                             .show();
                     return;
                 }
-                if (r.info.modpack) confirmModpack(a, r);
+                if (r.info.modpack && r.target == null) chooseInstance(a, r, r.compatibleInstances);
+                else if (r.info.modpack) confirmModpack(a, r);
                 else chooseInstance(a, r);
             });
         });
@@ -105,12 +110,8 @@ public final class ModpackImport {
      * Reads the package at uri; {@code modpackFile} is the name of a .mcmodpack, which must be a modpack, or null;
      * {@code packageFile} reads it as a package file on its own (a lip.toml), the package of a folder with only it.
      */
-    private static Read read(Context app, Uri uri, String modpackFile, boolean packageFile) {
+    private static Read read(Context app, Uri uri, String modpackFile, boolean packageFile, List<GameVersion> instances) {
         Read r = new Read();
-        if (modpackFile != null && !isPackage(app, uri)) {
-            r.error = app.getString(R.string.pkg_not_a_modpack, modpackFile);
-            return r;
-        }
         try {
             r.file = packageFile ? importPackageFile(app, uri) : LocalSources.Saf.importDocument(app, uri);
             r.info = PackageEngine.readPackage(r.file, PackageService.rid());
@@ -125,7 +126,7 @@ public final class ModpackImport {
         CatalogModels.PackageFile deps = CatalogModels.PackageFile.of(r.info.version, r.info.deps);
         r.llRanges.addAll(deps.llRanges);
         r.gameRanges.addAll(deps.gameRanges);
-        if (modpackFile != null && (!r.info.modpack || r.gameRanges.isEmpty())) {
+        if (modpackFile != null && !r.info.modpack) {
             r.error = app.getString(R.string.pkg_not_a_modpack, modpackFile);
             return r;
         }
@@ -143,8 +144,30 @@ public final class ModpackImport {
                 PackageService.warn("modpack import: LeviLamina database unavailable: " + e.getMessage());
             }
         }
-        List<GameRelease> releases = new VersionCatalog(app).cached();
+        for (GameVersion instance : instances) {
+            if (!CatalogModels.Versions.gameCompatible(instance.versionCode, r.gameRanges)) continue;
+            if (r.llRanges.isEmpty()) {
+                r.compatibleInstances.add(instance);
+                continue;
+            }
+            CatalogModels.InstallState loader = PackageService.get().installState(instance, PackageService.LEVILAMINA_PACKAGE_ID);
+            if (loader.installed && CatalogModels.Versions.compatible(loader.installedVersion, r.llRanges)) {
+                r.compatibleInstances.add(instance);
+            }
+        }
+
+        VersionCatalog versions = new VersionCatalog(app);
+        List<GameRelease> releases = ModpackSetup.availableGames(app, versions.cached());
         r.target = InstallPlanner.setupTarget(r.llRanges, r.gameRanges, db, releases);
+        if (r.target != null || !r.compatibleInstances.isEmpty()) return r;
+        try {
+            releases = ModpackSetup.availableGames(app, versions.refresh());
+            r.target = InstallPlanner.setupTarget(r.llRanges, r.gameRanges, db, releases);
+        } catch (IOException e) {
+            PackageService.warn("modpack import: could not refresh Minecraft releases", e);
+        } finally {
+            versions.close();
+        }
         if (r.target != null) return r;
         String ll = String.join(" ", r.llRanges), game = String.join(" || ", r.gameRanges);
         if (r.gameRanges.isEmpty()) r.error = app.getString(R.string.pkg_modpack_import_no_game, ll);
@@ -179,12 +202,12 @@ public final class ModpackImport {
         String body = t.needsLoader()
                 ? a.getString(R.string.pkg_modpack_import_modpack_body, title(r.info), t.game.versionName, t.loaderVersion)
                 : a.getString(R.string.pkg_modpack_import_modpack_body_game, title(r.info), t.game.versionName);
-        if (!org.levimc.launcher.core.packages.ModpackSetup.canDownload(a)) {
+        if (ModpackSetup.needsDownload(a, t.game) && !ModpackSetup.canDownload(a)) {
             body += "\n\n" + a.getString(R.string.pkg_notice_new_instance_sign_in);
         }
         String name = r.info.name == null || r.info.name.trim().isEmpty() ? r.info.id.substring(r.info.id.lastIndexOf('/') + 1) : r.info.name;
         String path = r.file.getAbsolutePath();
-        new CustomAlertDialog(a)
+        CustomAlertDialog dialog = new CustomAlertDialog(a)
                 .setTitleText(a.getString(R.string.pkg_modpack_import_title))
                 .setMessage(body)
                 .setPositiveButton(a.getString(R.string.pkg_modpack_import_create), v -> ModpackFlow.newInstance(a, t, name,
@@ -192,12 +215,19 @@ public final class ModpackImport {
                             tools.addLog(TaskSession.LogLevel.INFO, a.getString(R.string.pkg_log_install, title(r.info)));
                             return PackageService.get().installSource(tools.cancel(), tools.listener(), target, path);
                         }))
-                .setNegativeButton(a.getString(R.string.dialog_negative_cancel), null)
-                .show();
+                .setNegativeButton(a.getString(R.string.dialog_negative_cancel), null);
+        if (!r.compatibleInstances.isEmpty()) {
+            dialog.setNeutralButton(a.getString(R.string.pkg_modpack_import_existing),
+                    v -> chooseInstance(a, r, r.compatibleInstances));
+        }
+        dialog.show();
     }
 
     private static void chooseInstance(Activity a, Read r) {
-        List<GameVersion> all = PackagesActivity.Instances.all(a);
+        chooseInstance(a, r, PackagesActivity.Instances.all(a));
+    }
+
+    private static void chooseInstance(Activity a, Read r, List<GameVersion> all) {
         if (all.isEmpty()) {
             new CustomAlertDialog(a)
                     .setTitleText(a.getString(R.string.pkg_modpack_import_title))

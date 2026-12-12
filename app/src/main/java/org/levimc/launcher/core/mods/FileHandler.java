@@ -289,7 +289,7 @@ public class FileHandler {
         }
         Activity activity = (Activity) context;
         for (int i = 0; i < uris.size(); i++) {
-            ContentImport.installFile(activity, version, uris.get(i), names.get(i), changed -> modManager.reloadMods());
+            ContentImport.installFile(activity, version, uris.get(i), names.get(i), changed -> modManager.refreshMods());
         }
     }
 
@@ -719,21 +719,12 @@ public class FileHandler {
                             throw new IOException(context.getString(R.string.mod_import_refused_by_packages,
                                     preparedImport.targetId, "the mod changed while importing"));
                         }
-                        if (!service.engine(workspace).releaseLocalMod(preparedImport.targetId, cancel, PackageService.logListener())) {
+                        PreparedImport pending = preparedImport;
+                        if (!service.engine(workspace).importLocalMod(pending.targetId, pending.packageDir,
+                                path -> canReplaceImportedPath(path, pending.entryPath, pending.overwriteFiles, pending.overwriteFolders),
+                                cancel, PackageService.logListener())) {
                             throw new IOException(context.getString(R.string.mod_import_refused_by_packages,
-                                    preparedImport.targetId, "it belongs to a package or is required by another package"));
-                        }
-                        File disabled = new File(destinationDir, ModManager.DISABLED_MANIFEST_FILE_NAME);
-                        boolean wasDisabled = disabled.isFile();
-                        if (destinationDir.exists()) {
-                            copyDirectoryPreservingExisting(preparedImport.packageDir, destinationDir,
-                                    preparedImport.entryPath, preparedImport.overwriteFiles, preparedImport.overwriteFolders);
-                        } else {
-                            copyDirectory(preparedImport.packageDir, destinationDir);
-                        }
-                        File manifest = new File(destinationDir, MANIFEST_FILE_NAME);
-                        if (wasDisabled && manifest.isFile()) {
-                            java.nio.file.Files.move(manifest.toPath(), disabled.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                                    pending.targetId, "it belongs to a package or is required by another package"));
                         }
                         ++processed;
                     }
@@ -752,7 +743,7 @@ public class FileHandler {
             final int processedCount = processed;
             final String finalError = lastError;
             new Handler(Looper.getMainLooper()).post(() -> {
-                modManager.reloadMods();
+                modManager.refreshMods();
                 if (processedCount > 0) {
                     if (callback != null) {
                         callback.onSuccess(processedCount);
@@ -1515,65 +1506,6 @@ public class FileHandler {
             while ((read = input.read(buffer)) > 0) {
                 out.write(buffer, 0, read);
             }
-        }
-    }
-
-    private void copyDirectory(File source, File target) throws IOException {
-        if (source.isDirectory()) {
-            if (!target.exists() && !target.mkdirs()) {
-                throw new IOException("Failed to create directory: " + target.getAbsolutePath());
-            }
-
-            File[] files = source.listFiles();
-            if (files == null) {
-                return;
-            }
-
-            for (File file : files) {
-                copyDirectory(file, new File(target, file.getName()));
-            }
-            return;
-        }
-
-        try (FileInputStream fis = new FileInputStream(source)) {
-            copyStreamToFile(fis, target);
-        }
-    }
-
-    private void copyDirectoryPreservingExisting(
-            File source, File target, String entryPath, Set<String> overwriteFiles, Set<String> overwriteFolders) throws IOException {
-        copyDirectoryPreservingExisting(
-                source, source, target, normalizeEntryPath(entryPath), overwriteFiles, overwriteFolders);
-    }
-
-    private void copyDirectoryPreservingExisting(
-            File root, File source, File target, String entryPath,
-            Set<String> overwriteFiles, Set<String> overwriteFolders) throws IOException {
-        if (source.isDirectory()) {
-            if (!target.exists() && !target.mkdirs()) {
-                throw new IOException("Failed to create directory: " + target.getAbsolutePath());
-            }
-
-            File[] files = source.listFiles();
-            if (files == null) {
-                return;
-            }
-
-            for (File file : files) {
-                copyDirectoryPreservingExisting(
-                        root, file, new File(target, file.getName()), entryPath, overwriteFiles, overwriteFolders);
-            }
-            return;
-        }
-
-        String relativePath = root.toPath().relativize(source.toPath()).toString().replace('\\', '/');
-        boolean mayReplace = canReplaceImportedPath(relativePath, entryPath, overwriteFiles, overwriteFolders);
-        if (target.exists() && !mayReplace) {
-            return;
-        }
-
-        try (FileInputStream fis = new FileInputStream(source)) {
-            copyStreamToFile(fis, target);
         }
     }
 

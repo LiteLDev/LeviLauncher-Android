@@ -344,72 +344,57 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
     private void queryStates() {
         int request = ++queryRequest;
         GameVersion target = instance;
-        if (target == null) {
-            // No instance to install to (all were removed): nothing to query, nothing stays "Checking…". A modpack
-            // can still make one: the database and the releases are read for it.
-            dbLoading = false;
-            loaderState = CatalogModels.InstallState.failed(PackageService.ERR_TARGET_NOT_FOUND);
-            packageState = loaderState;
-            render();
-            PackageService.EXECUTOR.execute(() -> {
-                LeviLamina.Db d = null;
-                try {
-                    d = LeviLamina.DbClient.get().load(ctx, false).db;
-                } catch (PackageService.Failure | RuntimeException e) {
-                    PackageService.warn("install dialog: LeviLamina database unavailable: " + e.getMessage());
-                }
-                LeviLamina.Db loaded = d;
-                List<GameRelease> known = new VersionCatalog(activity).cached();
-                main.post(() -> {
-                    if (request != queryRequest || closed) {
-                        return;
-                    }
-                    db = loaded;
-                    releases = known;
-                    render();
-                });
-            });
-            return;
-        }
-        String packageId = variant.packageIdentifier;
+        CatalogModels.PackageFile file = variant.findFile(version);
+        List<CatalogModels.PackageFile> candidates = file == null ? variant.files : Collections.singletonList(file);
+        boolean needsDb = candidates.stream().anyMatch(candidate -> !candidate.llRanges.isEmpty());
+        boolean isModpack = candidates.stream().anyMatch(candidate -> candidate.modpack);
+        dbLoading = needsDb && db == null;
+        boolean fetchDb = dbLoading;
+
         PackageService.EXECUTOR.execute(() -> {
-            // The install states are a local read: shown before the database, which may need the network.
             CatalogModels.InstallState ll;
-            CatalogModels.InstallState p;
-            try {
-                List<CatalogModels.InstallState> states = PackageService.get().installStates(target,
-                        Arrays.asList(PackageService.LEVILAMINA_PACKAGE_ID, packageId));
-                ll = states.get(0);
-                p = states.get(1);
-            } catch (RuntimeException e) {
-                PackageService.warn("install dialog: state query failed", e);
-                ll = CatalogModels.InstallState.failed("ERR_PACKAGE_QUERY_FAILED");
-                p = ll;
-            }
-            CatalogModels.InstallState llState = ll;
-            CatalogModels.InstallState pkgState = p;
-            main.post(() -> {
-                if (request != queryRequest || closed) {
-                    return;
+            CatalogModels.InstallState pkgState;
+            if (target == null) {
+                ll = CatalogModels.InstallState.failed(PackageService.ERR_TARGET_NOT_FOUND);
+                pkgState = ll;
+            } else {
+                try {
+                    List<CatalogModels.InstallState> states = PackageService.get().installStates(target,
+                            Arrays.asList(PackageService.LEVILAMINA_PACKAGE_ID, variant.packageIdentifier));
+                    ll = states.get(0);
+                    pkgState = states.get(1);
+                } catch (RuntimeException e) {
+                    PackageService.warn("install dialog: state query failed", e);
+                    ll = CatalogModels.InstallState.failed(PackageService.ERR_PACKAGE_QUERY_FAILED);
+                    pkgState = ll;
                 }
-                loaderState = llState;
-                packageState = pkgState;
+            }
+            CatalogModels.InstallState installedLoader = ll;
+            CatalogModels.InstallState installedPackage = pkgState;
+            List<GameRelease> known = Collections.emptyList();
+            if (isModpack) {
+                VersionCatalog catalog = new VersionCatalog(activity);
+                known = ModpackSetup.availableGames(activity, catalog.cached());
+            }
+            List<GameRelease> available = known;
+            main.post(() -> {
+                if (request != queryRequest || closed) return;
+                loaderState = installedLoader;
+                packageState = installedPackage;
+                releases = available;
                 render();
             });
-            LeviLamina.Db d = null;
+            if (!fetchDb) return;
+            LeviLamina.Db loaded = null;
             try {
-                d = LeviLamina.DbClient.get().load(ctx, false).db;
+                loaded = LeviLamina.DbClient.get().load(ctx, false).db;
             } catch (PackageService.Failure | RuntimeException e) {
                 PackageService.warn("install dialog: LeviLamina database unavailable: " + e.getMessage());
             }
-            LeviLamina.Db loaded = d;
-            List<GameRelease> known = new VersionCatalog(activity).cached();
+            LeviLamina.Db mapping = loaded;
             main.post(() -> {
-                if (request != queryRequest || closed) {
-                    return;
-                }
-                db = loaded;
-                releases = known;
+                if (request != queryRequest || closed) return;
+                db = mapping;
                 dbLoading = false;
                 render();
             });
@@ -527,7 +512,8 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
                 String text = t.needsLoader()
                         ? c.getString(R.string.pkg_notice_new_instance, version, t.game.versionName, t.loaderVersion)
                         : c.getString(R.string.pkg_notice_new_instance_game, version, t.game.versionName);
-                return ModpackSetup.canDownload(c) ? text : text + " " + c.getString(R.string.pkg_notice_new_instance_sign_in);
+                return ModpackSetup.canDownload(c) || !ModpackSetup.needsDownload(c, t.game)
+                        ? text : text + " " + c.getString(R.string.pkg_notice_new_instance_sign_in);
             }
             default:
                 return "";
@@ -593,11 +579,13 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
     private void newInstance(InstallPlanner.SetupTarget t) {
         String identifier = variant.packageIdentifier;
         String v = version;
+        CatalogModels.PackageFile file = variant.findFile(v);
+        boolean lipManifest = file != null && file.lipManifest;
         Activity a = activity;
         dismiss();
         ModpackFlow.newInstance(a, t, pkg.name, (tools, target) -> {
             tools.addLog(TaskSession.LogLevel.INFO, identifier + "@" + v);
-            return PackageService.get().installPackage(tools.cancel(), tools.listener(), target, identifier, v);
+            return PackageService.get().installPackage(tools.cancel(), tools.listener(), target, identifier, v, lipManifest);
         });
     }
 
@@ -643,6 +631,7 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
         String label = primaryLabel(primary);
         String identifier = variant.packageIdentifier;
         String v = version;
+        boolean lipManifest = m.plan != null && m.plan.file != null && m.plan.file.lipManifest;
         TaskSession.Options options = TaskSession.Options
                 .builder(PackagesActivity.Instances.targetName(getContext(), target))
                 .title(InstallDialog.Model.taskAction(primary))
@@ -654,7 +643,7 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
         TaskSession s = TaskDialog.start(activity, options,
                 tools -> {
                     tools.addLog(TaskSession.LogLevel.INFO, label + " " + identifier + "@" + v);
-                    return PackageService.get().installPackage(tools.cancel(), tools.listener(), target, identifier, v);
+                    return PackageService.get().installPackage(tools.cancel(), tools.listener(), target, identifier, v, lipManifest);
                 },
                 (finished, result) -> {
                     InstallDialog d = self.get();
@@ -849,7 +838,7 @@ public final class InstallDialog extends Dialog implements DefaultLifecycleObser
         public static Model of(Input in) {
             List<Notice> notices = new ArrayList<>();
             boolean needsLoaderCheck = in.variant != null && fileNeedsLoader(in);
-            if (in.loader == null || in.pkg == null || in.dbLoading) {
+            if (in.loader == null || in.pkg == null || needsLoaderCheck && in.dbLoading) {
                 if (needsLoaderCheck && (in.loader == null || in.dbLoading)) {
                     notices.add(new Notice(NoticeType.CHECKING_LOADER, Level.INFO, ""));
                 }

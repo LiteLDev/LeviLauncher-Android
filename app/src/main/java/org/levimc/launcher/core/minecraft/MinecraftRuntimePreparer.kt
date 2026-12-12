@@ -98,8 +98,7 @@ object MinecraftRuntimePreparer {
         try {
             listener.onProgress(34, "Checking mods")
             val modManager = ModManager.getInstance()
-            modManager.setCurrentVersion(version)
-            if (workspaceLock != null) modManager.reloadModsForLaunch() else modManager.reloadMods()
+            val mods = if (workspaceLock != null) modManager.reloadModsForLaunch(version) else emptyList()
             trace.mark("ModManager state prepared")
 
             if (gameManager.shouldLoadMallocRedirect()) {
@@ -150,14 +149,14 @@ object MinecraftRuntimePreparer {
             }
 
             //nativeSetupRuntime(modManager.currentVersion?.modsDir?.absolutePath.toString())
-            val nativeModResult = loadNativeMods(context, launchIntent, modManager, listener, trace)
+            val nativeModResult = loadNativeMods(context, launchIntent, version, mods, listener, trace)
 
             try {
                 val profileId = MinecraftLauncher.getStorageProfileId(version)
                 val internalGameData = LauncherStorage.getStorageGameDataDir(context, profileId, version.versionIsolation, false)
                 val externalGameData = LauncherStorage.getStorageGameDataDir(context, profileId, version.versionIsolation, true)
                 val bundledPackCount = BundledResourcePackInstaller.sync(
-                    modManager.mods,
+                    mods,
                     nativeModResult.loadedModIds,
                     internalGameData,
                     externalGameData
@@ -185,9 +184,13 @@ object MinecraftRuntimePreparer {
      */
     private fun checkPackageWorkspace(version: GameVersion, trace: LaunchTrace): PackageService.Held? {
         val workspace = PackageService.get().workspaceDir(version)
-        if (!workspace.isDirectory) return null
+        if (!workspace.isDirectory && version.modsDir == null) return null
+        if (!workspace.isDirectory && !workspace.mkdirs() && !workspace.isDirectory) {
+            trace.warning("Package workspace is unavailable", workspace.absolutePath)
+            return null
+        }
         val held = try {
-            PackageService.get().lockWorkspaceForLaunch(workspace)
+            PackageService.get().lockWorkspaceForLaunch(workspace, version)
         } catch (error: java.io.IOException) {
             trace.error("package workspace check failed", error.message ?: "")
             throw IllegalStateException(error.message, error)
@@ -395,20 +398,22 @@ object MinecraftRuntimePreparer {
     private fun loadNativeMods(
         context: Context,
         launchIntent: Intent,
-        modManager: ModManager,
+        version: GameVersion,
+        mods: List<Mod>,
         listener: ProgressListener,
         trace: LaunchTrace
     ): NativeModLoadResult {
         val cacheDir = resolveNativeModCacheDir(context, launchIntent)
         trace.mark(
             "Native mod loading started",
-            "mods=${modManager.currentVersion?.modsDir?.absolutePath ?: "<unknown>"}"
+            "mods=${version.modsDir?.absolutePath ?: "<unknown>"}"
         )
         val modLoadLabels = java.util.IdentityHashMap<Mod, String>()
         val skippedIncompatibleMods = mutableListOf<String>()
         val loadedModIds = linkedSetOf<String>()
         ModNativeLoader.loadEnabledSoMods(
-            modManager,
+            version,
+            mods,
             cacheDir,
             object : ModNativeLoader.LoadListener {
                 override fun onScanStarted(totalEnabled: Int) {

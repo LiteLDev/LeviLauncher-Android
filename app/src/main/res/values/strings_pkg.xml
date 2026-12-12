@@ -512,9 +512,10 @@
     <string name="pkg_modpack_export_failed">Export failed: %1$s</string>
     <string name="pkg_modpack_export_nothing">Nothing in this instance can be shared.</string>
     <string name="pkg_modpack_import_title">Import package</string>
+    <string name="pkg_modpack_import_existing">Use an existing instance</string>
     <string name="pkg_modpack_import_reading">Reading the file…</string>
     <string name="pkg_modpack_import_failed">This file cannot be imported: %1$s</string>
-    <string name="pkg_not_a_modpack">%1$s is not a modpack. A .mcmodpack file must contain a lip.toml whose client entry depends on @modpack and on github.com/LiteLDev/minecraft.</string>
+    <string name="pkg_not_a_modpack">%1$s is not a modpack. A .mcmodpack file must contain a lip.toml whose client entry depends on @modpack and declares a Minecraft or LeviLamina dependency.</string>
     <string name="pkg_modpack_import_no_entry">It has nothing for this device (client, %1$s).</string>
     <string name="pkg_modpack_import_no_game_dependency">It is a modpack, but it depends on neither Minecraft (github.com/LiteLDev/minecraft) nor LeviLamina, so the game it runs on is not known.</string>
     <string name="pkg_modpack_import_no_game">No release of Minecraft on the Download page runs LeviLamina %1$s.</string>

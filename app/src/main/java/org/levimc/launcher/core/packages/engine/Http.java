@@ -10,6 +10,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 import okhttp3.Call;
@@ -37,6 +39,7 @@ final class Http {
     private final OkHttpClient client;
     private final File cacheDir;
     private final String proxy;
+    private final Set<String> preferDirect = new HashSet<>();
 
     /** {@code githubProxy} is the URI that GitHub requests are sent through, or null. */
     Http(OkHttpClient client, File cacheDir, String githubProxy, Cancel cancel, Listener listener) {
@@ -82,15 +85,22 @@ final class Http {
         return out.equals(url) ? null : out;
     }
 
-    /** Runs {@code attempt} through the proxy when it applies, then directly; failures are {@code NETWORK}. */
+    /** Runs {@code attempt} using the last working route for the host, with the other route as fallback. */
     <T> T withProxy(String url, Attempt<T> attempt) throws PackageException {
         String via = proxied(proxy, url);
-        List<String> urls = via == null ? Collections.singletonList(url) : Arrays.asList(via, url);
+        String host = via == null ? "" : HttpUrl.get(url).host();
+        List<String> urls = via == null ? Collections.singletonList(url)
+                : preferDirect.contains(host) ? Arrays.asList(url, via) : Arrays.asList(via, url);
         PackageException failure = null;
         for (String u : urls) {
             cancel.check();
             try {
-                return attempt.run(u);
+                T result = attempt.run(u);
+                if (via != null) {
+                    if (u.equals(url)) preferDirect.add(host);
+                    else preferDirect.remove(host);
+                }
+                return result;
             } catch (IOException e) {
                 cancel.check();
                 failure = new PackageException(PackageException.Kind.NETWORK, null, "Cannot get " + u + ": " + e.getMessage(), e);
@@ -98,7 +108,10 @@ final class Http {
                 cancel.check();
                 failure = e;
             }
-            if (u.equals(via)) listener.log(Listener.Level.WARN, failure.getMessage() + "; trying GitHub directly");
+            if (urls.size() > 1 && u.equals(urls.get(0))) {
+                listener.log(Listener.Level.WARN, failure.getMessage()
+                        + (u.equals(via) ? "; trying GitHub directly" : "; trying the GitHub proxy"));
+            }
         }
         throw failure;
     }

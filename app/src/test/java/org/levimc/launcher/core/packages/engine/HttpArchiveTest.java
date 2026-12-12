@@ -115,6 +115,17 @@ public class HttpArchiveTest {
     }
 
     @Test
+    public void aFailedMirrorIsNotRetriedForEveryAsset() throws Exception {
+        server.files.put("github.com/first.zip", TestHttps.zip("first", "1"));
+        server.files.put("github.com/second.zip", TestHttps.zip("second", "2"));
+        Http http = server.http(cache, "https://proxy.test", new Cancel());
+        http.zip("https://github.com/first.zip", false, "first").close();
+        http.zip("https://github.com/second.zip", false, "second").close();
+        assertEquals(Arrays.asList("GET proxy.test/https://github.com/first.zip", "GET github.com/first.zip",
+                "GET github.com/second.zip"), server.requests);
+    }
+
+    @Test
     public void failuresAreNotCached() throws Exception {
         server.files.put("example.com/text", "hello".getBytes(StandardCharsets.UTF_8));
         Http http = server.http(cache, null, new Cancel());
@@ -171,8 +182,9 @@ public class HttpArchiveTest {
         assertEquals(Arrays.asList("GET proxy.test/gh/https://github.com/o/r/a.zip", "GET github.com/o/r/a.zip"), server.requests);
         server.files.put("proxy.test/gh/https://github.com/o/r/b.zip", TestHttps.zip("b", ""));
         http.zip("https://github.com/o/r/b.zip", false, "p").close();
-        assertEquals("GET proxy.test/gh/https://github.com/o/r/b.zip", server.requests.get(2));
-        assertEquals(3, server.requests.size());
+        assertEquals("GET github.com/o/r/b.zip", server.requests.get(2));
+        assertEquals("GET proxy.test/gh/https://github.com/o/r/b.zip", server.requests.get(3));
+        assertEquals(4, server.requests.size());
         assertFalse(new File(cache, Http.entryName("https://proxy.test/gh/https://github.com/o/r/b.zip")).exists());
         assertTrue(new File(cache, Http.entryName("https://github.com/o/r/b.zip")).exists());
     }

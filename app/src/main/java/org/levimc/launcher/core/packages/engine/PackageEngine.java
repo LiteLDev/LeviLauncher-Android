@@ -185,51 +185,101 @@ public final class PackageEngine {
         }
     }
 
+    public boolean importLocalMod(String folder, File source, java.util.function.Predicate<String> replace,
+                                  Cancel cancel, Listener listener) throws PackageException {
+        cancel.check();
+        if (!validModFolder(folder)) return false;
+        try (Journal journal = Journal.lock(root, Journal.outsideRoots(layout));
+             Archive archive = Archive.directory(source)) {
+            if (Journal.exists(root)) journal.recover(listener);
+            StateFile old = load(null);
+            if (old == null) old = new StateFile(SIDE, devicePlatform, Collections.emptyList());
+            StateFile next = withoutLocalModOwner(old, folder);
+            if (next == null) return false;
+            journal.begin();
+            try {
+                new Workspace(root, next.packages, journal, false, cancel, listener, layout).importLocalMod(folder, archive, replace);
+                cancel.check();
+                journal.commit(next.toJson());
+                return true;
+            } catch (PackageException | RuntimeException e) {
+                try {
+                    journal.undo();
+                } catch (PackageException recovery) {
+                    e.addSuppressed(recovery);
+                }
+                throw e;
+            }
+        }
+    }
+
+    /** Releases the content-package record before a confirmed deletion of the entire mod folder. */
     public boolean releaseLocalMod(String folder, Cancel cancel, Listener listener) throws PackageException {
         cancel.check();
-        if (folder == null || !folder.matches("[A-Za-z0-9][A-Za-z0-9._-]*")) return false;
-        String prefix = Resolver.key("mods/" + folder + "/");
+        if (!validModFolder(folder)) return false;
         try (Journal journal = Journal.lock(root, Journal.outsideRoots(layout))) {
             if (Journal.exists(root)) journal.recover(listener);
             StateFile old = load(null);
             if (old == null) return true;
-            if (!SIDE.equals(old.side) || !devicePlatform.equals(old.platform)) return false;
-            StateFile.Pkg owner = null;
-            for (StateFile.Pkg p : old.packages) {
-                for (String file : p.files) {
-                    if (!Resolver.key(file).startsWith(prefix)) continue;
-                    if (owner != null && owner != p) return false;
-                    owner = p;
+            StateFile next = withoutLocalModOwner(old, folder);
+            if (next == null) return false;
+            if (next != old) {
+                cancel.check();
+                try {
+                    TextFormats.writeAtomically(new File(root, StateFile.PATH), next.toJson());
+                } catch (IOException e) {
+                    throw Journal.io("Cannot write the state file", e);
                 }
-            }
-            if (owner == null) return true;
-            if (!owner.explicit || !owner.variant.isEmpty()
-                    || !Resolver.key(owner.manifest.id).equals(Resolver.key("levimc.internal/mcmod/" + folder))) return false;
-            if (Source.parse(owner.ref).kind != Source.Kind.LOCAL) return false;
-            Manifest.Entry entry = owner.manifest.entry(owner.variant, old.side, old.platform);
-            if (entry == null || entry.modpack || !entry.deps.isEmpty() || entry.assets.size() != 1
-                    || entry.mcmod() == null || !entry.preInstall.isEmpty() || !entry.postInstall.isEmpty()
-                    || !entry.preUninstall.isEmpty() || !entry.postUninstall.isEmpty()
-                    || !entry.preserve.isEmpty() || !entry.purge.isEmpty()) return false;
-            for (String file : owner.files) if (!Resolver.key(file).startsWith(prefix)) return false;
-            for (StateFile.Pkg p : old.packages) {
-                if (p == owner) continue;
-                Manifest.Entry other = p.manifest.entry(p.variant, old.side, old.platform);
-                if (other == null) return false;
-                for (String dep : other.deps.keySet()) {
-                    if (Resolver.key(dep).equals(Resolver.key(owner.identity()))) return false;
-                }
-            }
-            cancel.check();
-            List<StateFile.Pkg> kept = new ArrayList<>(old.packages);
-            kept.remove(owner);
-            try {
-                TextFormats.writeAtomically(new File(root, StateFile.PATH), new StateFile(old.side, old.platform, kept).toJson());
-            } catch (IOException e) {
-                throw Journal.io("Cannot write the state file", e);
             }
             return true;
         }
+    }
+
+    private static boolean validModFolder(String folder) {
+        return folder != null && !folder.isEmpty() && !folder.equals(".") && !folder.equals("..")
+                && folder.indexOf('/') < 0 && folder.indexOf('\\') < 0 && folder.indexOf('\0') < 0;
+    }
+
+    private StateFile withoutLocalModOwner(StateFile old, String folder) throws PackageException {
+        if (!SIDE.equals(old.side) || !devicePlatform.equals(old.platform)) return null;
+        String prefix = Resolver.key("mods/" + folder + "/");
+        StateFile.Pkg owner = null;
+        for (StateFile.Pkg pkg : old.packages) {
+            for (String file : pkg.files) {
+                if (!Resolver.key(file).startsWith(prefix)) continue;
+                if (owner != null && owner != pkg) return null;
+                owner = pkg;
+            }
+        }
+        if (owner == null) return old;
+        if (!replaceableLocalMod(old, owner, folder, prefix)) return null;
+        List<StateFile.Pkg> kept = new ArrayList<>(old.packages);
+        kept.remove(owner);
+        return new StateFile(old.side, old.platform, kept);
+    }
+
+    private static boolean replaceableLocalMod(StateFile state, StateFile.Pkg owner, String folder, String prefix)
+            throws PackageException {
+        if (!owner.explicit || !owner.variant.isEmpty()
+                || !owner.manifest.id.equalsIgnoreCase("levimc.internal/mcmod/" + folder)) {
+            return false;
+        }
+        if (Source.parse(owner.ref).kind != Source.Kind.LOCAL) return false;
+        Manifest.Entry entry = owner.manifest.entry(owner.variant, state.side, state.platform);
+        if (entry == null || entry.modpack || !entry.deps.isEmpty() || entry.assets.size() != 1
+                || entry.mcmod() == null || !entry.preInstall.isEmpty() || !entry.postInstall.isEmpty()
+                || !entry.preUninstall.isEmpty() || !entry.postUninstall.isEmpty()
+                || !entry.preserve.isEmpty() || !entry.purge.isEmpty()) return false;
+        for (String file : owner.files) if (!Resolver.key(file).startsWith(prefix)) return false;
+        for (StateFile.Pkg pkg : state.packages) {
+            if (pkg == owner) continue;
+            Manifest.Entry other = pkg.manifest.entry(pkg.variant, state.side, state.platform);
+            if (other == null) return false;
+            for (String dep : other.deps.keySet()) {
+                if (Resolver.key(dep).equals(Resolver.key(owner.identity()))) return false;
+            }
+        }
+        return true;
     }
 
     /** The state file, read without the lock (workspace 7.2); a tooth_lock.json is read without commits. */
