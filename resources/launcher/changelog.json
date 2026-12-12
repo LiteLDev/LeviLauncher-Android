@@ -1,36 +1,16 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher v1.7.6",
-  "summary": "Restored manual mod load order and fixed Minecraft launch, pack imports, and LeviMC compatibility issues.",
+  "headline": "LeviLauncher v1.7.7",
+  "summary": "Fixed content re-imports and an Android 9 mod menu crash.",
   "sections": [
     {
-      "title": "v1.7.6 - Fixes",
+      "title": "v1.7.7 - Fixes",
       "items": [
         {
-          "text": "Fixed launch, package installs, and mod imports when the installed Minecraft instance was missing its workspace."
+          "text": "Re-importing deleted packs, add-ons, and worlds now restores the missing files."
         },
         {
-          "text": "Fixed resource and behavior pack imports for instances that use shared storage."
-        },
-        {
-          "text": "Fixed .mcmodpack imports targeting Minecraft 1.26.70 and added the option to import into a compatible existing instance."
-        },
-        {
-          "text": "Newly imported mods now appear on the Mods page automatically."
-        },
-        {
-          "text": "Fixed LeviMC incorrectly marking Android builds such as Arke 0.2.0 as incompatible with Minecraft 1.26.70.3."
-        }
-      ]
-    },
-    {
-      "title": "v1.7.6 - Improvements",
-      "items": [
-        {
-          "text": "Restored drag-and-drop mod load ordering and recovered saved orders from older profiles. Required dependencies still load first."
-        },
-        {
-          "text": "Reduced repeated mod scans during Minecraft startup."
+          "text": "Fixed a crash when opening the mod menu on Android 9."
         }
       ]
     }
