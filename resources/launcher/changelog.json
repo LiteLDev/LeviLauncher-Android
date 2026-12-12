@@ -1,32 +1,38 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher v1.7.3",
-  "summary": "Added Minecraft 26.70 support for inbuilt mods, fixed PojavControls, and reorganized content downloads into the Resource Hub with LeviMC and CurseForge. Native mods, including upcoming LeviLamina mods, will be published on LeviMC.",
+  "headline": "LeviLauncher v1.7.4",
+  "summary": "Added modpack import and export, seasonal snowfall, optional unbuffered touchscreen input, and refined LeviMC package management.",
   "sections": [
     {
-      "title": "v1.7.3 - New Features",
+      "title": "v1.7.4 - New Features",
       "items": [
         {
-          "text": "Added Minecraft 26.70 support for inbuilt mods."
-        }
-      ]
-    },
-    {
-      "title": "v1.7.3 - Improvements",
-      "items": [
-        {
-          "text": "Renamed Content Download to Resource Hub and Marketplace to LeviMC, with LeviMC listed first, followed by CurseForge."
+          "text": "Added .mcmodpack import and export support for sharing instances with mods, packs, worlds, and configurations."
         },
         {
-          "text": "Removed the External Mods download catalog. Native mods will now be published on LeviMC, including upcoming LeviLamina mods."
+          "text": "Added seasonal snowfall in dark mode with an option to disable it in Settings."
+        },
+        {
+          "text": "Added an optional unbuffered touchscreen input setting for improved responsiveness (disabled by default in settings)."
         }
       ]
     },
     {
-      "title": "v1.7.3 - Fixes",
+      "title": "v1.7.4 - Improvements",
       "items": [
         {
-          "text": "Fixed PojavControls touch issues"
+          "text": "Improved LeviMC package management and access to the developer guide."
+        }
+      ]
+    },
+    {
+      "title": "v1.7.4 - Fixes",
+      "items": [
+        {
+          "text": "Fixed overlay buttons being drawn outside the game window."
+        },
+        {
+          "text": "Fixed unnecessary LeviLamina installations when it is not required."
         }
       ]
     }
