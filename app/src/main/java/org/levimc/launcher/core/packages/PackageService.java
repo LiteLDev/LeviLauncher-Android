@@ -25,7 +25,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.TimeZone;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -376,7 +375,7 @@ public final class PackageService {
         } catch (IOException e) {
             key = dir.getAbsolutePath();
         }
-        return locks.computeIfAbsent(key, k -> new Semaphore(1));
+        return locks.computeIfAbsent(key, k -> new Semaphore(1, true));
     }
 
     /** Whether an operation holds dir (launch, backup and delete guards). */
@@ -404,6 +403,10 @@ public final class PackageService {
     public Held tryLock(File dir) {
         Semaphore lock = lockOf(dir);
         if (!lock.tryAcquire()) return null;
+        return held(lock);
+    }
+
+    private Held held(Semaphore lock) {
         AtomicInteger once = new AtomicInteger();
         return () -> {
             if (once.getAndIncrement() == 0) lock.release();
@@ -417,13 +420,40 @@ public final class PackageService {
     public Held lockWorkspace(File dir) throws IOException {
         Held held = tryLock(dir);
         if (held == null) throw new IOException(context.getString(org.levimc.launcher.R.string.pkg_err_workspace_busy));
+        return recoverHeld(dir, held, new Cancel());
+    }
+
+    public Held waitWorkspace(File dir, Cancel cancel) throws IOException, PackageException {
+        Semaphore lock = lockOf(dir);
+        acquire(ms -> lock.tryAcquire(ms, TimeUnit.MILLISECONDS), cancel);
+        return recoverHeld(dir, held(lock), cancel);
+    }
+
+    public Held lockWorkspaceForLaunch(File dir) throws IOException {
+        Semaphore lock = lockOf(dir);
         try {
-            if (PackageEngine.hasJournal(dir)) engine(dir).recover(new Cancel(), logListener());
-        } catch (PackageException e) {
-            held.close();
-            throw new IOException(context.getString(org.levimc.launcher.R.string.pkg_err_recover_failed, e.getMessage()), e);
+            long seconds = android.os.Looper.myLooper() == android.os.Looper.getMainLooper() ? 0 : 15;
+            if (!lock.tryAcquire(seconds, TimeUnit.SECONDS)) {
+                throw new IOException(context.getString(org.levimc.launcher.R.string.pkg_err_workspace_busy));
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException(e);
         }
-        return held;
+        return recoverHeld(dir, held(lock), new Cancel());
+    }
+
+    private Held recoverHeld(File dir, Held held, Cancel cancel) throws IOException {
+        boolean success = false;
+        try {
+            if (PackageEngine.hasJournal(dir)) engine(dir).recover(cancel, logListener());
+            success = true;
+            return held;
+        } catch (PackageException e) {
+            throw new IOException(context.getString(org.levimc.launcher.R.string.pkg_err_recover_failed, e.getMessage()), e);
+        } finally {
+            if (!success) held.close();
+        }
     }
 
     private interface TryAcquire {
@@ -741,31 +771,6 @@ public final class PackageService {
         } catch (PackageException e) {
             return fail(l, e, ERR_PACKAGE_INSTALL_FAILED);
         }
-    }
-
-    /** The workspaces adopted since the app started (adoption runs once per instance and process). */
-    private final Set<String> adopted = ConcurrentHashMap.newKeySet();
-
-    /**
-     * Adopts the content of an instance no package owns as content packages ({@link ContentAdoption}), on the first
-     * open of the instance in this process, in the background. Only the state and the local store change; a failure
-     * is logged and skipped.
-     */
-    public void adoptOnce(GameVersion version) {
-        File dir;
-        try {
-            dir = version == null ? null : workspaceDir(version);
-        } catch (RuntimeException e) {
-            return;
-        }
-        if (dir == null || !dir.isDirectory() || !adopted.add(dir.getAbsolutePath())) return;
-        EXECUTOR.execute(() -> {
-            try {
-                adopt(new Cancel(), logListener(), version);
-            } catch (RuntimeException e) {
-                warn("adoption of " + dir + " failed", e);
-            }
-        });
     }
 
     /** Adopts the content of the instance no package owns now; "" or the result code of the failure. */

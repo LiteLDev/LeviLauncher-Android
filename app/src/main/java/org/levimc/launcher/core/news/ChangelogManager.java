@@ -35,18 +35,19 @@ public final class ChangelogManager {
     private ChangelogManager() {
     }
 
-    public static void showIfNeeded(Activity activity, Runnable onComplete) {
+    public static CustomAlertDialog showIfNeeded(Activity activity, Runnable onComplete) {
+        if (activity.isFinishing() || activity.isDestroyed()) return null;
         long currentVersionCode = getCurrentVersionCode(activity);
         if (!shouldShow(activity, currentVersionCode)) {
             run(onComplete);
-            return;
+            return null;
         }
 
         Changelog changelog = load(activity);
-        markSeen(activity, currentVersionCode);
         if (changelog == null || changelog.sections == null || changelog.sections.isEmpty()) {
+            markSeen(activity, currentVersionCode);
             run(onComplete);
-            return;
+            return null;
         }
 
         View content = LayoutInflater.from(activity).inflate(R.layout.dialog_changelog_content, null, false);
@@ -70,12 +71,13 @@ public final class ChangelogManager {
                 .setTitleText(activity.getString(R.string.changelog_title))
                 .setCustomView(content)
                 .setBlurBackground(true)
-                .setPositiveButton(activity.getString(R.string.changelog_continue), null)
+                .setPositiveButton(activity.getString(R.string.changelog_continue), v -> markSeen(activity, currentVersionCode))
                 .setOnDismissAnimationEndListener(onComplete);
         dialog.setCancelable(false);
         dialog.show();
         prepareContinueButton(activity, dialog);
         fitDialogToScreen(activity, dialog, content);
+        return dialog;
     }
 
     private static void prepareContinueButton(Context context, CustomAlertDialog dialog) {
@@ -110,7 +112,7 @@ public final class ChangelogManager {
         if (contentGroup.getChildCount() == 0) return;
         View dialogRoot = contentGroup.getChildAt(0);
         dialogRoot.post(() -> dialogRoot.post(() -> {
-            if (!dialog.isShowing()) return;
+            if (!dialog.isShowing() || activity.isFinishing() || activity.isDestroyed() || !dialogRoot.isAttachedToWindow()) return;
             View customContainerView = dialog.findViewById(R.id.custom_view_container);
             View buttonContainer = dialog.findViewById(R.id.btn_container);
             if (!(dialogRoot instanceof LinearLayout) || !(customContainerView instanceof LinearLayout)) return;

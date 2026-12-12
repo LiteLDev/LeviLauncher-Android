@@ -124,6 +124,23 @@ final class Workspace {
         if (uninstallHooks) hooks(e.postUninstall, p.identity(), "post_uninstall");
     }
 
+    void removeDisabledManifests(StateFile.Pkg removed, Manifest.Entry entry) throws PackageException {
+        for (String f : removed.files) {
+            String[] parts = f.split("/", -1);
+            if (parts.length != 3 || !parts[0].equalsIgnoreCase(MODS) || !parts[2].equals("manifest.json")) continue;
+            if (matchesAny(entry.preserve, f) || kind(f) != NONE) continue;
+            String disabled = f + ".close";
+            boolean owned = false;
+            for (String path : owners.keySet()) {
+                if (path.equalsIgnoreCase(f) || path.equalsIgnoreCase(disabled)) {
+                    owned = true;
+                    break;
+                }
+            }
+            if (!owned && !matchesAny(entry.preserve, disabled) && kind(disabled) == FILE) delete(disabled);
+        }
+    }
+
     /** Deletes the paths below {@code dir} that match {@code glob} exactly, {@code depth} levels down. */
     private void purge(String glob, String dir, int depth) throws PackageException {
         for (String name : list(dir)) {

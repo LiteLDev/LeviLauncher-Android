@@ -151,14 +151,23 @@ public final class LauncherDialogs {
         DialogBackdrop backdrop;
         boolean decorated;
         Binding(Dialog dialog, int width, boolean blur) { this.dialog = new WeakReference<>(dialog); maxWidth = width; this.blur = blur; }
-        @Override public void onViewAttachedToWindow(View view) { view.post(this::apply); }
-        @Override public void onViewDetachedFromWindow(View view) { if (backdrop != null) backdrop.release(); backdrop = null; }
+        final Runnable applyTask = this::apply;
+        @Override public void onViewAttachedToWindow(View view) { view.post(applyTask); }
+        @Override public void onViewDetachedFromWindow(View view) {
+            view.removeCallbacks(applyTask);
+            if (backdrop != null) backdrop.release();
+            backdrop = null;
+        }
 
         void apply() {
             Dialog current = dialog.get();
             if (current == null || !current.isShowing() || current.getWindow() == null) return;
             Context context = current.getContext();
             Window window = current.getWindow();
+            View decor = window.getDecorView();
+            if (!decor.isAttachedToWindow()) return;
+            android.app.Activity owner = DialogBackdrop.activity(context);
+            if (owner != null && (owner.isFinishing() || owner.isDestroyed())) return;
             ViewGroup content = current.findViewById(android.R.id.content);
             if (!decorated && content != null && content.getChildCount() > 0) {
                 View root = content.getChildAt(0);
@@ -191,7 +200,14 @@ public final class LauncherDialogs {
             if (hasInput(content)) params.flags &= ~WindowManager.LayoutParams.FLAG_FULLSCREEN;
             else params.flags |= WindowManager.LayoutParams.FLAG_FULLSCREEN;
             params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
-            window.setAttributes(params);
+            if (!decor.isAttachedToWindow() || !current.isShowing()) return;
+            try {
+                window.setAttributes(params);
+            } catch (IllegalArgumentException e) {
+                if (!decor.isAttachedToWindow() || !current.isShowing()
+                        || e.getMessage() != null && e.getMessage().contains("not attached to window manager")) return;
+                throw e;
+            }
             window.getDecorView().setPadding(0, 0, 0, 0);
             window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
             if (blur && backdrop == null) backdrop = DialogBackdrop.acquire(context);

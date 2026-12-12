@@ -302,4 +302,60 @@ public class InternalPackagesTest {
         assertFalse(hand.exists());
         assertEquals(0, requests.get());
     }
+
+    @Test
+    public void directImportReleasesLocalOwnershipWithoutDeletingFiles() throws Exception {
+        File ws = tmp.newFolder("ws");
+        PackageEngine e = engine(ws, null);
+        String content = pkg("content", "levimc.internal/mcmod/Hand", "1.0.0",
+                "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]", "content.mcmod", mod("Hand", "hand"));
+        install(e, content);
+        File manifest = new File(ws, "mods/Hand/manifest.json");
+        File disabled = new File(ws, "mods/Hand/manifest.json.close");
+        Files.move(manifest.toPath(), disabled.toPath());
+        File config = new File(ws, "mods/Hand/settings.json");
+        Files.write(config.toPath(), "user".getBytes(StandardCharsets.UTF_8));
+        assertTrue(e.releaseLocalMod("Hand", new Cancel(), quiet));
+        assertTrue(e.state().packages.isEmpty());
+        assertTrue(disabled.isFile());
+        assertEquals("hand", new String(Files.readAllBytes(new File(ws, "mods/Hand/lib.so").toPath()), StandardCharsets.UTF_8));
+        assertEquals("user", new String(Files.readAllBytes(config.toPath()), StandardCharsets.UTF_8));
+        assertTrue(e.releaseLocalMod("Hand", new Cancel(), quiet));
+    }
+
+    @Test
+    public void directImportCannotReleaseRealOrRequiredPackages() throws Exception {
+        File ws = tmp.newFolder("ws");
+        PackageEngine e = engine(ws, null);
+        String entry = "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]";
+        install(e, pkg("real", "example.com/real", "1.0.0", entry, "content.mcmod", mod("Real", "real")));
+        assertFalse(e.releaseLocalMod("Real", new Cancel(), quiet));
+        String internal = "levimc.internal/mcmod/Hand";
+        install(e, pkg("content", internal, "1.0.0", entry, "content.mcmod", mod("Hand", "hand")));
+        install(e, pkg("dependent", "example.com/dependent", "1.0.0", "deps = { \"" + internal + "\" = \"1.0.0\" }"));
+        assertFalse(e.releaseLocalMod("Hand", new Cancel(), quiet));
+        assertEquals(3, e.state().packages.size());
+        assertTrue(new File(ws, "mods/Real/lib.so").isFile());
+        assertTrue(new File(ws, "mods/Hand/lib.so").isFile());
+    }
+
+    @Test
+    public void uninstallRemovesDisabledManifestButKeepsUserFiles() throws Exception {
+        File ws = tmp.newFolder("ws");
+        PackageEngine e = engine(ws, null);
+        String id = "example.com/real";
+        install(e, pkg("real", id, "1.0.0", "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]",
+                "content.mcmod", mod("Real", "real")));
+        File manifest = new File(ws, "mods/Real/manifest.json");
+        File disabled = new File(ws, "mods/Real/manifest.json.close");
+        Files.move(manifest.toPath(), disabled.toPath());
+        File config = new File(ws, "mods/Real/settings.json");
+        Files.write(config.toPath(), "user".getBytes(StandardCharsets.UTF_8));
+        e.uninstall(Collections.singletonList(id), false, new Cancel(), quiet);
+        assertFalse(disabled.exists());
+        assertFalse(new File(ws, "mods/Real/lib.so").exists());
+        assertTrue(config.isFile());
+        assertTrue(e.state().packages.isEmpty());
+    }
+
 }

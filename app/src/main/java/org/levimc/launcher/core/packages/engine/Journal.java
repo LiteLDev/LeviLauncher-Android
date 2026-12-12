@@ -69,21 +69,33 @@ final class Journal implements Closeable {
     /** {@link #lock(File)} for a workspace whose Bedrock layout names the directories {@code outside} beside it. */
     static Journal lock(File root, List<String> outside) throws PackageException {
         File dir = new File(root, DIR);
-        String key = dir.getAbsoluteFile().toPath().normalize().toString();
-        RandomAccessFile f = null;
+        String key;
         try {
-            if (HELD.add(key)) {
-                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
-                f = new RandomAccessFile(new File(dir, "lock"), "rw");
-                if (f.getChannel().tryLock() != null) return new Journal(root, Collections.unmodifiableList(new ArrayList<>(outside)), key, f);
-                HELD.remove(key);
-            }
+            key = dir.getCanonicalPath();
         } catch (IOException e) {
-            HELD.remove(key);
-            closeQuietly(f);
             throw io("Cannot lock the workspace " + root, e);
         }
-        closeQuietly(f);
+        if (!HELD.add(key)) {
+            throw new PackageException(PackageException.Kind.WORKSPACE_LOCKED, null, "Another operation holds the workspace " + root);
+        }
+        RandomAccessFile f = null;
+        boolean acquired = false;
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+            f = new RandomAccessFile(new File(dir, "lock"), "rw");
+            if (f.getChannel().tryLock() != null) {
+                acquired = true;
+                return new Journal(root, Collections.unmodifiableList(new ArrayList<>(outside)), key, f);
+            }
+        } catch (java.nio.channels.OverlappingFileLockException ignored) {
+        } catch (IOException e) {
+            throw io("Cannot lock the workspace " + root, e);
+        } finally {
+            if (!acquired) {
+                closeQuietly(f);
+                HELD.remove(key);
+            }
+        }
         throw new PackageException(PackageException.Kind.WORKSPACE_LOCKED, null, "Another operation holds the workspace " + root);
     }
 
