@@ -20,6 +20,7 @@ import com.google.gson.JsonParser;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.ContentPackages;
+import org.levimc.launcher.core.packages.InstalledPackages;
 import org.levimc.launcher.core.packages.ModpackExport;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.packages.engine.Cancel;
@@ -685,6 +686,14 @@ public class FileHandler {
                 postError(callback, "No selected version mods directory");
                 return;
             }
+            PackageService service = PackageService.get();
+            File workspace;
+            try {
+                workspace = service.requireWorkspace(selected);
+            } catch (PackageService.Failure e) {
+                postError(callback, e.getMessage());
+                return;
+            }
             int completed = 0;
             int processed = 0;
             String lastError = null;
@@ -706,8 +715,6 @@ public class FileHandler {
                         lastError = context.getString(R.string.user_cancelled);
                         continue;
                     }
-                    PackageService service = PackageService.get();
-                    File workspace = service.workspaceDir(selected);
                     Cancel cancel = new Cancel().withTimeout(30_000L);
                     try (PackageService.Held held = service.waitWorkspace(workspace, cancel)) {
                         if (!workspace.isDirectory() || !createDirectoryIfNeeded(targetDir)
@@ -742,8 +749,10 @@ public class FileHandler {
 
             final int processedCount = processed;
             final String finalError = lastError;
+            if (processedCount > 0) {
+                InstalledPackages.sync(workspace);
+            }
             new Handler(Looper.getMainLooper()).post(() -> {
-                modManager.refreshMods();
                 if (processedCount > 0) {
                     if (callback != null) {
                         callback.onSuccess(processedCount);

@@ -1,38 +1,36 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher v1.7.4",
-  "summary": "Added modpack import and export, seasonal snowfall, optional unbuffered touchscreen input, and refined LeviMC package management.",
+  "headline": "LeviLauncher v1.7.6",
+  "summary": "Restored manual mod load order and fixed Minecraft launch, pack imports, and LeviMC compatibility issues.",
   "sections": [
     {
-      "title": "v1.7.4 - New Features",
+      "title": "v1.7.6 - Fixes",
       "items": [
         {
-          "text": "Added .mcmodpack import and export support for sharing instances with mods, packs, worlds, and configurations."
+          "text": "Fixed launch, package installs, and mod imports when the installed Minecraft instance was missing its workspace."
         },
         {
-          "text": "Added seasonal snowfall in dark mode with an option to disable it in Settings."
+          "text": "Fixed resource and behavior pack imports for instances that use shared storage."
         },
         {
-          "text": "Added an optional unbuffered touchscreen input setting for improved responsiveness (disabled by default in settings)."
+          "text": "Fixed .mcmodpack imports targeting Minecraft 1.26.70 and added the option to import into a compatible existing instance."
+        },
+        {
+          "text": "Newly imported mods now appear on the Mods page automatically."
+        },
+        {
+          "text": "Fixed LeviMC incorrectly marking Android builds such as Arke 0.2.0 as incompatible with Minecraft 1.26.70.3."
         }
       ]
     },
     {
-      "title": "v1.7.4 - Improvements",
+      "title": "v1.7.6 - Improvements",
       "items": [
         {
-          "text": "Improved LeviMC package management and access to the developer guide."
-        }
-      ]
-    },
-    {
-      "title": "v1.7.4 - Fixes",
-      "items": [
-        {
-          "text": "Fixed overlay buttons being drawn outside the game window."
+          "text": "Restored drag-and-drop mod load ordering and recovered saved orders from older profiles. Required dependencies still load first."
         },
         {
-          "text": "Fixed unnecessary LeviLamina installations when it is not required."
+          "text": "Reduced repeated mod scans during Minecraft startup."
         }
       ]
     }
