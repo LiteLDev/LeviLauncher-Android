@@ -29,6 +29,11 @@ public class ContentImporter {
         this.context = context.getApplicationContext();
     }
 
+    public void importContent(List<Uri> uris, File gameData, ImportCallback callback) {
+        importContent(uris, new File(gameData, "resource_packs"), new File(gameData, "behavior_packs"),
+                new File(gameData, "skin_packs"), new File(gameData, "minecraftWorlds"), callback);
+    }
+
     public void importContent(List<Uri> uris, File resources, File behaviors,
                                File skins, File worlds, ImportCallback callback) {
         if (executor.isShutdown()) {
