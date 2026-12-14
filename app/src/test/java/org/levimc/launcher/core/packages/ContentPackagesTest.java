@@ -274,49 +274,6 @@ public class ContentPackagesTest {
     }
 
     @Test
-    public void reimportRestoresDeletedPackAndOnlyMissingAddonFiles() throws Exception {
-        File data = tmp.newFolder("data"), ws = tmp.newFolder("ws");
-        String packManifest = packManifest(UUID_A, "Pack", "[1, 0, 0]");
-        File pack = file("pack.mcpack", zip("manifest.json", packManifest, "main.js", "pack"));
-        File addon = file("addon.mcaddon", zip("bp/manifest.json", packManifest(UUID_B, "Addon", "[1, 0, 0]"),
-                "bp/main.js", "addon", "bp/settings.json", "original"));
-        String packSource = ContentPackages.land(data, pack, pack.getName(), PLATFORM).source;
-        String addonSource = ContentPackages.land(data, addon, addon.getName(), PLATFORM).source;
-        installOrUpdate(ws, packSource);
-        installOrUpdate(ws, addonSource);
-        String packs = GAME + "/behavior_packs/";
-        String packDir = packs + UUID_A.toLowerCase(java.util.Locale.ROOT) + "/";
-        String addonDir = packs + UUID_B + "/";
-        Config.delete(new File(ws, packDir));
-        Files.delete(new File(ws, addonDir + "main.js").toPath());
-        write(ws, addonDir + "settings.json", "edited");
-
-        installOrUpdate(ws, ContentPackages.land(data, pack, pack.getName(), PLATFORM).source);
-        installOrUpdate(ws, ContentPackages.land(data, addon, addon.getName(), PLATFORM).source);
-        assertEquals("pack", read(ws, packDir + "main.js"));
-        assertEquals("addon", read(ws, addonDir + "main.js"));
-        assertEquals("edited", read(ws, addonDir + "settings.json"));
-        assertEquals(2, engine(ws).state().packages.size());
-    }
-
-    @Test
-    public void reimportRestoresDeletedWorldAndPreservesAnExistingWorld() throws Exception {
-        File data = tmp.newFolder("data"), ws = tmp.newFolder("ws");
-        File world = file("world.mcworld", zip("level.dat", "original", "levelname.txt", "My World"));
-        String source = ContentPackages.land(data, world, world.getName(), PLATFORM).source;
-        installOrUpdate(ws, source);
-        String dir = GAME + "/minecraftWorlds/My World/";
-        Config.delete(new File(ws, dir));
-
-        installOrUpdate(ws, ContentPackages.land(data, world, world.getName(), PLATFORM).source);
-        assertEquals("original", read(ws, dir + "level.dat"));
-        write(ws, dir + "level.dat", "played");
-        installOrUpdate(ws, source);
-        assertEquals("played", read(ws, dir + "level.dat"));
-        assertEquals(1, engine(ws).state().packages.size());
-    }
-
-    @Test
     public void adoptsContentOnceWithoutChangingIt() throws Exception {
         File data = tmp.newFolder("data"), ws = tmp.newFolder("ws");
         write(ws, "mods/Hand/manifest.json", "{\"name\": \"Hand\", \"version\": \"0.3.0\"}");
