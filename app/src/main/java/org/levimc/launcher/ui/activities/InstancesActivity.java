@@ -300,11 +300,6 @@ public class InstancesActivity extends BaseActivity {
 
             @Override
             public void onSuccess(String restoredName) {
-                onSuccess(restoredName, java.util.Collections.emptyList());
-            }
-
-            @Override
-            public void onSuccess(String restoredName, java.util.List<String> warnings) {
                 finishRestoreProgress();
                 versionManager.loadAllVersions();
                 loadVersions();
@@ -314,8 +309,7 @@ public class InstancesActivity extends BaseActivity {
                 }
                 new CustomAlertDialog(InstancesActivity.this)
                         .setTitleText(getString(R.string.instance_restore_success_title))
-                        .setMessage(getString(R.string.instance_restore_success_message, restoredName)
-                                + (warnings.isEmpty() ? "" : "\n\n" + String.join("\n", warnings)))
+                        .setMessage(getString(R.string.instance_restore_success_message, restoredName))
                         .setPositiveButton(getString(R.string.confirm), null)
                         .show();
             }

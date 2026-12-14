@@ -109,7 +109,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
     private final Set<String> selected = new LinkedHashSet<>();
     private String targetName = "";
 
-    private final Runnable reload = () -> load(false);
+    private final Runnable reload = () -> load(false, true);
 
     public InstalledFragment() {
     }
@@ -189,7 +189,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
         list.setItemAnimator(null);
         list.setAdapter(adapter);
 
-        refreshButton.setOnClickListener(v -> load(true));
+        refreshButton.setOnClickListener(v -> load(true, false));
         searchButton.setOnClickListener(v -> runSearch());
         searchBox.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
@@ -212,7 +212,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
         updateSelected.setOnClickListener(v -> runBatch(true));
         uninstallSelected.setOnClickListener(v -> runBatch(false));
         selectionDone.setOnClickListener(v -> endSelection());
-        emptyAction.setOnClickListener(v -> load(true));
+        emptyAction.setOnClickListener(v -> load(true, false));
         for (View b : new View[]{refreshButton, fileButton, idButton,
                 selectAll, updateSelected, uninstallSelected, selectionDone}) {
             DynamicAnim.applyPressScale(b);
@@ -225,7 +225,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
         }
         TaskSession.addGlobalListener(this);
         targetName = targetNameOf(target());
-        load(false);
+        load(false, false);
         attachProgress();
     }
 
@@ -291,7 +291,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
         rows = Collections.emptyList();
         workspace = null;
         progress.unbind();
-        load(false);
+        load(false, false);
         attachProgress();
     }
 
@@ -300,11 +300,11 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
     private void reloadIfOld() {
         if (getView() != null && !isHidden() && loadedAt > 0
                 && SystemClock.elapsedRealtime() - loadedAt > SNAPSHOT_TTL_MS) {
-            load(false);
+            load(false, false);
         }
     }
 
-    private void load(boolean refreshCatalog) {
+    private void load(boolean refreshCatalog, boolean applyOrder) {
         if (getView() == null) {
             return;
         }
@@ -336,6 +336,9 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
             List<InstalledFragment.Model.ModEntry> mods;
             try {
                 ModManager mm = ModManager.forVersion(v);
+                if (applyOrder && !mm.isAppManager()) {
+                    InstalledPackages.applyLoadOrder(mm, ws);
+                }
                 mods = InstalledFragment.Model.ModEntry.of(mm.getMods());
             } catch (RuntimeException e) {
                 PackageService.warn("installed packages: cannot read the mods of " + v.directoryName, e);
@@ -590,7 +593,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
             }
             main.post(() -> {
                 if (req == request) {
-                    load(false);
+                    load(false, false);
                 }
             });
         });
@@ -654,7 +657,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
             if (f != null && f.getView() != null) {
                 if (changed) {
                     f.endSelection();
-                    f.load(false);
+                    f.load(false, true);
                 }
             }
         };
@@ -670,7 +673,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
         return changed -> {
             InstalledFragment f = self.get();
             if (f != null && f.getView() != null && changed) {
-                f.load(false);
+                f.load(false, true);
             }
         };
     }
@@ -680,7 +683,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
     // #region Installing
 
     void onPackagesInstalled() {
-        if (getView() != null) load(false);
+        if (getView() != null) load(false, true);
     }
 
     static String folderLabel(Uri treeUri) {
