@@ -10,7 +10,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.util.Log;
-import android.widget.Toast;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -20,14 +19,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.levimc.launcher.R;
-import org.levimc.launcher.core.content.ContentImporter;
-import org.levimc.launcher.core.content.ContentManager;
 import org.levimc.launcher.core.packages.ContentPackages;
 import org.levimc.launcher.core.packages.InstalledPackages;
-import org.levimc.launcher.core.packages.InstanceContent;
 import org.levimc.launcher.core.packages.ModpackExport;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.launcher.ui.packages.ContentImport;
 import org.levimc.launcher.ui.packages.ModpackImport;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
@@ -144,6 +141,7 @@ public class FileHandler {
             List<Uri> packageUris = new ArrayList<>();
             List<String> packageNames = new ArrayList<>();
             List<Uri> contentUris = new ArrayList<>();
+            List<String> contentNames = new ArrayList<>();
             boolean activity = context instanceof Activity;
             for (Uri uri : supportedUris) {
                 String fileName = resolveImportFileName(uri);
@@ -160,10 +158,6 @@ public class FileHandler {
                 }
                 if (needsMetadataInput(fileName)) {
                     bareUris.add(uri);
-                    continue;
-                }
-                if (activity && ContentPackages.isBedrockFile(fileName)) {
-                    contentUris.add(uri);
                     continue;
                 }
                 // A .levipack keeps its own path: a package when it has lip.toml, else a mod copied as it is.
@@ -189,6 +183,7 @@ public class FileHandler {
                     packagedUris.add(uri);
                 } else if (content != null) {
                     contentUris.add(uri);
+                    contentNames.add(fileName);
                 } else if (isMcmodFile(fileName)) {
                     McmodCheck check = checkMcmod(uri);
                     invalidMcmods.add(fileName + ": " + (check.problem != null ? check.problem : "it is not a mod"));
@@ -212,7 +207,7 @@ public class FileHandler {
                                 .setMessage(context.getString(R.string.import_confirmation_message, count))
                                 .setPositiveButton(context.getString(R.string.confirm), d -> {
                                     if (!packagedUris.isEmpty()) handleFilesWithOverwriteCheck(packagedUris, null, null, null, callback);
-                                    importBedrockContent(contentUris);
+                                    installContent(contentUris, contentNames);
                                 })
                                 .setNegativeButton(context.getString(R.string.cancel), d -> {
                                     if (callback != null) {
@@ -286,33 +281,17 @@ public class FileHandler {
         }
     }
 
-    private void importBedrockContent(List<Uri> uris) {
+    private void installContent(List<Uri> uris, List<String> names) {
         if (uris.isEmpty() || !(context instanceof Activity)) return;
         GameVersion version = versions == null ? null : versions.getSelectedVersion();
-        File gameData = InstanceContent.gameDataDir(context, version);
-        if (gameData == null) {
-            Toast.makeText(context, R.string.not_found_version, Toast.LENGTH_SHORT).show();
+        if (version == null) {
+            android.widget.Toast.makeText(context, R.string.not_found_version, android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
-        Context app = context.getApplicationContext();
-        Handler main = new Handler(Looper.getMainLooper());
-        ContentImporter importer = new ContentImporter(app);
-        importer.importContent(uris, gameData, new ContentImporter.ImportCallback() {
-            @Override
-            public void onSuccess(String message) {
-                ContentManager.getInstance(app).refreshContent();
-                main.post(() -> Toast.makeText(app, message, Toast.LENGTH_SHORT).show());
-            }
-
-            @Override
-            public void onError(String error) {
-                main.post(() -> Toast.makeText(app, error, Toast.LENGTH_LONG).show());
-            }
-
-            @Override
-            public void onProgress(int progress) {}
-        });
-        importer.shutdown();
+        Activity activity = (Activity) context;
+        for (int i = 0; i < uris.size(); i++) {
+            ContentImport.installFile(activity, version, uris.get(i), names.get(i), changed -> modManager.refreshMods());
+        }
     }
 
     private boolean needsMetadataInput(String fileName) {
