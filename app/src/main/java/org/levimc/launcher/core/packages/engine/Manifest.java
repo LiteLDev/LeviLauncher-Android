@@ -54,17 +54,10 @@ final class Manifest {
             return false;
         }
 
-        /** The asset of type "mcmod", or null; the first one of a modpack entry, which may have several. */
+        /** The asset of type "mcmod", or null. */
         Asset mcmod() {
             for (Asset a : assets) if (a.type.equals("mcmod")) return a;
             return null;
-        }
-
-        /** The assets of type "mcmod", in order. */
-        List<Asset> mcmods() {
-            List<Asset> out = new ArrayList<>();
-            for (Asset a : assets) if (a.type.equals("mcmod")) out.add(a);
-            return out;
         }
     }
 
@@ -246,16 +239,14 @@ final class Manifest {
         if (!PLATFORM.matcher(e.platform).matches()) throw new Invalid(path + ".platform", "'" + e.platform + "' is not a runtime identifier");
         JsonObject deps = object(o, "deps");
         if (deps != null) {
-            for (String written : deps.keySet()) {
-                String range = string(deps, written, true);
-                String key = written;
+            for (String key : deps.keySet()) {
+                String range = string(deps, key, true);
                 if (isVirtualDependency(key)) {
                     String problem = checkVirtualDependency(key, range);
                     if (problem != null) throw new IllegalArgumentException("dependency '" + key + "': " + problem);
                     e.modpack = true;
                     continue;
                 }
-                key = Source.expandBare(key); // a bare name is a repository of LiteLDev ("deps" of lip.toml(5))
                 String reason = checkDependencyKey(key);
                 if (reason != null) throw new IllegalArgumentException("dependency '" + key + "': " + reason);
                 if (SemVer.Range.parse(range) == null) throw new IllegalArgumentException("'" + range + "' is not a range");
@@ -302,8 +293,7 @@ final class Manifest {
         }
         int mcmods = 0;
         for (Asset a : e.assets) if (a.type.equals("mcmod")) mcmods++;
-        // A modpack embeds a mod per mcmod asset, each written to mods/<its name>/; any other entry is one mod.
-        if (mcmods > 1 && !e.modpack) throw new IllegalArgumentException("an entry has more than one mcmod asset");
+        if (mcmods > 1) throw new IllegalArgumentException("an entry has more than one mcmod asset");
         globs(o, "preserve", e.preserve);
         globs(o, "purge", e.purge);
         JsonObject hooks = object(o, "hooks");

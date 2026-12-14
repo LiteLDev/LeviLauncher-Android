@@ -174,8 +174,7 @@ final class TestHttps implements Closeable {
         Map<String, String> env = pb.environment();
         env.put("GIT_PROJECT_ROOT", gitRoot.getAbsolutePath());
         env.put("GIT_HTTP_EXPORT_ALL", "1");
-        // A proxied URL holds the whole GitHub URL ("/gh/https://github.com/..."); git refuses "//" in a path.
-        env.put("PATH_INFO", ("/" + host + (q < 0 ? target : target.substring(0, q))).replaceAll("/{2,}", "/"));
+        env.put("PATH_INFO", "/" + host + (q < 0 ? target : target.substring(0, q)));
         env.put("QUERY_STRING", q < 0 ? "" : target.substring(q + 1));
         env.put("REQUEST_METHOD", method);
         env.put("REMOTE_ADDR", "127.0.0.1");
