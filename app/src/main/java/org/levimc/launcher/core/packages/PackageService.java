@@ -347,7 +347,7 @@ public final class PackageService {
         }
     }
 
-    public File requireWorkspace(GameVersion version) throws Failure {
+    Resolved resolveState(GameVersion version) throws Failure {
         if (version == null) throw new Failure(ERR_TARGET_NOT_FOUND, "no instance", null);
         File dir;
         try {
@@ -361,11 +361,6 @@ public final class PackageService {
                 throw new Failure(ERR_TARGET_NOT_FOUND, dir.toString(), null);
             }
         }
-        return dir;
-    }
-
-    Resolved resolveState(GameVersion version) throws Failure {
-        File dir = requireWorkspace(version);
         PackageEngine.State s;
         try {
             s = new PackageEngine(dir, null, null, rid(), null).state();
