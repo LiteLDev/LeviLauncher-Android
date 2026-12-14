@@ -323,14 +323,12 @@ final class Resolver implements Closeable {
         Object v = refs.get(key(repo));
         if (v == null) {
             try {
-                http.listener.progress("resolve:" + repo, Listener.Stage.RESOLVE, repo, 0, -1, false);
                 v = git.lsRefs(repo);
             } catch (PackageException e) {
                 if (e.kind != PackageException.Kind.NETWORK) throw e;
                 v = e;
             }
             refs.put(key(repo), v);
-            http.listener.progress("resolve:" + repo, Listener.Stage.RESOLVE, repo, 1, 1, false);
         }
         if (v instanceof PackageException) throw (PackageException) v;
         @SuppressWarnings("unchecked") List<Git.Ref> list = (List<Git.Ref>) v;

@@ -165,33 +165,6 @@ final class Workspace {
         deleteOnCommit(path);
     }
 
-    void importLocalMod(String folder, Archive archive, java.util.function.Predicate<String> replace)
-            throws PackageException {
-        prepareMods();
-        String prefix = MODS + "/" + folder + "/";
-        String manifest = prefix + Bedrock.MANIFEST;
-        String disabled = manifest + ".close";
-        boolean wasDisabled = kind(disabled) == FILE;
-        for (String path : archive.files()) {
-            cancel.check();
-            String dest = prefix + path;
-            boolean disabledManifest = wasDisabled && dest.equals(manifest);
-            if (disabledManifest) dest = disabled;
-            checkWrite(dest, null);
-            if (!disabledManifest && kind(dest) == FILE && !replace.test(path)) continue;
-            createParents(dest);
-            write(dest, archive, path);
-        }
-        if (wasDisabled && kind(manifest) == FILE) delete(manifest);
-    }
-
-    private void createParents(String path) throws PackageException {
-        for (int i = firstParentEnd(path); i >= 0; i = path.indexOf('/', i + 1)) {
-            String parent = path.substring(0, i);
-            if (kind(parent) == NONE) mkdir(parent);
-        }
-    }
-
     /** Installs a package (workspace 4); returns the files it owns, in the order written. */
     List<String> install(Resolver r, Resolver.Candidate c) throws PackageException {
         String me = Resolver.key(c.identity);
@@ -248,7 +221,9 @@ final class Workspace {
             boolean own = (Boolean) w.getValue()[2];
             checkWrite(dest, own ? me : null);
             if (kind(dest) == FILE && matchesAny(e.preserve, dest)) continue;
-            createParents(dest);
+            for (int i = dest.indexOf('/'); i >= 0; i = dest.indexOf('/', i + 1)) {
+                if (kind(dest.substring(0, i)) == NONE) mkdir(dest.substring(0, i));
+            }
             write(dest, (Archive) w.getValue()[0], (String) w.getValue()[1]);
             if (!own) continue;
             owners.put(dest, me);
@@ -403,7 +378,7 @@ final class Workspace {
                 JsonArray list = new JsonArray();
                 if (k == FILE) {
                     try {
-                        list = Bedrock.lenientArray(Files.readAllBytes(Journal.resolve(root, file).toPath()));
+                        list = Bedrock.lenientArray(Files.readAllBytes(new File(root, file).toPath()));
                     } catch (IOException e) {
                         throw Journal.io("Cannot read " + file, e);
                     }
@@ -438,7 +413,9 @@ final class Workspace {
                     }
                 }
                 if (list.equals(old)) continue;
-                createParents(file);
+                for (int i = file.indexOf('/'); i >= 0; i = file.indexOf('/', i + 1)) {
+                    if (kind(file.substring(0, i)) == NONE) mkdir(file.substring(0, i));
+                }
                 byte[] data = new GsonBuilder().setPrettyPrinting().create().toJson(list).getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 if (journal == null) simulated.put(file, FILE);
                 else journal.writeFile(file, new ByteArrayInputStream(data));
@@ -460,7 +437,7 @@ final class Workspace {
         String owner = owners.get(dest);
         if (owner != null && me != null && !owner.equals(me)) throw conflict(dest + " is owned by " + owner);
         if (kind(dest) == DIR) throw conflict(dest + " is a directory in the workspace");
-        for (int i = firstParentEnd(dest); i >= 0; i = dest.indexOf('/', i + 1)) {
+        for (int i = dest.indexOf('/'); i >= 0; i = dest.indexOf('/', i + 1)) {
             if (kind(dest.substring(0, i)) == FILE) throw conflict(dest.substring(0, i) + " is not a directory in the workspace");
         }
     }
@@ -476,27 +453,20 @@ final class Workspace {
 
     // The workspace: simulated while planning, else on disk through the journal.
 
-    private int firstParentEnd(String path) {
-        for (String dir : outside) {
-            if (path.startsWith(dir + "/")) return dir.length();
-        }
-        return path.indexOf('/');
-    }
-
-    /** NONE, FILE (a link too) or DIR; NONE below anything but a directory. */
+    /** NONE, FILE (a link too) or DIR; NONE below anything but a directory, so nothing is changed through a link. */
     private int kind(String path) {
         Integer k = simulated.get(path);
         if (k != null) return k;
         int slash = path.lastIndexOf('/');
-        if (slash > 0 && !outside.contains(path) && kind(path.substring(0, slash)) != DIR) return NONE;
-        File f = Journal.resolve(root, path);
+        if (slash > 0 && kind(path.substring(0, slash)) != DIR) return NONE;
+        File f = new File(root, path);
         return Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS) ? DIR : Files.exists(f.toPath(), LinkOption.NOFOLLOW_LINKS) ? FILE : NONE;
     }
 
     /** The names in a directory, sorted. */
     private List<String> list(String dir) {
         List<String> names = new ArrayList<>();
-        String[] onDisk = dir.isEmpty() || kind(dir) == DIR ? Journal.resolve(root, dir).list() : null;
+        String[] onDisk = new File(root, dir).list();
         if (onDisk != null) names.addAll(Arrays.asList(onDisk));
         String prefix = dir.isEmpty() ? "" : dir + "/";
         for (String p : simulated.keySet()) {
@@ -513,10 +483,9 @@ final class Workspace {
         if (journal == null) {
             simulated.put(path, DIR);
         } else if (isOutside(path) && !Journal.below(path, outside)) {
-            File f = Journal.resolve(root, path);
-            if (!outside.contains(path) || !f.mkdirs() && !Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-                throw Journal.io("Cannot create the directory " + path, null);
-            }
+            // A directory of the layout beside the workspace, or one above it: made as it is, never recorded or removed.
+            File f = new File(root, path);
+            if (!f.isDirectory() && !f.mkdirs()) throw Journal.io("Cannot create the directory " + path, null);
         } else {
             journal.createDirectory(path);
         }

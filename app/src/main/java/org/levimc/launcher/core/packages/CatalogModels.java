@@ -99,17 +99,6 @@ public final class CatalogModels {
             this.modpack = d.catalogModpack != null ? d.catalogModpack : Catalog.Index.latestModpack(d);
         }
 
-        boolean matchesGames(Collection<String> games) {
-            for (Variant variant : variants) {
-                for (PackageFile file : variant.files) {
-                    if (!file.platformSpecificGames || !file.llRanges.isEmpty()
-                            || file.gameRanges.isEmpty() && !file.otherDependencies.isEmpty()) continue;
-                    for (String game : games) if (Versions.runsOn(file, game)) return true;
-                }
-            }
-            return gameVersions.isEmpty() || !Collections.disjoint(games, gameVersions);
-        }
-
         public CatalogModels.Variant defaultVariant() {
             CatalogModels.Variant pref = findVariant(preferredVariant);
             return pref != null ? pref : variants.isEmpty() ? null : variants.get(0);
@@ -284,8 +273,6 @@ public final class CatalogModels {
          * null when the catalogue gives none, and then its own ranges decide ({@link Versions#runsOn}).
          */
         public final List<String> catalogGames;
-        final boolean platformSpecificGames;
-        public final boolean lipManifest;
         /** Its dependencies on packages to install: neither LeviLamina nor the client game. */
         public final Map<String, String> otherDependencies;
         /** Whether the version is a modpack: its deps have the virtual dependency "@modpack" (lip.toml(5), "Keys"). */
@@ -300,14 +287,7 @@ public final class CatalogModels {
 
         /** catalogGames: the catalogue's {@code games.client} of the version, or null. */
         PackageFile(String version, Map<String, String> deps, Collection<String> platforms, List<String> catalogGames) {
-            this(version, deps, platforms, catalogGames, false, false);
-        }
-
-        PackageFile(String version, Map<String, String> deps, Collection<String> platforms,
-                    List<String> catalogGames, boolean platformSpecificGames, boolean lipManifest) {
             this.version = version == null ? "" : version;
-            this.platformSpecificGames = platformSpecificGames;
-            this.lipManifest = lipManifest;
             this.catalogGames = catalogGames == null ? null : Collections.unmodifiableList(new ArrayList<>(catalogGames));
             Map<String, String> all = new LinkedHashMap<>();
             List<String> ll = new ArrayList<>();

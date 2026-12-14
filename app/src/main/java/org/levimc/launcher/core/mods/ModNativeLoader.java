@@ -2,8 +2,6 @@ package org.levimc.launcher.core.mods;
 
 import android.util.Log;
 
-import org.levimc.launcher.core.versions.GameVersion;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -48,11 +46,7 @@ public class ModNativeLoader {
     }
 
     public static void loadEnabledSoMods(ModManager modManager, File cacheDir, LoadListener listener) {
-        loadEnabledSoMods(modManager.getCurrentVersion(), modManager.getMods(), cacheDir, listener);
-    }
-
-    public static void loadEnabledSoMods(GameVersion version, List<Mod> mods, File cacheDir, LoadListener listener) {
-        if (version == null || version.modsDir == null) {
+        if (modManager.getCurrentVersion() == null || modManager.getCurrentVersion().modsDir == null) {
             notifyMessage(listener, "Native mod directory is not configured");
             return;
         }
@@ -61,7 +55,8 @@ public class ModNativeLoader {
             return;
         }
 
-        String minecraftVersion = version.versionCode;
+        List<Mod> mods = modManager.getMods();
+        String minecraftVersion = modManager.getCurrentVersion().versionCode;
         int totalEnabled = 0;
         for (Mod mod : mods) {
             if (mod.isEnabled()) {
@@ -99,7 +94,7 @@ public class ModNativeLoader {
             }
 
             try {
-                CachedModEntry cachedEntry = prepareCachedEntry(version.modsDir, cacheModsDir, mod);
+                CachedModEntry cachedEntry = prepareCachedEntry(modManager, cacheModsDir, mod);
                 File targetFile = cachedEntry.targetFile;
                 if (targetFile == null || !targetFile.isFile()) {
                     IOException error = new IOException("Entry not found after copy: " + (targetFile == null ? "<null>" : targetFile.getAbsolutePath()));
@@ -251,8 +246,8 @@ public class ModNativeLoader {
         }
     }
 
-    private static CachedModEntry prepareCachedEntry(File modsDir, File cacheModsDir, Mod mod) throws IOException {
-        File sourceDirectory = new File(modsDir, mod.getId());
+    private static CachedModEntry prepareCachedEntry(ModManager modManager, File cacheModsDir, Mod mod) throws IOException {
+        File sourceDirectory = new File(modManager.getCurrentVersion().modsDir, mod.getId());
         if (!sourceDirectory.isDirectory()) {
             throw new IOException("Mod package directory does not exist: " + sourceDirectory.getAbsolutePath());
         }

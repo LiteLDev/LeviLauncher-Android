@@ -576,18 +576,14 @@ public final class Catalog {
             Map<String, Map<String, List<CatalogModels.Detail.Entry>>> byName = new LinkedHashMap<>();
             Set<String> qualifying = new HashSet<>();
             Map<String, List<String>> gamesOf = new HashMap<>();
-            Set<String> lipVersions = new HashSet<>();
-            Map<String, List<CatalogModels.Detail.Entry>> clientsOf = new HashMap<>();
             for (CatalogModels.Detail.Version ver : CatalogModels.Detail.list(d.versions)) {
                 String version = ver == null ? "" : PackageService.trim(ver.version);
                 if (version.isEmpty() || ver.variants == null) continue;
-                if (ver.format != null && ver.format >= 4) lipVersions.add(version);
                 List<String> games = CatalogModels.Detail.Games.client(ver.games);
                 if (games != null) gamesOf.putIfAbsent(version, games);
                 for (Map.Entry<String, List<CatalogModels.Detail.Entry>> va : ver.variants.entrySet()) {
                     for (CatalogModels.Detail.Entry e : CatalogModels.Detail.list(va.getValue())) {
                         if (!isClient(e)) continue;
-                        clientsOf.computeIfAbsent(version, k -> new ArrayList<>()).add(e);
                         byName.computeIfAbsent(va.getKey(), k -> new LinkedHashMap<>())
                                 .computeIfAbsent(version, k -> new ArrayList<>()).add(e);
                         if (selects(PackageService.trim(e.platform), platform)) qualifying.add(va.getKey());
@@ -606,13 +602,7 @@ public final class Catalog {
                         platforms.add(PackageService.trim(e.platform));
                         if (selects(PackageService.trim(e.platform), platform)) mine.add(e);
                     }
-                    Map<String, String> deps = mergedDeps(mine);
-                    List<String> games = gamesOf.get(f.getKey());
-                    // games.client is shared by all client entries, even when their dependencies differ.
-                    boolean platformSpecific = !mine.isEmpty() && (games != null || lipVersions.contains(f.getKey()))
-                            && hasOtherClientDependencies(deps, clientsOf.get(f.getKey()));
-                    files.add(new CatalogModels.PackageFile(f.getKey(), deps, platforms,
-                            platformSpecific ? null : games, platformSpecific, lipVersions.contains(f.getKey())));
+                    files.add(new CatalogModels.PackageFile(f.getKey(), mergedDeps(mine), platforms, gamesOf.get(f.getKey())));
                 }
                 files.sort((x, y) -> -CatalogModels.Versions.compare(x.version, y.version));
                 out.add(new CatalogModels.Variant(v.getKey(), variantPackageIdentifier(identifier, v.getKey()), files));
@@ -620,17 +610,6 @@ public final class Catalog {
             out.sort((x, y) -> x.key.equals(preferred) != y.key.equals(preferred) ? (x.key.equals(preferred) ? -1 : 1)
                     : compareVariantNames(x.key, y.key));
             return out;
-        }
-
-        private static boolean hasOtherClientDependencies(Map<String, String> deps, List<CatalogModels.Detail.Entry> entries) {
-            Map<String, String> selected = new LinkedHashMap<>(deps);
-            selected.keySet().removeIf(CatalogModels::isVirtualDependency);
-            for (CatalogModels.Detail.Entry entry : entries) {
-                Map<String, String> other = mergedDeps(Collections.singletonList(entry));
-                other.keySet().removeIf(CatalogModels::isVirtualDependency);
-                if (!other.isEmpty() && !selected.equals(other)) return true;
-            }
-            return false;
         }
 
         /** The version "latest" names, else the first one listed (the newest); null when none is. */
@@ -1207,7 +1186,7 @@ public final class Catalog {
                 return false;
             }
             // A package that lists no game versions is not restricted to any.
-            if (!q.gv.isEmpty() && !p.matchesGames(q.gv)) {
+            if (!q.gv.isEmpty() && !p.gameVersions.isEmpty() && Collections.disjoint(q.gv, p.gameVersions)) {
                 return false;
             }
             List<String> keys = CatalogFacets.tagKeys(p.tags);

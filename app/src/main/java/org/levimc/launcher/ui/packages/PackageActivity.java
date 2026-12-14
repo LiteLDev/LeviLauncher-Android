@@ -650,10 +650,8 @@ public class PackageActivity extends BaseActivity {
             for (CatalogModels.PackageFile f : variant.files) {
                 boolean hasLL = !f.llRanges.isEmpty();
                 List<String> games = hasLL && db != null && !db.isEmpty()
-                        ? CatalogModels.Versions.supportedGameVersionsOf(f, db) : Collections.emptyList();
-                if (games.isEmpty() && f.catalogGames != null && (!hasLL || db == null || db.isEmpty())) {
-                    games = f.catalogGames;
-                }
+                        ? CatalogModels.Versions.supportedGameVersionsOf(f, db)
+                        : Collections.emptyList();
                 out.add(new FileState(f, games, hasLL));
             }
             return out;
@@ -683,8 +681,7 @@ public class PackageActivity extends BaseActivity {
                         ? Collections.singletonList("")
                         : state.supportedGameVersions;
                 for (String game : targets) {
-                    if (!ALL.equals(active) && !game.equals(active)
-                            && (state.hasLLRequirement || !CatalogModels.Versions.runsOn(state.file, active))) {
+                    if (!ALL.equals(active) && !game.equals(active) && state.hasLLRequirement) {
                         continue;
                     }
                     String key = game + "\u0000" + String.join("\u0001", ranges) + "\u0002" + String.join("\u0001", gameRanges);

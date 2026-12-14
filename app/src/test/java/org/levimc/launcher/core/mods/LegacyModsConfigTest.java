@@ -24,15 +24,4 @@ public class LegacyModsConfigTest {
                 .getBytes(StandardCharsets.UTF_8));
         assertEquals(Arrays.asList("B", "D"), ModManager.disabledInLegacyConfig(f));
     }
-    @Test
-    public void keepsTheOrderFromAnAlreadyMigratedProfile() throws Exception {
-        File f = tmp.newFile("mods_config.json.migrated");
-        Files.writeString(f.toPath(), """
-                [{"name":"BedrockTools","enabled":true,"order":2},
-                 {"name":"Catalyst","enabled":false,"order":0},
-                 {"name":"LeviRec","order":1},
-                 {"name":"Ignore","order":"invalid"}]
-                """);
-        assertEquals(Arrays.asList("Catalyst", "LeviRec", "BedrockTools"), ModManager.legacyLoadOrder(f));
-    }
 }

@@ -195,11 +195,9 @@ public final class PackageService {
     }
 
     public PackageEngine engine(File workspace) {
-        return engine(workspace, InstanceContent.versionAt(context, workspace));
-    }
-
-    private PackageEngine engine(File workspace, GameVersion instance) {
+        // Completes a bare proxy saved by an earlier version before the engine reads config.toml.
         configuredGithubProxy();
+        GameVersion instance = InstanceContent.versionAt(context, workspace);
         String game = instance == null || instance.versionCode == null ? null : instance.versionCode.trim();
         return new PackageEngine(workspace, config(), http(), rid(), mirrorEnabled() ? DEFAULT_GITHUB_PROXY : null,
                 InstanceContent.layout(context, workspace, instance), game)
@@ -355,15 +353,10 @@ public final class PackageService {
         } catch (RuntimeException e) {
             throw new Failure(ERR_ACCESS_VERSIONS_DIR, e.getMessage(), e);
         }
-        if (!dir.isDirectory()) {
-            if (context == null || !version.isInstalled || !isInstalledPackage(version.packageName)
-                    || !dir.mkdirs() && !dir.isDirectory()) {
-                throw new Failure(ERR_TARGET_NOT_FOUND, dir.toString(), null);
-            }
-        }
+        if (!dir.isDirectory()) throw new Failure(ERR_TARGET_NOT_FOUND, dir.toString(), null);
         PackageEngine.State s;
         try {
-            s = new PackageEngine(dir, null, null, rid(), null).state();
+            s = engine(dir).state();
         } catch (PackageException e) {
             throw new Failure(codeOf(e, ERR_PKG_WORKSPACE_INVALID), message(e), e);
         }
@@ -373,16 +366,6 @@ public final class PackageService {
                     + ", this device is " + PackageEngine.SIDE + "/" + rid(), null);
         }
         return new Resolved(dir, s);
-    }
-
-    private boolean isInstalledPackage(String name) {
-        if (name == null || name.isEmpty()) return false;
-        try {
-            context.getPackageManager().getPackageInfo(name, 0);
-            return true;
-        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
-            return false;
-        }
     }
 
     private Semaphore lockOf(File dir) {
@@ -446,7 +429,7 @@ public final class PackageService {
         return recoverHeld(dir, held(lock), cancel);
     }
 
-    public Held lockWorkspaceForLaunch(File dir, GameVersion version) throws IOException {
+    public Held lockWorkspaceForLaunch(File dir) throws IOException {
         Semaphore lock = lockOf(dir);
         try {
             long seconds = android.os.Looper.myLooper() == android.os.Looper.getMainLooper() ? 0 : 15;
@@ -457,19 +440,13 @@ public final class PackageService {
             Thread.currentThread().interrupt();
             throw new IOException(e);
         }
-        return recoverHeld(dir, held(lock), new Cancel(), version);
+        return recoverHeld(dir, held(lock), new Cancel());
     }
 
     private Held recoverHeld(File dir, Held held, Cancel cancel) throws IOException {
-        return recoverHeld(dir, held, cancel, null);
-    }
-
-    private Held recoverHeld(File dir, Held held, Cancel cancel, GameVersion version) throws IOException {
         boolean success = false;
         try {
-            if (PackageEngine.hasJournal(dir)) {
-                (version == null ? engine(dir) : engine(dir, version)).recover(cancel, logListener());
-            }
+            if (PackageEngine.hasJournal(dir)) engine(dir).recover(cancel, logListener());
             success = true;
             return held;
         } catch (PackageException e) {
@@ -502,7 +479,8 @@ public final class PackageService {
     }
 
     /** Runs op; after it succeeded, the mod list of the instance follows (failed operations change nothing). */
-    private <T> T locked(File dir, GameVersion version, Cancel cancel, Op<T> op) throws PackageException {
+    private <T> T locked(File dir, Cancel cancel, Op<T> op) throws PackageException {
+        boolean existed = dir.isDirectory();
         PowerManager.WakeLock wake = wakeLock();
         Semaphore lock = lockOf(dir);
         try {
@@ -511,10 +489,10 @@ public final class PackageService {
             try {
                 acquire(ms -> cacheLock.readLock().tryLock(ms, TimeUnit.MILLISECONDS), cancel);
                 try {
-                    if (!dir.isDirectory()) {
+                    if (existed && !dir.isDirectory()) {
                         throw new PackageException(PackageException.Kind.IO, "the instance " + dir + " was removed");
                     }
-                    result = op.run(engine(dir, version));
+                    result = op.run(engine(dir));
                 } finally {
                     cacheLock.readLock().unlock();
                 }
@@ -702,11 +680,6 @@ public final class PackageService {
      * and falls back to the default variant when that has no package for this device.
      */
     public String installPackage(Cancel c, Listener l, GameVersion version, String identifier, String packageVersion) {
-        return installPackage(c, l, version, identifier, packageVersion, false);
-    }
-
-    public String installPackage(Cancel c, Listener l, GameVersion version, String identifier, String packageVersion,
-                                 boolean lipManifest) {
         Request r = Request.parse(identifier);
         if (r == null) return ERR_PACKAGE_INVALID_IDENTIFIER;
         String v = packageVersion == null ? "" : packageVersion.trim();
@@ -720,34 +693,29 @@ public final class PackageService {
         File dir = w.dir;
         PackageEngine.Installed installed = find(w.state, r.packageId);
         if (installed != null && (r.variant.isEmpty() || LegacyVariants.same(installed.variant, r.variant))) {
-            return installOrUpdate(c, l, dir, version, installed.identity + "@" + v, installed.explicit, ERR_PACKAGE_INSTALL_FAILED);
+            return installOrUpdate(c, l, dir, installed.identity + "@" + v, installed.explicit, ERR_PACKAGE_INSTALL_FAILED);
         }
-        String first = r.requestRef, fallback = r.fallbackRef;
-        if (lipManifest && !fallback.isEmpty()) {
-            first = fallback;
-            fallback = r.requestRef;
-        }
-        String code = installOrUpdate(c, l, dir, version, first + "@" + v, false,
-                fallback.isEmpty() ? ERR_PACKAGE_INSTALL_FAILED : null);
-        return code != null ? code : installOrUpdate(c, l, dir, version, fallback + "@" + v, false, ERR_PACKAGE_INSTALL_FAILED);
+        String code = installOrUpdate(c, l, dir, r.requestRef + "@" + v, false,
+                r.fallbackRef.isEmpty() ? ERR_PACKAGE_INSTALL_FAILED : null);
+        return code != null ? code : installOrUpdate(c, l, dir, r.fallbackRef + "@" + v, false, ERR_PACKAGE_INSTALL_FAILED);
     }
 
     /**
      * Installs (or updates when explicit) one source; on "already explicitly installed" it updates. With
      * a null failedCode, a failure to find a package for source returns null (the caller falls back).
      */
-    private String installOrUpdate(Cancel c, Listener l, File dir, GameVersion version, String source, boolean update,
-                                   String failedCode) {
+    String installOrUpdate(Cancel c, Listener l, File dir, String source, boolean update, String failedCode) {
         List<String> args = Collections.singletonList(source);
         try {
-            locked(dir, version, c, e -> update ? e.update(args, ignoreScripts(), c, l) : e.install(args, ignoreScripts(), c, l));
+            locked(dir, c, e -> update ? e.update(args, ignoreScripts(), c, l) : e.install(args, ignoreScripts(), c, l));
             return "";
         } catch (PackageException e) {
             if (!update && e.kind == PackageException.Kind.ALREADY_EXPLICITLY_INSTALLED) {
-                return installOrUpdate(c, l, dir, version, source, true, failedCode == null ? ERR_PACKAGE_INSTALL_FAILED : failedCode);
+                return installOrUpdate(c, l, dir, source, true, failedCode == null ? ERR_PACKAGE_INSTALL_FAILED : failedCode);
             }
             if (failedCode == null && noPackageFor(e, source)) {
-                l.log(Listener.Level.INFO, "Trying the alternate package variant");
+                // (not naming the legacy client variant asked for, which the app never shows)
+                l.log(Listener.Level.INFO, "The release keeps no separate client build; installing the variant as it is");
                 return null;
             }
             return fail(l, e, failedCode == null ? ERR_PACKAGE_INSTALL_FAILED : failedCode);
@@ -759,7 +727,7 @@ public final class PackageService {
         String arg = source == null ? "" : source.trim();
         if (arg.isEmpty()) return ERR_PACKAGE_INVALID_IDENTIFIER;
         try {
-            return installOrUpdate(c, l, resolve(version), version, arg, false, ERR_PACKAGE_INSTALL_FAILED);
+            return installOrUpdate(c, l, resolve(version), arg, false, ERR_PACKAGE_INSTALL_FAILED);
         } catch (Failure e) {
             return e.code;
         }
@@ -781,7 +749,7 @@ public final class PackageService {
         PackageEngine.Installed p = find(w.state, packageId);
         String target = p != null ? p.identity : identity;
         try {
-            PackageEngine.Plan plan = locked(dir, version, c, e -> e.uninstall(Collections.singletonList(target), ignoreScripts(), c, l));
+            PackageEngine.Plan plan = locked(dir, c, e -> e.uninstall(Collections.singletonList(target), ignoreScripts(), c, l));
             for (String id : plan.unmarkExplicit) if (key(id).equals(key(target))) return ERR_PACKAGE_DEMOTED_TO_DEPENDENCY;
             return "";
         } catch (PackageException e) {
@@ -796,7 +764,7 @@ public final class PackageService {
         try {
             File dir = resolve(version);
             if (!PackageEngine.hasJournal(dir)) return "";
-            locked(dir, version, c, e -> e.recover(c, l));
+            locked(dir, c, e -> e.recover(c, l));
             return "";
         } catch (Failure e) {
             return e.code;
@@ -814,9 +782,9 @@ public final class PackageService {
             return e.code;
         }
         try {
-            List<String> done = locked(w.dir, version, c, e -> {
+            List<String> done = locked(w.dir, c, e -> {
                 PackageEngine.State state = e.state();
-                List<PackageEngine.Adoption> found = ContentAdoption.scan(dataDir(), w.dir, InstanceContent.layout(context, w.dir, version),
+                List<PackageEngine.Adoption> found = ContentAdoption.scan(dataDir(), w.dir, InstanceContent.layout(context, w.dir),
                         state, state.platform, l);
                 return found.isEmpty() ? Collections.<String>emptyList() : e.adopt(found, c, l);
             });
