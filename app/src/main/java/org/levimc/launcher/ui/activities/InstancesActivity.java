@@ -76,6 +76,7 @@ public class InstancesActivity extends BaseActivity {
     private InstallProgressDialog restoreProgressDialog;
     private InstallProgressDialog batchBackupProgressDialog;
     private TextView batchBackupButton;
+    private boolean batchBackupRunning;
     private List<GameVersion> pendingBatchBackupVersions = new ArrayList<>();
     private List<String> batchBackupPaths = new ArrayList<>();
     private List<String> batchBackupFailures = new ArrayList<>();
@@ -285,6 +286,7 @@ public class InstancesActivity extends BaseActivity {
         backupManager.restore(backupUri, new InstanceBackupManager.RestoreCallback() {
             @Override
             public void onStarted() {
+                if (isFinishing() || isDestroyed()) return;
                 if (restoreProgressDialog != null) {
                     restoreProgressDialog.setProgress(0);
                     restoreProgressDialog.setStatusText(getString(R.string.instance_restore_in_progress));
@@ -293,6 +295,7 @@ public class InstancesActivity extends BaseActivity {
 
             @Override
             public void onProgress(int progress) {
+                if (isFinishing() || isDestroyed()) return;
                 if (restoreProgressDialog != null) {
                     restoreProgressDialog.setProgress(progress);
                 }
@@ -300,8 +303,9 @@ public class InstancesActivity extends BaseActivity {
 
             @Override
             public void onSuccess(String restoredName) {
-                finishRestoreProgress();
                 versionManager.loadAllVersions();
+                if (isFinishing() || isDestroyed()) return;
+                finishRestoreProgress();
                 loadVersions();
                 if (adapter != null) {
                     adapter.setSelectedVersion(versionManager.getSelectedVersion());
@@ -316,6 +320,7 @@ public class InstancesActivity extends BaseActivity {
 
             @Override
             public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
                 finishRestoreProgress();
                 new CustomAlertDialog(InstancesActivity.this)
                         .setTitleText(getString(R.string.instance_restore_failed_title))
@@ -534,6 +539,7 @@ public class InstancesActivity extends BaseActivity {
         if (pendingBatchBackupVersions == null || pendingBatchBackupVersions.isEmpty()) {
             return;
         }
+        batchBackupRunning = true;
         batchBackupIndex = 0;
         batchBackupPaths = new ArrayList<>();
         batchBackupFailures = new ArrayList<>();
@@ -592,7 +598,7 @@ public class InstancesActivity extends BaseActivity {
     }
 
     private void updateBatchBackupProgress(int instanceProgress, String instanceName, int currentNumber, int total) {
-        if (batchBackupProgressDialog == null) return;
+        if (isFinishing() || isDestroyed() || batchBackupProgressDialog == null) return;
         int clampedProgress = Math.max(0, Math.min(100, instanceProgress));
         int overallProgress = ((currentNumber - 1) * 100 + clampedProgress) / Math.max(1, total);
         batchBackupProgressDialog.setProgress(overallProgress);
@@ -605,7 +611,15 @@ public class InstancesActivity extends BaseActivity {
     }
 
     private void finishBatchBackup() {
+        batchBackupRunning = false;
+        pendingBatchBackupVersions = new ArrayList<>();
+        batchBackupIndex = 0;
+        if (isDestroyed()) {
+            backupManager.shutdown();
+            return;
+        }
         finishBatchBackupProgress();
+        if (isFinishing()) return;
 
         String savedLines = joinLines(batchBackupPaths);
         String failedLines = joinLines(batchBackupFailures);
@@ -632,8 +646,6 @@ public class InstancesActivity extends BaseActivity {
                     .show();
         }
 
-        pendingBatchBackupVersions = new ArrayList<>();
-        batchBackupIndex = 0;
     }
 
     private void finishBatchBackupProgress() {
@@ -743,6 +755,20 @@ public class InstancesActivity extends BaseActivity {
         setupBackupImportButton();
         setupBatchBackupButton();
         applyFilters();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (restoreProgressDialog != null) {
+            restoreProgressDialog.dismiss();
+            restoreProgressDialog = null;
+        }
+        if (batchBackupProgressDialog != null) {
+            batchBackupProgressDialog.dismiss();
+            batchBackupProgressDialog = null;
+        }
+        if (backupManager != null && !batchBackupRunning) backupManager.shutdown();
+        super.onDestroy();
     }
 
     private static class GridSpacingDecoration extends RecyclerView.ItemDecoration {

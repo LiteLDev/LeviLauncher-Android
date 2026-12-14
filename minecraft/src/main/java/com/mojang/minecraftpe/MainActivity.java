@@ -76,6 +76,8 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
     static final int MSG_CORRELATION_RESPONSE = 837;
     static final int OPEN_FILE_RESULT_CODE = 5;
     private static final int POST_NOTIFICATIONS_PERMISSION_ID = 2;
+    private static final String LAUNCH_ARGUMENT_EXTRA_PREFIX = "launchArg.";
+    private static final String[] EMPTY_LAUNCH_ARGUMENTS = new String[0];
     public static int RESULT_PICK_IMAGE = 1;
     static final int SAVE_FILE_RESULT_CODE = 4;
     private static boolean _isPowerVr;
@@ -110,6 +112,7 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
     private boolean _fromOnCreate = false;
     private boolean mCursorLocked = false;
     private boolean mIsSoftKeyboardVisible = false;
+    private Boolean mKeyboardPrimaryAtLaunch;
     private long mFileDialogCallback = 0;
     private float mVolume = 1.0f;
     private boolean mIsRunningInAppCenter = false;
@@ -234,6 +237,8 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
     public native boolean isPublishBuild();
 
     native boolean isTestInfrastructureDisabled();
+
+    native String nativeFindSystemProperty(String propertyName);
 
     native void nativeBackPressed();
 
@@ -751,6 +756,15 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
 
     public boolean hasHardwareKeyboard() {
         return getResources().getConfiguration().keyboard == Configuration.KEYBOARD_QWERTY;
+    }
+
+    synchronized boolean wasKeyboardPrimaryAtLaunch() {
+        if (mKeyboardPrimaryAtLaunch == null) {
+            mKeyboardPrimaryAtLaunch = hasHardwareKeyboard()
+                    && (!isAndroidPc() || getResources().getConfiguration().hardKeyboardHidden
+                    == Configuration.HARDKEYBOARDHIDDEN_NO);
+        }
+        return mKeyboardPrimaryAtLaunch;
     }
 
     public void setupKeyboardViews(String str, int i, boolean z, boolean z2, boolean z3) {
@@ -1459,9 +1473,19 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         return isChromebook() ? getProp("arc.net.ipv4.host_address") : "";
     }
 
+    private String findLanIPv4AddressOverride() {
+        if (!isAndroidPc()) return "";
+        try {
+            String address = nativeFindSystemProperty("vendor.arc.net.ipv4.host_address");
+            if (address != null && !address.isEmpty()) return address;
+        } catch (UnsatisfiedLinkError ignored) {
+        }
+        return chromebookCompatibilityIP();
+    }
+
     public String[] getIPAddresses() {
         final ArrayList<String> arrayList = new ArrayList<>();
-        final String chromebookCompatibilityIP = chromebookCompatibilityIP();
+        final String chromebookCompatibilityIP = findLanIPv4AddressOverride();
         if (!chromebookCompatibilityIP.isEmpty()) {
             arrayList.add(chromebookCompatibilityIP);
         }
@@ -2058,6 +2082,34 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
 
     public boolean getIsRunningInBrowserStack() {
         return getIntent().getBooleanExtra("IS_BROWSERSTACK", false);
+    }
+
+    public String[] getLaunchArguments() {
+        if (isTestInfrastructureDisabled()) return EMPTY_LAUNCH_ARGUMENTS;
+        Intent intent = getIntent();
+        if (intent == null || intent.getData() != null || intent.hasCategory(Intent.CATEGORY_BROWSABLE)) {
+            return EMPTY_LAUNCH_ARGUMENTS;
+        }
+        String action = intent.getAction();
+        if (action != null && !Intent.ACTION_MAIN.equals(action)) return EMPTY_LAUNCH_ARGUMENTS;
+        try {
+            Bundle extras = intent.getExtras();
+            if (extras == null) return EMPTY_LAUNCH_ARGUMENTS;
+            ArrayList<String> arguments = new ArrayList<>();
+            int prefixLength = LAUNCH_ARGUMENT_EXTRA_PREFIX.length();
+            for (String key : extras.keySet()) {
+                if (key == null || !key.startsWith(LAUNCH_ARGUMENT_EXTRA_PREFIX) || key.length() == prefixLength) {
+                    continue;
+                }
+                Object value = extras.get(key);
+                arguments.add(key.substring(prefixLength));
+                arguments.add(value == null ? "" : String.valueOf(value));
+            }
+            return arguments.toArray(EMPTY_LAUNCH_ARGUMENTS);
+        } catch (RuntimeException error) {
+            Log.e("MCPE", "Unable to read launch intent extras", error);
+            return EMPTY_LAUNCH_ARGUMENTS;
+        }
     }
 
     public boolean hasLaunchOptionsFile() {

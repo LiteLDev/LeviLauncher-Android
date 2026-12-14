@@ -65,6 +65,27 @@ static def getVersionCodeByTimestamp() {
     return diff.toInteger()
 }
 
+def gxcoreBundle = providers.gradleProperty('levi.gxcoreBundle')
+        .orElse(providers.environmentVariable('LEVI_GXCORE_BUNDLE'))
+def stagedJniLibraries = layout.buildDirectory.dir('generated/launcher-jni')
+if (gxcoreBundle.isPresent()) {
+    def bundle = rootProject.file(gxcoreBundle.get())
+    if (!bundle.isFile()) {
+        throw new GradleException("Packed libgxcore.so was not found at ${bundle}")
+    }
+    def stageLauncherJniLibraries = tasks.register('stageLauncherJniLibraries', Sync) {
+        into(stagedJniLibraries)
+        from('src/main/jniLibs') {
+            exclude '**/libgxcore.so', '**/libMediaDecoders_Android.so', '**/libmaesdk.so'
+        }
+        into('arm64-v8a') {
+            from(bundle)
+            rename { 'libgxcore.so' }
+        }
+    }
+    tasks.named('preBuild').configure { dependsOn(stageLauncherJniLibraries) }
+}
+
 android {
     namespace 'org.levimc.launcher'
     compileSdkVersion 36
@@ -102,6 +123,9 @@ android {
     sourceSets {
         main {
             assets.srcDirs += rootProject.file('resources')
+            if (gxcoreBundle.isPresent()) {
+                jniLibs.setSrcDirs([stagedJniLibraries])
+            }
         }
     }
     buildTypes {
@@ -158,6 +182,7 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
+            excludes += ["**/libMediaDecoders_Android.so", "**/libmaesdk.so"]
             keepDebugSymbols += [
                     "**/libpreloader.so",
                     "**/libgxcore.so",

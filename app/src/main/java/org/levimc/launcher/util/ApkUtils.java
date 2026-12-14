@@ -138,10 +138,15 @@ public class ApkUtils {
     }
 
     public static void unzipLibsToSystemAbi(File libBaseDir, ZipFile zip, LibExtractProgressCallback callback) throws IOException {
+        unzipLibsToSystemAbi(libBaseDir, zip, false, callback);
+    }
+
+    static void unzipLibsToSystemAbi(File libBaseDir, ZipFile zip, boolean skipMediaDecoder,
+                                    LibExtractProgressCallback callback) throws IOException {
         Enumeration<? extends ZipEntry> entries = zip.entries();
         while (entries.hasMoreElements()) {
             ZipEntry entry = entries.nextElement();
-            if (!isNativeLibrary(entry)) continue;
+            if (!isNativeLibrary(entry, skipMediaDecoder)) continue;
             try (InputStream input = zip.getInputStream(entry)) {
                 extractNativeLibrary(libBaseDir, entry, input, callback);
             }
@@ -149,11 +154,16 @@ public class ApkUtils {
     }
 
     public static boolean isNativeLibrary(ZipEntry entry) {
+        return isNativeLibrary(entry, false);
+    }
+
+    static boolean isNativeLibrary(ZipEntry entry, boolean skipMediaDecoder) {
         if (entry.isDirectory()) return false;
         String[] parts = entry.getName().split("/", -1);
         return parts.length == 3 && "lib".equals(parts[0])
                 && !parts[1].isEmpty() && !"..".equals(parts[1]) && !".".equals(parts[1])
                 && parts[2].endsWith(".so")
+                && (!skipMediaDecoder || !"libMediaDecoders_Android.so".equals(parts[2]))
                 && !GamePackageManager.isLauncherBundledLibrary(parts[2]);
     }
 

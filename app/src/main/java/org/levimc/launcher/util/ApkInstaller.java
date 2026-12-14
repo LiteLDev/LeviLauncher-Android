@@ -72,16 +72,21 @@ public class ApkInstaller {
                 lastPostedProgress = -1;
                 postProgress(0);
                 File metadataDir = LauncherStorage.getProfileMetadataDir(context, dirName);
-                if (metadataDir.exists() && !deleteDir(metadataDir))
+                if (metadataDir.exists() && !deleteDir(metadataDir)) {
+                    postError("Failed to clean the instance metadata directory");
                     return;
+                }
                 File externalDir = LauncherStorage.getVersionDir(context, dirName);
-                if (externalDir.exists() && !deleteDir(externalDir))
+                if (externalDir.exists() && !deleteDir(externalDir)) {
+                    postError("Failed to clean the instance directory");
                     return;
+                }
                 postProgress(5);
 
                 File libTargetDir = MinecraftLauncher.getRuntimeLibDir(context, dirName);
-                if (libTargetDir.exists()) {
-                    deleteDir(libTargetDir);
+                if (libTargetDir.exists() && !deleteDir(libTargetDir)) {
+                    postError("Failed to clean the instance library directory");
+                    return;
                 }
                 File baseDir = externalDir;
                 if (!baseDir.exists() && !baseDir.mkdirs()) {
@@ -191,14 +196,19 @@ public class ApkInstaller {
                     return;
                 }
                 File metadataDir = LauncherStorage.getProfileMetadataDir(context, dirName);
-                if (metadataDir.exists() && !deleteDir(metadataDir))
+                if (metadataDir.exists() && !deleteDir(metadataDir)) {
+                    postError("Failed to clean the instance metadata directory");
                     return;
+                }
                 File baseDir = LauncherStorage.getVersionDir(context, dirName);
-                if (baseDir.exists() && !deleteDir(baseDir))
+                if (baseDir.exists() && !deleteDir(baseDir)) {
+                    postError("Failed to clean the instance directory");
                     return;
+                }
                 File libTargetDir = MinecraftLauncher.getRuntimeLibDir(context, dirName);
-                if (libTargetDir.exists()) {
-                    deleteDir(libTargetDir);
+                if (libTargetDir.exists() && !deleteDir(libTargetDir)) {
+                    postError("Failed to clean the instance library directory");
+                    return;
                 }
                 if (!baseDir.mkdirs()) {
                     postError("Open base dir failed");
@@ -241,9 +251,9 @@ public class ApkInstaller {
     private void finishInstall(List<File> apkFilesToExtract, File libTargetDir, File baseDir,
                                File metadataDir, String dirName) throws IOException {
         postProgress(PROGRESS_COPY_DONE);
-        extractNativeLibsWithProgress(apkFilesToExtract, libTargetDir);
-
         String versionName = extractVersionName(baseDir, dirName);
+        extractNativeLibsWithProgress(apkFilesToExtract, libTargetDir,
+                GamePackageManager.usesBundledMediaDecoder(versionName));
         GamePackageManager.recordImportedLibraries(context, dirName, versionName, apkFilesToExtract);
         postProgress(PROGRESS_METADATA_DONE);
         writeProfileMetadata(metadataDir, dirName, versionName);
@@ -305,8 +315,9 @@ public class ApkInstaller {
         postProgress(progress);
     }
 
-    private void extractNativeLibsWithProgress(List<File> apkFiles, File libTargetDir) throws IOException {
-        long totalLibBytes = calculateNativeLibBytes(apkFiles);
+    private void extractNativeLibsWithProgress(List<File> apkFiles, File libTargetDir,
+                                               boolean skipMediaDecoder) throws IOException {
+        long totalLibBytes = calculateNativeLibBytes(apkFiles, skipMediaDecoder);
         if (totalLibBytes <= 0) {
             postProgress(PROGRESS_LIBS_DONE);
             return;
@@ -315,7 +326,7 @@ public class ApkInstaller {
         long[] extractedBytes = {0};
         for (File apkFile : apkFiles) {
             try (ZipFile zip = new ZipFile(apkFile)) {
-                ApkUtils.unzipLibsToSystemAbi(libTargetDir, zip, bytesExtracted -> {
+                ApkUtils.unzipLibsToSystemAbi(libTargetDir, zip, skipMediaDecoder, bytesExtracted -> {
                     extractedBytes[0] += bytesExtracted;
                     postProgressFromBytes(extractedBytes[0], totalLibBytes, PROGRESS_COPY_DONE, PROGRESS_LIBS_DONE);
                 });
@@ -324,14 +335,14 @@ public class ApkInstaller {
         postProgress(PROGRESS_LIBS_DONE);
     }
 
-    private long calculateNativeLibBytes(List<File> apkFiles) {
+    private long calculateNativeLibBytes(List<File> apkFiles, boolean skipMediaDecoder) {
         long total = 0;
         for (File apkFile : apkFiles) {
             try (ZipFile zipFile = new ZipFile(apkFile)) {
                 java.util.Enumeration<? extends ZipEntry> entries = zipFile.entries();
                 while (entries.hasMoreElements()) {
                     ZipEntry entry = entries.nextElement();
-                    if (!ApkUtils.isNativeLibrary(entry)) {
+                    if (!ApkUtils.isNativeLibrary(entry, skipMediaDecoder)) {
                         continue;
                     }
                     long size = entry.getSize();

@@ -44,6 +44,7 @@ import java.io.InputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import okhttp3.Call;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -64,7 +65,8 @@ public class ContentDetailsActivity extends BaseActivity {
     private MaterialButton btnBrowser;
     private ProgressBar progressBar;
 
-    private ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
+    private Call activeDownload;
     private ContentImporter contentImporter;
     private VersionManager versionManager;
     private CurseForgeClient client;
@@ -107,6 +109,9 @@ public class ContentDetailsActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        if (activeDownload != null) activeDownload.cancel();
+        downloadExecutor.shutdownNow();
+        if (contentImporter != null) contentImporter.shutdown();
         if (summary != null) {
             ViewGroup parent = (ViewGroup) summary.getParent();
             if (parent != null) parent.removeView(summary);
@@ -245,6 +250,7 @@ public class ContentDetailsActivity extends BaseActivity {
             @Override
             public void onSuccess(org.levimc.launcher.core.curseforge.models.ModFilesResponse result) {
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     progressBar.setVisibility(View.GONE);
                     btnInstall.setEnabled(true);
                     if (result != null && result.data != null && !result.data.isEmpty()) {
@@ -258,6 +264,7 @@ public class ContentDetailsActivity extends BaseActivity {
             @Override
             public void onError(Throwable t) {
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     progressBar.setVisibility(View.GONE);
                     btnInstall.setEnabled(true);
                     Toast.makeText(ContentDetailsActivity.this, getString(R.string.failed_to_load_files, t.getMessage()), Toast.LENGTH_SHORT).show();
@@ -334,6 +341,15 @@ public class ContentDetailsActivity extends BaseActivity {
     }
 
     private void downloadAndImport(ContentFile file) {
+        if (isFinishing() || isDestroyed() || downloadExecutor.isShutdown()) return;
+        final Request request;
+        try {
+            request = new Request.Builder().url(file.downloadUrl).build();
+        } catch (IllegalArgumentException | NullPointerException error) {
+            Toast.makeText(this, getString(R.string.curseforge_download_failed) + ": " + error.getMessage(),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
         runOnUiThread(() -> {
             progressBar.setVisibility(View.VISIBLE);
             progressBar.setIndeterminate(true);
@@ -341,15 +357,13 @@ public class ContentDetailsActivity extends BaseActivity {
             Toast.makeText(this, getString(R.string.curseforge_downloading), Toast.LENGTH_SHORT).show();
         });
         
+        OkHttpClient client = new OkHttpClient();
+        Call download = client.newCall(request);
+        activeDownload = download;
         downloadExecutor.execute(() -> {
+            File outputFile = new File(getCacheDir(), file.fileName);
             try {
-                File cacheDir = getCacheDir();
-                File outputFile = new File(cacheDir, file.fileName);
-                
-                OkHttpClient client = new OkHttpClient();
-                Request request = new Request.Builder().url(file.downloadUrl).build();
-                
-                try (Response response = client.newCall(request).execute()) {
+                try (Response response = download.execute()) {
                     if (!response.isSuccessful()) throw new IOException("Failed to download");
                     
                     try (InputStream is = response.body().byteStream();
@@ -363,12 +377,20 @@ public class ContentDetailsActivity extends BaseActivity {
                 }
 
                 runOnUiThread(() -> {
+                    activeDownload = null;
+                    if (isFinishing() || isDestroyed()) {
+                        outputFile.delete();
+                        return;
+                    }
                     Toast.makeText(this, getString(R.string.curseforge_importing), Toast.LENGTH_SHORT).show();
                     importFile(outputFile);
                 });
 
             } catch (Exception e) {
+                if (download.isCanceled()) outputFile.delete();
                 runOnUiThread(() -> {
+                    activeDownload = null;
+                    if (isFinishing() || isDestroyed()) return;
                     progressBar.setVisibility(View.GONE);
                     btnInstall.setEnabled(true);
                     Toast.makeText(this, getString(R.string.curseforge_download_failed) + ": " + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -397,17 +419,19 @@ public class ContentDetailsActivity extends BaseActivity {
             new ContentImporter.ImportCallback() {
                 @Override
                 public void onSuccess(String message) {
+                    if (file.exists()) file.delete();
                     runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
                         progressBar.setVisibility(View.GONE);
                         btnInstall.setEnabled(true);
                         Toast.makeText(ContentDetailsActivity.this, message, Toast.LENGTH_SHORT).show();
-                        if (file.exists()) file.delete();
                     });
                 }
 
                 @Override
                 public void onError(String error) {
                     runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
                         progressBar.setVisibility(View.GONE);
                         btnInstall.setEnabled(true);
                         Toast.makeText(ContentDetailsActivity.this, error, Toast.LENGTH_LONG).show();

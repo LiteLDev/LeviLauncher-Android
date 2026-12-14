@@ -18,6 +18,7 @@ import org.levimc.launcher.ui.views.MainViewModel;
 
 import java.io.File;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ApkImportManager {
@@ -87,38 +88,38 @@ public class ApkImportManager {
                 .setCallback(new ApkVersionConfirmDialog.Callback() {
                     @Override
                     public void onInstallClicked(String versionName) {
+                        if (activity.isFinishing() || activity.isDestroyed()) return;
                         showProgress();
-                        ApkInstaller installer = new ApkInstaller(activity, Executors.newSingleThreadExecutor(), new ApkInstaller.InstallCallback() {
-                            @Override
-                            public void onProgress(int progress) {
-                                activity.runOnUiThread(() -> progressDialog.setProgress(progress));
-                            }
+                        ExecutorService executor = Executors.newSingleThreadExecutor();
+                        try {
+                            ApkInstaller installer = new ApkInstaller(activity, executor, new ApkInstaller.InstallCallback() {
+                                @Override
+                                public void onProgress(int progress) {
+                                    if (activity.isFinishing() || activity.isDestroyed()) return;
+                                    progressDialog.setProgress(progress);
+                                }
 
-                            @Override
-                            public void onSuccess(String versionName) {
-                                activity.runOnUiThread(() -> {
-                                    dismissProgress();
-                                    Toast.makeText(
-                                            activity,
-                                            activity.getString(R.string.install_done, versionName),
-                                            Toast.LENGTH_LONG
-                                    ).show();
+                                @Override
+                                public void onSuccess(String versionName) {
                                     VersionManager.get(activity).loadAllVersions();
-                                    if (importCompleteListener != null) {
-                                        importCompleteListener.onImportComplete();
-                                    }
-                                });
-                            }
+                                    if (activity.isFinishing() || activity.isDestroyed()) return;
+                                    dismissProgress();
+                                    Toast.makeText(activity, activity.getString(R.string.install_done, versionName),
+                                            Toast.LENGTH_LONG).show();
+                                    if (importCompleteListener != null) importCompleteListener.onImportComplete();
+                                }
 
-                            @Override
-                            public void onError(String errorMsg) {
-                                activity.runOnUiThread(() -> {
+                                @Override
+                                public void onError(String errorMsg) {
+                                    if (activity.isFinishing() || activity.isDestroyed()) return;
                                     dismissProgress();
                                     Toast.makeText(activity, errorMsg, Toast.LENGTH_LONG).show();
-                                });
-                            }
-                        });
-                        starter.start(installer, versionName);
+                                }
+                            });
+                            starter.start(installer, versionName);
+                        } finally {
+                            executor.shutdown();
+                        }
                     }
 
                     @Override
@@ -135,6 +136,11 @@ public class ApkImportManager {
 
     void dismissProgress() {
         if (progressDialog.isShowing()) progressDialog.dismiss();
+    }
+
+    public void dispose() {
+        importCompleteListener = null;
+        dismissProgress();
     }
 
     public void handleActivityResult(int resultCode, Intent data) {
