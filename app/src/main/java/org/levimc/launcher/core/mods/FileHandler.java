@@ -22,7 +22,6 @@ import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.ContentPackages;
 import org.levimc.launcher.core.packages.ModpackExport;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.Cancel;
 import org.levimc.launcher.ui.packages.ContentImport;
 import org.levimc.launcher.ui.packages.ModpackImport;
 import org.levimc.launcher.core.versions.GameVersion;
@@ -71,6 +70,7 @@ public class FileHandler {
     private final Context context;
     private final MainViewModel modManager;
     private final VersionManager versions;
+    private String targetPath;
 
     private static final class PreparedImport {
         final String targetId;
@@ -104,6 +104,12 @@ public class FileHandler {
         this.modManager = modManager;
         this.versions = version;
 
+        GameVersion currentVersion = version.getSelectedVersion();
+        if (currentVersion != null && currentVersion.modsDir != null) {
+            this.targetPath = currentVersion.modsDir.getAbsolutePath();
+        } else {
+            this.targetPath = null;
+        }
     }
 
     public void processIncomingFilesWithConfirmation(Intent intent, FileOperationCallback callback, boolean isButtonClick) {
@@ -139,8 +145,10 @@ public class FileHandler {
             List<String> invalidMcmods = new ArrayList<>();
             List<Uri> packageUris = new ArrayList<>();
             List<String> packageNames = new ArrayList<>();
+            // Mods, worlds, addons and packs: installed through the package engine as content packages.
             List<Uri> contentUris = new ArrayList<>();
             List<String> contentNames = new ArrayList<>();
+            List<Boolean> contentLegacy = new ArrayList<>();
             boolean activity = context instanceof Activity;
             for (Uri uri : supportedUris) {
                 String fileName = resolveImportFileName(uri);
@@ -166,7 +174,7 @@ public class FileHandler {
                         packageNames.add(fileName);
                     } else if (isMcmodFile(fileName) && checkMcmod(uri).problem != null) {
                         invalidMcmods.add(fileName + ": " + checkMcmod(uri).problem);
-                    } else if (isZipModPackageFile(uri, fileName) && checkMcmod(uri).problem != null && !isValidZipModPackage(uri)) {
+                    } else if (isZipModPackageFile(uri, fileName) && !isValidZipModPackage(uri)) {
                         invalidZipNames.add(fileName);
                     } else if (!ContentPackages.isBedrockFile(fileName)) {
                         packagedUris.add(uri);
@@ -178,16 +186,18 @@ public class FileHandler {
                 if (content != null && content.type == ContentPackages.Type.PACKAGE) {
                     packageUris.add(uri);
                     packageNames.add(fileName);
-                } else if (content != null && content.type == ContentPackages.Type.MOD) {
-                    packagedUris.add(uri);
                 } else if (content != null) {
                     contentUris.add(uri);
                     contentNames.add(fileName);
+                    contentLegacy.add(false);
                 } else if (isMcmodFile(fileName)) {
                     McmodCheck check = checkMcmod(uri);
                     invalidMcmods.add(fileName + ": " + (check.problem != null ? check.problem : "it is not a mod"));
                 } else if (!ContentPackages.isBedrockFile(fileName) && isZipModPackageFile(uri, fileName) && isValidZipModPackage(uri)) {
-                    packagedUris.add(uri);
+                    // A mod in a folder of the archive, or with a manifest.json the launcher completes.
+                    contentUris.add(uri);
+                    contentNames.add(fileName);
+                    contentLegacy.add(true);
                 } else {
                     invalidZipNames.add(fileName);
                 }
@@ -206,7 +216,7 @@ public class FileHandler {
                                 .setMessage(context.getString(R.string.import_confirmation_message, count))
                                 .setPositiveButton(context.getString(R.string.confirm), d -> {
                                     if (!packagedUris.isEmpty()) handleFilesWithOverwriteCheck(packagedUris, null, null, null, callback);
-                                    installContent(contentUris, contentNames);
+                                    installContent(contentUris, contentNames, contentLegacy);
                                 })
                                 .setNegativeButton(context.getString(R.string.cancel), d -> {
                                     if (callback != null) {
@@ -280,7 +290,11 @@ public class FileHandler {
         }
     }
 
-    private void installContent(List<Uri> uris, List<String> names) {
+    /**
+     * Installs each mod, world, addon or pack into the selected instance through the package engine, as its content
+     * package; {@code legacy} marks a mod the launcher prepares first (a mod in a folder of its archive).
+     */
+    private void installContent(List<Uri> uris, List<String> names, List<Boolean> legacy) {
         if (uris.isEmpty() || !(context instanceof Activity)) return;
         GameVersion version = versions == null ? null : versions.getSelectedVersion();
         if (version == null) {
@@ -289,7 +303,22 @@ public class FileHandler {
         }
         Activity activity = (Activity) context;
         for (int i = 0; i < uris.size(); i++) {
-            ContentImport.installFile(activity, version, uris.get(i), names.get(i), changed -> modManager.reloadMods());
+            Uri uri = uris.get(i);
+            String name = names.get(i);
+            org.levimc.launcher.ui.packages.PackageActions.Done reload = changed -> modManager.reloadMods();
+            if (!legacy.get(i)) {
+                ContentImport.installFile(activity, version, uri, name, reload);
+                continue;
+            }
+            ContentImport.installPrepared(activity, version, name, () -> {
+                PreparedImport prepared = prepareZipImport(uri, name, null, null, null, null, null);
+                try {
+                    return ContentPackages.landMod(PackageService.get().dataDir(), prepared.packageDir, prepared.targetId,
+                            PackageService.rid()).source;
+                } finally {
+                    deleteRecursively(prepared.cleanupRoot);
+                }
+            }, reload);
         }
     }
 
@@ -678,13 +707,18 @@ public class FileHandler {
             String overrideAuthor,
             List<String> overrideMinecraftVersions,
             FileOperationCallback callback) {
-        GameVersion selected = versions == null ? null : versions.getSelectedVersion();
-        File targetDir = selected == null ? null : selected.modsDir;
         new Thread(() -> {
-            if (targetDir == null) {
+            if (targetPath == null) {
                 postError(callback, "No selected version mods directory");
                 return;
             }
+
+            File targetDir = new File(targetPath);
+            if (!createDirectoryIfNeeded(targetDir)) {
+                postError(callback, "Failed to create mods directory");
+                return;
+            }
+
             int completed = 0;
             int processed = 0;
             String lastError = null;
@@ -700,43 +734,28 @@ public class FileHandler {
                     preparedImport = prepareImport(
                             uri, fileName, overrideName, overrideType, overrideVersion,
                             overrideAuthor, overrideMinecraftVersions);
+                    String refusal = ModManager.packageRefusal(targetDir, preparedImport.targetId);
+                    if (refusal != null) {
+                        throw new IOException(context.getString(
+                                R.string.mod_import_refused_by_packages, preparedImport.targetId, refusal));
+                    }
                     File destinationDir = new File(targetDir, preparedImport.targetId);
-                    boolean overwrite = destinationDir.exists();
-                    if (overwrite && !confirmOverwrite(preparedImport.targetId)) {
+                    if (destinationDir.exists() && !confirmOverwrite(preparedImport.targetId)) {
                         lastError = context.getString(R.string.user_cancelled);
                         continue;
                     }
-                    PackageService service = PackageService.get();
-                    File workspace = service.workspaceDir(selected);
-                    Cancel cancel = new Cancel().withTimeout(30_000L);
-                    try (PackageService.Held held = service.waitWorkspace(workspace, cancel)) {
-                        if (!workspace.isDirectory() || !createDirectoryIfNeeded(targetDir)
-                                || java.nio.file.Files.isSymbolicLink(targetDir.toPath())
-                                || java.nio.file.Files.isSymbolicLink(destinationDir.toPath())) {
-                            throw new IOException("Invalid mods directory");
-                        }
-                        if (!overwrite && destinationDir.exists()) {
-                            throw new IOException(context.getString(R.string.mod_import_refused_by_packages,
-                                    preparedImport.targetId, "the mod changed while importing"));
-                        }
-                        if (!service.engine(workspace).releaseLocalMod(preparedImport.targetId, cancel, PackageService.logListener())) {
-                            throw new IOException(context.getString(R.string.mod_import_refused_by_packages,
-                                    preparedImport.targetId, "it belongs to a package or is required by another package"));
-                        }
-                        File disabled = new File(destinationDir, ModManager.DISABLED_MANIFEST_FILE_NAME);
-                        boolean wasDisabled = disabled.isFile();
-                        if (destinationDir.exists()) {
-                            copyDirectoryPreservingExisting(preparedImport.packageDir, destinationDir,
-                                    preparedImport.entryPath, preparedImport.overwriteFiles, preparedImport.overwriteFolders);
-                        } else {
-                            copyDirectory(preparedImport.packageDir, destinationDir);
-                        }
-                        File manifest = new File(destinationDir, MANIFEST_FILE_NAME);
-                        if (wasDisabled && manifest.isFile()) {
-                            java.nio.file.Files.move(manifest.toPath(), disabled.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                        }
-                        ++processed;
+
+                    if (destinationDir.exists()) {
+                        copyDirectoryPreservingExisting(
+                                preparedImport.packageDir,
+                                destinationDir,
+                                preparedImport.entryPath,
+                                preparedImport.overwriteFiles,
+                                preparedImport.overwriteFolders);
+                    } else {
+                        copyDirectory(preparedImport.packageDir, destinationDir);
                     }
+                    ++processed;
                 } catch (Exception e) {
                     lastError = e.getMessage();
                     Log.e(TAG, "Failed to import mod", e);
@@ -777,10 +796,6 @@ public class FileHandler {
             return prepareMcmodImport(uri);
         }
         if (isZipModPackageFile(uri, fileName)) {
-            if (overrideName == null && overrideType == null && overrideVersion == null
-                    && overrideAuthor == null && overrideMinecraftVersions == null && checkMcmod(uri).problem == null) {
-                return prepareMcmodImport(uri);
-            }
             return prepareZipImport(
                     uri, fileName, overrideName, overrideType, overrideVersion,
                     overrideAuthor, overrideMinecraftVersions);
@@ -1383,15 +1398,7 @@ public class FileHandler {
         final boolean[] overwrite = new boolean[1];
         final boolean[] decisionMade = new boolean[1];
 
-        new Handler(Looper.getMainLooper()).post(() -> {
-            if (context instanceof Activity && (((Activity) context).isFinishing() || ((Activity) context).isDestroyed())) {
-                synchronized (decisionLock) {
-                    decisionMade[0] = true;
-                    decisionLock.notifyAll();
-                }
-                return;
-            }
-            CustomAlertDialog dialog = new CustomAlertDialog(context)
+        new Handler(Looper.getMainLooper()).post(() -> new CustomAlertDialog(context)
                 .setTitleText(context.getString(R.string.overwrite_file_title))
                 .setIconResource(R.drawable.ic_dialog_replace)
                 .setMessage(context.getString(R.string.overwrite_file_message, modName))
@@ -1408,21 +1415,13 @@ public class FileHandler {
                         decisionMade[0] = true;
                         decisionLock.notifyAll();
                     }
-                });
-            dialog.setOnDismissListener(d -> {
-                synchronized (decisionLock) {
-                    decisionMade[0] = true;
-                    decisionLock.notifyAll();
-                }
-            });
-            dialog.show();
-        });
+                })
+                .show());
 
         synchronized (decisionLock) {
             while (!decisionMade[0]) {
                 try {
-                    if (context instanceof Activity && (((Activity) context).isFinishing() || ((Activity) context).isDestroyed())) return false;
-                    decisionLock.wait(250L);
+                    decisionLock.wait();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     Log.e(TAG, "Overwrite confirmation interrupted", e);

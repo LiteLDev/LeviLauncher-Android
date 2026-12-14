@@ -433,7 +433,7 @@ public final class PackageActions {
                                         } else {
                                             toastResult(ctx, result);
                                         }
-                                        once.onDone(result.isSuccess());
+                                        once.onDone(true);
                                     }), () -> once.onDone(false));
             return;
         }

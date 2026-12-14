@@ -12,6 +12,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import org.levimc.launcher.core.packages.InstalledPackages;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.mods.config.ModConfigManager;
@@ -195,6 +196,7 @@ public class ModManager {
         if (version != null && version.modsDir != null) {
             modsDir = version.modsDir;
             modsDir.mkdirs();
+            migrateLegacyConfig();
             reconcileModsState();
             initFileObserver();
         } else {
@@ -264,6 +266,7 @@ public class ModManager {
         invalidateDescriptorCache();
         if (version != null && version.modsDir != null && version.modsDir.isDirectory()) {
             modsDir = version.modsDir;
+            migrateLegacyConfig();
             reconcileModsState();
         } else {
             modsDir = null;
@@ -331,32 +334,21 @@ public class ModManager {
      * Enables or disables the mod folder modId by renaming its manifest.json to {@link #DISABLED_MANIFEST_FILE_NAME}
      * and back, as the desktop launcher does; false when the folder has no such manifest or it cannot be renamed.
      */
-    public boolean setModEnabled(String modId, boolean enabled) {
-        if (modId == null || modId.isEmpty() || modId.contains("/") || modId.contains("\\")
-                || modId.equals(".") || modId.equals("..")) return false;
-        File target;
-        synchronized (this) {
-            target = modsDir;
+    public synchronized boolean setModEnabled(String modId, boolean enabled) {
+        if (modsDir == null || modId == null || modId.isEmpty() || modId.contains("/") || modId.contains("\\")
+                || modId.equals(".") || modId.equals("..")) {
+            return false;
         }
-        if (target == null || target.getParentFile() == null) return false;
-        boolean ok = false;
-        try (PackageService.Held held = PackageService.get().waitWorkspace(target.getParentFile(),
-                new org.levimc.launcher.core.packages.engine.Cancel().withTimeout(30_000L))) {
-            synchronized (this) {
-                if (!target.equals(modsDir)) return false;
-                File dir = new File(target, modId);
-                File open = new File(dir, MANIFEST_FILE_NAME), closed = new File(dir, DISABLED_MANIFEST_FILE_NAME);
-                if (enabled) {
-                    ok = open.isFile() && !closed.exists() || closed.isFile() && !open.exists() && closed.renameTo(open);
-                } else {
-                    ok = closed.isFile() && !open.exists() || open.isFile() && !closed.exists() && open.renameTo(closed);
-                }
-                invalidateDescriptorCache();
-            }
-        } catch (IOException | org.levimc.launcher.core.packages.engine.PackageException e) {
-            Log.w(TAG, "Cannot change the state of " + modId, e);
+        File dir = new File(modsDir, modId);
+        File open = new File(dir, MANIFEST_FILE_NAME), closed = new File(dir, DISABLED_MANIFEST_FILE_NAME);
+        boolean ok;
+        if (enabled) {
+            ok = open.isFile() && !closed.exists() || closed.isFile() && !open.exists() && closed.renameTo(open);
+        } else {
+            ok = closed.isFile() && !open.exists() || open.isFile() && !closed.exists() && open.renameTo(closed);
         }
         if (!ok) Log.w(TAG, "Cannot " + (enabled ? "enable" : "disable") + " the mod " + modId);
+        invalidateDescriptorCache();
         notifyModsChanged();
         return ok;
     }
@@ -438,21 +430,49 @@ public class ModManager {
     public synchronized boolean deleteMod(String modId) {
         if (modsDir == null) return false;
 
-        boolean deleted;
-        File workspace = modsDir.getParentFile();
-        try (PackageService.Held held = PackageService.get().tryLock(workspace)) {
-            if (held == null || org.levimc.launcher.core.packages.engine.PackageEngine.hasJournal(workspace)) return false;
-            if (InstalledPackages.read(workspace).ownerOf(modId) != null) return false;
-            deleted = deleteModFolder(modsDir, modId);
-        } catch (PackageService.Failure e) {
+        String pkgRefusal = pkgDeleteRefusal(modId);
+        if (pkgRefusal != null) {
+            Log.w(TAG, "Not deleting mod " + modId + ": " + pkgRefusal);
             return false;
         }
+
+        File modDirectory = new File(modsDir, modId);
+        boolean deleted = modDirectory.isDirectory() && deleteRecursively(modDirectory);
 
         if (deleted) {
             invalidateDescriptorCache();
             notifyModsChanged();
         }
         return deleted;
+    }
+
+    /** Why the package manager forbids deleting mod folder modId, or null when it does not. */
+    private String pkgDeleteRefusal(String modId) {
+        return packageRefusal(modsDir, modId);
+    }
+
+    /**
+     * Why the package manager forbids changing mod folder {@code modId} of {@code modsDir}
+     * (deleting it, or importing files into it), or null when it does not.
+     */
+    public static String packageRefusal(File modsDir, String modId) {
+        File workspace = modsDir.getParentFile();
+        if (workspace == null) {
+            return null;
+        }
+        // While a package operation runs (or an interrupted one awaits recovery)
+        // the state file does not list the folders it is placing yet.
+        String busy = PackageService.get().busyReason(workspace);
+        if (busy != null) {
+            return busy;
+        }
+        try {
+            InstalledPackages ws = InstalledPackages.read(workspace);
+            InstalledPackages.Pkg owner = ws.ownerOf(modId);
+            return owner == null ? null : "it belongs to the package " + LegacyVariants.displayIdentity(owner.identity);
+        } catch (PackageService.Failure e) {
+            return "the package state cannot be read: " + PackageService.message(e);
+        }
     }
 
     private void notifyModsChanged() {
@@ -479,24 +499,9 @@ public class ModManager {
     }
 
     private void reconcileModsState() {
-        if (modsDir == null || modsDir.getParentFile() == null) return;
-        PackageService service = PackageService.get();
-        try (PackageService.Held held = service.tryLock(modsDir.getParentFile())) {
-            if (held == null || org.levimc.launcher.core.packages.engine.PackageEngine.hasJournal(modsDir.getParentFile())) return;
-            reconcileLockedModsState();
-        }
-    }
-
-    private void reconcileLockedModsState() {
-        migrateLegacyConfig();
         boolean changed = migrateTopLevelSoMods();
         changed |= keepDisabledAfterReinstall();
         if (changed) invalidateDescriptorCache();
-    }
-
-    public synchronized void reloadModsForLaunch() {
-        invalidateDescriptorCache();
-        if (modsDir != null) reconcileLockedModsState();
     }
 
     /**
@@ -511,12 +516,8 @@ public class ModManager {
         for (File dir : dirs) {
             File open = new File(dir, MANIFEST_FILE_NAME), closed = new File(dir, DISABLED_MANIFEST_FILE_NAME);
             if (!open.isFile() || !closed.isFile()) continue;
-            try {
-                java.nio.file.Files.move(open.toPath(), closed.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                changed = true;
-            } catch (IOException e) {
-                Log.w(TAG, "Cannot preserve disabled state of " + dir.getName(), e);
-            }
+            if (PackageService.get().busyReason(modsDir.getParentFile()) != null) return changed;
+            if (closed.delete() && open.renameTo(closed)) changed = true;
         }
         return changed;
     }
@@ -553,6 +554,13 @@ public class ModManager {
             return false;
         }
 
+        // A loose library a package placed is the package's file. While a package
+        // operation runs, the state does not list the files it is placing.
+        String pkgBusy = PackageService.get().busyReason(modsDir.getParentFile());
+        if (pkgBusy != null) {
+            Log.i(TAG, "Not migrating loose mod libraries now: " + pkgBusy);
+            return false;
+        }
         InstalledPackages pkgWorkspace;
         try {
             pkgWorkspace = InstalledPackages.read(modsDir.getParentFile());
@@ -778,15 +786,7 @@ public class ModManager {
         }
     }
 
-    public static boolean deleteModFolder(File modsDir, String modId) {
-        if (modsDir == null || modId == null || modId.isEmpty() || modId.contains("/") || modId.contains("\\")
-                || modId.equals(".") || modId.equals("..") || java.nio.file.Files.isSymbolicLink(modsDir.toPath())) return false;
-        File folder = new File(modsDir, modId);
-        return deleteRecursively(folder);
-    }
-
-    private static boolean deleteRecursively(File file) {
-        if (java.nio.file.Files.isSymbolicLink(file.toPath())) return file.delete();
+    private boolean deleteRecursively(File file) {
         if (!file.exists()) {
             return true;
         }
