@@ -391,7 +391,7 @@ public final class InstalledPackages {
     }
 
     /** After an operation on dir: reloads the mod list of the instance the mod manager shows, in load order. */
-    public static void sync(File dir) {
+    static void sync(File dir) {
         try {
             ModManager modManager = ModManager.getInstance();
             GameVersion current = modManager.getCurrentVersion();
