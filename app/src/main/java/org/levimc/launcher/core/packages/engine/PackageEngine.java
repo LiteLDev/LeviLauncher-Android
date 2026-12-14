@@ -362,33 +362,26 @@ public final class PackageEngine {
             }
             try (Resolver r = new Resolver(SIDE, old.platform, http, gameVersion)) {
                 r.curseForge = curseForge;
-                Set<String> localUpdates = new HashSet<>();
-                List<Resolver.Member> members = solve(op, args, old, r, localUpdates);
+                List<Resolver.Member> members = solve(op, args, old, r);
                 Map<String, StateFile.Pkg> byKey = new HashMap<>();
                 for (StateFile.Pkg p : old.packages) byKey.put(Resolver.key(p.identity()), p);
                 Set<String> kept = new HashSet<>();
-                Set<String> restoring = new HashSet<>();
                 List<Resolver.Member> added = new ArrayList<>();
                 Plan plan = new Plan();
                 for (Resolver.Member m : members) {
-                    String key = Resolver.key(m.candidate.identity);
-                    StateFile.Pkg o = byKey.get(key);
+                    StateFile.Pkg o = byKey.get(Resolver.key(m.candidate.identity));
                     if (o == null || !m.candidate.sameAs(o)) {
                         added.add(m);
                         continue;
                     }
-                    kept.add(key);
-                    if (localUpdates.contains(key) && standaloneBedrockContent(m.candidate)) {
-                        added.add(m);
-                        restoring.add(key);
-                    }
+                    kept.add(Resolver.key(o.identity()));
                     if (m.explicit && !o.explicit) plan.markExplicit.add(o.identity());
                     if (!m.explicit && o.explicit) plan.unmarkExplicit.add(o.identity());
                 }
                 List<StateFile.Pkg> removed = new ArrayList<>();
                 for (StateFile.Pkg p : old.packages) if (!kept.contains(Resolver.key(p.identity()))) removed.add(0, p);
                 listener.log(Listener.Level.INFO, "Uninstalling " + removed.size() + ", installing " + added.size() + " packages");
-                Map<String, List<String>> files = steps(new Workspace(root, old.packages, null, false, cancel, listener, layout), r, removed, added, restoring);
+                Map<String, List<String>> files = steps(new Workspace(root, old.packages, null, false, cancel, listener, layout), r, removed, added, old);
                 cancel.check();
                 HookAnswer hooks = confirmHooks(ignoreScripts, r, removed, added, byKey, listener);
                 cancel.check();
@@ -397,7 +390,7 @@ public final class PackageEngine {
                     try {
                         Workspace w = new Workspace(root, old.packages, journal, !ignoreScripts, cancel, listener, layout);
                         w.skipHooks(hooks.skipInstall, hooks.skipUninstall);
-                        files = steps(w, r, removed, added, restoring);
+                        files = steps(w, r, removed, added, old);
                         journal.commit(newState(old, members, byKey, files, plan, hooks).toJson());
                     } catch (PackageException | RuntimeException e) {
                         try {
@@ -421,25 +414,13 @@ public final class PackageEngine {
         }
     }
 
-    private static boolean standaloneBedrockContent(Resolver.Candidate c) {
-        Manifest.Entry entry = c.entry;
-        if (c.source.kind != Source.Kind.LOCAL || entry.modpack || !entry.deps.isEmpty() || entry.assets.size() != 1
-                || Hooks.hasCommands(entry)) return false;
-        Manifest.Asset asset = entry.assets.get(0);
-        return asset.bedrock() && ("content." + asset.type).equals(asset.src)
-                && Resolver.key(c.manifest.id).startsWith(Resolver.INTERNAL + asset.type + "/");
-    }
-
     /** The steps of an operation (design 1.5): uninstalls in reverse installation order, then installs in order. */
     private static Map<String, List<String>> steps(Workspace w, Resolver r, List<StateFile.Pkg> removed,
-                                                   List<Resolver.Member> added, Set<String> restoring) throws PackageException {
+                                                   List<Resolver.Member> added, StateFile old) throws PackageException {
         if (!removed.isEmpty() || !added.isEmpty()) w.prepareMods(); // only an operation that changes the workspace (workspace 2)
         for (StateFile.Pkg p : removed) w.uninstall(p, r.installed(p).entry);
         Map<String, List<String>> files = new HashMap<>();
-        for (Resolver.Member m : added) {
-            String key = Resolver.key(m.candidate.identity);
-            files.put(key, w.install(r, m.candidate, restoring.contains(key)));
-        }
+        for (Resolver.Member m : added) files.put(Resolver.key(m.candidate.identity), w.install(r, m.candidate));
         for (StateFile.Pkg p : removed) w.removeDisabledManifests(p, r.installed(p).entry);
         w.activatePacks();
         return files;
@@ -525,8 +506,7 @@ public final class PackageEngine {
      * The packages that satisfy the requests of the operation (cli 5.1-5.3), in installation order. An argument
      * names the installed package of its identity (for a URL or local path: of its first candidate).
      */
-    private static List<Resolver.Member> solve(Op op, List<String> args, StateFile old, Resolver r,
-                                               Set<String> localUpdates) throws PackageException {
+    private static List<Resolver.Member> solve(Op op, List<String> args, StateFile old, Resolver r) throws PackageException {
         List<Resolver.Request> requests = new ArrayList<>();
         Set<String> targets = new HashSet<>();
         for (String a : args) {
@@ -542,11 +522,9 @@ public final class PackageEngine {
             if (op == Op.INSTALL && p != null && p.explicit) {
                 throw new PackageException(PackageException.Kind.ALREADY_EXPLICITLY_INSTALLED, a, p.identity() + " is already explicitly installed");
             }
-            String key = Resolver.key(identity);
-            if (!targets.add(key) && s != null) {
+            if (!targets.add(Resolver.key(identity)) && s != null) {
                 throw new PackageException(PackageException.Kind.INVALID_ARGUMENT, a, "Two package arguments request " + identity);
             }
-            if (op == Op.UPDATE && s.kind == Source.Kind.LOCAL) localUpdates.add(key);
             if (s != null) requests.add(new Resolver.Request(s, null, true, op == Op.UPDATE, op == Op.INSTALL, null));
         }
         for (StateFile.Pkg p : old.packages) {
