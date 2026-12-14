@@ -23,6 +23,11 @@ if (!(discordApplicationId ==~ /[0-9]+/) ||
     throw new GradleException('discord.application_id must be a numeric Discord Application ID, or 0 to disable the integration.')
 }
 discordApplicationId = new BigInteger(discordApplicationId).toString()
+
+// The Discord Social SDK is downloaded by CI into libs/ because it is not public.
+// Without it the module cannot compile, so a stub source set stands in when the
+// file is missing and the real AAR is used whenever it is present.
+def discordSdkAar = file('libs/discord_partner_sdk.aar')
 def discordLargeImage = providers.gradleProperty('discord.large_image')
         .getOrElse(discordProperties.getProperty('large_image', '')).trim()
 
@@ -102,6 +107,9 @@ android {
     sourceSets {
         main {
             assets.srcDirs += rootProject.file('resources')
+            if (!discordSdkAar.exists()) {
+                java.srcDir 'src/discordStub/java'
+            }
         }
     }
     buildTypes {
@@ -189,7 +197,9 @@ android {
 }
 
 dependencies {
-    implementation files('libs/discord_partner_sdk.aar')
+    if (discordSdkAar.exists()) {
+        implementation files(discordSdkAar)
+    }
     implementation project(':minecraft')
     implementation project(':pojav_controls')
     implementation libs.commonmark

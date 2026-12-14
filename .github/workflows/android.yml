@@ -41,9 +41,12 @@ jobs:
         run: |
           set -euo pipefail
 
+          # The SDK is not public, so forks cannot configure these. Missing them is
+          # not an error: the build falls back to the stub source set in
+          # app/src/discordStub and everything except Discord presence still works.
           if [ -z "${GH_TOKEN:-}" ] || [ -z "${DISCORD_SDK_REPOSITORY:-}" ]; then
-            echo "::error::Configure the DISCORD_SDK_REPOSITORY Actions variable and DISCORD_SDK_TOKEN Actions secret."
-            exit 1
+            echo "::notice::Discord SDK credentials are not configured; building without the presence integration."
+            exit 0
           fi
 
           mkdir -p app/libs
