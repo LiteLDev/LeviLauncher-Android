@@ -288,33 +288,19 @@ public final class InstalledPackages {
         if (version == null || folder == null || folder.trim().isEmpty()) {
             return new RemoveResult(PackageService.ERR_TARGET_NOT_FOUND, null, null, "", null);
         }
-        if (version.modsDir == null || folder.contains("/") || folder.contains("\\") || folder.equals(".") || folder.equals("..")) {
-            return new RemoveResult(PackageService.ERR_TARGET_NOT_FOUND, null, null, folder, null);
-        }
-        PackageService service = PackageService.get();
-        File dir = service.workspaceDir(version);
         InstalledPackages ws;
-        Pkg owner;
-        boolean direct = false;
-        boolean deleted = false;
-        try (PackageService.Held held = service.waitWorkspace(dir, c)) {
-            ws = read(dir);
-            owner = ws.ownerOf(folder);
-            if (owner == null || service.engine(dir).releaseLocalMod(folder, c, l)) {
-                direct = true;
-                c.check();
-                deleted = ModManager.deleteModFolder(version.modsDir, folder);
-            }
+        try {
+            ws = of(version);
         } catch (PackageService.Failure e) {
-            return new RemoveResult(e.code, null, null, e.getMessage(), null);
-        } catch (PackageException e) {
-            return new RemoveResult(PackageService.codeOf(e, PackageService.ERR_MOD_DELETE_FAILED), null, null, e.getMessage(), null);
-        } catch (IOException e) {
-            return new RemoveResult(PackageService.ERR_MOD_DELETE_FAILED, null, null, e.getMessage(), null);
+            return new RemoveResult(PackageService.ERR_PKG_WORKSPACE_INVALID, null, null, e.getMessage(), null);
         }
-        if (direct) {
-            sync(dir);
-            return new RemoveResult(deleted ? "" : PackageService.ERR_MOD_DELETE_FAILED, null, null, folder, null);
+        Pkg owner = ws.ownerOf(folder);
+        if (owner == null) {
+            if (PackageService.get().busyReason(ws.dir) != null) {
+                return new RemoveResult(PackageService.ERR_PKG_WORKSPACE_BUSY, null, null, folder, null);
+            }
+            return ModManager.forVersion(version).deleteMod(folder) ? new RemoveResult("", null, null, "", null)
+                    : new RemoveResult(PackageService.ERR_MOD_DELETE_FAILED, null, null, folder, null);
         }
         String code = PackageService.get().uninstallById(c, l, version, owner.id, owner.identity);
         if (code.equals(PackageService.ERR_PACKAGE_REQUIRED_BY_DEPENDENTS) || code.equals(PackageService.ERR_PACKAGE_DEMOTED_TO_DEPENDENCY)) {

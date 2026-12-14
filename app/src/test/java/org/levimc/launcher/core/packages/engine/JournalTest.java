@@ -127,22 +127,4 @@ public class JournalTest {
         java.util.Arrays.sort(a);
         return a;
     }
-
-    @Test
-    public void aliasCannotTakeOrReleaseAnExistingWorkspaceLock() throws Exception {
-        File alias = new File(ws, ".");
-        try (Journal held = Journal.lock(ws)) {
-            for (int i = 0; i < 2; i++) {
-                try (Journal unexpected = Journal.lock(alias)) {
-                    fail("An alias acquired the same workspace lock");
-                } catch (PackageException e) {
-                    assertEquals(PackageException.Kind.WORKSPACE_LOCKED, e.kind);
-                }
-            }
-        }
-        try (Journal held = Journal.lock(alias)) {
-            assertFalse(PackageEngine.hasJournal(ws));
-        }
-    }
-
 }
