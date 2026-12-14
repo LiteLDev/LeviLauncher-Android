@@ -406,6 +406,8 @@ public final class InstalledPackages {
     public static void sync(ModManager modManager, GameVersion version) {
         synchronized (modManager) {
             if (modManager.getCurrentVersion() != version) return;
+            // The mod manager lists the mods in load order (order), which follows the packages' dependencies.
+            modManager.reloadMods();
             modManager.refreshMods();
         }
     }

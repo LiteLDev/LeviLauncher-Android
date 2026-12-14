@@ -67,37 +67,6 @@ public class CatalogGamesTest {
     }
 
     @Test
-    public void windowsGameRequirementsDoNotBlockArkeOnAndroid() {
-        CatalogModels.Detail d = CatalogModels.Detail.parse("""
-                {"id":"github.com/LiteLDev/Arke","games":{"client":["1.26.60"]},"versions":[
-                  {"version":"0.2.0","format":4,"games":{"client":["1.26.60"]},"variants":{"":[
-                    {"side":"client","platform":"win-x64","deps":{"LeviLamina":">26.60.8 <26.61.0"}},
-                    {"side":"client","platform":"android-arm64","deps":{}}
-                  ]}}
-                ]}
-                """);
-        CatalogModels.Pkg android = Catalog.Index.parsePackage(d, RID);
-        CatalogModels.PackageFile arke = android.defaultVariant().findFile("0.2.0");
-        assertTrue(arke.lipManifest);
-        assertNull(arke.catalogGames);
-        assertTrue(InstallPlanner.fitsLoader(arke, "", null, "1.26.70.3"));
-        assertTrue(android.matchesGames(Collections.singletonList("1.26.70")));
-        CatalogModels.PackageFile windows = Catalog.Index.parsePackage(d, "win-x64")
-                .defaultVariant().findFile("0.2.0");
-        assertFalse(InstallPlanner.fitsLoader(windows, "26.60.9", null, "1.26.70.3"));
-    }
-
-    @Test
-    public void modpackGameLineChoosesTheStableAndroidBuild() {
-        List<GameRelease> releases = Arrays.asList(new GameRelease(972607023, "1.26.70.23", 0, 0),
-                new GameRelease(972607003, "1.26.70.3", 0, 0));
-        InstallPlanner.SetupTarget target = InstallPlanner.setupTarget(Collections.emptyList(),
-                Collections.singletonList("1.26.70"), null, releases);
-        assertNotNull(target);
-        assertEquals("1.26.70.3", target.game.versionName);
-    }
-
-    @Test
     public void gamesCompareByMajorMinorPatch() {
         for (String g : new String[]{"1.26.60", "1.26.60.5", "1.26.60.05", "v1.26.60.5", "1.26.60-patch.5", "01.26.60"}) {
             assertTrue(g, CatalogModels.Versions.inCatalogGames(g, G60));

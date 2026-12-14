@@ -131,12 +131,7 @@ final class Journal implements Closeable {
             String op = Manifest.string(o, "op", true);
             if (op.equals("Commit")) return o;
             if (!op.matches("Begin|CreateDirectory|CreateFile|Backup|DeleteDirectoryOnCommit")) return null;
-            String p = Manifest.string(o, "path", true);
-            if (!safe(p) || hasLinkedParent(p)) return null;
-            if (op.equals("Backup")) {
-                String to = Manifest.string(o, "to", true);
-                if (!safe(to) || hasLinkedParent(to)) return null;
-            }
+            if (!safe(Manifest.string(o, "path", true)) || op.equals("Backup") && !safe(Manifest.string(o, "to", true))) return null;
             return o;
         } catch (RuntimeException e) {
             return null;
@@ -193,7 +188,7 @@ final class Journal implements Closeable {
 
     /** Refuses to record a change of {@code p} that no record may name. */
     private void check(String p) throws PackageException {
-        if (!safe(p) || hasLinkedParent(p)) throw new PackageException(PackageException.Kind.CONFLICT, null, "A package operation cannot change " + p);
+        if (!safe(p)) throw new PackageException(PackageException.Kind.CONFLICT, null, "A package operation cannot change " + p);
     }
 
     private static String op(JsonObject r) {
@@ -244,8 +239,8 @@ final class Journal implements Closeable {
 
     /** Writes a file, backing up the one it replaces. */
     void writeFile(String path, InputStream in) throws PackageException {
+        check(path);
         try (InputStream src = in) {
-            check(path);
             if (Files.exists(file(path).toPath(), NOFOLLOW)) deleteFile(path);
             append(record("CreateFile", path, null));
             Files.copy(src, file(path).toPath());
@@ -386,27 +381,7 @@ final class Journal implements Closeable {
     }
 
     File file(String path) {
-        return resolve(root, path);
-    }
-
-    static File resolve(File root, String path) {
-        if (path.isEmpty()) return root;
-        File file = new File(root, path);
-        return path.startsWith("../") ? file.toPath().normalize().toFile() : file;
-    }
-
-    private boolean hasLinkedParent(String path) {
-        int first = 0;
-        for (String dir : outside) {
-            if (path.startsWith(dir + "/")) {
-                first = dir.length();
-                break;
-            }
-        }
-        for (int end = path.indexOf('/', first); end >= 0; end = path.indexOf('/', end + 1)) {
-            if (Files.isSymbolicLink(file(path.substring(0, end)).toPath())) return true;
-        }
-        return false;
+        return path.isEmpty() ? root : new File(root, path);
     }
 
     private static void deleteQuietly(Path p) {

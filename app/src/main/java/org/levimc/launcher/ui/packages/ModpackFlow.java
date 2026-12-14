@@ -15,6 +15,7 @@ import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.ui.activities.GameDownloadActivity;
 import org.levimc.launcher.ui.dialogs.InstallProgressDialog;
+import org.levimc.launcher.util.LauncherStorage;
 
 import java.util.Arrays;
 import java.util.List;
@@ -43,12 +44,14 @@ final class ModpackFlow {
      * a Google Play sign-in, the user is sent to the Download page.
      */
     static void newInstance(Activity a, InstallPlanner.SetupTarget t, String name, InstallStep step) {
-        if (ModpackSetup.needsDownload(a, t.game) && !ModpackSetup.canDownload(a)) {
+        if (!ModpackSetup.canDownload(a)) {
             Toast.makeText(a, R.string.pkg_new_instance_sign_in_redirect, Toast.LENGTH_LONG).show();
             a.startActivity(new Intent(a, GameDownloadActivity.class));
             return;
         }
         Context app = a.getApplicationContext();
+        String dirName = ModpackSetup.dirName(name, t.game.versionName,
+                n -> LauncherStorage.getVersionDir(app, n).exists() || LauncherStorage.getProfileMetadataDir(app, n).exists());
         InstallProgressDialog progressDialog = new InstallProgressDialog(a);
         AtomicBoolean cancelled = new AtomicBoolean();
         progressDialog.setTitleText(a.getString(R.string.pkg_new_instance_title, t.game.versionName));
@@ -62,7 +65,7 @@ final class ModpackFlow {
             String error = null;
             boolean wasCancelled = false;
             try {
-                created = ModpackSetup.prepare(app, t.game, name, (stage, percent) -> ui.post(() -> {
+                created = ModpackSetup.prepare(app, t.game, dirName, (stage, percent) -> ui.post(() -> {
                     progressDialog.setStatusText(a.getString(stage == ModpackSetup.Stage.DOWNLOAD
                             ? R.string.pkg_new_instance_downloading : R.string.pkg_new_instance_importing));
                     progressDialog.setProgress(percent);

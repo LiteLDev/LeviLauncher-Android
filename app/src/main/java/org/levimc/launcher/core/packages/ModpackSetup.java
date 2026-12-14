@@ -10,10 +10,7 @@ import org.levimc.launcher.util.ApkInstaller;
 import org.levimc.launcher.util.LauncherStorage;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -29,8 +26,6 @@ import java.util.function.Predicate;
 public final class ModpackSetup {
     /** The longest directory name of an instance (ApkVersionConfirmDialog). */
     static final int MAX_DIR_NAME = 40;
-
-    private static final Object INSTANCE_IMPORT_LOCK = new Object();
 
     public enum Stage { DOWNLOAD, IMPORT }
 
@@ -86,22 +81,11 @@ public final class ModpackSetup {
         return org.levimc.launcher.core.play.PlayClient.isSignedIn(context);
     }
 
-    public static List<GameRelease> availableGames(Context context, List<GameRelease> catalog) {
-        Map<Long, GameRelease> games = new LinkedHashMap<>();
-        for (GameRelease release : catalog) games.put(release.versionCode, release);
-        for (GameRelease release : GameDownloads.get(context).knownReleases()) games.put(release.versionCode, release);
-        return new ArrayList<>(games.values());
-    }
-
-    public static boolean needsDownload(Context context, GameRelease release) {
-        return GameDownloads.get(context).downloaded(release.versionCode) == null;
-    }
-
     /**
-     * Downloads game (unless downloaded already) and imports it as a new instance; blocks, so it runs on a
+     * Downloads game (unless downloaded already) and imports it as the instance dirName; blocks, so it runs on a
      * background thread. cancel is polled; the download is cancelled with it.
      */
-    public static GameVersion prepare(Context context, GameRelease game, String name, Progress progress,
+    public static GameVersion prepare(Context context, GameRelease game, String dirName, Progress progress,
                                       java.util.function.BooleanSupplier cancel) throws Failure, InterruptedException {
         Context app = context.getApplicationContext();
         GameDownloads downloads = GameDownloads.get(app);
@@ -111,13 +95,7 @@ public final class ModpackSetup {
         List<File> files = downloads.downloadedFiles(game.versionCode);
         if (files.isEmpty()) throw new Failure("The download of Minecraft " + game.versionName + " is missing.", false);
         if (cancel.getAsBoolean()) throw new Failure(null, true);
-        File root = LauncherStorage.getMinecraftRoot(app);
-        String dirName;
-        synchronized (INSTANCE_IMPORT_LOCK) {
-            if (cancel.getAsBoolean()) throw new Failure(null, true);
-            dirName = dirName(name, game.versionName, n -> new File(root, n).exists());
-            importFiles(app, files, dirName, progress);
-        }
+        importFiles(app, files, dirName, progress);
         // The lists of VersionManager are read on the main thread: they are reloaded there too.
         String dir = LauncherStorage.getVersionDir(app, dirName).getAbsolutePath();
         AtomicReference<GameVersion> found = new AtomicReference<>();
