@@ -1,6 +1,5 @@
 package org.levimc.launcher.core.minecraft;
 
-import android.app.Activity;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -9,11 +8,11 @@ import android.net.Uri;
 import android.provider.OpenableColumns;
 
 import java.util.Locale;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import androidx.core.content.FileProvider;
 
+/**
+ * Intents of Bedrock content (.mcpack, .mcaddon, .mcworld, .mctemplate) opened with the launcher, which installs it
+ * into the instance through the package engine as a content package (FileHandler, ContentPackages).
+ */
 public final class MinecraftImportIntents {
     private MinecraftImportIntents() {}
 
@@ -34,39 +33,6 @@ public final class MinecraftImportIntents {
             }
         }
         return false;
-    }
-
-    public static Intent prepareContentImport(Context context, Uri source) throws IOException {
-        String name = resolveDisplayName(context, source);
-        if (name == null || name.trim().isEmpty()) name = source.getLastPathSegment();
-        File staged;
-        try (InputStream input = context.getContentResolver().openInputStream(source)) {
-            staged = MinecraftImportArchive.stage(input, name, context.getCacheDir());
-        }
-        Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", staged);
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setDataAndType(uri, "application/octet-stream");
-        intent.setClipData(ClipData.newRawUri("Minecraft import", uri));
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        return intent;
-    }
-
-    public static boolean forwardToRunningMinecraft(Context context, Intent originalIntent) {
-        if (!MinecraftActivityState.isRunning(context)) {
-            return false;
-        }
-
-        Intent minecraftIntent = new Intent(originalIntent);
-        minecraftIntent.setClass(context, MinecraftActivity.class);
-        minecraftIntent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                | Intent.FLAG_ACTIVITY_SINGLE_TOP
-                | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        if (!(context instanceof Activity)) {
-            minecraftIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        }
-
-        context.startActivity(minecraftIntent);
-        return true;
     }
 
     private static boolean isMinecraftResourceUri(Context context, Uri uri) {
