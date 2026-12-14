@@ -1,16 +1,13 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher v1.7.7",
-  "summary": "Fixed content re-imports and an Android 9 mod menu crash.",
+  "headline": "LeviLauncher v1.7.8",
+  "summary": "A rollback for content import issues.",
   "sections": [
     {
-      "title": "v1.7.7 - Fixes",
+      "title": "v1.7.8 - Fixes",
       "items": [
         {
-          "text": "Re-importing deleted packs, add-ons, and worlds now restores the missing files."
-        },
-        {
-          "text": "Fixed a crash when opening the mod menu on Android 9."
+          "text": "Reverted recent changes that caused issues importing packs, add-ons, and worlds."
         }
       ]
     }
