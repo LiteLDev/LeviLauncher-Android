@@ -1349,10 +1349,19 @@ public class SettingsActivity extends BaseActivity {
 
     private void setupAboutSection() {
         findViewById(R.id.settings_btn_github).setOnClickListener(v ->
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/LiteLDev/LeviLauncher-Android"))));
+                openExternalLink("https://github.com/LiteLDev/LeviLauncher-Android"));
 
         findViewById(R.id.settings_btn_discord).setOnClickListener(v ->
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/jsnzw4ueAt"))));
+                openExternalLink("https://discord.gg/jsnzw4ueAt"));
+    }
+
+    /** A device can have no browser, or none that accepts the link. */
+    private void openExternalLink(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, getString(R.string.cannot_open_link, url), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void handleUpdateButtonClick() {
