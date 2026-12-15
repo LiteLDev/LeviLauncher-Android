@@ -179,6 +179,7 @@
     <string name="theme_dark">โหมดมืด</string>
 
     <string name="error_no_browser">ไม่มีเบราว์เซอร์</string>
+    <string name="settings_screen_unavailable">ไม่สามารถเปิดหน้าจอการตั้งค่าระบบได้</string>
     <!-- License & Security -->
     <string name="eula_title">ข้อตกลงสิทธิ์ใช้งาน LeviLauncher</string>
     <string name="eula_message"><b>ยินดีต้อนรับสู่ LeviLauncher</b>\n\nเมื่อใช้ซอฟต์แวร์นี้ คุณยอมรับว่า:\n\n• นี่คือตัวเปิด Minecraft ที่<b>ไม่เป็นทางการ</b>\n• คุณต้องมี Minecraft ที่<b>ได้รับอนุญาตอย่างถูกต้อง</b>\n• ห้ามละเมิดลิขสิทธิ์หรือโกงทุกรูปแบบ\n• คุณรับความเสี่ยงเองในการใช้ม็อดและชุดทรัพยากร\n• ไม่มีความเกี่ยวข้องกับ Mojang/Microsoft\n\nการใช้งานต่อถือว่ายอมรับข้อตกลง</string>

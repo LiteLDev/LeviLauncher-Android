@@ -179,6 +179,7 @@
     <string name="theme_dark">الوضع الداكن</string>
 
     <string name="error_no_browser">لا يوجد متصفح متاح</string>
+    <string name="settings_screen_unavailable">تعذّر فتح شاشة إعدادات النظام</string>
     <!-- License & Security -->
     <string name="eula_title">اتفاقية ترخيص LeviLauncher</string>
     <string name="eula_message"><b>مرحبًا بك في LeviLauncher</b>\n\nباستخدام هذا البرنامج، توافق على ما يلي:\n\n• هذا مشغل <b>غير رسمي</b> للعبة Minecraft\n• يجب أن تمتلك نسخة <b>مرخصة</b> من Minecraft\n• يُحظر أي شكل من أشكال القرصنة أو الغش\n• تستخدم المودات وحزم الموارد على مسؤوليتك الخاصة\n• لا توجد صلة بـ Mojang/Microsoft\n\nيُعد استمرار الاستخدام موافقة على الاتفاقية</string>

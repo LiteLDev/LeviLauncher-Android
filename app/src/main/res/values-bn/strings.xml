@@ -179,6 +179,7 @@
     <string name="theme_dark">ডার্ক মোড</string>
 
     <string name="error_no_browser">কোনো ব্রাউজার নেই</string>
+    <string name="settings_screen_unavailable">সিস্টেম সেটিংস স্ক্রিন খোলা যায়নি</string>
     <!-- License & Security -->
     <string name="eula_title">LeviLauncher লাইসেন্স চুক্তি</string>
     <string name="eula_message"><b>LeviLauncher-এ স্বাগতম</b>\n\nএই সফটওয়্যার ব্যবহার করে আপনি সম্মত হচ্ছেন যে:\n\n• এটি একটি <b>অনানুষ্ঠানিক</b> Minecraft লঞ্চার\n• আপনার <b>লাইসেন্সপ্রাপ্ত</b> Minecraft থাকতে হবে\n• যেকোনো ধরনের পাইরেসি ও চিটিং নিষিদ্ধ\n• মড ও রিসোর্স প্যাক নিজ দায়িত্বে ব্যবহার করবেন\n• Mojang/Microsoft-এর সঙ্গে সংশ্লিষ্ট নয়\n\nব্যবহার চালিয়ে যাওয়া মানে চুক্তিতে সম্মতি দেওয়া।</string>

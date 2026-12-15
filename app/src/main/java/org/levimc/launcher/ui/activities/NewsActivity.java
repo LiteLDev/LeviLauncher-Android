@@ -1,6 +1,7 @@
 package org.levimc.launcher.ui.activities;
 
 import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -200,7 +201,12 @@ public final class NewsActivity extends BaseActivity {
             getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_requested", true).apply();
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
         } else {
-            startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            try {
+                startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, R.string.settings_screen_unavailable, Toast.LENGTH_SHORT).show();
+            }
         }
     }
 

@@ -179,6 +179,7 @@
     <string name="theme_dark">Mode Sombre</string>
 
     <string name="error_no_browser">Aucun navigateur disponible</string>
+    <string name="settings_screen_unavailable">Impossible d’ouvrir l’écran des paramètres système</string>
     <!-- License & Security -->
     <string name="eula_title">Contrat de licence LeviLauncher</string>
     <string name="eula_message"><b>Bienvenue sur LeviLauncher</b>\n\nEn utilisant ce logiciel, vous acceptez :\n\n• C\'est un lanceur Minecraft <b>non officiel</b>\n• Vous devez posséder une copie <b>sous licence</b> de Minecraft\n• Toute forme de piratage ou de triche est interdite\n• Les mods/packs de ressources sont utilisés à vos risques et périls\n• Non affilié à Mojang/Microsoft\n\nL\'utilisation continue vaut acceptation</string>
