@@ -179,6 +179,7 @@
     <string name="theme_dark">Тёмная тема</string>
 
     <string name="error_no_browser">Браузер не доступен</string>
+    <string name="settings_screen_unavailable">Не удалось открыть экран системных настроек</string>
     <!-- License & Security -->
     <string name="eula_title">Лицензионное соглашение LeviLauncher</string>
     <string name="eula_message"><b>Добро пожаловать в LeviLauncher</b>\n\nПри использовании данной программы вы соглашаетесь с тем что:\n\n• Это <b>неофициальный</b> лаунчер Minecraft\n• Вам необходимо владеть <b>лицензионной</b> копией Minecraft\n• Любая форма пиратства и читов запрещена\n• Моды/наборы ресурсов используются на ваш риск\n• Не связано с Mojang/Microsoft\n\nДальнейшее использование означает согласие с лицензионным соглашением</string>

@@ -179,6 +179,7 @@
     <string name="theme_dark">Mode Malam</string>
 
     <string name="error_no_browser">Tidak ada peramban yang tersedia.</string>
+    <string name="settings_screen_unavailable">Tidak dapat membuka layar pengaturan sistem</string>
     <!-- License & Security -->
     <string name="eula_title">Perjanjian lisensi LeviLauncher</string>
     <string name="eula_message"><b>Selamat datang di LeviLauncher</b>\n\nBy using this software you agree to:\n\n• This is an <b>unofficial</b> Minecraft launcher\n• You must own a <b>licensed</b> copy of Minecraft\n• Any form of piracy or cheating is prohibited\n• Mods/resource packs are used at your own risk\n• Not affiliated with Mojang/Microsoft\n\nContinued use constitutes agreement</string>

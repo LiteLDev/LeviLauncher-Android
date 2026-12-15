@@ -179,6 +179,7 @@
     <string name="theme_dark">Modo Oscuro</string>
 
     <string name="error_no_browser">No hay navegador disponible</string>
+    <string name="settings_screen_unavailable">No se pudo abrir la pantalla de ajustes del sistema</string>
     <!-- License & Security -->
     <string name="eula_title">Acuerdo de licencia de LeviLauncher</string>
     <string name="eula_message"><b>Bienvenido a LeviLauncher</b>\n\nAl usar este software aceptas que:\n\n• Este es un launcher <b>no oficial</b> de Minecraft\n• Debes poseer una copia <b>con licencia</b> de Minecraft\n• Se prohíbe cualquier forma de piratería o trampa\n• Los mods/packs se usan bajo tu propio riesgo\n• No está afiliado con Mojang/Microsoft\n\nEl uso continuo constituye un acuerdo</string>

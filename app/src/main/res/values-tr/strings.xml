@@ -179,6 +179,7 @@
     <string name="theme_dark">Koyu Mod</string>
 
     <string name="error_no_browser">Kullanılabilir tarayıcı yok</string>
+    <string name="settings_screen_unavailable">Sistem ayarları ekranı açılamadı</string>
     <!-- License & Security -->
     <string name="eula_title">LeviLauncher lisans sözleşmesi</string>
     <string name="eula_message"><b>LeviLauncher\'a Hoş Geldiniz</b>\n\nBu yazılımı kullanarak aşağıdakileri kabul etmiş olursunuz:\n\n• Bu <b>resmi olmayan</b> bir Minecraft başlatıcısıdır\n• <b>Lisanslı</b> bir Minecraft kopyasına sahip olmanız gerekir\n• Her türlü korsan kullanım veya hile yasaktır\n• Modlar/kaynak paketleri kendi sorumluluğunuzda kullanılır\n• Mojang/Microsoft ile bağlantılı değildir\n\nKullanmaya devam etmek kabul anlamına gelir</string>
