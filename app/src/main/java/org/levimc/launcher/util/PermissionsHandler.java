@@ -1,6 +1,7 @@
 package org.levimc.launcher.util;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -96,14 +97,34 @@ public class PermissionsHandler {
                             })
                             .setPositiveButton(activity.getString(R.string.grant_permission), (v) -> {
                                 Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + activity.getPackageName()));
-                                if (activityResultLauncher != null)
-                                    activityResultLauncher.launch(intent);
+                                launchSettings(intent, PermissionType.OVERLAY, callback);
                             })
                             .show();
                 } else {
                     if (callback != null) callback.onPermissionGranted(PermissionType.OVERLAY);
                 }
             });
+        }
+    }
+
+    /**
+     * Opens a system settings screen, if the device has one.
+     *
+     * These screens are implicit intents like any other, so a ROM that does not ship
+     * one leaves nothing to launch. The permission stays denied and the user is told
+     * why, rather than the app stopping.
+     */
+    private void launchSettings(Intent intent, PermissionType type, PermissionResultCallback callback) {
+        if (activityResultLauncher == null) {
+            return;
+        }
+        try {
+            activityResultLauncher.launch(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(activity, R.string.settings_screen_unavailable, Toast.LENGTH_SHORT).show();
+            if (callback != null) {
+                callback.onPermissionDenied(type, false);
+            }
         }
     }
 
@@ -117,8 +138,7 @@ public class PermissionsHandler {
                             .setPositiveButton(activity.getString(R.string.grant_permission), (v) -> {
                                 Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                         Uri.parse("package:" + activity.getPackageName()));
-                                if (activityResultLauncher != null)
-                                    activityResultLauncher.launch(intent);
+                                launchSettings(intent, PermissionType.UNKNOWN_SOURCES, callback);
                             })
                             .setNegativeButton(activity.getString(R.string.cancel), (v) -> {
                                 if (callback != null)
