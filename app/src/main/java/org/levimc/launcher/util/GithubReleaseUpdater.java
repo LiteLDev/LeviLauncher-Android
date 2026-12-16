@@ -33,6 +33,16 @@ public class GithubReleaseUpdater {
     private static final String GITHUB_LATEST_API = "https://api.github.com/repos/%s/%s/releases/latest";
     private static final String APK_ASSET_KEYWORD = ".apk";
     private static final String PREF_IGNORED_VERSION = "update_ignored_version";
+    /**
+     * The release the user dismissed with Cancel, for as long as this process lives.
+     *
+     * Ignore is stored in preferences because it outlives a restart. Cancel is not:
+     * it means "not now", so it is held in memory and forgotten when the app is
+     * closed. Static because a theme or language change recreates the screen and a
+     * field would go with it, which is what brought the prompt back. Volatile
+     * because it is written on the UI thread and read on the OkHttp callback.
+     */
+    private static volatile String sDismissedVersion;
     private final Activity activity;
     private final String owner;
     private final String repo;
@@ -139,7 +149,8 @@ public class GithubReleaseUpdater {
                     String ignoredVersion = prefs.getString(PREF_IGNORED_VERSION, "");
 
                     if (compareVersion(latestVersion, localVersion) > 0
-                            && !ignoredVersion.equals(latestVersion)) {
+                            && !ignoredVersion.equals(latestVersion)
+                            && !latestVersion.equals(sDismissedVersion)) {
                         showUpdateDialogWithIgnore(latestVersion, downloadUrl);
                     }
                 } catch (Exception e) {
@@ -166,10 +177,14 @@ public class GithubReleaseUpdater {
             dialog.setTitleText(activity.getString(R.string.new_version_found, version));
             dialog.setMessage(activity.getString(R.string.update_question));
             dialog.setPositiveButton(activity.getString(R.string.download_update), (d) -> downloadApk(url));
-            dialog.setNegativeButton(activity.getString(R.string.cancel), null);
+            dialog.setNegativeButton(activity.getString(R.string.cancel), (d) -> dismissForSession(version));
             dialog.setNeutralButton(activity.getString(R.string.ignore_this_version), (d) -> ignoreThisVersion(version));
             dialog.show();
         });
+    }
+
+    private void dismissForSession(String version) {
+        sDismissedVersion = version;
     }
 
     private void ignoreThisVersion(String version) {
