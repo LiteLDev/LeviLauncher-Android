@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="content_ui_storage_location">સ્ટોરેજ</string>
+    <string name="content_ui_storage">સ્ટોરેજ</string>
+    <string name="content_ui_game_version">ગેમ વર્ઝન</string>
+    <string name="content_ui_refresh">રિફ્રેશ</string>
+    <string name="content_ui_multi_select">મલ્ટી-સિલેક્ટ</string>
+    <string name="content_ui_worlds_title">વર્લ્ડ્સ</string>
+    <string name="content_ui_screenshots">સ્ક્રીનશોટ્સ</string>
+    <string name="content_ui_add_server">સર્વર ઉમેરો</string>
+    <string name="content_ui_search_worlds">વર્લ્ડ્સ શોધો…</string>
+    <string name="content_ui_sort_name">નામ</string>
+    <string name="content_ui_sort_time">મોડિફાઇડ</string>
+    <string name="content_ui_sort_asc">ચડતા ક્રમે</string>
+    <string name="content_ui_sort_desc">ઉતરતા ક્રમે</string>
+    <string name="content_ui_sort_format">%1$s / %2$s</string>
+    <string name="content_ui_strip_label">%1$s:</string>
+</resources>

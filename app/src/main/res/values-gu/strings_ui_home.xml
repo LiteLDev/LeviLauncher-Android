@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_manage">મેનેજ કરો</string>
+    <string name="home_view_all">બધા જુઓ</string>
+    <string name="home_mods_empty">હજુ કોઈ મોડ્સ ઇન્સ્ટોલ થયા નથી</string>
+    <string name="home_mods_none_enabled">કોઈ મોડ્સ સક્ષમ નથી</string>
+    <string name="home_content_download">કન્ટેન્ટ ડાઉનલોડ</string>
+    <string name="home_launch_options">વધુ લોન્ચ વિકલ્પો</string>
+</resources>
