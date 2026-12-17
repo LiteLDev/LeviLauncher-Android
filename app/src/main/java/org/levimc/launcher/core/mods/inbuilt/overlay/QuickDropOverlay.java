@@ -8,6 +8,7 @@ import android.widget.ImageButton;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
+import org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager;
 
 public class QuickDropOverlay extends BaseOverlayButton {
     private static final long REPEAT_START_DELAY_MS = 300;
@@ -44,6 +45,10 @@ public class QuickDropOverlay extends BaseOverlayButton {
         pressed = true;
         setPressedIcon(true);
         repeatHandler.removeCallbacks(repeatDrop);
+        if (InbuiltModManager.getInstance(activity).isQuickDropAllEnabled()) {
+            sendKeyWithModifiers(KeyEvent.KEYCODE_Q, KeyEvent.META_CTRL_ON);
+            return;
+        }
         sendKey(KeyEvent.KEYCODE_Q);
         repeatHandler.postDelayed(repeatDrop, REPEAT_START_DELAY_MS);
     }
