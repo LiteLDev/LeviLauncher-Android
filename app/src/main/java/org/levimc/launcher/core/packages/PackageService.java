@@ -291,7 +291,10 @@ public final class PackageService {
                 return "invalid https URL";
             }
         }
-        if (s.startsWith("/") || s.startsWith("./") || s.startsWith("../") || s.startsWith("file:")) {
+        if (s.startsWith("file:")) {
+            return s.startsWith("file:///") ? null : "invalid file URI";
+        }
+        if (s.startsWith("/") || s.startsWith("./") || s.startsWith("../")) {
             return null;
         }
         PackageSpec spec = Ids.parseSpec(s);
