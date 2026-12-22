@@ -22,8 +22,7 @@ import org.levimc.launcher.core.packages.CatalogModels;
 import org.levimc.launcher.core.packages.InstallPlanner;
 import org.levimc.launcher.core.packages.InstalledPackages;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.Listener;
-import org.levimc.launcher.core.packages.engine.Source;
+import org.levimc.launcher.core.packages.Listener;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.ui.activities.InstanceSettingsActivity;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
@@ -849,7 +848,7 @@ public final class PackageActions {
             String r = ref == null ? "" : ref.trim();
             if (r.regionMatches(true, 0, "file:", 0, 5) || r.startsWith("https://")) {
                 // A local or URL source is installed again from where it came from.
-                return Source.check(r) == null ? r : null;
+                return PackageService.checkSource(r) == null ? r : null;
             }
             return identity + "@" + version;
         }

@@ -12,9 +12,9 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.levimc.launcher.core.packages.InstalledPackages;
+import org.levimc.launcher.core.packages.Listener;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.Listener;
+import org.levimc.lip.Cancel;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.settings.FeatureSettings;
 
@@ -93,8 +93,11 @@ public class BatchTest {
         Files.write(new File(src, "d.txt").toPath(), "d".getBytes(StandardCharsets.UTF_8));
         GameVersion instance = new GameVersion("instance", "Instance", "1.21.50.07", dir, false, "", "arm64-v8a");
         assertEquals("", service.installSource(new Cancel(), Listener.NONE, instance, src.getPath()));
-        File mods = new File(dir, "mods");
-        assertTrue(mods.delete() && mods.createNewFile()); // 'mods' is a file now: the uninstall fails before any change
+        File conflict = tmp.newFolder("conflict");
+        Files.write(new File(conflict, "lip.toml").toPath(), ("format = 4\nid = \"example.com/a/other\"\nversion = \"1.0.0\"\n"
+                + "[[variants.\"\"]]\nside = \"client\"\nplatform = \"" + PackageService.rid() + "\"\n"
+                + "assets = [{ type = \"self\", place = [{ src = \"d.txt\", dest = \"d.txt\" }] }]\n").getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(conflict, "d.txt").toPath(), "other".getBytes(StandardCharsets.UTF_8));
 
         List<String> forwarded = new ArrayList<>();
         PackageActions.Batch.Cause cause = new PackageActions.Batch.Cause(new Listener() {
@@ -107,10 +110,10 @@ public class BatchTest {
             public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
             }
         });
-        assertEquals(PackageService.ERR_PACKAGE_UNINSTALL_FAILED,
-                service.uninstallById(new Cancel(), cause, instance, "example.com/a/data", "example.com/a/data"));
-        assertTrue(cause.last(), cause.last().contains("'mods' in the workspace is not a directory"));
+        assertEquals(PackageService.ERR_PACKAGE_INSTALL_FAILED,
+                service.installSource(new Cancel(), cause, instance, conflict.getPath()));
+        assertTrue(cause.last(), cause.last().contains("d.txt"));
         assertTrue(forwarded.contains("ERROR " + cause.last()));
-        assertTrue(new File(dir, "d.txt").isFile());
+        assertEquals("d", new String(Files.readAllBytes(new File(dir, "d.txt").toPath()), StandardCharsets.UTF_8));
     }
 }

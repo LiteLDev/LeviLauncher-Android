@@ -3,9 +3,8 @@ package org.levimc.launcher.core.packages;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
-import org.levimc.launcher.core.packages.engine.TextFormats;
+import org.levimc.launcher.core.mods.config.TextFormats;
+import org.levimc.lip.Cancel;
 
 import java.io.File;
 import java.io.IOException;
@@ -498,7 +497,7 @@ public final class Catalog {
         }
 
         private static boolean isClient(CatalogModels.Detail.Entry e) {
-            return e != null && PackageEngine.SIDE.equalsIgnoreCase(PackageService.trim(e.side));
+            return e != null && PackageService.SIDE.equalsIgnoreCase(PackageService.trim(e.side));
         }
 
         /** Whether lip selects an entry of platform for rid: exactly the same RID ("" never). */
@@ -834,7 +833,7 @@ public final class Catalog {
                     throw new IllegalArgumentException("invalid catalogue index: the format before lip v0.40 (tooth, env)");
                 }
                 String id = PackageService.trim(str(m.id));
-                if (!id.isEmpty() && containsIgnoreCase(m.side, PackageEngine.SIDE) && containsIgnoreCase(m.platform, platform)
+                if (!id.isEmpty() && containsIgnoreCase(m.side, PackageService.SIDE) && containsIgnoreCase(m.platform, platform)
                         && !out.containsKey(id)) {
                     out.put(id, str(m.description));
                 }

@@ -8,9 +8,8 @@ import androidx.annotation.StringRes;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.Listener;
-import org.levimc.launcher.core.packages.engine.PackageException;
+import org.levimc.launcher.core.packages.Listener;
+import org.levimc.lip.Cancel;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -347,9 +346,11 @@ public final class TaskSession {
         return result;
     }
 
+    private volatile boolean cancelRequested;
+
     /** Whether the user cancelled it (not a timeout). */
     public boolean isCancelRequested() {
-        return cancel.reason() == PackageException.Kind.CANCELLED;
+        return cancelRequested;
     }
 
     public void addObserver(Observer observer) {
@@ -370,6 +371,7 @@ public final class TaskSession {
     public boolean cancel() {
         if (status != Status.RUNNING) return false;
         if (!cancel.isCancelled()) {
+            cancelRequested = true;
             appendLog(LogLevel.WARNING, text(R.string.pkg_task_log_cancelling, "Cancelling"));
             cancel.cancel();
             notifyChanged();

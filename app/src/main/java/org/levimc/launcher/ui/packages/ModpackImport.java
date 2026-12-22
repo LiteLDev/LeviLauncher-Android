@@ -12,9 +12,10 @@ import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.LocalSources;
 import org.levimc.launcher.core.packages.ModpackExport;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.ClientGame;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
-import org.levimc.launcher.core.packages.engine.PackageException;
+import org.levimc.lip.Cancel;
+import org.levimc.lip.LipException;
+import org.levimc.lip.ids.DependencyKey;
+import org.levimc.lip.ids.Ids;
 import org.levimc.launcher.core.play.GameRelease;
 import org.levimc.launcher.core.play.VersionCatalog;
 import org.levimc.launcher.core.versions.GameVersion;
@@ -58,7 +59,7 @@ public final class ModpackImport {
     /** What reading the file found. */
     private static final class Read {
         File file;
-        PackageEngine.PackageInfo info;
+        PackageService.PackageInfo info;
         InstallPlanner.SetupTarget target;
         List<String> llRanges = new ArrayList<>();
         /** The ranges of its game dependency (the client game). */
@@ -99,8 +100,8 @@ public final class ModpackImport {
         Read r = new Read();
         try {
             r.file = LocalSources.Saf.importDocument(app, uri);
-            r.info = PackageEngine.readPackage(r.file, PackageService.rid());
-        } catch (IOException | PackageException | RuntimeException e) {
+            r.info = PackageService.readPackage(r.file, PackageService.rid());
+        } catch (IOException | LipException | RuntimeException e) {
             r.error = String.valueOf(e.getMessage());
             return r;
         }
@@ -111,7 +112,11 @@ public final class ModpackImport {
         if (!r.info.modpack) return r;
         for (Map.Entry<String, String> d : r.info.deps.entrySet()) {
             String id = d.getKey();
-            if (ClientGame.isGameDependency(id)) r.gameRanges.add(d.getValue());
+            try {
+                DependencyKey dk = Ids.classifyDependency(id, d.getValue());
+                if ("virtual".equals(dk.kind()) && (dk.variant() == null || dk.variant().isEmpty())) r.gameRanges.add(d.getValue());
+            } catch (LipException ignored) {
+            }
             int hash = id.indexOf('#');
             if (hash >= 0) id = id.substring(0, hash);
             if (id.toLowerCase(Locale.ROOT).equals(ModpackExport.LEVILAMINA_ID.toLowerCase(Locale.ROOT))) r.llRanges.add(d.getValue());
@@ -124,7 +129,7 @@ public final class ModpackImport {
         LeviLamina.Db db = null;
         if (!r.llRanges.isEmpty()) {
             try {
-                db = LeviLamina.DbClient.get().load(new org.levimc.launcher.core.packages.engine.Cancel(), false).db;
+                db = LeviLamina.DbClient.get().load(new Cancel(), false).db;
             } catch (PackageService.Failure | RuntimeException e) {
                 PackageService.warn("modpack import: LeviLamina database unavailable: " + e.getMessage());
             }
@@ -139,7 +144,7 @@ public final class ModpackImport {
         return r;
     }
 
-    private static String title(PackageEngine.PackageInfo info) {
+    private static String title(PackageService.PackageInfo info) {
         String name = info.name == null || info.name.trim().isEmpty() ? info.id : info.name.trim();
         return name + " " + info.version;
     }

@@ -2,12 +2,17 @@ package org.levimc.launcher.core.packages;
 
 import org.levimc.launcher.core.mods.Mod;
 import org.levimc.launcher.core.mods.ModManager;
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.Listener;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
-import org.levimc.launcher.core.packages.engine.PackageException;
-import org.levimc.launcher.core.packages.engine.SemVer;
 import org.levimc.launcher.core.versions.GameVersion;
+import org.levimc.lip.Cancel;
+import org.levimc.lip.LipException;
+import org.levimc.lip.engine.InstalledPackage;
+import org.levimc.lip.ids.Ids;
+import org.levimc.lip.packagefile.Dependency;
+import org.levimc.lip.packagefile.Entry;
+import org.levimc.lip.packagefile.PackageFile;
+import org.levimc.lip.packagefile.StateFile;
+import org.levimc.lip.packagefile.StatePackage;
+import org.levimc.lip.versions.Versions;
 
 import java.io.File;
 import java.io.IOException;
@@ -86,8 +91,15 @@ public final class InstalledPackages {
         }
         InstalledPackages ws;
         try {
-            ws = of(dir, new PackageEngine(dir, null, null, PackageService.rid(), null).state());
-        } catch (PackageException e) {
+            StateFile sf = PackageFile.readState(dir);
+            if (sf != null) {
+                ws = of(dir, sf);
+            } else if (new File(dir, "tooth_lock.json").isFile()) {
+                ws = of(dir, PackageService.get().readWorkspaceState(dir));
+            } else {
+                ws = new InstalledPackages(dir, PackageService.SIDE, PackageService.rid(), Collections.emptyList());
+            }
+        } catch (LipException e) {
             throw new PackageService.Failure(PackageService.codeOf(e, PackageService.ERR_PKG_WORKSPACE_INVALID), PackageService.message(e), e);
         }
         synchronized (READS) {
@@ -110,25 +122,46 @@ public final class InstalledPackages {
         return read(PackageService.get().workspaceDir(version));
     }
 
-    static InstalledPackages of(File dir, PackageEngine.State state) {
+    static InstalledPackages of(File dir, StateFile state) {
         List<Pkg> out = new ArrayList<>();
-        for (PackageEngine.Installed p : state.packages) {
+        for (StatePackage p : state.packages()) {
+            String id = p.manifest().id();
+            String variant = p.variant();
+            String identity = Ids.identity(id, variant);
+            String version = p.manifest().version();
             List<String> folders = new ArrayList<>();
-            for (String f : p.files) {
+            for (String f : p.files()) {
                 String folder = modFolderOf(f);
                 if (folder != null && !containsKey(folders, folder)) folders.add(folder);
             }
             List<String> deps = new ArrayList<>();
-            for (Map.Entry<String, String> dep : p.deps().entrySet()) {
-                SemVer.Range range = SemVer.Range.parse(dep.getValue());
-                for (PackageEngine.Installed q : state.packages) {
-                    if (q != p && key(q.identity).equals(key(dep.getKey()))
-                            && (range == null || range.matches(q.version)) && !deps.contains(q.identity)) {
-                        deps.add(q.identity);
+            Entry entry = p.manifest().selectEntry(variant, state.side(), state.platform());
+            if (entry != null) {
+                for (Dependency dep : entry.deps()) {
+                    for (StatePackage q : state.packages()) {
+                        String qIdentity = Ids.identity(q.manifest().id(), q.variant());
+                        if (q != p && key(qIdentity).equals(key(dep.key()))
+                                && Versions.satisfies(q.manifest().version(), dep.range())
+                                && !deps.contains(qIdentity)) {
+                            deps.add(qIdentity);
+                        }
                     }
                 }
             }
-            out.add(new Pkg(p.identity, p.id, p.variant, p.version, p.explicit, p.source, p.files, folders, deps));
+            out.add(new Pkg(identity, id, variant, version, p.explicit(), p.ref(), p.files(), folders, deps));
+        }
+        return new InstalledPackages(dir, state.side(), state.platform(), out);
+    }
+
+    static InstalledPackages of(File dir, PackageService.WorkspaceState state) {
+        List<Pkg> out = new ArrayList<>();
+        for (InstalledPackage p : state.packages) {
+            List<String> folders = new ArrayList<>();
+            for (String f : p.files()) {
+                String folder = modFolderOf(f);
+                if (folder != null && !containsKey(folders, folder)) folders.add(folder);
+            }
+            out.add(new Pkg(p.identity(), p.id(), p.variant(), p.version(), p.explicit(), p.ref(), p.files(), folders, Collections.emptyList()));
         }
         return new InstalledPackages(dir, state.side, state.platform, out);
     }

@@ -5,8 +5,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
-import org.levimc.launcher.core.packages.engine.TextFormats;
-import org.levimc.launcher.core.packages.engine.TomlWriter;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;

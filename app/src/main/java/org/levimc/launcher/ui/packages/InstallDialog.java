@@ -32,7 +32,7 @@ import org.levimc.launcher.core.packages.InstallPlanner;
 import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.ModpackSetup;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.lip.Cancel;
 import org.levimc.launcher.core.play.GameRelease;
 import org.levimc.launcher.core.play.VersionCatalog;
 import org.levimc.launcher.core.versions.GameVersion;

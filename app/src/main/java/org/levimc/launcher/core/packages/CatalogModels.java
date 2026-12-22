@@ -1,7 +1,10 @@
 package org.levimc.launcher.core.packages;
 
-import org.levimc.launcher.core.packages.engine.ClientGame;
-import org.levimc.launcher.core.packages.engine.SemVer;
+import org.levimc.lip.ids.DependencyKey;
+import org.levimc.lip.ids.Ids;
+import org.levimc.lip.versions.GameVersion;
+import org.levimc.lip.versions.SemVer;
+import org.levimc.lip.versions.Versions;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -270,9 +273,15 @@ public final class CatalogModels {
                     }
                     continue;
                 }
-                if (ClientGame.isDependency(nk)) {
-                    // Never installed; a key with a variant names nothing the game satisfies (kept in dependencies).
-                    if (ClientGame.isGameDependency(nk) && !game.contains(rng)) {
+                DependencyKey dk;
+                try {
+                    dk = Ids.classifyDependency(nk, rng);
+                } catch (org.levimc.lip.LipException ignored) {
+                    dk = null;
+                }
+                if (dk != null && "virtual".equals(dk.kind())) {
+                    // Never installed; a key with a variant names nothing the client game satisfies (kept in dependencies).
+                    if ((dk.variant() == null || dk.variant().isEmpty()) && !game.contains(rng)) {
                         game.add(rng);
                     }
                     continue;
@@ -383,7 +392,7 @@ public final class CatalogModels {
 
         /** s as a SemVer after an optional leading "v"; null when it is not one. */
         public static SemVer parseSemver(String s) {
-            return SemVer.parse(normalizeSemverInput(s));
+            return org.levimc.lip.versions.Versions.parse(normalizeSemverInput(s));
         }
 
         /** Like {@link #parseSemver}, with a missing minor or patch read as 0. */
@@ -393,13 +402,13 @@ public final class CatalogModels {
             String rest = s.substring(core.length());
             int dots = core.length() - core.replace(".", "").length();
             for (int i = dots; i < 2 && !core.isEmpty(); i++) core += ".0";
-            return SemVer.parse(core + rest);
+            return org.levimc.lip.versions.Versions.parse(core + rest);
         }
 
         /** Versions by SemVer precedence (lenient), above any other text, which compares case-insensitively. */
         public static int compare(String a, String b) {
             SemVer av = parseLoose(a), bv = parseLoose(b);
-            if (av != null && bv != null) return Integer.signum(av.compareTo(bv));
+            if (av != null && bv != null) return Integer.signum(org.levimc.lip.versions.Versions.compare(av.toString(), bv.toString()));
             if (av != null || bv != null) return av != null ? 1 : -1;
             return Integer.signum(Catalog.TEXT_ORDER.compare(normalizeSemverInput(a), normalizeSemverInput(b)));
         }
@@ -423,7 +432,7 @@ public final class CatalogModels {
 
         public static int comparePlanVersions(String a, String b) {
             SemVer av = parseSemver(a), bv = parseSemver(b);
-            return av != null && bv != null ? Integer.signum(av.compareTo(bv)) : compareVersions(a, b);
+            return av != null && bv != null ? Integer.signum(org.levimc.lip.versions.Versions.compare(av.toString(), bv.toString())) : compareVersions(a, b);
         }
 
         /** One space-separated token of a catalogue range: a comparator, a wildcard ("1.x", "1.2.*") or a version. */
@@ -434,7 +443,7 @@ public final class CatalogModels {
                 if (v == null) {
                     return false;
                 }
-                int c = target.compareTo(v);
+                int c = org.levimc.lip.versions.Versions.compare(target.toString(), v.toString());
                 switch (m.group(1)) {
                     case ">=":
                         return c >= 0;
@@ -455,7 +464,7 @@ public final class CatalogModels {
             }
             if (at >= 0 && parts.length <= 3) {
                 // "*", "M.*", "M.m.*": the core's leading numbers equal, the rest wildcards.
-                BigInteger[] core = {target.major, target.minor};
+                BigInteger[] core = {BigInteger.valueOf(target.major()), BigInteger.valueOf(target.minor())};
                 for (int i = 0; i < parts.length; i++) {
                     boolean wild = parts[i].equals("*") || parts[i].equalsIgnoreCase("x");
                     if (i < at ? !DIGITS.matcher(parts[i]).matches() || !core[i].equals(new BigInteger(parts[i])) : !wild) {
@@ -465,7 +474,7 @@ public final class CatalogModels {
                 return true;
             }
             SemVer v = parseSemver(token);
-            return v != null && target.compareTo(v) == 0;
+            return v != null && org.levimc.lip.versions.Versions.compare(target.toString(), v.toString()) == 0;
         }
 
         /** Whether version matches every space-separated token of expr (the catalogue's ranges). */
@@ -516,17 +525,17 @@ public final class CatalogModels {
                 return true;
             }
             String g = normalizeSemverInput(game);
+            GameVersion parsed = org.levimc.lip.versions.Versions.parseGame(g);
+            if (parsed == null) {
+                return false;
+            }
             for (String r : gameRanges) {
-                if (ClientGame.satisfies(g, r)) {
+                if (org.levimc.lip.versions.Versions.gameSatisfies(parsed, r)) {
                     return true;
                 }
-                if (SemVer.Range.parse(PackageService.trim(r)) == null) {
-                    // Not a lip range: read as the catalogue's ranges are.
-                    for (String v : ClientGame.versions(g)) {
-                        if (inRange(v, r)) {
-                            return true;
-                        }
-                    }
+                if (inRange(parsed.release(), r)
+                        || (parsed.patch() != null && r.contains("-patch") && inRange(parsed.patch(), r))) {
+                    return true;
                 }
             }
             return false;

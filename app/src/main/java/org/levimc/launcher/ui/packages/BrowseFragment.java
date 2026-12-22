@@ -54,7 +54,7 @@ import org.levimc.launcher.core.packages.CatalogModels;
 import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.packages.Readme;
-import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.lip.Cancel;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 import org.levimc.launcher.ui.widget.CatalogSelect;

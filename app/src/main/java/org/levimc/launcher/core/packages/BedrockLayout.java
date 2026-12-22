@@ -1,4 +1,4 @@
-package org.levimc.launcher.core.packages.engine;
+package org.levimc.launcher.core.packages;
 
 /**
  * Where the Bedrock content of packages (assets of the types "mcpack", "mcaddon" and "mcworld",

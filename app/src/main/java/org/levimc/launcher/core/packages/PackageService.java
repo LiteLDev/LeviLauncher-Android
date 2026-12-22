@@ -5,31 +5,51 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.util.Log;
 
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.Config;
-import org.levimc.launcher.core.packages.engine.Listener;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
-import org.levimc.launcher.core.packages.engine.PackageException;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.launcher.util.LauncherStorage;
+import org.levimc.lip.Cancel;
+import org.levimc.lip.ErrorCodes;
+import org.levimc.lip.LipException;
+import org.levimc.lip.config.Config;
+import org.levimc.lip.config.ConfigStore;
+import org.levimc.lip.config.Scope;
+import org.levimc.lip.engine.Engine;
+import org.levimc.lip.engine.EngineFactory;
+import org.levimc.lip.engine.EngineOptions;
+import org.levimc.lip.engine.InstalledPackage;
+import org.levimc.lip.engine.OperationOptions;
+import org.levimc.lip.host.Confirmer;
+import org.levimc.lip.host.Host;
+import org.levimc.lip.ids.Ids;
+import org.levimc.lip.ids.PackageSpec;
+import org.levimc.lip.packagefile.Dependency;
+import org.levimc.lip.packagefile.Entry;
+import org.levimc.lip.packagefile.Info;
+import org.levimc.lip.packagefile.PackageFile;
+import org.levimc.lip.packagefile.PackageFileDocument;
+import org.levimc.lip.packagefile.StateFile;
+import org.levimc.lip.sources.ArchiveSource;
+import org.levimc.lip.sources.Sources;
 
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Semaphore;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -39,12 +59,15 @@ import okhttp3.Cache;
 import okhttp3.OkHttpClient;
 
 /**
- * The launcher side of the package manager: runs {@link PackageEngine} operations on game instances
- * (one writer per instance, the download cache shared with cache clean), adds the launcher policy
- * (catalogue identifiers, the client variant with its fallback, explicit/dependency rules) and turns
- * failures into result codes the UI shows. Every operation blocks; run it on {@link #EXECUTOR}.
+ * The launcher side of the package manager: runs {@link Engine} operations from {@code lip-sdk}
+ * on game instances (one writer per instance, the download cache shared with cache clean), adds the
+ * launcher policy (catalogue identifiers, the client variant with its fallback, explicit/dependency
+ * rules) and turns failures into result codes the UI shows. Every operation blocks; run it on
+ * {@link #EXECUTOR}.
  */
 public final class PackageService {
+    public static final String SIDE = "client";
+
     // Result codes ("" = success).
     public static final String ERR_TARGET_NOT_FOUND = "ERR_TARGET_NOT_FOUND";
     public static final String ERR_ACCESS_VERSIONS_DIR = "ERR_ACCESS_VERSIONS_DIR";
@@ -83,13 +106,9 @@ public final class PackageService {
     public static final String CLIENT_VARIANT = "client";
     /** The built-in GitHub proxy (LeviLauncher's default): gh-proxy.org, which takes the whole GitHub URL. */
     public static final String DEFAULT_GITHUB_PROXY = "https://gh-proxy.org/https://github.com";
-    /**
-     * GitHub proxies that take the whole GitHub URL after their own (https://gh-proxy.org/https://github.com/o/r).
-     * The engine only appends a request's path to the proxy, so these must be configured with
-     * "/https://github.com"; without it they answer 404 (gh-proxy.org) or 400 (ghproxy.vip).
-     */
     private static final String[] FULL_URL_PROXY_HOSTS = {"gh-proxy.org", "ghproxy.vip", "gh.bibk.top"};
     private static final String GITHUB_ORIGIN = "https://github.com";
+    private static final List<String> PROTECTED_DIRS = Collections.singletonList("mods");
     public static final long TASK_TIMEOUT_MS = TimeUnit.MINUTES.toMillis(15);
     public static final ExecutorService EXECUTOR = Executors.newCachedThreadPool(daemon("package-task"));
 
@@ -113,6 +132,36 @@ public final class PackageService {
         public static MirrorMode of(String value) {
             for (MirrorMode m : values()) if (m.name().equalsIgnoreCase(value == null ? "" : value.trim())) return m;
             return AUTO;
+        }
+    }
+
+    /** Metadata read from a local package archive or directory for import UI. */
+    public static final class PackageInfo {
+        public final String id, version, name, description;
+        public final boolean hasEntry, modpack;
+        public final Map<String, String> deps;
+
+        PackageInfo(String id, String version, String name, String description,
+                    boolean hasEntry, boolean modpack, Map<String, String> deps) {
+            this.id = id;
+            this.version = version;
+            this.name = name;
+            this.description = description;
+            this.hasEntry = hasEntry;
+            this.modpack = modpack;
+            this.deps = Collections.unmodifiableMap(deps);
+        }
+    }
+
+    /** Snapshot of a workspace's side, platform, and installed packages. */
+    public static final class WorkspaceState {
+        public final String side, platform;
+        public final List<InstalledPackage> packages;
+
+        WorkspaceState(String side, String platform, List<InstalledPackage> packages) {
+            this.side = side;
+            this.platform = platform;
+            this.packages = Collections.unmodifiableList(packages);
         }
     }
 
@@ -153,14 +202,110 @@ public final class PackageService {
 
     // #region Environment
 
+    /** The platform (RID) of an Android ABI ({@code Build.SUPPORTED_ABIS[0]}). */
+    public static String platformForAbi(String abi) {
+        if (abi == null) return "android-arm64";
+        switch (abi) {
+            case "arm64-v8a": return "android-arm64";
+            case "armeabi-v7a": return "android-arm";
+            case "x86_64": return "android-x64";
+            default: return "android-" + abi;
+        }
+    }
+
     /** This device's platform, a runtime identifier ("android-arm64" on an arm64 device). */
     public static String rid() {
         String[] abis = Build.SUPPORTED_ABIS;
-        return abis == null || abis.length == 0 || abis[0] == null ? "android-arm64" : PackageEngine.platformForAbi(abis[0]);
+        return abis == null || abis.length == 0 || abis[0] == null ? "android-arm64" : platformForAbi(abis[0]);
     }
 
-    public Config config() {
-        return new Config(configDir, cacheDir);
+    public static boolean hasJournal(File workspace) {
+        return workspace != null && new File(workspace, PackageFile.JOURNAL_FILE_NAME).isFile();
+    }
+
+    /** {@code url} through the GitHub proxy prefix {@code proxy} when it is a github.com URL; else null. */
+    public static String githubProxied(String proxy, String url) {
+        if (proxy == null || proxy.isEmpty() || url == null || url.isEmpty()) return null;
+        try {
+            URI u = new URI(url);
+            URI rewritten = Config.rewrite(proxy, u);
+            if (rewritten == null) return null;
+            String s = rewritten.toString();
+            return s.equals(url) ? null : s;
+        } catch (URISyntaxException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Null when {@code data} is a valid {@code lip.toml}, else why not. */
+    public static String checkPackageFile(byte[] data) {
+        try {
+            PackageFile.parse(data);
+            return null;
+        } catch (LipException e) {
+            return e.getMessage();
+        }
+    }
+
+    /** Reads {@code lip.toml} from a local ZIP archive or directory for import UI. */
+    public static PackageInfo readPackage(File archive, String platform) throws LipException {
+        if (archive == null || !archive.exists()) {
+            throw new LipException(ErrorCodes.ERR_PKG_LOCAL_NOT_FOUND, "Package file does not exist: " + archive);
+        }
+        try (ArchiveSource src = archive.isDirectory() ? Sources.directory(archive) : Sources.zip(archive)) {
+            if (!src.files().contains("lip.toml")) {
+                throw new LipException(ErrorCodes.ERR_PKG_LOCAL_NOT_A_PACKAGE,
+                        "Not a package: " + archive.getName() + " has no lip.toml");
+            }
+            byte[] data = src.open("lip.toml", new Cancel());
+            PackageFileDocument doc = PackageFile.parse(data);
+            Entry entry = doc.selectEntry("", SIDE, platform);
+            Map<String, String> deps = new LinkedHashMap<>();
+            if (entry != null) {
+                for (Dependency d : entry.deps()) deps.put(d.key(), d.range());
+            }
+            Info info = doc.info();
+            return new PackageInfo(
+                    doc.id(),
+                    doc.version(),
+                    info == null ? null : info.name(),
+                    info == null ? null : info.description(),
+                    entry != null,
+                    entry != null && entry.modpack(),
+                    deps);
+        } catch (IOException e) {
+            throw new LipException(ErrorCodes.ERR_PKG_INVALID_PACKAGE, "Cannot read " + archive + ": " + e.getMessage(), e);
+        }
+    }
+
+    /** Validates a package source string (repo spec, https:// URL, or local path); null when valid. */
+    public static String checkSource(String raw) {
+        String s = raw == null ? "" : raw.trim();
+        if (s.isEmpty()) return "enter a package source";
+        if (s.startsWith("https://")) {
+            try {
+                URI u = new URI(s);
+                if (u.getHost() == null || u.getHost().isEmpty()) return "invalid https URL";
+                return null;
+            } catch (URISyntaxException e) {
+                return "invalid https URL";
+            }
+        }
+        if (s.startsWith("file:")) {
+            return s.startsWith("file:///") ? null : "invalid file URI";
+        }
+        if (s.startsWith("/") || s.startsWith("./") || s.startsWith("../")) {
+            return null;
+        }
+        PackageSpec spec = Ids.parseSpec(s);
+        if (spec != null && Ids.isValidId(spec.id())) {
+            if (!spec.variant().isEmpty() && !Ids.isValidVariant(spec.variant())) {
+                return "invalid package variant: " + spec.variant();
+            }
+            return null;
+        }
+        if (Request.parse(s) != null) return null;
+        return "invalid package source";
     }
 
     /** The client of package operations (built on first use). */
@@ -169,7 +314,10 @@ public final class PackageService {
         if (c == null) {
             synchronized (this) {
                 if ((c = http) == null) {
-                    http = c = new OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build();
+                    http = c = new OkHttpClient.Builder()
+                            .connectTimeout(15, TimeUnit.SECONDS)
+                            .readTimeout(30, TimeUnit.SECONDS)
+                            .build();
                 }
             }
         }
@@ -194,13 +342,61 @@ public final class PackageService {
         return new File(filesDir, "packages");
     }
 
-    public PackageEngine engine(File workspace) {
-        // Completes a bare proxy saved by an earlier version before the engine reads config.toml.
+    public File configDir() {
+        return configDir;
+    }
+
+    public File cacheDir() {
+        return cacheDir;
+    }
+
+    /** Total bytes stored in the package download cache. */
+    public long cacheSize() {
+        return directorySize(cacheDir);
+    }
+
+    private static long directorySize(File f) {
+        if (f == null || !Files.exists(f.toPath(), LinkOption.NOFOLLOW_LINKS)) return 0;
+        if (!Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) return f.length();
+        File[] children = f.listFiles();
+        if (children == null) return 0;
+        long total = 0;
+        for (File c : children) total += directorySize(c);
+        return total;
+    }
+
+    private Host host(File workspace, Listener listener, BedrockLayout layout, String gameVersion) {
+        return AndroidLipHost.create(
+                rid(), configDir, cacheDir, dataDir(), http(),
+                layout, gameVersion, listener, Confirmer.UNATTENDED);
+    }
+
+    private ConfigStore configStore() {
+        Host h = AndroidLipHost.create(
+                rid(), configDir, cacheDir, dataDir(), http(),
+                null, null, Listener.NONE, Confirmer.UNATTENDED);
+        return Config.open(h, null);
+    }
+
+    /** Opens a {@link Engine} for {@code workspace} wired to Android host adapters. */
+    public Engine openEngine(File workspace, Listener listener) throws LipException {
         configuredGithubProxy();
         GameVersion instance = InstanceContent.versionAt(context, workspace);
         String game = instance == null || instance.versionCode == null ? null : instance.versionCode.trim();
-        return new PackageEngine(workspace, config(), http(), rid(), mirrorEnabled() ? DEFAULT_GITHUB_PROXY : null,
-                InstanceContent.layout(context, workspace, instance), game);
+        BedrockLayout layout = InstanceContent.layout(context, workspace, instance);
+        EngineOptions options = new EngineOptions(SIDE, rid(), effectiveGithubProxy(), true, PROTECTED_DIRS);
+        return EngineFactory.open(workspace, options, host(workspace, listener, layout, game));
+    }
+
+    /** Reads the workspace's state (supporting both {@code .lip/state.json} and legacy {@code tooth_lock.json}). */
+    public WorkspaceState readWorkspaceState(File workspace) throws LipException {
+        StateFile stateFile = PackageFile.readState(workspace);
+        String side = stateFile != null ? stateFile.side() : SIDE;
+        String platform = stateFile != null ? stateFile.platform() : rid();
+        try (Engine e = openEngine(workspace, Listener.NONE)) {
+            List<InstalledPackage> pkgs = e.packages(new Cancel());
+            return new WorkspaceState(side, platform, pkgs);
+        }
     }
 
     /** The GitHub proxy operations use: config.toml's, else the mirror default when mirroring; null for none. */
@@ -214,13 +410,20 @@ public final class PackageService {
      * and saved (such as "https://gh-proxy.org") is completed ({@link #completeGithubProxy}) and saved back.
      */
     public String configuredGithubProxy() {
-        Config c = config();
-        String p = c.githubProxy();
+        ConfigStore store = configStore();
+        String p;
+        try {
+            p = store.get(Scope.USER, Config.GITHUB_PROXY, new Cancel());
+        } catch (LipException e) {
+            warn("packages: cannot read config.toml", e);
+            return null;
+        }
+        if (p != null && p.isEmpty()) p = null;
         String complete = completeGithubProxy(p);
         if (p != null && !p.equals(complete)) {
             try {
-                c.setGithubProxy(complete);
-            } catch (PackageException e) {
+                store.set(Scope.USER, Config.GITHUB_PROXY, complete, new Cancel());
+            } catch (LipException e) {
                 warn("packages: cannot save the completed GitHub proxy " + complete, e);
             }
         }
@@ -267,22 +470,28 @@ public final class PackageService {
     /** Auto mirrors for users in mainland China (time zone or locale). */
     public static boolean mirrorEnabled(MirrorMode mode, Locale locale, String timeZone) {
         if (mode != MirrorMode.AUTO) return mode == MirrorMode.ON;
-        if (Arrays.asList("Asia/Shanghai", "Asia/Chongqing", "Asia/Chungking", "Asia/Harbin", "Asia/Urumqi", "PRC").contains(timeZone)) {
-            return true;
-        }
-        return locale != null && ("CN".equalsIgnoreCase(locale.getCountry())
-                || "zh".equalsIgnoreCase(locale.getLanguage()) && locale.getCountry().isEmpty() && locale.getScript().isEmpty());
+        List<String> locales = locale == null ? Collections.emptyList()
+                : Collections.singletonList(locale.toLanguageTag());
+        return Config.isMainlandChina(timeZone == null ? "" : timeZone, locales);
     }
 
     /** "" or ERR_PKG_INVALID_GITHUB_PROXY / ERR_WRITE_FILE; blank resets to the default. */
     public String setGithubProxy(String raw) {
         String p = completeGithubProxy(raw == null ? "" : raw.trim().replaceAll("/+$", ""));
+        ConfigStore store = configStore();
         try {
-            if (p.isEmpty()) config().deleteGithubProxy();
-            else config().setGithubProxy(p);
+            if (p.isEmpty()) {
+                store.delete(Scope.USER, Config.GITHUB_PROXY, new Cancel());
+            } else {
+                String normalized = Config.normalizeGithubProxy(p);
+                if (!Config.isValidGithubProxy(normalized)) return ERR_PKG_INVALID_GITHUB_PROXY;
+                store.set(Scope.USER, Config.GITHUB_PROXY, normalized, new Cancel());
+            }
             return "";
-        } catch (PackageException e) {
-            return e.kind == PackageException.Kind.INVALID_ARGUMENT ? ERR_PKG_INVALID_GITHUB_PROXY : ERR_WRITE_FILE;
+        } catch (LipException e) {
+            return ErrorCodes.ERR_PKG_INVALID_GITHUB_PROXY.equals(e.code())
+                    || ErrorCodes.ERR_PKG_INVALID_ARGUMENT.equals(e.code())
+                    ? ERR_PKG_INVALID_GITHUB_PROXY : ERR_WRITE_FILE;
         }
     }
 
@@ -307,9 +516,9 @@ public final class PackageService {
     /** A checked workspace with its state, read once. */
     static final class Resolved {
         final File dir;
-        final PackageEngine.State state;
+        final WorkspaceState state;
 
-        Resolved(File dir, PackageEngine.State state) {
+        Resolved(File dir, WorkspaceState state) {
             this.dir = dir;
             this.state = state;
         }
@@ -324,16 +533,15 @@ public final class PackageService {
             throw new Failure(ERR_ACCESS_VERSIONS_DIR, e.getMessage(), e);
         }
         if (!dir.isDirectory()) throw new Failure(ERR_TARGET_NOT_FOUND, dir.toString(), null);
-        PackageEngine.State s;
+        WorkspaceState s;
         try {
-            s = engine(dir).state();
-        } catch (PackageException e) {
+            s = readWorkspaceState(dir);
+        } catch (LipException e) {
             throw new Failure(codeOf(e, ERR_PKG_WORKSPACE_INVALID), message(e), e);
         }
-        // The engine keeps a recorded platform (cli 4); the launcher refuses a workspace made for another device.
-        if (!PackageEngine.SIDE.equals(s.side) || !rid().equals(s.platform)) {
+        if (!SIDE.equals(s.side) || !rid().equals(s.platform)) {
             throw new Failure(ERR_PKG_WORKSPACE_ENV_MISMATCH, "the workspace records " + s.side + "/" + s.platform
-                    + ", this device is " + PackageEngine.SIDE + "/" + rid(), null);
+                    + ", this device is " + SIDE + "/" + rid(), null);
         }
         return new Resolved(dir, s);
     }
@@ -359,7 +567,7 @@ public final class PackageService {
      */
     public String busyReason(File dir) {
         if (isBusy(dir)) return "a package operation is changing the instance";
-        if (PackageEngine.hasJournal(dir)) return "an interrupted package operation has not been recovered yet";
+        if (hasJournal(dir)) return "an interrupted package operation has not been recovered yet";
         return null;
     }
 
@@ -387,8 +595,12 @@ public final class PackageService {
         Held held = tryLock(dir);
         if (held == null) throw new IOException(context.getString(org.levimc.launcher.R.string.pkg_err_workspace_busy));
         try {
-            if (PackageEngine.hasJournal(dir)) engine(dir).recover(new Cancel(), logListener());
-        } catch (PackageException e) {
+            if (hasJournal(dir)) {
+                try (Engine e = openEngine(dir, logListener())) {
+                    e.recover(new Cancel());
+                }
+            }
+        } catch (LipException e) {
             held.close();
             throw new IOException(context.getString(org.levimc.launcher.R.string.pkg_err_recover_failed, e.getMessage()), e);
         }
@@ -400,25 +612,25 @@ public final class PackageService {
     }
 
     /** Waits for a lock, failing as soon as cancel fires. */
-    private static void acquire(TryAcquire lock, Cancel cancel) throws PackageException {
+    private static void acquire(TryAcquire lock, Cancel cancel) throws LipException {
         while (true) {
-            cancel.check();
+            if (cancel != null) cancel.check();
             try {
                 if (lock.within(50)) return;
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                throw new PackageException(PackageException.Kind.CANCELLED, "interrupted");
+                throw new LipException(ErrorCodes.ERR_PKG_TASK_CANCELLED, "interrupted", e);
             }
         }
     }
 
     /** One engine call under the workspace lock, the shared cache lock and a wake lock. */
     private interface Op<T> {
-        T run(PackageEngine engine) throws PackageException;
+        T run(Engine engine) throws LipException;
     }
 
     /** Runs op; after it succeeded, the mod list of the instance follows (failed operations change nothing). */
-    private <T> T locked(File dir, Cancel cancel, Op<T> op) throws PackageException {
+    private <T> T locked(File dir, Cancel cancel, Listener listener, Op<T> op) throws LipException {
         boolean existed = dir.isDirectory();
         PowerManager.WakeLock wake = wakeLock();
         Semaphore lock = lockOf(dir);
@@ -429,9 +641,11 @@ public final class PackageService {
                 acquire(ms -> cacheLock.readLock().tryLock(ms, TimeUnit.MILLISECONDS), cancel);
                 try {
                     if (existed && !dir.isDirectory()) {
-                        throw new PackageException(PackageException.Kind.IO, "the instance " + dir + " was removed");
+                        throw new LipException(ErrorCodes.ERR_PKG_OPERATION_FAILED, "the instance " + dir + " was removed");
                     }
-                    result = op.run(engine(dir));
+                    try (Engine e = openEngine(dir, listener)) {
+                        result = op.run(e);
+                    }
                 } finally {
                     cacheLock.readLock().unlock();
                 }
@@ -442,7 +656,7 @@ public final class PackageService {
             return result;
         } catch (RuntimeException e) {
             warn("package operation failed", e);
-            throw new PackageException(PackageException.Kind.IO, null, "internal error: " + e, e);
+            throw new LipException(ErrorCodes.ERR_PKG_OPERATION_FAILED, "internal error: " + e, e);
         } finally {
             if (wake != null && wake.isHeld()) wake.release();
         }
@@ -508,9 +722,6 @@ public final class PackageService {
             if (!REPO.matcher(base).matches()) return null;
             String id = "github.com/" + base;
             if (!variant.isEmpty() && !variant.equalsIgnoreCase(CLIENT_VARIANT)) {
-                // A variant of the catalogue ("lua"): a tooth.json release keeps its client build in the legacy
-                // client variant ("client_lua", LegacyVariants), so that is asked for first, then the variant.
-                // A legacy client variant named as such is asked for as it is.
                 if (LegacyVariants.base(variant) == null) {
                     return new Request(base + "#" + variant, id, variant, id + "#" + LegacyVariants.legacy(variant), id + "#" + variant);
                 }
@@ -527,7 +738,6 @@ public final class PackageService {
         String[] parts = s.split("/+");
         if (parts.length == 3 && parts[0].equalsIgnoreCase("github.com")) parts = new String[]{parts[1], parts[2]};
         else if (!(parts.length == 2 && !parts[0].contains("."))) return null;
-        // a legacy client variant is the catalogue's variant it is folded into ("client_lua" is "lua")
         String v = LegacyVariants.foldName(variant == null ? "" : variant.trim());
         return parts[0] + "/" + parts[1] + (v.isEmpty() ? "" : "#" + v);
     }
@@ -547,8 +757,12 @@ public final class PackageService {
     // #region State
 
     /** The installed package with packageId (any variant); null when none. */
-    static PackageEngine.Installed find(PackageEngine.State state, String packageId) {
-        if (state != null) for (PackageEngine.Installed p : state.packages) if (key(p.id).equals(key(packageId))) return p;
+    static InstalledPackage find(WorkspaceState state, String packageId) {
+        if (state != null) {
+            for (InstalledPackage p : state.packages) {
+                if (key(p.id()).equals(key(packageId))) return p;
+            }
+        }
         return null;
     }
 
@@ -556,7 +770,7 @@ public final class PackageService {
     public List<CatalogModels.InstallState> installStates(GameVersion version, List<String> identifiers) {
         List<CatalogModels.InstallState> out = new ArrayList<>();
         String failure = "";
-        PackageEngine.State state = null;
+        WorkspaceState state = null;
         try {
             state = resolveState(version).state;
         } catch (Failure e) {
@@ -564,10 +778,11 @@ public final class PackageService {
         }
         for (String identifier : identifiers) {
             Request r = Request.parse(identifier);
-            PackageEngine.Installed p = r == null || state == null ? null : find(state, r.packageId);
+            InstalledPackage p = r == null || state == null ? null : find(state, r.packageId);
             out.add(r == null ? CatalogModels.InstallState.failed(ERR_PACKAGE_INVALID_IDENTIFIER)
                     : !failure.isEmpty() ? CatalogModels.InstallState.failed(failure)
-                    : p == null ? CatalogModels.InstallState.NOT_INSTALLED : CatalogModels.InstallState.installed(p.explicit, p.version));
+                    : p == null ? CatalogModels.InstallState.NOT_INSTALLED
+                    : CatalogModels.InstallState.installed(p.explicit(), p.version()));
         }
         return out;
     }
@@ -581,36 +796,38 @@ public final class PackageService {
     // #region Operations
 
     /** The result code of a failed operation whose usual failure is failedCode. */
-    static String codeOf(PackageException e, String failedCode) {
-        switch (e.kind) {
-            case CANCELLED:
+    static String codeOf(LipException e, String failedCode) {
+        if (e == null || e.code() == null) return failedCode;
+        switch (e.code()) {
+            case ErrorCodes.ERR_PKG_TASK_CANCELLED:
                 return ERR_PKG_TASK_CANCELLED;
-            case HOOK_FAILED:
+            case ErrorCodes.ERR_PKG_HOOK_FAILED:
                 return ERR_PKG_HOOK_FAILED;
-            case NO_ENTRY_FOR_ENVIRONMENT:
-                return ERR_PKG_NO_ANDROID_BUILD;
-            case ENV_MISMATCH:
-                return ERR_PKG_WORKSPACE_ENV_MISMATCH;
-            case INVALID_WORKSPACE:
-                return ERR_PKG_WORKSPACE_INVALID;
-            case WORKSPACE_LOCKED:
+            case ErrorCodes.ERR_PKG_WORKSPACE_LOCKED:
                 return ERR_PKG_WORKSPACE_BUSY;
-            case NOT_EXPLICIT:
-                return ERR_PACKAGE_REQUIRED_BY_DEPENDENTS;
+            case ErrorCodes.ERR_PKG_INVALID_STATE:
+                return ERR_PKG_WORKSPACE_INVALID;
+            case ErrorCodes.ERR_PKG_INVALID_GITHUB_PROXY:
+                return ERR_PKG_INVALID_GITHUB_PROXY;
+            case ErrorCodes.ERR_PKG_VERSION_NOT_FOUND:
+                return ERR_PKG_NO_ANDROID_BUILD;
             default:
                 return failedCode;
         }
     }
 
-    private static String fail(Listener l, PackageException e, String failedCode) {
-        warn(e.kind + ": " + message(e));
-        l.log(Listener.Level.ERROR, message(e));
+    private static String fail(Listener l, LipException e, String failedCode) {
+        warn(e.code() + ": " + message(e));
+        if (l != null) l.log(Listener.Level.ERROR, message(e));
         return codeOf(e, failedCode);
     }
 
-    private static boolean noPackageFor(PackageException e, String arg) {
-        return (e.kind == PackageException.Kind.NO_PACKAGE_FOUND || e.kind == PackageException.Kind.NO_ENTRY_FOR_ENVIRONMENT)
-                && arg.equalsIgnoreCase(e.argument);
+    private static boolean canFallbackVariant(LipException e) {
+        if (e == null || e.code() == null) return false;
+        String code = e.code();
+        return ErrorCodes.ERR_PKG_NOT_FOUND.equals(code)
+                || ErrorCodes.ERR_PKG_VERSION_NOT_FOUND.equals(code)
+                || ErrorCodes.ERR_PKG_UNRESOLVED.equals(code);
     }
 
     /**
@@ -630,9 +847,9 @@ public final class PackageService {
             return e.code;
         }
         File dir = w.dir;
-        PackageEngine.Installed installed = find(w.state, r.packageId);
-        if (installed != null && (r.variant.isEmpty() || LegacyVariants.same(installed.variant, r.variant))) {
-            return installOrUpdate(c, l, dir, installed.identity + "@" + v, installed.explicit, ERR_PACKAGE_INSTALL_FAILED);
+        InstalledPackage installed = find(w.state, r.packageId);
+        if (installed != null && (r.variant.isEmpty() || LegacyVariants.same(installed.variant(), r.variant))) {
+            return installOrUpdate(c, l, dir, installed.identity() + "@" + v, installed.explicit(), ERR_PACKAGE_INSTALL_FAILED);
         }
         String code = installOrUpdate(c, l, dir, r.requestRef + "@" + v, false,
                 r.fallbackRef.isEmpty() ? ERR_PACKAGE_INSTALL_FAILED : null);
@@ -645,16 +862,22 @@ public final class PackageService {
      */
     String installOrUpdate(Cancel c, Listener l, File dir, String source, boolean update, String failedCode) {
         List<String> args = Collections.singletonList(source);
+        OperationOptions opts = new OperationOptions(false, ignoreScripts(), false);
         try {
-            locked(dir, c, e -> update ? e.update(args, ignoreScripts(), c, l) : e.install(args, ignoreScripts(), c, l));
+            locked(dir, c, l, e -> {
+                if (update) e.update(args, opts, c);
+                else e.install(args, opts, c);
+                return null;
+            });
             return "";
-        } catch (PackageException e) {
-            if (!update && e.kind == PackageException.Kind.ALREADY_EXPLICITLY_INSTALLED) {
+        } catch (LipException e) {
+            if (!update && ErrorCodes.ERR_PKG_ALREADY_INSTALLED.equals(e.code())) {
                 return installOrUpdate(c, l, dir, source, true, failedCode == null ? ERR_PACKAGE_INSTALL_FAILED : failedCode);
             }
-            if (failedCode == null && noPackageFor(e, source)) {
-                // (not naming the legacy client variant asked for, which the app never shows)
-                l.log(Listener.Level.INFO, "The release keeps no separate client build; installing the variant as it is");
+            if (failedCode == null && canFallbackVariant(e)) {
+                if (l != null) {
+                    l.log(Listener.Level.INFO, "The release keeps no separate client build; installing the variant as it is");
+                }
                 return null;
             }
             return fail(l, e, failedCode == null ? ERR_PACKAGE_INSTALL_FAILED : failedCode);
@@ -674,7 +897,7 @@ public final class PackageService {
 
     /**
      * Uninstalls the explicitly installed package with packageId (by its identity, else identity).
-     * ERR_PACKAGE_REQUIRED_BY_DEPENDENTS when it is only a dependency (the engine's NOT_EXPLICIT),
+     * ERR_PACKAGE_REQUIRED_BY_DEPENDENTS when it is only a dependency,
      * ERR_PACKAGE_DEMOTED_TO_DEPENDENCY when it stays installed as a dependency of another package.
      */
     public String uninstallById(Cancel c, Listener l, GameVersion version, String packageId, String identity) {
@@ -685,15 +908,21 @@ public final class PackageService {
             return e.code;
         }
         File dir = w.dir;
-        PackageEngine.Installed p = find(w.state, packageId);
-        String target = p != null ? p.identity : identity;
+        InstalledPackage p = find(w.state, packageId);
+        if (p != null && !p.explicit()) return ERR_PACKAGE_REQUIRED_BY_DEPENDENTS;
+        String target = p != null ? p.identity() : identity;
+        OperationOptions opts = new OperationOptions(false, ignoreScripts(), false);
         try {
-            PackageEngine.Plan plan = locked(dir, c, e -> e.uninstall(Collections.singletonList(target), ignoreScripts(), c, l));
-            for (String id : plan.unmarkExplicit) if (key(id).equals(key(target))) return ERR_PACKAGE_DEMOTED_TO_DEPENDENCY;
-            return "";
-        } catch (PackageException e) {
-            // Gone already (removed with the package that needed it): nothing left to do.
-            if (e.kind == PackageException.Kind.NOT_INSTALLED) return "";
+            boolean demoted = locked(dir, c, l, e -> {
+                e.uninstall(Collections.singletonList(target), opts, c);
+                for (InstalledPackage after : e.packages(c)) {
+                    if (key(after.identity()).equals(key(target)) && !after.explicit()) return true;
+                }
+                return false;
+            });
+            return demoted ? ERR_PACKAGE_DEMOTED_TO_DEPENDENCY : "";
+        } catch (LipException e) {
+            if (ErrorCodes.ERR_PKG_NOT_INSTALLED.equals(e.code())) return "";
             return fail(l, e, ERR_PACKAGE_UNINSTALL_FAILED);
         }
     }
@@ -702,12 +931,15 @@ public final class PackageService {
     public String recover(Cancel c, Listener l, GameVersion version) {
         try {
             File dir = resolve(version);
-            if (!PackageEngine.hasJournal(dir)) return "";
-            locked(dir, c, e -> e.recover(c, l));
+            if (!hasJournal(dir)) return "";
+            locked(dir, c, l, e -> {
+                e.recover(c);
+                return null;
+            });
             return "";
         } catch (Failure e) {
             return e.code;
-        } catch (PackageException e) {
+        } catch (LipException e) {
             return fail(l, e, ERR_PACKAGE_INSTALL_FAILED);
         }
     }
@@ -720,15 +952,28 @@ public final class PackageService {
         try {
             acquire(ms -> cacheLock.writeLock().tryLock(ms, TimeUnit.MILLISECONDS), c);
             try {
-                config().cacheClean();
+                deleteTree(cacheDir);
                 pruneLocalCopies();
                 return "";
             } finally {
                 cacheLock.writeLock().unlock();
             }
-        } catch (PackageException e) {
+        } catch (LipException e) {
             return fail(l, e, ERR_PKG_CACHE_CLEAN_FAILED);
         }
+    }
+
+    /** Recursively deletes a file or directory without following symlinks. */
+    public static boolean deleteTree(File f) {
+        if (f == null) return true;
+        if (!Files.exists(f.toPath(), LinkOption.NOFOLLOW_LINKS)) return true;
+        if (Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+            File[] children = f.listFiles();
+            if (children != null) {
+                for (File c : children) deleteTree(c);
+            }
+        }
+        return f.delete();
     }
 
     /** Deletes dataDir/local/&lt;hash&gt; copies older than an hour that no instance's state names (all must be readable). */
@@ -752,7 +997,7 @@ public final class PackageService {
         long before = System.currentTimeMillis() - TimeUnit.HOURS.toMillis(1);
         for (File copy : copies) {
             if (copy.lastModified() < before && !refs.toString().contains("/" + LocalSources.DIR_NAME + "/" + copy.getName() + "/")) {
-                Config.delete(copy);
+                deleteTree(copy);
             }
         }
     }
@@ -804,7 +1049,7 @@ public final class PackageService {
     /** The result code of a failure. */
     public static String code(Throwable t) {
         if (t instanceof Failure) return ((Failure) t).code;
-        if (t instanceof PackageException) return codeOf((PackageException) t, ERR_PKG_INSTALL_FAILED);
+        if (t instanceof LipException) return codeOf((LipException) t, ERR_PKG_INSTALL_FAILED);
         return t == null ? "" : ERR_PKG_INSTALL_FAILED;
     }
 
