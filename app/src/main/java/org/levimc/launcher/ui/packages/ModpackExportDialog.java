@@ -26,8 +26,7 @@ import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.InstanceContent;
 import org.levimc.launcher.core.packages.ModpackExport;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
-import org.levimc.launcher.core.packages.engine.PackageException;
+import org.levimc.launcher.core.packages.InstalledPackages;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 import org.levimc.launcher.ui.dialogs.InstallProgressDialog;
@@ -94,11 +93,11 @@ public final class ModpackExportDialog {
             try {
                 PackageService service = PackageService.get();
                 dir = service.resolve(version);
-                PackageEngine.State state = service.engine(dir).state();
+                InstalledPackages installed = InstalledPackages.read(dir);
                 gameData = InstanceContent.gameDataDir(app, version);
-                plan = ModpackExport.plan(dir, ModpackExport.Pkg.of(state.packages), state.platform, gameData,
+                plan = ModpackExport.plan(dir, ModpackExport.Pkg.of(installed), installed.platform(), gameData,
                         PackagesActivity.Instances.gameVersion(version));
-            } catch (PackageService.Failure | PackageException | RuntimeException e) {
+            } catch (PackageService.Failure | RuntimeException e) {
                 error = PackageService.message(e);
             }
             File d = dir;

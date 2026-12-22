@@ -7,7 +7,6 @@ import android.net.Uri;
 import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
 
-import org.levimc.launcher.core.packages.engine.Config;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -211,7 +210,7 @@ public final class LocalSources {
     }
 
     private static void deleteTree(File f) {
-        if (!Config.delete(f)) {
+        if (!PackageService.deleteTree(f)) {
             PackageService.warn("cannot delete " + f);
         }
     }

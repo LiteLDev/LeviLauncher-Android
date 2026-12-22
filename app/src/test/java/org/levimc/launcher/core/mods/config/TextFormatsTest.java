@@ -1,4 +1,4 @@
-package org.levimc.launcher.core.packages.engine;
+package org.levimc.launcher.core.mods.config;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -101,29 +101,5 @@ public class TextFormatsTest {
         TextFormats.writeAtomically(f, "format = 4\n".getBytes(StandardCharsets.UTF_8));
         assertEquals("format = 4\n", new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
         assertFalse(new File(tmp.getRoot(), "config.toml.tmp").exists());
-    }
-
-    @Test
-    public void rendersTemplates() {
-        JsonObject vars = JsonParser.parseString("{\"version\":\"1.2.3\",\"id\":\"github.com/a/b\",\"info\":{\"name\":\"N\",\"n\":5},"
-                + "\"f\":true,\"z\":null,\"big\":1.50}").getAsJsonObject();
-        String[][] cases = {
-                {"https://{{id}}/releases/download/v{{version}}/x-v{{ version }}.zip",
-                        "https://github.com/a/b/releases/download/v1.2.3/x-v1.2.3.zip"},
-                {"no template", "no template"}, {"[{{info.name}}|{{ info . n }}|{{f}}|{{z}}|{{missing}}]", "[N|5|true||]"},
-                {"{{ \"}}\" }}{{'a'}}{{ 42 }}{{ true }}{{ null }}", "}}a42true"}, {"[}}]{ {version}}", "[}}]{ {version}}"},
-                {"a  {{- version -}}  b", "a1.2.3b"}, {"a \n {{~ version ~}} \n b", "a \n1.2.3 b"},
-                {"{{# comment }}x{{ version # c }}", "x1.2.3"}, {"{{ }}{{big}}", "1.50"},
-        };
-        for (String[] c : cases) assertEquals(c[0], c[1], Template.render(c[0], vars));
-        for (String bad : new String[] {"{{ version", "{{ missing.x }}", "{{ z.x }}", "{{ info }}", "{{ tags[0] }}",
-                "{{ a; b }}", "{{ end }}", "{%{ raw }%}", "{{ $x }}", "{{ version.size }}", "{{{version}}}"}) {
-            try {
-                Template.render(bad, vars);
-                fail("rendered: " + bad);
-            } catch (IllegalArgumentException expected) {
-                assertTrue(expected.getMessage() != null);
-            }
-        }
     }
 }

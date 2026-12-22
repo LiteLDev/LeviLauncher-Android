@@ -12,7 +12,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
 import org.junit.Test;
-import org.levimc.launcher.core.packages.engine.TextFormats;
 
 import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;

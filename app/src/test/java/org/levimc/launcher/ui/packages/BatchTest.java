@@ -12,9 +12,9 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.levimc.launcher.core.packages.InstalledPackages;
+import org.levimc.launcher.core.packages.Listener;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.Listener;
+import org.levimc.lip.Cancel;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.settings.FeatureSettings;
 

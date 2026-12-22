@@ -31,3 +31,13 @@ include ':pojav_controls'
 if (providers.gradleProperty('levi.e2e').getOrElse('false') == 'true') {
     include ':e2e:placeholder-game'
 }
+
+// Opt-in composite build for developing against a local lip checkout (sdk/java/README.md).
+if (providers.gradleProperty('lip.local').getOrElse('false') == 'true') {
+    def lipDir = providers.gradleProperty('lip.localDir').getOrElse('../lip/sdk/java')
+    includeBuild(lipDir) {
+        dependencySubstitution {
+            substitute module('com.github.LiteLDev.lip:lip-sdk') using project(':')
+        }
+    }
+}

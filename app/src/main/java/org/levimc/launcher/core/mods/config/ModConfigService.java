@@ -2,7 +2,6 @@ package org.levimc.launcher.core.mods.config;
 
 import com.google.gson.JsonElement;
 
-import org.levimc.launcher.core.packages.engine.TextFormats;
 
 import java.io.File;
 import java.io.IOException;

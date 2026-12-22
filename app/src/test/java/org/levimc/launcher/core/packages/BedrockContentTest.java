@@ -1,4 +1,4 @@
-package org.levimc.launcher.core.packages.engine;
+package org.levimc.launcher.core.packages;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -11,34 +11,37 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.levimc.lip.Cancel;
+import org.levimc.lip.ErrorCodes;
+import org.levimc.lip.LipException;
+import org.levimc.lip.engine.Engine;
+import org.levimc.lip.engine.EngineFactory;
+import org.levimc.lip.engine.EngineOptions;
+import org.levimc.lip.engine.InstalledPackage;
+import org.levimc.lip.engine.OperationOptions;
+import org.levimc.lip.host.Confirmer;
+import org.levimc.lip.host.Host;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import okhttp3.OkHttpClient;
 
-/** Bedrock content assets (lip-workspace(7), "Bedrock content") and embedded assets ({@code src}, lip.toml(5)). */
+/** Bedrock content assets (lip-workspace(7), "Bedrock content") via AndroidAssetHandler and lip-sdk Engine. */
 public class BedrockContentTest {
     private static final String GAME = "internal/games/com.mojang";
     private static final String BP_UUID = "0a1b2c3d-0000-4000-8000-00000000000a", RP_UUID = "0A1B2C3D-0000-4000-8000-00000000000B";
     @Rule
     public TemporaryFolder tmp = new TemporaryFolder();
     private File ws;
-    private PackageEngine engine;
-    private final Listener listener = new Listener() {
-        @Override
-        public void log(Level level, String message) {
-        }
-
-        @Override
-        public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
-        }
-    };
+    private Engine engine;
 
     @Before
     public void setUp() throws Exception {
@@ -46,9 +49,24 @@ public class BedrockContentTest {
         engine = engine(BedrockLayout.gameData(GAME));
     }
 
-    private PackageEngine engine(BedrockLayout layout) throws Exception {
-        return new PackageEngine(ws, new Config(new File(tmp.getRoot(), "config"), new File(tmp.getRoot(), "cache")),
-                new OkHttpClient(), "android-arm64", null, layout);
+    private Engine engine(BedrockLayout layout) throws Exception {
+        Host host = AndroidLipHost.create(
+                "android-arm64",
+                new File(tmp.getRoot(), "config"),
+                new File(tmp.getRoot(), "cache"),
+                new File(tmp.getRoot(), "data"),
+                new OkHttpClient(),
+                layout,
+                null,
+                Listener.NONE,
+                Confirmer.UNATTENDED);
+        EngineOptions opts = new EngineOptions("client", "android-arm64", null, true, Collections.singletonList("mods"));
+        return EngineFactory.open(ws, opts, host);
+    }
+
+    private static String toml(String id, String version, String entry) {
+        return "format = 4\nid = \"" + id + "\"\nversion = \"" + version + "\"\n"
+                + "[[variants.\"\"]]\nside = \"client\"\nplatform = \"android-arm64\"\n" + entry + "\n";
     }
 
     /** A ZIP of (name, content) pairs; content is a String or a byte[]. */
@@ -75,7 +93,7 @@ public class BedrockContentTest {
     private String pkg(String name, String entry, Object... files) throws Exception {
         Object[] all = new Object[files.length + 2];
         all[0] = "lip.toml";
-        all[1] = TestHttps.toml("modpack.local/" + name, "1.0.0", entry);
+        all[1] = toml("modpack.local/" + name, "1.0.0", entry);
         System.arraycopy(files, 0, all, 2, files.length);
         File f = new File(tmp.getRoot(), name + ".zip");
         Files.write(f.toPath(), zip(all));
@@ -96,22 +114,22 @@ public class BedrockContentTest {
         return Bedrock.lenientArray(Files.readAllBytes(new File(ws, GAME + "/minecraftWorlds/" + world + "/" + file).toPath()));
     }
 
-    private PackageEngine.Plan install(String s) throws PackageException {
-        return engine.install(Collections.singletonList(s), false, new Cancel(), listener);
+    private void install(String s) throws LipException {
+        engine.install(Collections.singletonList(s), new OperationOptions(false, false, false), new Cancel());
     }
 
-    private static PackageException failure(PackageException.Kind kind, PackageEngineTestCall call) throws Exception {
+    private static LipException failure(String code, ThrowingCall call) throws Exception {
         try {
             call.run();
-        } catch (PackageException e) {
-            assertEquals(e.getMessage(), kind, e.kind);
+        } catch (LipException e) {
+            if (code != null) assertEquals(e.getMessage(), code, e.code());
             return e;
         }
-        fail("expected " + kind);
+        fail("expected LipException " + code);
         return null;
     }
 
-    private interface PackageEngineTestCall {
+    private interface ThrowingCall {
         void run() throws Exception;
     }
 
@@ -124,15 +142,17 @@ public class BedrockContentTest {
         String p = pkg("mp", "assets = [{ type = \"mcpack\", src = \"content/packs/p.mcpack\" },"
                         + " { type = \"mcworld\", src = \"content/worlds/My World.mcworld\" }]",
                 "content/packs/p.mcpack", pack, "content/worlds/My World.mcworld", world);
-        PackageEngine.Plan plan = install(p);
+        install(p);
 
         String bp = GAME + "/behavior_packs/" + BP_UUID + "/", rp = GAME + "/resource_packs/" + BP_UUID + "/";
         assertEquals("x", read(bp + "texts/en_US.lang"));
         assertEquals("x", read(rp + "texts/en_US.lang"));
         assertEquals("new", read(GAME + "/minecraftWorlds/My World/level.dat"));
         // World files are not owned; pack files are.
-        assertTrue(plan.install.get(0).files.contains(bp + "manifest.json"));
-        for (String f : plan.install.get(0).files) assertFalse(f, f.contains("minecraftWorlds"));
+        List<InstalledPackage> pkgs = engine.packages(new Cancel());
+        assertEquals(1, pkgs.size());
+        assertTrue(pkgs.get(0).files().contains(bp + "manifest.json"));
+        for (String f : pkgs.get(0).files()) assertFalse(f, f.contains("minecraftWorlds"));
         assertFalse(new File(ws, "content").exists());
 
         JsonArray old = packList("old", "world_behavior_packs.json");
@@ -142,7 +162,7 @@ public class BedrockContentTest {
         assertEquals("[1,2,3]", old.get(1).getAsJsonObject().get("version").toString());
         assertEquals(1, packList("My World", "world_resource_packs.json").size());
 
-        engine.uninstall(Collections.singletonList("modpack.local/mp"), false, new Cancel(), listener);
+        engine.uninstall(Collections.singletonList("modpack.local/mp"), new OperationOptions(false, false, false), new Cancel());
         assertFalse(new File(ws, bp).exists());
         assertTrue(new File(ws, GAME + "/minecraftWorlds/My World/level.dat").exists());
         assertEquals(1, packList("old", "world_behavior_packs.json").size());
@@ -152,7 +172,7 @@ public class BedrockContentTest {
     @Test
     public void namesWorldsByLevelNameAndKeepsExistingOnes() throws Exception {
         write(GAME + "/minecraftWorlds/Taken/level.dat", "mine");
-        byte[] taken = zip("w/level.dat", "theirs", "w/levelname.txt", "﻿Taken\nsecond line");
+        byte[] taken = zip("w/level.dat", "theirs", "w/levelname.txt", "\uFEFFTaken\nsecond line");
         byte[] named = zip("level.dat", "n", "levelname.txt", "  a/b?  ");
         String p = pkg("w", "assets = [{ type = \"mcworld\", src = \"t.mcworld\" }, { type = \"mcworld\", src = \"n.mcworld\" }]",
                 "t.mcworld", taken, "n.mcworld", named);
@@ -173,7 +193,7 @@ public class BedrockContentTest {
         String p = pkg("a", "assets = [{ type = \"mcaddon\", src = \"a.mcaddon\" }, { type = \"mcmod\", src = \"m.zip\" }]",
                 "a.mcaddon", addon, "m.zip", mod);
         install(p);
-        String rp = RP_UUID.toLowerCase(java.util.Locale.ROOT);
+        String rp = RP_UUID.toLowerCase(Locale.ROOT);
         assertEquals("a", read(GAME + "/resource_packs/" + rp + "/a.png"));
         assertEquals("js", read(GAME + "/behavior_packs/" + BP_UUID + "/main.js"));
         assertTrue(new File(ws, GAME + "/behavior_packs/" + BP_UUID + "/inner/manifest.json").exists());
@@ -183,11 +203,11 @@ public class BedrockContentTest {
     @Test
     public void failsWithoutChangesOnABadSrc() throws Exception {
         String missing = pkg("m", "assets = [{ type = \"mcpack\", src = \"content/packs/none.mcpack\" }]");
-        assertTrue(failure(PackageException.Kind.INVALID_PACKAGE, () -> install(missing)).getMessage().contains("none.mcpack"));
+        assertTrue(failure(ErrorCodes.ERR_PKG_INVALID_PACKAGE, () -> install(missing)).getMessage().contains("none.mcpack"));
         String notZip = pkg("n", "assets = [{ type = \"mcworld\", src = \"w.mcworld\" }]", "w.mcworld", "plain text");
-        failure(PackageException.Kind.INVALID_PACKAGE, () -> install(notZip));
+        failure(ErrorCodes.ERR_PKG_INVALID_PACKAGE, () -> install(notZip));
         String noPack = pkg("q", "assets = [{ type = \"mcpack\", src = \"p.mcpack\" }]", "p.mcpack", zip("a.txt", "a"));
-        failure(PackageException.Kind.INVALID_PACKAGE, () -> install(noPack));
+        failure(ErrorCodes.ERR_PKG_INVALID_PACKAGE, () -> install(noPack));
         String[] left = ws.list();
         assertTrue(left == null || left.length == 0 || !new File(ws, GAME).exists());
     }
@@ -197,13 +217,13 @@ public class BedrockContentTest {
         engine = engine(BedrockLayout.unavailable("this instance cannot hold; turn on version isolation"));
         String p = pkg("u", "assets = [{ type = \"mcpack\", src = \"p.mcpack\" }]", "p.mcpack",
                 zip("manifest.json", manifest(BP_UUID, "data")));
-        assertTrue(failure(PackageException.Kind.INVALID_WORKSPACE, () -> install(p)).getMessage().contains("version isolation"));
+        assertTrue(failure(ErrorCodes.ERR_PKG_OPERATION_FAILED, () -> install(p)).getMessage().contains("version isolation"));
     }
 
     @Test
     public void installsEmbeddedAssetsOfADirectoryPackage() throws Exception {
         File dir = tmp.newFolder("dirpkg");
-        Files.write(new File(dir, "lip.toml").toPath(), TestHttps.toml("modpack.local/d", "1.0.0",
+        Files.write(new File(dir, "lip.toml").toPath(), toml("modpack.local/d", "1.0.0",
                 "assets = [{ type = \"mcpack\", src = \"p.mcpack\" }]").getBytes(StandardCharsets.UTF_8));
         Files.write(new File(dir, "p.mcpack").toPath(), zip("manifest.json", manifest(BP_UUID, "data")));
         install(dir.getPath());

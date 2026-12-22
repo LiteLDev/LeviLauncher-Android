@@ -10,11 +10,9 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.Listener;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.settings.FeatureSettings;
+import org.levimc.lip.Cancel;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -105,7 +103,7 @@ public class PackageIntegrationTest {
         assertNull(service.tryLock(dir));
         // Waiting for the lock ends with the task's timeout.
         Cancel c = new Cancel().withTimeout(200);
-        assertEquals(PackageService.ERR_PACKAGE_INSTALL_FAILED, service.installSource(c, Listener.NONE, instance, pkg("p3", "example.com/a/x", "1.0.0", "X")));
+        assertEquals(PackageService.ERR_PKG_TASK_CANCELLED, service.installSource(c, Listener.NONE, instance, pkg("p3", "example.com/a/x", "1.0.0", "X")));
         held.close();
         assertFalse(service.isBusy(dir));
     }
@@ -154,10 +152,10 @@ public class PackageIntegrationTest {
         assertTrue(PackageService.mirrorEnabled(PackageService.MirrorMode.ON, Locale.US, "UTC"));
         assertEquals(PackageService.ERR_PKG_INVALID_GITHUB_PROXY, service.setGithubProxy("ftp://x"));
         assertEquals("", service.setGithubProxy("https://proxy.example/"));
-        assertEquals("https://proxy.example", service.config().githubProxy());
-        assertEquals("https://proxy.example/LiteLDev/x", PackageEngine.githubProxied(service.effectiveGithubProxy(), "https://github.com/LiteLDev/x"));
+        assertEquals("https://proxy.example", service.configuredGithubProxy());
+        assertEquals("https://proxy.example/https://github.com/LiteLDev/x", PackageService.githubProxied(service.effectiveGithubProxy(), "https://github.com/LiteLDev/x"));
         assertEquals("", service.setGithubProxy(""));
-        assertNull(service.config().githubProxy());
+        assertNull(service.configuredGithubProxy());
     }
 
     @Test
@@ -175,13 +173,12 @@ public class PackageIntegrationTest {
 
         // Saving completes a bare full-URL proxy, and the engine's rewrite then reaches GitHub through it.
         assertEquals("", service.setGithubProxy("https://gh-proxy.org/"));
-        assertEquals(PackageService.DEFAULT_GITHUB_PROXY, service.config().githubProxy());
+        assertEquals(PackageService.DEFAULT_GITHUB_PROXY, service.configuredGithubProxy());
         assertEquals("https://gh-proxy.org/https://github.com/LiteLDev/x",
-                PackageEngine.githubProxied(service.effectiveGithubProxy(), "https://github.com/LiteLDev/x"));
+                PackageService.githubProxied(service.effectiveGithubProxy(), "https://github.com/LiteLDev/x"));
 
         // A bare proxy saved by an earlier version is completed and saved back.
-        service.config().setGithubProxy("https://ghproxy.vip");
+        write(new File(service.configDir(), "config.toml"), "format = 4\ngithub_proxy = \"https://ghproxy.vip\"\n");
         assertEquals("https://ghproxy.vip/https://github.com", service.configuredGithubProxy());
-        assertEquals("https://ghproxy.vip/https://github.com", service.config().githubProxy());
     }
 }

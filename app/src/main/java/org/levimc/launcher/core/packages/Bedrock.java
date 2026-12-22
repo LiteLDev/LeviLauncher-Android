@@ -1,4 +1,6 @@
-package org.levimc.launcher.core.packages.engine;
+package org.levimc.launcher.core.packages;
+
+import org.levimc.launcher.core.mods.config.TextFormats;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

@@ -1,8 +1,8 @@
 package org.levimc.launcher.core.packages;
 
-import org.levimc.launcher.core.packages.engine.Bedrock;
-import org.levimc.launcher.core.packages.engine.ClientGame;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
+import org.levimc.lip.ids.Ids;
+import org.levimc.lip.versions.GameVersion;
+import org.levimc.lip.versions.Versions;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -69,10 +69,15 @@ public final class ModpackExport {
             this.deps = deps;
         }
 
-        public static List<Pkg> of(List<PackageEngine.Installed> installed) {
+        public static List<Pkg> of(InstalledPackages installed) {
             List<Pkg> out = new ArrayList<>();
-            for (PackageEngine.Installed p : installed) {
-                out.add(new Pkg(p.identity, p.version, p.explicit, p.remote, p.files, p.deps().keySet()));
+            for (InstalledPackages.Pkg p : installed.packages()) {
+                String ref = p.ref == null ? "" : p.ref.trim();
+                boolean remote = !ref.isEmpty() && !p.isLocal()
+                        && !ref.regionMatches(true, 0, "https://", 0, 8)
+                        && !ref.regionMatches(true, 0, "http://", 0, 7)
+                        && Ids.parseSpec(ref) != null;
+                out.add(new Pkg(p.identity, p.version, p.explicit, remote, p.files, p.dependencies));
             }
             return out;
         }
@@ -213,8 +218,8 @@ public final class ModpackExport {
         deps.sort((a, b) -> Boolean.compare(!isLoader(a.name), !isLoader(b.name)));
         plan.items.addAll(deps);
         if (plan.modpack) {
-            List<String> game = ClientGame.versions(gameVersion);
-            plan.game = game.isEmpty() ? null : game.get(0);
+            GameVersion game = Versions.parseGame(gameVersion);
+            plan.game = game == null ? null : game.release();
         }
 
         // Mods: a folder no remote package installed is shared (but its configuration); every mod's configuration.
@@ -346,7 +351,7 @@ public final class ModpackExport {
         }
         b.append("\n[variants.\"\".deps]\n");
         if (plan.modpack) b.append("\"@modpack\" = \"*\"\n");
-        if (plan.modpack && plan.game != null) b.append(str(ClientGame.ID)).append(" = ").append(str(plan.game)).append('\n');
+        if (plan.modpack && plan.game != null) b.append(str("github.com/LiteLDev/minecraft")).append(" = ").append(str(plan.game)).append('\n');
         for (Item it : chosen) if (it.kind == Kind.DEPENDENCY) b.append(str(it.name)).append(" = ").append(str(it.detail)).append('\n');
         for (Item it : chosen) {
             if (it.kind != Kind.PACK) continue;
@@ -363,7 +368,7 @@ public final class ModpackExport {
             b.append("\n[[variants.\"\".assets]]\ntype = \"self\"\nplace = [").append(String.join(", ", place)).append("]\n");
         }
         byte[] data = b.toString().getBytes(StandardCharsets.UTF_8);
-        String problem = PackageEngine.checkPackageFile(data);
+        String problem = PackageService.checkPackageFile(data);
         if (problem != null) throw new IllegalArgumentException(problem);
         return data;
     }

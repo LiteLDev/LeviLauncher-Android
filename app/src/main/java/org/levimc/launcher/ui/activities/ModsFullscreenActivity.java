@@ -29,7 +29,7 @@ import org.levimc.launcher.core.mods.ModManager;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.ui.adapter.ModsAdapter;
-import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.lip.Cancel;
 import org.levimc.launcher.ui.packages.InstalledFragment;
 import org.levimc.launcher.ui.packages.PackageActions;
 import org.levimc.launcher.ui.animation.DynamicAnim;

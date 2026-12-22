@@ -9,13 +9,17 @@ import static org.junit.Assert.fail;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
-import org.levimc.launcher.core.packages.engine.BedrockLayout;
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.ClientGame;
-import org.levimc.launcher.core.packages.engine.Config;
-import org.levimc.launcher.core.packages.engine.Listener;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
 import org.levimc.launcher.core.play.GameRelease;
+import org.levimc.lip.Cancel;
+import org.levimc.lip.engine.Engine;
+import org.levimc.lip.engine.EngineFactory;
+import org.levimc.lip.engine.EngineOptions;
+import org.levimc.lip.engine.OperationOptions;
+import org.levimc.lip.host.Confirmer;
+import org.levimc.lip.host.Host;
+import org.levimc.lip.ids.DependencyKey;
+import org.levimc.lip.ids.Ids;
+import org.levimc.lip.versions.Versions;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -148,7 +152,7 @@ public class ModpackExportTest {
         String toml = new String(ModpackExport.manifest(plan, Collections.emptySet(),
                 new ModpackExport.Meta("modpack.local/my-pack", "1.0.0", "My {{Pack}}")), StandardCharsets.UTF_8);
         assertTrue(toml, toml.contains("side = \"client\"\nplatform = \"android-arm64\""));
-        assertTrue(toml, toml.contains("\"@modpack\" = \"*\"\n\"" + ClientGame.ID + "\" = \"1.26.60\"\n\"" + LL + "\" = \"1.4.0\""));
+        assertTrue(toml, toml.contains("\"@modpack\" = \"*\"\n\"github.com/LiteLDev/minecraft\" = \"1.26.60\"\n\"" + LL + "\" = \"1.4.0\""));
         assertTrue(toml, toml.contains("\"github.com/a/remote\" = \"2.0.0\""));
         assertTrue(toml, toml.contains("type = \"mcpack\"\nsrc = \"content/packs/" + PACK_UUID + ".mcpack\""));
         assertTrue(toml, toml.contains("type = \"mcworld\"\nsrc = \"content/worlds/AbC=.mcworld\""));
@@ -167,7 +171,7 @@ public class ModpackExportTest {
         String contentToml = new String(ModpackExport.manifest(content, Collections.emptySet(), ModpackExport.Meta.defaults("x")),
                 StandardCharsets.UTF_8);
         assertFalse(contentToml, contentToml.contains("@modpack"));
-        assertFalse(contentToml, contentToml.contains(ClientGame.ID));
+        assertFalse(contentToml, contentToml.contains("github.com/LiteLDev/minecraft"));
 
         // An unknown game version writes no game dependency rather than a bogus one.
         for (String unknown : new String[] {null, "", "beta"}) {
@@ -177,7 +181,7 @@ public class ModpackExportTest {
             String t = new String(ModpackExport.manifest(p, Collections.emptySet(), ModpackExport.Meta.defaults("x")),
                     StandardCharsets.UTF_8);
             assertTrue(t, t.contains("\"@modpack\" = \"*\"\n\"" + LL + "\" = \"1.4.0\""));
-            assertFalse(t, t.contains(ClientGame.ID));
+            assertFalse(t, t.contains("github.com/LiteLDev/minecraft"));
         }
         try {
             ModpackExport.manifest(content, Collections.emptySet(), new ModpackExport.Meta("not a module path", "1.0.0", "x"));
@@ -219,23 +223,27 @@ public class ModpackExportTest {
                 assertFalse(name, name.contains(".lip/") || name.contains("LeviLamina"));
             }
         }
-        PackageEngine.PackageInfo info = PackageEngine.readPackage(zip, "android-arm64");
+        PackageService.PackageInfo info = PackageService.readPackage(zip, "android-arm64");
         assertEquals("modpack.local/my-pack", info.id);
         assertEquals("My Pack", info.name);
         assertFalse(info.modpack);
 
         File target = tmp.newFolder("target");
-        PackageEngine engine = new PackageEngine(target, new Config(tmp.newFolder("cfg"), new File(tmp.getRoot(), "cache")),
-                new OkHttpClient(), "android-arm64", null, BedrockLayout.gameData(GAME));
-        engine.install(Collections.singletonList(zip.getPath()), false, new Cancel(), new Listener() {
-            @Override
-            public void log(Level level, String message) {
-            }
-
-            @Override
-            public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
-            }
-        });
+        Host host = AndroidLipHost.create(
+                "android-arm64",
+                tmp.newFolder("cfg"),
+                new File(tmp.getRoot(), "cache"),
+                new File(tmp.getRoot(), "data"),
+                new OkHttpClient(),
+                BedrockLayout.gameData(GAME),
+                null,
+                Listener.NONE,
+                Confirmer.UNATTENDED);
+        try (Engine engine = EngineFactory.open(target,
+                new EngineOptions("client", "android-arm64", null, true, Collections.singletonList("mods")), host)) {
+            engine.install(Collections.singletonList(zip.getPath()),
+                    new OperationOptions(false, false, false), new Cancel());
+        }
         assertEquals("h", read(target, "mods/Hand/hand.so"));
         assertEquals("y = 2", read(target, "mods/Hand/config.toml"));
         assertFalse(new File(target, "mods/Remote").exists());
@@ -259,20 +267,21 @@ public class ModpackExportTest {
             ModpackExport.write(plan, Collections.emptySet(), ModpackExport.Meta.defaults("My Pack"), out, tmp.getRoot(),
                     (done, total) -> { }, () -> false);
         }
-        PackageEngine.PackageInfo info = PackageEngine.readPackage(zip, "android-arm64");
+        PackageService.PackageInfo info = PackageService.readPackage(zip, "android-arm64");
         assertTrue(info.hasEntry);
         assertTrue(info.modpack);
         List<String> llRanges = new ArrayList<>(), gameRanges = new ArrayList<>();
         for (Map.Entry<String, String> d : info.deps.entrySet()) {
             String id = d.getKey();
-            if (ClientGame.isGameDependency(id)) gameRanges.add(d.getValue());
+            DependencyKey dk = Ids.classifyDependency(id, d.getValue());
+            if ("virtual".equals(dk.kind()) && (dk.variant() == null || dk.variant().isEmpty())) gameRanges.add(d.getValue());
             int hash = id.indexOf('#');
             if (hash >= 0) id = id.substring(0, hash);
             if (id.toLowerCase(Locale.ROOT).equals(LL.toLowerCase(Locale.ROOT))) llRanges.add(d.getValue());
         }
         assertEquals(Collections.singletonList("1.4.0"), llRanges);
         assertEquals(Collections.singletonList("1.26.60"), gameRanges);
-        assertTrue(ClientGame.satisfies(MC, gameRanges.get(0)));
+        assertTrue(Versions.gameSatisfies(Versions.parseGame(MC), gameRanges.get(0)));
 
         Map<String, List<String>> raw = new LinkedHashMap<>();
         raw.put("1.26.61.02", Arrays.asList("1.4.0"));

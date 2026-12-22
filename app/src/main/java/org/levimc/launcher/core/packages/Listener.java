@@ -1,4 +1,4 @@
-package org.levimc.launcher.core.packages.engine;
+package org.levimc.launcher.core.packages;
 
 /** Receives the log and the progress of an operation; called on the operation's thread. */
 public interface Listener {

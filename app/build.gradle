@@ -239,6 +239,7 @@ dependencies {
     implementation libs.conscrypt.android
     implementation libs.androidx.games.activity
     implementation libs.okhttp
+    implementation libs.lip.sdk
     implementation libs.androidx.dynamicanimation
     implementation libs.androidx.browser
     implementation libs.xcrash

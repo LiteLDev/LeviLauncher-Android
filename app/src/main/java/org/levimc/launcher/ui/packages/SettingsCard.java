@@ -27,7 +27,7 @@ import org.levimc.launcher.ui.dialogs.SimpleTextWatcher;
 import org.levimc.launcher.core.packages.Catalog;
 import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.lip.Cancel;
 import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.launcher.ui.widget.UiKit;
 

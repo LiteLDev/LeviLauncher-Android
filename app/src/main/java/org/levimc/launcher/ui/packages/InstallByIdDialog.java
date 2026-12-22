@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.Source;
+import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 import org.levimc.launcher.ui.dialogs.SimpleTextWatcher;
@@ -155,7 +155,7 @@ public final class InstallByIdDialog {
             if (lower.startsWith("https://")) {
                 String gitHub = gitHubRepository(t);
                 if (gitHub == null) {
-                    String reason = Source.check(t);
+                    String reason = PackageService.checkSource(t);
                     if (reason != null) {
                         return invalid(PackageService.ERR_PACKAGE_INVALID_IDENTIFIER, "", reason);
                     }
@@ -184,7 +184,7 @@ public final class InstallByIdDialog {
                 }
                 return new Request(Kind.GITHUB, base, version, "", "", "");
             }
-            String reason = Source.check(t);
+            String reason = PackageService.checkSource(t);
             if (reason != null) {
                 return invalid(PackageService.ERR_PACKAGE_INVALID_IDENTIFIER, "", reason);
             }

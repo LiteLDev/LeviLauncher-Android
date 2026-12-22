@@ -43,8 +43,7 @@ import org.levimc.launcher.core.packages.InstallPlanner;
 import org.levimc.launcher.core.packages.InstalledPackages;
 import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
+import org.levimc.lip.Cancel;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.ui.animation.DynamicAnim;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
@@ -479,7 +478,7 @@ public class InstalledFragment extends Fragment implements PackagesActivity.Targ
         idButton.setEnabled(v != null);
 
         if (workspace != null && !rows.isEmpty()) {
-            String env = workspace.side().isEmpty() ? PackageEngine.SIDE + "/" + PackageService.rid()
+            String env = workspace.side().isEmpty() ? PackageService.SIDE + "/" + PackageService.rid()
                     : workspace.side() + "/" + workspace.platform();
             summary.setText(c.getResources().getQuantityString(R.plurals.pkg_installed_summary, rows.size(),
                     rows.size(), workspace.explicitCount(), env));

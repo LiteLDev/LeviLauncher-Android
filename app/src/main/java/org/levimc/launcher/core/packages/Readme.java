@@ -17,8 +17,7 @@ import org.commonmark.parser.Parser;
 import org.commonmark.renderer.NodeRenderer;
 import org.commonmark.renderer.html.HtmlNodeRendererContext;
 import org.commonmark.renderer.html.HtmlRenderer;
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
+import org.levimc.lip.Cancel;
 
 import java.io.IOException;
 import java.net.URLDecoder;
@@ -158,7 +157,7 @@ public final class Readme {
         String proxy = PackageService.trim(PackageService.get().effectiveGithubProxy());
         for (String file : new String[]{"README.md", "readme.md"}) {
             String github = "https://github.com/" + repo + "/raw/HEAD/" + file;
-            String via = proxy.isEmpty() ? null : PackageEngine.githubProxied(proxy, github);
+            String via = proxy.isEmpty() ? null : PackageService.githubProxied(proxy, github);
             out.add(via != null ? via : "https://raw.githubusercontent.com/" + repo + "/HEAD/" + file);
         }
         return out;

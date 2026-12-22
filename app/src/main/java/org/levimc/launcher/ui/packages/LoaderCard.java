@@ -23,8 +23,7 @@ import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.InstalledPackages;
 import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.PackageService;
-import org.levimc.launcher.core.packages.engine.Cancel;
-import org.levimc.launcher.core.packages.engine.PackageEngine;
+import org.levimc.lip.Cancel;
 import org.levimc.launcher.core.versions.GameVersion;
 
 import java.io.File;
@@ -186,7 +185,7 @@ public final class LoaderCard implements TaskSession.GlobalListener {
             Snapshot s = new Snapshot();
             File dir = PackageService.get().workspaceDir(v);
             s.dirPath = dir.getAbsolutePath();
-            s.journal = PackageEngine.hasJournal(dir);
+            s.journal = PackageService.hasJournal(dir);
             try {
                 s.workspace = InstalledPackages.of(v);
             } catch (PackageService.Failure e) {
