@@ -347,6 +347,21 @@ public final class PackageService {
         return cacheDir;
     }
 
+    /** Total bytes stored in the package download cache. */
+    public long cacheSize() {
+        return directorySize(cacheDir);
+    }
+
+    private static long directorySize(File f) {
+        if (f == null || !Files.exists(f.toPath(), LinkOption.NOFOLLOW_LINKS)) return 0;
+        if (!Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) return f.length();
+        File[] children = f.listFiles();
+        if (children == null) return 0;
+        long total = 0;
+        for (File c : children) total += directorySize(c);
+        return total;
+    }
+
     private Host host(File workspace, Listener listener, BedrockLayout layout, String gameVersion) {
         return AndroidLipHost.create(
                 rid(), configDir, cacheDir, dataDir(), http(),

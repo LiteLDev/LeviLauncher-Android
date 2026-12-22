@@ -132,7 +132,7 @@ public final class SettingsCard {
         PackageService.EXECUTOR.execute(() -> {
             long size;
             try {
-                size = PackageService.get().config().cacheSize();
+                size = PackageService.get().cacheSize();
             } catch (RuntimeException e) {
                 // An uncaught exception on a worker thread would end the app.
                 PackageService.warn("package settings: cannot measure the cache", e);
@@ -163,10 +163,10 @@ public final class SettingsCard {
         WeakReference<SettingsCard> ref = new WeakReference<>(this);
         Context app = activity.getApplicationContext();
         TaskSession s = TaskDialog.start(activity, options, t -> {
-            long before = PackageService.get().config().cacheSize();
+            long before = PackageService.get().cacheSize();
             String code = PackageService.get().cacheClean(t.cancel(), t.listener());
             if (code.isEmpty()) {
-                freed[0] = SettingsCard.Model.freed(before, PackageService.get().config().cacheSize());
+                freed[0] = SettingsCard.Model.freed(before, PackageService.get().cacheSize());
             }
             return code;
         }, (session, result) -> {
