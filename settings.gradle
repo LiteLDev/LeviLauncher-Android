@@ -37,7 +37,7 @@ if (providers.gradleProperty('lip.local').getOrElse('false') == 'true') {
     def lipDir = providers.gradleProperty('lip.localDir').getOrElse('../lip/sdk/java')
     includeBuild(lipDir) {
         dependencySubstitution {
-            substitute module('com.github.LiteLDev.lip:lip-sdk') using project(':')
+            substitute module('com.github.LiteLDev:lip') using project(':')
         }
     }
 }
