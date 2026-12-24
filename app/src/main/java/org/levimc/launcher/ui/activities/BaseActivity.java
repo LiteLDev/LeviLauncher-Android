@@ -1,3 +1,4 @@
+// Vanta Launcher modification: removed news button, receiver, and badge logic.
 package org.levimc.launcher.ui.activities;
 
 import android.content.Context;
@@ -33,9 +34,6 @@ import org.levimc.launcher.ui.widget.SnowfallView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestManager;
 import org.levimc.launcher.core.minecraft.LauncherRestartActivity;
-import org.levimc.launcher.core.news.NewsFeed;
-import org.levimc.launcher.core.news.NewsRepository;
-import org.levimc.launcher.core.news.NewsState;
 import org.levimc.launcher.ui.animation.DynamicAnim;
 import org.levimc.launcher.util.AccountTextUtils;
 import org.levimc.launcher.util.LanguageManager;
@@ -93,14 +91,6 @@ public class BaseActivity extends AppCompatActivity {
     private boolean navAccountSwitching;
     private RequestManager navAvatarRequests;
     private final ExecutorService navAccountExecutor = Executors.newSingleThreadExecutor();
-    private boolean newsReceiverRegistered;
-    private final BroadcastReceiver newsReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            refreshNewsBadge();
-            onNewsChanged();
-        }
-    };
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -288,15 +278,6 @@ public class BaseActivity extends AppCompatActivity {
             DynamicAnim.applyPressScale(avatarContainer);
         }
 
-        View news = findViewById(R.id.nav_news_container);
-        if (news != null) {
-            news.setOnClickListener(v -> {
-                if (!(this instanceof NewsActivity)) {
-                    startActivity(new Intent(this, NewsActivity.class));
-                }
-            });
-        }
-
         bindNavTab(R.id.nav_tab_launch, MainActivity.class);
         bindNavTab(R.id.nav_tab_download, GameDownloadActivity.class);
         bindNavTab(R.id.nav_tab_instances, InstancesActivity.class);
@@ -304,7 +285,6 @@ public class BaseActivity extends AppCompatActivity {
         bindNavTab(R.id.nav_tab_settings, SettingsActivity.class);
 
         refreshNavAccountUI();
-        refreshNewsBadge();
     }
 
     /** Top-level pages are switched like tabs: reuse the page if it is open instead of stacking copies. */
@@ -360,31 +340,9 @@ public class BaseActivity extends AppCompatActivity {
         tab.setBackgroundResource(ripple.resourceId);
     }
 
-    private void refreshNewsBadge() {
-        if (!navBarInjected) return;
-        NewsRepository.loadCached(this, (feed, error) -> applyNewsBadge(feed));
-        NewsRepository.refreshIfStale(this, (feed, error) -> applyNewsBadge(feed));
-    }
-
-    private void applyNewsBadge(NewsFeed feed) {
-        if (isFinishing() || isDestroyed()) return;
-        int unread = NewsState.getUnreadCount(this, feed);
-        View badge = findViewById(R.id.nav_news_badge);
-        View container = findViewById(R.id.nav_news_container);
-        if (badge != null) badge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
-        if (container != null) {
-            container.setContentDescription(unread > 0
-                    ? getString(R.string.news_unread_description, unread)
-                    : getString(R.string.news_title));
-        }
-    }
-
     /** The wallpaper was replaced in place on this page; do not recreate it for that change on resume. */
     public void markPersonalizationApplied() {
         appliedPersonalizationGeneration = PersonalizationManager.getChangeGeneration();
-    }
-
-    protected void onNewsChanged() {
     }
 
     protected void refreshNavAccountUI() {
@@ -488,15 +446,6 @@ public class BaseActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        if (!newsReceiverRegistered) {
-            ContextCompat.registerReceiver(
-                    this,
-                    newsReceiver,
-                    new IntentFilter(NewsState.ACTION_NEWS_CHANGED),
-                    ContextCompat.RECEIVER_NOT_EXPORTED
-            );
-            newsReceiverRegistered = true;
-        }
         if (!(this instanceof SplashActivity) && !(this instanceof LauncherRestartActivity)
                 && !snowfallClockRegistered) {
             if (this instanceof MainActivity) homeScreenOpened = true;
@@ -533,7 +482,6 @@ public class BaseActivity extends AppCompatActivity {
         }
         LauncherBackgroundController.resume(this);
         refreshNavAccountUI();
-        refreshNewsBadge();
         if (snowfallClockRegistered) {
             snowfallPageResumed = true;
             refreshSeasonalSnowfall();
@@ -543,10 +491,6 @@ public class BaseActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         LauncherBackgroundController.stopped(this);
-        if (newsReceiverRegistered) {
-            unregisterReceiver(newsReceiver);
-            newsReceiverRegistered = false;
-        }
         if (snowfallClockRegistered) {
             unregisterReceiver(snowfallClockReceiver);
             snowfallClockRegistered = false;

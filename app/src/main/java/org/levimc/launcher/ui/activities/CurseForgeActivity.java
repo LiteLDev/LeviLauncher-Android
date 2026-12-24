@@ -1,3 +1,4 @@
+// Vanta Launcher modification: show disabled state when no CurseForge API key is configured.
 package org.levimc.launcher.ui.activities;
 
 import android.content.Intent;
@@ -82,6 +83,14 @@ public class CurseForgeActivity extends BaseActivity {
         client = CurseForgeClient.getInstance();
         setupData();
         initViews();
+        if (!CurseForgeClient.isConfigured()) {
+            loadingProgress.setVisibility(View.GONE);
+            recyclerView.setVisibility(View.GONE);
+            emptyState.setVisibility(View.VISIBLE);
+            emptyMessage.setText(R.string.curseforge_disabled_no_key);
+            if (retryButton != null) retryButton.setVisibility(View.GONE);
+            return;
+        }
         loadContent();
         loadGameVersions();
     }

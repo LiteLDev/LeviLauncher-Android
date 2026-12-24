@@ -1,18 +1,19 @@
 <?xml version='1.0' encoding='UTF-8'?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <!-- About -->
-    <string name="misc_about_subtitle">LeviLauncher - مشغل حديث للعبة Minecraft Bedrock</string>
+    <string name="misc_about_subtitle">Vanta Launcher - مشغل حديث للعبة Minecraft Bedrock</string>
     <string name="misc_about_authors">المؤلفون والمشرفون</string>
-    <string name="misc_about_maintainer_role">مشرف LeviLauncher</string>
+    <string name="misc_about_maintainer_role">مشرف Vanta Launcher</string>
     <string name="misc_about_thanks">شكر خاص</string>
-    <string name="misc_about_thanks_desc">شكر خاص للأفراد والمشاريع التي تدعم LeviLauncher.</string>
+    <string name="misc_about_thanks_desc">شكر خاص للأفراد والمشاريع التي تدعم Vanta Launcher.</string>
     <string name="misc_about_rhymc">RhyMC</string>
     <string name="misc_about_website">الموقع الإلكتروني</string>
     <string name="misc_about_sponsors">الداعمون (الرعاة)</string>
     <string name="misc_about_sponsors_desc">شكرًا لجميع الرعاة والداعمين لتطوير المشروع!</string>
     <string name="misc_about_github_org">منظمة LiteLDev</string>
-    <string name="misc_about_license_tip">يخضع LeviLauncher لنظام Android لترخيص Apache-2.0. راجع LICENSE في المستودع للنص الكامل.</string>
-    <string name="misc_about_contribute_desc">نرحب بالمساهمات عبر Issues أو Pull Requests لتحسين LeviLauncher.</string>
+    <string name="misc_about_license_tip">يخضع Vanta Launcher لنظام Android لترخيص Apache-2.0. راجع LICENSE في المستودع للنص الكامل.</string>
+    <string name="misc_about_contribute_desc">نرحب بالمساهمات عبر Issues أو Pull Requests لتحسين Vanta Launcher.</string>
 
     <!-- Accounts -->
     <string name="misc_accounts_title">حساب Microsoft</string>
@@ -20,6 +21,6 @@
     <string name="misc_accounts_list">الحسابات</string>
     <string name="misc_accounts_current">الحساب الحالي</string>
     <string name="misc_accounts_disabled_title">إدارة الحسابات متوقفة</string>
-    <string name="misc_accounts_disabled_desc">فعّل «تسجيل الدخول إلى Minecraft باستخدام LeviLauncher» في الإعدادات لإدارة حسابات Microsoft.</string>
+    <string name="misc_accounts_disabled_desc">فعّل «تسجيل الدخول إلى Minecraft باستخدام Vanta Launcher» في الإعدادات لإدارة حسابات Microsoft.</string>
     <string name="misc_accounts_go_settings">الانتقال إلى الإعدادات</string>
 </resources>

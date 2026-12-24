@@ -1,3 +1,4 @@
+// Vanta Launcher modification: removed Discord, Crashlytics upload/privacy tab, and updated GitHub links/updater repo.
 package org.levimc.launcher.ui.activities;
 
 import android.app.TimePickerDialog;
@@ -40,8 +41,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 
 import org.levimc.launcher.R;
-import org.levimc.launcher.core.crash.CrashReporter;
-import org.levimc.launcher.core.discord.DiscordPresence;
 import org.levimc.launcher.preloader.PreloaderSignatureRulesManager;
 import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.launcher.ui.animation.DynamicAnim;
@@ -258,7 +257,6 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.settings_tab_basic),
                 getString(R.string.settings_tab_personalize),
                 getString(R.string.settings_tab_components),
-                getString(R.string.settings_tab_privacy),
                 getString(R.string.settings_ui_tab_updates),
                 getString(R.string.settings_tab_about));
         View categoryBody = (View) settingsTabs.getParent();
@@ -279,7 +277,6 @@ public class SettingsActivity extends BaseActivity {
                 findViewById(R.id.section_basic),
                 findViewById(R.id.section_personalize),
                 findViewById(R.id.section_components),
-                findViewById(R.id.section_privacy),
                 findViewById(R.id.section_updates),
                 findViewById(R.id.section_about)};
 
@@ -573,21 +570,6 @@ public class SettingsActivity extends BaseActivity {
         SwitchMaterial switchLowerTouchLatency = findViewById(R.id.switch_lower_touch_latency);
         switchLowerTouchLatency.setChecked(fs.isLowerTouchLatencyEnabled());
         switchLowerTouchLatency.setOnCheckedChangeListener((btn, checked) -> fs.setLowerTouchLatencyEnabled(checked));
-
-        SwitchMaterial switchCrashUpload = findViewById(R.id.switch_crash_upload);
-        switchCrashUpload.setChecked(fs.isCrashUploadEnabled());
-        switchCrashUpload.setOnCheckedChangeListener((btn, checked) -> {
-            fs.setCrashUploadEnabled(checked);
-            CrashReporter.refreshCrashlyticsCollection(this);
-        });
-
-        SwitchMaterial switchDiscordPresence = findViewById(R.id.switch_discord_presence);
-        switchDiscordPresence.setChecked(fs.isDiscordRichPresenceEnabled());
-        switchDiscordPresence.setEnabled(DiscordPresence.isConfigured());
-        switchDiscordPresence.setOnCheckedChangeListener((btn, checked) -> {
-            fs.setDiscordRichPresenceEnabled(checked);
-            DiscordPresence.refresh();
-        });
 
         SwitchMaterial switchManagedLogin = findViewById(R.id.switch_managed_login);
         switchManagedLogin.setChecked(fs.isLauncherManagedMcLoginEnabled());
@@ -1349,10 +1331,7 @@ public class SettingsActivity extends BaseActivity {
 
     private void setupAboutSection() {
         findViewById(R.id.settings_btn_github).setOnClickListener(v ->
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/LiteLDev/LeviLauncher-Android"))));
-
-        findViewById(R.id.settings_btn_discord).setOnClickListener(v ->
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/jsnzw4ueAt"))));
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Kyydiw/vanta-launcher"))));
     }
 
     private void handleUpdateButtonClick() {
@@ -1369,7 +1348,7 @@ public class SettingsActivity extends BaseActivity {
             updateButtonTapCount = 0;
             triggerEasterEgg();
         } else {
-            new GithubReleaseUpdater(this, "LiteLDev", "LeviLauncher-Android", permissionResultLauncher).checkUpdate();
+            new GithubReleaseUpdater(this, "Kyydiw", "vanta-launcher", permissionResultLauncher).checkUpdate();
         }
     }
 

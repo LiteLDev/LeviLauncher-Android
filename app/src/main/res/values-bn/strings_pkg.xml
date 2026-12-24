@@ -1,4 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <!-- Strings of the package manager integration. Keep every values-*/strings_pkg.xml
      aligned: same keys, order and comments. A key added here falls back to English in a locale
      until it is translated there, hence MissingTranslation is off. -->
@@ -447,7 +448,7 @@
     <string name="pkg_settings_catalog_refresh">এখন ক্যাটালগ রিফ্রেশ</string>
     <string name="pkg_settings_catalog_refreshing">রিফ্রেশ হচ্ছে…</string>
     <string name="pkg_settings_catalog_refreshed">প্যাকেজ তালিকা রিফ্রেশ হয়েছে: %1$dটি প্যাকেজ</string>
-    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <!-- Modpack export and import (LiteLDev/Vanta Launcher#311) -->
     <string name="pkg_modpack_export_title">মডপ্যাক হিসেবে এক্সপোর্ট</string>
     <string name="pkg_modpack_export_desc">এই ইনস্ট্যান্সটি একটি ZIP ফাইল হিসেবে শেয়ার করুন: মড ভার্সন, কনফিগারেশন, প্যাক ও ওয়ার্ল্ড, গেম ফাইল ছাড়া।</string>
     <string name="pkg_modpack_export_button">এক্সপোর্ট</string>

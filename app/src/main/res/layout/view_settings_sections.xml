@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: removed Discord toggle/button and Crashlytics privacy section. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -44,25 +45,6 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/settings_ui_change" />
-                    </LinearLayout>
-                    <View
-                        style="@style/settings_Divider" />
-                    <LinearLayout
-                        style="@style/settings_Row">
-
-                        <LinearLayout
-                            style="@style/settings_RowText">
-
-                            <TextView
-                                style="@style/settings_RowTitle"
-                                android:text="@string/discord_rich_presence" />
-                            <TextView
-                                style="@style/settings_RowDesc"
-                                android:text="@string/discord_rich_presence_desc" />
-                        </LinearLayout>
-                        <com.google.android.material.switchmaterial.SwitchMaterial
-                            android:id="@+id/switch_discord_presence"
-                            style="@style/settings_Switch" />
                     </LinearLayout>
                     <View
                         style="@style/settings_Divider" />
@@ -933,36 +915,6 @@
                 android:layout_height="wrap_content" />
         </LinearLayout>
         <LinearLayout
-            android:id="@+id/section_privacy"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <com.google.android.material.card.MaterialCardView
-                style="@style/settings_Card">
-
-                <LinearLayout
-                    style="@style/settings_CardBody">
-
-                    <LinearLayout
-                        style="@style/settings_Row">
-
-                        <LinearLayout
-                            style="@style/settings_RowText">
-
-                            <TextView
-                                style="@style/settings_RowTitle"
-                                android:text="@string/crash_upload" />
-                        </LinearLayout>
-                        <com.google.android.material.switchmaterial.SwitchMaterial
-                            android:id="@+id/switch_crash_upload"
-                            style="@style/settings_Switch" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-        <LinearLayout
             android:id="@+id/section_updates"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1062,16 +1014,6 @@
                             android:minHeight="28dp"
                             android:contentDescription="@string/github"
                             app:icon="@drawable/ic_github" />
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/settings_btn_discord"
-                            style="@style/Widget.Levi.Button.Icon"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_marginStart="12dp"
-                            android:minWidth="28dp"
-                            android:minHeight="28dp"
-                            android:contentDescription="@string/discord"
-                            app:icon="@drawable/ic_discord" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

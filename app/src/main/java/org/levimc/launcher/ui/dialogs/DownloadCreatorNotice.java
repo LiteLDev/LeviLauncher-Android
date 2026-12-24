@@ -1,3 +1,4 @@
+// Vanta Launcher modification: updated source link to Vanta Launcher fork.
 package org.levimc.launcher.ui.dialogs;
 
 import android.app.Activity;
@@ -35,7 +36,7 @@ import org.levimc.launcher.ui.widget.UiKit;
 public final class DownloadCreatorNotice extends Dialog {
     private static final String PREFERENCES = "download_creator_notice";
     private static final String HIDE_NOTICE = "hide_notice";
-    private static final String SOURCE_URL = "https://github.com/LiteLDev/LeviLauncher-Android/blob/HEAD/app/src/main/java/org/levimc/launcher/core/play";
+    private static final String SOURCE_URL = "https://github.com/Kyydiw/vanta-launcher/blob/vanta/main/app/src/main/java/org/levimc/launcher/core/play";
     private final Activity activity;
     private final boolean dark;
     private final int textColor;

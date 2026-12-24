@@ -1,39 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Right side of the navigation: news (with unread dot) and the account avatar.
-     Signed out, the avatar is a person icon that opens sign-in (as on Windows). -->
+<!-- Vanta Launcher modification: removed news button. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-
-    <FrameLayout
-        android:id="@+id/nav_news_container"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:layout_marginEnd="7dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:clickable="true"
-        android:contentDescription="@string/news_title"
-        android:focusable="true"
-        android:tooltipText="@string/news_title">
-
-        <ImageView
-            android:id="@+id/nav_news_button"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_nav_news"
-            app:tint="@color/ui_muted" />
-
-        <View
-            android:id="@+id/nav_news_badge"
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="4dp"
-            android:background="@drawable/bg_news_unread_dot"
-            android:visibility="gone" />
-    </FrameLayout>
 
     <ImageView
         android:id="@+id/nav_sign_in_button"

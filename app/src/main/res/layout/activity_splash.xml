@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: replaced logo drawable with Vanta mark. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent" android:padding="24dp" android:background="@color/background">
-    <ImageView android:layout_width="260dp" android:layout_height="260dp" android:src="@drawable/ic_leaf_logo" android:alpha="0.035" android:rotation="-18" android:importantForAccessibility="no" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    <ImageView android:layout_width="260dp" android:layout_height="260dp" android:src="@drawable/ic_vanta_logo" android:alpha="0.035" android:rotation="-18" android:importantForAccessibility="no" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" />
     <LinearLayout android:id="@+id/splash_brand" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/splash_footer" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <ImageView android:id="@+id/imgLeaf" android:layout_width="80dp" android:layout_height="80dp" android:padding="10dp" android:src="@drawable/ic_leaf_logo" android:contentDescription="@string/splash_logo_desc" />
+        <ImageView android:id="@+id/imgLeaf" android:layout_width="80dp" android:layout_height="80dp" android:padding="10dp" android:src="@drawable/ic_vanta_logo" android:contentDescription="@string/splash_logo_desc" />
         <TextView android:id="@+id/tvAppName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/app_name" android:textSize="30sp" android:fontFamily="sans-serif-medium" android:textColor="@color/text_primary" android:includeFontPadding="false" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="center" android:text="@string/splash_tagline" android:textSize="12sp" android:textColor="@color/text_secondary" />
     </LinearLayout>

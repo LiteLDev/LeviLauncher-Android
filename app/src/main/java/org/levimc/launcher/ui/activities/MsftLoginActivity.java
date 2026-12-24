@@ -1,3 +1,4 @@
+// Vanta Launcher modification: updated WebView User-Agent to VantaLauncher.
 package org.levimc.launcher.ui.activities;
 
 import android.annotation.SuppressLint;
@@ -214,7 +215,7 @@ public class MsftLoginActivity extends BaseActivity {
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        settings.setUserAgentString(settings.getUserAgentString() + " LeviLauncher");
+        settings.setUserAgentString(settings.getUserAgentString() + " VantaLauncher");
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);

@@ -1,3 +1,4 @@
+// Vanta Launcher modification: updated HTTP User-Agent to VantaLauncher.
 package org.levimc.launcher.core.auth;
 
 import android.content.Context;
@@ -659,7 +660,7 @@ public final class MsftAuthManager {
 
     private static HttpClient createHttpClient() {
         String version = TextUtils.isEmpty(BuildConfig.VERSION_NAME) ? "unknown" : BuildConfig.VERSION_NAME;
-        return MinecraftAuth.createHttpClient("LeviLauncher/" + version + " Android").setReadTimeout(15000);
+        return MinecraftAuth.createHttpClient("VantaLauncher/" + version + " Android").setReadTimeout(15000);
     }
 
     private static String normalizeError(String error) {

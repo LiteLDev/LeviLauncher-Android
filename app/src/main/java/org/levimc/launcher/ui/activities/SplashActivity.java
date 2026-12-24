@@ -1,3 +1,4 @@
+// Vanta Launcher modification: updated splash icon tile to dark graphite.
 package org.levimc.launcher.ui.activities;
 
 import android.annotation.SuppressLint;
@@ -36,9 +37,9 @@ public class SplashActivity extends BaseActivity {
         binding.getRoot().setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{ThemePalette.mix(surface, accent, UiKit.isDark(this) ? 0.12f : 0.06f), surface, surface}));
         GradientDrawable tile = new GradientDrawable();
-        tile.setColor(Color.WHITE);
-        tile.setCornerRadius(UiKit.dp(this, 22));
-        tile.setStroke(Math.round(UiKit.dp(this, 1)), ThemePalette.withAlpha(accent, 0.3f));
+        tile.setColor(Color.parseColor("#14161A"));
+        tile.setCornerRadius(UiKit.dp(this, 18));
+        tile.setStroke(Math.round(UiKit.dp(this, 1)), ThemePalette.withAlpha(accent, 0.35f));
         binding.imgLeaf.setBackground(tile);
         binding.loadingBar.setIndeterminateTintList(ColorStateList.valueOf(accent));
         binding.tvVersion.setText(getString(R.string.splash_version, BuildConfig.VERSION_NAME));

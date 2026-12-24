@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <!-- Strings of the package manager integration. Keep aligned with
      values/strings_pkg.xml: same keys, order and comments. -->
 <resources>
@@ -465,7 +466,7 @@
     <string name="pkg_settings_catalog_refresh">立即刷新LeviMC</string>
     <string name="pkg_settings_catalog_refreshing">正在刷新…</string>
     <string name="pkg_settings_catalog_refreshed">LeviMC已刷新：%1$d 个资源</string>
-    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <!-- Modpack export and import (LiteLDev/Vanta Launcher#311) -->
     <string name="pkg_modpack_export_title">导出为整合包</string>
     <string name="pkg_modpack_export_desc">将此实例分享为一个 ZIP 文件：模组版本、配置、资源包和世界，不含游戏文件。</string>
     <string name="pkg_modpack_export_button">导出</string>

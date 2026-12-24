@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <!-- Strings of the package manager integration. Keep aligned with
      values/strings_pkg.xml: same keys, order and comments. -->
 <resources>
@@ -455,7 +456,7 @@
     <string name="pkg_settings_catalog_refresh">Actualiser le catalogue maintenant</string>
     <string name="pkg_settings_catalog_refreshing">Actualisation…</string>
     <string name="pkg_settings_catalog_refreshed">Liste des paquets actualisée : %1$d paquets</string>
-    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <!-- Modpack export and import (LiteLDev/Vanta Launcher#311) -->
     <string name="pkg_modpack_export_title">Exporter en modpack</string>
     <string name="pkg_modpack_export_desc">Partagez cette instance en un seul fichier ZIP : versions des mods, configuration, packs et mondes, sans les fichiers du jeu.</string>
     <string name="pkg_modpack_export_button">Exporter</string>

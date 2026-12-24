@@ -1,8 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <string name="accounts_page_title">Microsoft 계정</string>
     <string name="accounts_count">%1$d개 저장됨</string>
-    <string name="accounts_auto_sign_in">LeviLauncher로 Minecraft에 로그인</string>
+    <string name="accounts_auto_sign_in">Vanta Launcher로 Minecraft에 로그인</string>
     <string name="accounts_auto_sign_in_on">Minecraft에서 활성 계정을 사용합니다. 오프라인 플레이도 가능합니다.</string>
     <string name="accounts_auto_sign_in_off">계정은 저장된 상태로 유지됩니다. Minecraft에서 활성 계정을 사용하려면 켜세요.</string>
     <string name="accounts_empty_title">첫 계정 추가</string>
@@ -14,7 +15,7 @@
     <string name="accounts_refresh_sign_in">로그인 갱신</string>
     <string name="accounts_sign_in_again">다시 로그인</string>
     <string name="accounts_remove">계정 제거</string>
-    <string name="accounts_remove_message">LeviLauncher에서 %1$s을(를) 제거하시겠습니까? Microsoft 계정 자체는 삭제되지 않습니다.</string>
+    <string name="accounts_remove_message">Vanta Launcher에서 %1$s을(를) 제거하시겠습니까? Microsoft 계정 자체는 삭제되지 않습니다.</string>
     <string name="accounts_switching">계정 전환 중…</string>
     <string name="accounts_removing">계정 제거 중…</string>
     <string name="accounts_details_message">Xbox ID: %1$s\n마지막 업데이트: %2$s</string>
@@ -23,12 +24,12 @@
     <string name="accounts_launch_signed_out_offline">오프라인: 온라인 로그인 없이 Minecraft를 실행합니다. 저장된 계정은 변경되지 않습니다.</string>
     <string name="accounts_sign_in_subtitle">Microsoft / Xbox 프로필을 추가할 방법을 선택하세요.</string>
     <string name="accounts_embedded_title">여기서 로그인</string>
-    <string name="accounts_embedded_description">LeviLauncher 내부에서 Microsoft 로그인 페이지를 사용합니다.</string>
+    <string name="accounts_embedded_description">Vanta Launcher 내부에서 Microsoft 로그인 페이지를 사용합니다.</string>
     <string name="accounts_device_title">코드로 로그인</string>
     <string name="accounts_device_description">브라우저를 사용하거나 다른 기기에서 코드를 입력하세요.</string>
     <string name="accounts_device_steps">Microsoft 페이지를 열고 코드를 확인하세요. 다른 기기에서도 해당 주소를 사용할 수 있습니다.</string>
     <string name="accounts_microsoft_page">Microsoft 보안 로그인 페이지</string>
-    <string name="news_feed_subtitle">LeviLauncher의 새로운 소식</string>
+    <string name="news_feed_subtitle">Vanta Launcher의 새로운 소식</string>
     <string name="news_all">모든 소식</string>
     <string name="news_count">총 %1$d개</string>
     <string name="news_no_important">현재 중요 공지가 없습니다.</string>

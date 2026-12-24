@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: replaced adaptive icon drawables with Vanta mark. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
   <background android:drawable="@color/ic_launcher_adaptive_back" />
   <foreground>
-    <inset android:drawable="@drawable/ic_leaf_logo" android:inset="26.0%" />
+    <inset android:drawable="@drawable/ic_vanta_logo" android:inset="16.0%" />
   </foreground>
   <monochrome>
-    <inset android:drawable="@drawable/ic_leaf_logo_mono" android:inset="26.0%" />
+    <inset android:drawable="@drawable/ic_vanta_logo_mono" android:inset="16.0%" />
   </monochrome>
 </adaptive-icon>

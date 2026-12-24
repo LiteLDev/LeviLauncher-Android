@@ -1,3 +1,4 @@
+// Vanta Launcher modification: removed DiscordPresence and NewsNotificationHelper initialization.
 package org.levimc.launcher.core.minecraft
 
 import android.app.Application
@@ -5,9 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
 import org.levimc.launcher.core.crash.CrashReporter
-import org.levimc.launcher.core.discord.DiscordPresence
 import org.levimc.launcher.core.packages.PackageService
-import org.levimc.launcher.core.news.NewsNotificationHelper
 import org.levimc.launcher.settings.FeatureSettings
 import org.levimc.launcher.ui.dialogs.LogcatOverlayManager
 
@@ -22,11 +21,9 @@ class LauncherApplication : Application() {
         if (processName.endsWith(":crash")) return
 
         PackageService.init(this)
-        NewsNotificationHelper.initialize(this)
         LogcatOverlayManager.init(this)
 
         preferences = PreferenceManager.getDefaultSharedPreferences(this)
-        DiscordPresence.initialize(this)
     }
 
     companion object {

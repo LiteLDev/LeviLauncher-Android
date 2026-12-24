@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <string name="content_ui_storage_location">ストレージ</string>
     <string name="content_ui_game_version">ゲームバージョン</string>
@@ -30,23 +31,23 @@
     <string name="flat_game_survival">サバイバル</string>
     <string name="flat_game_creative">クリエイティブ</string>
     <string name="flat_game_adventure">アドベンチャー</string>
-    <string name="misc_about_subtitle">LeviLauncher — 最新のMinecraft Bedrockランチャー</string>
+    <string name="misc_about_subtitle">Vanta Launcher — 最新のMinecraft Bedrockランチャー</string>
     <string name="misc_about_authors">作者とメンテナー</string>
-    <string name="misc_about_maintainer_role">LeviLauncher メンテナー</string>
+    <string name="misc_about_maintainer_role">Vanta Launcher メンテナー</string>
     <string name="misc_about_thanks">スペシャルサンクス</string>
-    <string name="misc_about_thanks_desc">LeviLauncherを支えてくださる皆様とプロジェクトに感謝します。</string>
+    <string name="misc_about_thanks_desc">Vanta Launcherを支えてくださる皆様とプロジェクトに感謝します。</string>
     <string name="misc_about_website">ウェブサイト</string>
     <string name="misc_about_sponsors">サポーター（スポンサー）</string>
     <string name="misc_about_sponsors_desc">プロジェクトの開発を支援してくださるスポンサーとサポーターの皆様に感謝します！</string>
     <string name="misc_about_github_org">LiteLDev組織</string>
-    <string name="misc_about_license_tip">Android版LeviLauncherはApache-2.0ライセンスで提供されています。全文はリポジトリのLICENSEをご覧ください。</string>
-    <string name="misc_about_contribute_desc">LeviLauncherを改善するためのIssueやプルリクエストを歓迎します。</string>
+    <string name="misc_about_license_tip">Android版Vanta LauncherはApache-2.0ライセンスで提供されています。全文はリポジトリのLICENSEをご覧ください。</string>
+    <string name="misc_about_contribute_desc">Vanta Launcherを改善するためのIssueやプルリクエストを歓迎します。</string>
     <string name="misc_accounts_title">Microsoftアカウント</string>
     <string name="misc_accounts_subtitle">Minecraftへのサインインに使うアカウントを管理</string>
     <string name="misc_accounts_list">アカウント</string>
     <string name="misc_accounts_current">現在のアカウント</string>
     <string name="misc_accounts_disabled_title">アカウント管理はオフです</string>
-    <string name="misc_accounts_disabled_desc">Microsoftアカウントを管理するには、設定で「LeviLauncherでMinecraftにサインイン」を有効にしてください。</string>
+    <string name="misc_accounts_disabled_desc">Microsoftアカウントを管理するには、設定で「Vanta LauncherでMinecraftにサインイン」を有効にしてください。</string>
     <string name="misc_accounts_go_settings">設定を開く</string>
     <string name="download_ui_search_hint">バージョンで検索…</string>
     <string name="download_ui_filter_all">すべて</string>
@@ -269,7 +270,7 @@
     <string name="creator_notice_headline">YouTube動画にダウンロード画面を映さないでください。</string>
     <string name="creator_notice_risk">この画面を映したり、Android版Minecraft Bedrockのバージョン切り替えについて話したりすると、Google Play APIで合法的にダウンロードした場合でも、不正なダウンロードと誤解される可能性があります。ダウンロード操作を実演していなくても、動画の削除やコミュニティガイドライン違反の警告につながることがあります。</string>
     <string name="creator_notice_ownership">GoogleアカウントでMinecraftを所有していない場合、このランチャーからダウンロードしてインストールすることはできません。</string>
-    <string name="creator_notice_source_text">LeviLauncherはMinecraftを所有するアカウントを使用して、Google Playから直接ダウンロードします。以下のソースコードで、Google Play APIを利用したダウンロード方法を確認できます。</string>
+    <string name="creator_notice_source_text">Vanta LauncherはMinecraftを所有するアカウントを使用して、Google Playから直接ダウンロードします。以下のソースコードで、Google Play APIを利用したダウンロード方法を確認できます。</string>
     <string name="creator_notice_source_link">Play APIのソースを表示</string>
     <string name="creator_notice_remember">次回から表示しない</string>
     <string name="creator_notice_acknowledge">確認しました</string>

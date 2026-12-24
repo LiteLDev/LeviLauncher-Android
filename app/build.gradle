@@ -1,14 +1,8 @@
-// Vanta Launcher modification: guard optional Discord SDK AAR and Crashlytics upload for baseline CI builds.
+// Vanta Launcher modification: rebranded applicationId to com.kyyinfinite.vanta, removed Firebase/Crashlytics/Google Services/Discord/Play Games/CurseForge fallback key, renamed APK outputs.
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.google.services)
-    alias(libs.plugins.firebase.crashlytics)
 }
-
-def googleServicesFile = file('google-services.json')
-def hasRealGoogleServices = googleServicesFile.exists() && !googleServicesFile.text.contains('"ci-placeholder"')
-def discordSdkAar = file('libs/discord_partner_sdk.aar')
 
 def localProperties = new Properties()
 def localPropertiesFile = rootProject.file('local.properties')
@@ -16,35 +10,7 @@ if (localPropertiesFile.exists()) {
     localProperties.load(new FileInputStream(localPropertiesFile))
 }
 
-def discordProperties = new Properties()
-def discordPropertiesFile = rootProject.file('discord.properties')
-if (discordPropertiesFile.exists()) {
-    discordPropertiesFile.withInputStream { discordProperties.load(it) }
-}
-def discordApplicationId = providers.gradleProperty('discord.application_id')
-        .getOrElse(discordProperties.getProperty('application_id', '0')).trim()
-if (!(discordApplicationId ==~ /[0-9]+/) ||
-        new BigInteger(discordApplicationId) > BigInteger.valueOf(Long.MAX_VALUE)) {
-    throw new GradleException('discord.application_id must be a numeric Discord Application ID, or 0 to disable the integration.')
-}
-discordApplicationId = new BigInteger(discordApplicationId).toString()
-def discordLargeImage = providers.gradleProperty('discord.large_image')
-        .getOrElse(discordProperties.getProperty('large_image', '')).trim()
-
 def curseForgeApiKey = localProperties.getProperty('curseforge.api_key', '').trim()
-
-// Fallback for local debug builds only: the same obfuscated key LeviLauncher
-// for Windows embeds (base64, then XOR 0xAF). Release and beta builds, and
-// every CI build, keep using the key from local.properties (CI fills it from
-// a secret).
-def curseForgeDebugApiKey = curseForgeApiKey
-if (curseForgeDebugApiKey.isEmpty() && !System.getenv('CI')) {
-    def embeddedKeyFile = file('curseforge-debug-apikey.bin')
-    if (embeddedKeyFile.exists()) {
-        def deobfuscated = embeddedKeyFile.bytes.collect { (byte) (it ^ 0xAF) } as byte[]
-        curseForgeDebugApiKey = new String(Base64.decoder.decode(new String(deobfuscated, 'US-ASCII')), 'UTF-8').trim()
-    }
-}
 
 def getGitTag() {
     def tag = "unknown"
@@ -95,15 +61,13 @@ android {
     namespace 'org.levimc.launcher'
     compileSdkVersion 36
     defaultConfig {
-        applicationId "org.levimc.launcher"
+        applicationId "com.kyyinfinite.vanta"
         minSdkVersion 28
         targetSdkVersion 35
         versionCode getVersionCodeByTimestamp()
         versionName getGitTag()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "String", "CURSEFORGE_API_KEY", groovy.json.JsonOutput.toJson(curseForgeApiKey)
-        buildConfigField 'long', 'DISCORD_APPLICATION_ID', "${discordApplicationId}L"
-        buildConfigField 'String', 'DISCORD_LARGE_IMAGE', groovy.json.JsonOutput.toJson(discordLargeImage)
         buildConfigField 'boolean', 'SKIP_PLAY_STORE_CHECK', 'false'
         ndk {
             //noinspection ChromeOsAbiSupport
@@ -138,10 +102,6 @@ android {
             minifyEnabled true
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            firebaseCrashlytics {
-                mappingFileUploadEnabled hasRealGoogleServices
-                nativeSymbolUploadEnabled hasRealGoogleServices
-            }
             ndk {
                 debugSymbolLevel 'FULL'
             }
@@ -152,30 +112,18 @@ android {
             minifyEnabled true
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            firebaseCrashlytics {
-                mappingFileUploadEnabled hasRealGoogleServices
-                nativeSymbolUploadEnabled hasRealGoogleServices
-            }
             ndk {
                 debugSymbolLevel 'FULL'
             }
             buildConfigField "boolean", "IS_BETA", "false"
-            buildConfigField "String", "CURSEFORGE_API_KEY", groovy.json.JsonOutput.toJson(curseForgeDebugApiKey)
-            // Local development only (e.g. emulators without Play): set dev.skip_play_store_check=true
-            // in local.properties. CI never sets it, so published debug APKs keep the check.
-            buildConfigField 'boolean', 'SKIP_PLAY_STORE_CHECK',
-                    localProperties.getProperty('dev.skip_play_store_check', 'false').trim() == 'true' ? 'true' : 'false'
+            buildConfigField 'boolean', 'SKIP_PLAY_STORE_CHECK', 'false'
         }
         beta {
             initWith release
             minifyEnabled true
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            firebaseCrashlytics {
-                mappingFileUploadEnabled hasRealGoogleServices
-                nativeSymbolUploadEnabled hasRealGoogleServices
-            }
-            resValue "string", "app_name", "LeviLauncher Beta"
+            resValue "string", "app_name", "Vanta Launcher Beta"
             buildConfigField "boolean", "IS_BETA", "true"
             matchingFallbacks = ["release"]
             ndk {
@@ -183,6 +131,12 @@ android {
             }
         }
 
+    }
+    applicationVariants.configureEach { variant ->
+        variant.outputs.configureEach { output ->
+            def suffix = variant.buildType.name == 'release' ? '-unsigned' : ''
+            outputFileName = "VantaLauncher-${variant.buildType.name}-${variant.versionName}${suffix}.apk"
+        }
     }
     packagingOptions {
         jniLibs {
@@ -219,9 +173,6 @@ android {
 }
 
 dependencies {
-    if (discordSdkAar.exists()) {
-        implementation files(discordSdkAar)
-    }
     implementation project(':minecraft')
     implementation project(':pojav_controls')
     implementation libs.commonmark
@@ -231,11 +182,6 @@ dependencies {
     implementation libs.minecraftauth
     implementation libs.commons.httpclient
     implementation libs.commons.gson
-    implementation platform(libs.firebase.bom)
-    implementation libs.firebase.analytics
-    implementation libs.firebase.crashlytics
-    implementation libs.firebase.crashlytics.ndk
-    implementation libs.firebase.messaging
     implementation libs.core.splashscreen
     implementation libs.appcompat
     implementation libs.conscrypt.android
@@ -249,7 +195,6 @@ dependencies {
     implementation libs.androidx.dynamicanimation
     implementation libs.androidx.browser
     implementation libs.xcrash
-    implementation libs.play.services.games.v2
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core

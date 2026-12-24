@@ -1,3 +1,4 @@
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <!-- NOTE: Keep this file aligned with the English default (values/strings.xml):
      same resource keys and order, comments, sections, XML structure, and formatting
      (including indentation, spaces, and blank lines).
@@ -8,7 +9,7 @@
 
 <resources>
     <!-- Common -->
-    <string name="app_name">LeviLauncher</string>
+    <string name="app_name">Vanta Launcher</string>
     <string name="minecraft">Minecraft</string>
     <string name="launch">लॉन्च करें</string>
     <string name="beta_badge">बीटा</string>
@@ -31,7 +32,7 @@
     <string name="about_title">☕ बारे में</string>
     <string name="copyright">©2024–2026 LeviMC. सर्वाधिकार सुरक्षित।</string>
     <string name="font_license">यह ऐप Misans फ़ॉन्ट का उपयोग करता है।</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
+    <string name="about_footer_github">GitHub: https://github.com/Kyydiw/vanta-launcher</string>
     <string name="quick_actions_title">त्वरित कार्य</string>
     <string name="content_mgmt_section_title">सामग्री प्रबंधन</string>
     <string name="misc_section_title">विविध</string>
@@ -180,8 +181,8 @@
 
     <string name="error_no_browser">कोई ब्राउज़र उपलब्ध नहीं है</string>
     <!-- License & Security -->
-    <string name="eula_title">LeviLauncher लाइसेंस समझौता</string>
-    <string name="eula_message"><b>LeviLauncher में आपका स्वागत है</b>\n\nइस सॉफ़्टवेयर का उपयोग करके आप सहमत हैं:\n\n• यह एक <b>अनौपचारिक</b> Minecraft लॉन्चर है\n• आपके पास Minecraft की एक <b>लाइसेंस प्राप्त</b> प्रति होनी चाहिए\n• किसी भी प्रकार की पायरेसी या धोखाधड़ी निषिद्ध है\n• मॉड्स/रिसोर्स पैक्स का उपयोग आपके अपने जोखिम पर है\n• Mojang/Microsoft से संबद्ध नहीं है\n\nनिरंतर उपयोग समझौते का गठन करता है</string>
+    <string name="eula_title">Vanta Launcher लाइसेंस समझौता</string>
+    <string name="eula_message"><b>Vanta Launcher में आपका स्वागत है</b>\n\nइस सॉफ़्टवेयर का उपयोग करके आप सहमत हैं:\n\n• यह एक <b>अनौपचारिक</b> Minecraft लॉन्चर है\n• आपके पास Minecraft की एक <b>लाइसेंस प्राप्त</b> प्रति होनी चाहिए\n• किसी भी प्रकार की पायरेसी या धोखाधड़ी निषिद्ध है\n• मॉड्स/रिसोर्स पैक्स का उपयोग आपके अपने जोखिम पर है\n• Mojang/Microsoft से संबद्ध नहीं है\n\nनिरंतर उपयोग समझौते का गठन करता है</string>
     <string name="eula_agree">स्वीकार करें</string>
     <string name="eula_exit">अस्वीकार करें</string>
 
@@ -238,7 +239,7 @@
     <string name="instance_delete_confirm_title">इंस्टेंस हटाएं</string>
     <string name="instance_delete_confirm_msg">क्या आप सुनिश्चित हैं कि आप इस इंस्टेंस को हटाना चाहते हैं? वर्ल्ड्स सहित सभी डेटा स्थायी रूप से हटा दिया जाएगा।</string>
     <string name="instance_backup_title">इंस्टेंस बैकअप</string>
-    <string name="instance_backup_desc">इस इंस्टेंस का पूरा बैकअप Download/LeviLauncher/Backups में बनाएँ।</string>
+    <string name="instance_backup_desc">इस इंस्टेंस का पूरा बैकअप Download/VantaLauncher/Backups में बनाएँ।</string>
     <string name="instance_backup_button">इंस्टेंस का बैकअप लें</string>
     <string name="instance_backup_confirm_message">क्या अभी इस इंस्टेंस का पूरा बैकअप बनाना है? यदि Minecraft चल रहा है तो पहले उसे बंद करें, ताकि बैकअप के दौरान फ़ाइलें न बदलें।</string>
     <string name="instance_backup_in_progress">इंस्टेंस का बैकअप लिया जा रहा है…</string>
@@ -537,9 +538,9 @@
     <string name="ms_device_code_login_desc">पहले से भरे डिवाइस कोड के साथ एक निजी ब्राउज़र सत्र खोलें।</string>
     <string name="ms_webview_login">एम्बेडेड साइन-इन खोलें</string>
     <string name="ms_webview_option_title">एम्बेडेड WebView</string>
-    <string name="ms_webview_login_desc">LeviLauncher छोड़े बिना साइन इन करें। जब ब्राउज़र प्रक्रिया उपलब्ध न हो तब इसका उपयोग करें।</string>
+    <string name="ms_webview_login_desc">Vanta Launcher छोड़े बिना साइन इन करें। जब ब्राउज़र प्रक्रिया उपलब्ध न हो तब इसका उपयोग करें।</string>
     <string name="ms_device_code_title">डिवाइस कोड से साइन इन करें</string>
-    <string name="ms_device_code_instructions">Microsoft का डिवाइस साइन-इन पेज खोलें, यह कोड दर्ज करें और फिर एक्सेस स्वीकृत करें। LeviLauncher अपने-आप पूरा कर देगा।</string>
+    <string name="ms_device_code_instructions">Microsoft का डिवाइस साइन-इन पेज खोलें, यह कोड दर्ज करें और फिर एक्सेस स्वीकृत करें। Vanta Launcher अपने-आप पूरा कर देगा।</string>
     <string name="ms_device_code_label">Microsoft डिवाइस कोड</string>
     <string name="ms_device_code_requesting">सुरक्षित कोड का अनुरोध किया जा रहा है…</string>
     <string name="ms_device_code_waiting_code">--------</string>
@@ -553,7 +554,7 @@
     <string name="ms_device_code_copied">कोड कॉपी किया गया</string>
     <string name="ms_device_code_open_browser">Microsoft साइन-इन खोलें</string>
     <string name="ms_device_code_step_title">अपने ब्राउज़र में साइन-इन पूरा करें</string>
-    <string name="ms_device_code_browser_note">LeviLauncher आपके डिफ़ॉल्ट ब्राउज़र को निजी सत्र में खोलता है, कोड अपने-आप भरता है और नया Microsoft साइन-इन अनुरोध करता है।</string>
+    <string name="ms_device_code_browser_note">Vanta Launcher आपके डिफ़ॉल्ट ब्राउज़र को निजी सत्र में खोलता है, कोड अपने-आप भरता है और नया Microsoft साइन-इन अनुरोध करता है।</string>
     <string name="ms_choose_other_method">अन्य तरीका</string>
     <string name="ms_no_browser">इस डिवाइस पर कोई ब्राउज़र उपलब्ध नहीं है।</string>
     <string name="ms_default_browser_no_private_mode">आपका डिफ़ॉल्ट ब्राउज़र निजी साइन-इन का समर्थन नहीं करता। इसे अपडेट करें या WebView लॉगिन का उपयोग करें।</string>
@@ -566,14 +567,14 @@
     <string name="ms_active_badge">सक्रिय</string>
     <string name="ms_account_subtitle_format">यूज़र आईडी: %1$s • अपडेट किया गया: %2$s</string>
     <string name="xbox_avatar">Xbox अवतार</string>
-    <string name="launcher_managed_mc_login">LeviLauncher के साथ Minecraft में साइन इन करें</string>
+    <string name="launcher_managed_mc_login">Vanta Launcher के साथ Minecraft में साइन इन करें</string>
     <string name="dialog_title_login_required">साइन-इन आवश्यक है</string>
     <string name="dialog_message_login_required">लॉन्चर-प्रबंधित लॉगिन सक्षम है, लेकिन कोई खाता साइन इन नहीं है। साइन इन करने के लिए खातों में जाएं।</string>
     <string name="go_to_accounts">खाते</string>
     <string name="disable_launcher_login_and_continue">बंद करें</string>
 
     <string name="ms_feature_disabled_title">सुविधा अक्षम है</string>
-    <string name="ms_feature_disabled_desc">Microsoft खाते प्रबंधित करने के लिए सेटिंग्स में “LeviLauncher के साथ Minecraft में साइन इन करें” सक्षम करें।</string>
+    <string name="ms_feature_disabled_desc">Microsoft खाते प्रबंधित करने के लिए सेटिंग्स में “Vanta Launcher के साथ Minecraft में साइन इन करें” सक्षम करें।</string>
     <string name="ms_activated">सक्रिय</string>
 
     <!-- Popup labels -->
@@ -869,25 +870,25 @@
     <string name="vanilla_prefix">वैनिला %s</string>
 
     <string name="about_page_title">बारे में</string>
-    <string name="about_subtitle">LeviLauncher — एक आधुनिक Minecraft Bedrock लॉन्चर</string>
+    <string name="about_subtitle">Vanta Launcher — एक आधुनिक Minecraft Bedrock लॉन्चर</string>
     <string name="about_authors_title">👥 लेखक और मेंटेनर</string>
     <string name="about_author_name">DreamGuXiang</string>
     <string name="about_author_badge">लेखक</string>
-    <string name="about_author_role">LeviLauncher के लेखक</string>
+    <string name="about_author_role">Vanta Launcher के लेखक</string>
     <string name="about_afdian">Afdian</string>
     <string name="about_patreon">Patreon</string>
     <string name="about_source_title">सोर्स कोड और ओपन सोर्स</string>
-    <string name="about_github_repo">GitHub · LeviLauncher</string>
+    <string name="about_github_repo">GitHub · Vanta Launcher</string>
     <string name="about_github_org">LiteLDev</string>
     <string name="about_license_note">लाइसेंस विवरण के लिए रिपॉजिटरी में LICENSE देखें।</string>
     <string name="about_contribute_title">योगदान करें</string>
-    <string name="about_contribute_desc">LeviLauncher को बेहतर बनाने के लिए Issues या Pull Requests के माध्यम से योगदान का स्वागत है।</string>
+    <string name="about_contribute_desc">Vanta Launcher को बेहतर बनाने के लिए Issues या Pull Requests के माध्यम से योगदान का स्वागत है।</string>
     <string name="about_issues">समस्या की रिपोर्ट करें</string>
     <string name="about_star_fork">स्टार / फ़ोर्क</string>
 
     <string-array name="launcher_tips">
         <item>सेटिंग्स आपको अपने सेटअप से मेल खाने के लिए थीम, रंग, पृष्ठभूमि और अन्य उपस्थिति विकल्पों को समायोजित करने देती है।</item>
-        <item>LeviLauncher ओपन सोर्स है। लॉन्चर समस्याओं की रिपोर्ट करने या सुधार का सुझाव देने के लिए GitHub issues का उपयोग करें।</item>
+        <item>Vanta Launcher ओपन सोर्स है। लॉन्चर समस्याओं की रिपोर्ट करने या सुधार का सुझाव देने के लिए GitHub issues का उपयोग करें।</item>
         <item>वर्तमान इंस्टेंस को जल्दी से स्विच करने के लिए संस्करण ड्रॉपडाउन का उपयोग करें।</item>
         <item>क्या लोग वास्तव में इन्हें पढ़ते हैं?</item>
         <item>आप मॉड्स को उनके लोड प्राथमिकता को फिर से क्रमित करने के लिए खींच सकते हैं।</item>
@@ -1043,10 +1044,10 @@
     <string name="mod_config_hotbar_slot_opacity">हॉटबार स्लॉट %1$d की अपारदर्शिता</string>
     <!-- Changelog & News -->
     <string name="changelog_title">नया क्या है</string>
-    <string name="changelog_version">LeviLauncher %1$s</string>
+    <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">जारी रखें</string>
     <string name="news_title">लॉन्चर समाचार</string>
-    <string name="news_subtitle">LeviLauncher टीम के अपडेट, घोषणाएँ और महत्वपूर्ण सूचनाएँ।</string>
+    <string name="news_subtitle">Vanta Launcher टीम के अपडेट, घोषणाएँ और महत्वपूर्ण सूचनाएँ।</string>
     <string name="news_enable_notifications">नोटिफिकेशन चालू करें</string>
     <string name="news_refresh">समाचार रीफ़्रेश करें</string>
     <string name="news_empty">अभी तक कोई समाचार प्रकाशित नहीं हुआ है।</string>
@@ -1056,7 +1057,7 @@
     <string name="news_refresh_failed">रीफ़्रेश नहीं हो सका। सेव किया गया समाचार दिखाया जा रहा है।</string>
     <string name="news_unread_description">लॉन्चर समाचार, %1$d अपठित</string>
     <string name="news_notification_channel">लॉन्चर समाचार</string>
-    <string name="news_notification_channel_description">LeviLauncher की नई घोषणाएँ और महत्वपूर्ण सूचनाएँ</string>
+    <string name="news_notification_channel_description">Vanta Launcher की नई घोषणाएँ और महत्वपूर्ण सूचनाएँ</string>
     <string name="mod_config_category_slots">स्लॉट</string>
     <string name="mod_config_category_appearance">दिखावट</string>
     <string name="mod_config_category_behavior">व्यवहार</string>
@@ -1103,5 +1104,5 @@
     <string name="bg_media_import_failed">यह पृष्ठभूमि लोड नहीं की जा सकी। कोई समर्थित फ़ोटो या GIF चुनें।</string>
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">स्क्रीनशॉट सहेजा गया</string>
-    <string name="backup_select_downloads">बैकअप को Downloads/LeviLauncher/Backups में सहेजने के लिए Downloads फ़ोल्डर चुनें।</string>
+    <string name="backup_select_downloads">बैकअप को Downloads/VantaLauncher/Backups में सहेजने के लिए Downloads फ़ोल्डर चुनें।</string>
 </resources>

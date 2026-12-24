@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: removed Discord, Google Play Games APP_ID, Firebase Messaging, and News components. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="MissingClass">
@@ -40,10 +41,6 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"
         tools:ignore="RequestInstallPackagesPolicy" />
     <queries>
-        <package android:name="com.discord" />
-        <intent>
-            <action android:name="com.discord.socialsdk.rpc.IDiscordRpcService" />
-        </intent>
         <package android:name="com.mojang.minecraftpe" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -64,13 +61,6 @@
         android:supportsRtl="true"
         android:appCategory="game"
         android:isGame="true">
-
-        <activity android:name="com.discord.socialsdk.AuthenticationActivity" tools:node="remove" />
-        <service android:name="com.discord.socialsdk.ForegroundService" tools:node="remove" />
-
-        <meta-data
-            android:name="com.google.android.gms.games.APP_ID"
-            android:value="486187589451"/>
 
         <activity
             android:name="org.levimc.launcher.ui.activities.SplashActivity"
@@ -108,21 +98,6 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps the user-started Minecraft runtime at foreground-process priority while the game activity is backgrounded." />
         </service>
-
-        <service
-            android:name="org.levimc.launcher.core.news.LauncherNewsMessagingService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
-
-        <activity
-            android:name="org.levimc.launcher.ui.activities.NewsActivity"
-            android:exported="false"
-            android:screenOrientation="sensorLandscape"
-            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
-            tools:ignore="DiscouragedApi" />
 
         <activity
             android:name="org.levimc.launcher.ui.activities.ContentListActivity"

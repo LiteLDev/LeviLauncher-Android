@@ -1,3 +1,4 @@
+// Vanta Launcher modification: removed Crashlytics sendUnsentReports calls.
 package org.levimc.launcher.ui.activities
 
 import android.content.Intent
@@ -27,7 +28,6 @@ class CrashActivity : BaseActivity() {
         val summary = intent.getStringExtra("SUMMARY")
             ?: intent.getStringExtra("EMERGENCY")
         val crashType = intent.getStringExtra("CRASH_TYPE")
-        CrashReporter.sendUnsentReports()
 
         val tvTitle = findViewById<TextView>(R.id.crash_title)
         val tvDetails = findViewById<TextView>(R.id.crash_details)
@@ -58,9 +58,6 @@ class CrashActivity : BaseActivity() {
         Handler(Looper.getMainLooper()).postDelayed({
             loadCrashDetails(tvDetails, crashType, summary)
         }, 100)
-        Handler(Looper.getMainLooper()).postDelayed({
-            CrashReporter.sendUnsentReports()
-        }, 2000)
     }
 
     override fun shouldSkipNavBar(): Boolean = true

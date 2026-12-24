@@ -1,7 +1,8 @@
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <string name="accounts_page_title">Akun Microsoft</string>
     <string name="accounts_count">%1$d tersimpan</string>
-    <string name="accounts_auto_sign_in">Masuk ke Minecraft dengan LeviLauncher</string>
+    <string name="accounts_auto_sign_in">Masuk ke Minecraft dengan Vanta Launcher</string>
     <string name="accounts_auto_sign_in_on">Gunakan akun aktif di Minecraft. Anda tetap bisa bermain tanpa internet.</string>
     <string name="accounts_auto_sign_in_off">Akun tetap tersimpan. Aktifkan untuk menggunakan akun aktif di Minecraft.</string>
     <string name="accounts_empty_title">Tambahkan akun pertama Anda</string>
@@ -13,7 +14,7 @@
     <string name="accounts_refresh_sign_in">Perbarui sesi masuk</string>
     <string name="accounts_sign_in_again">Masuk lagi</string>
     <string name="accounts_remove">Hapus akun</string>
-    <string name="accounts_remove_message">Hapus %1$s dari LeviLauncher? Ini tidak menghapus akun Microsoft Anda.</string>
+    <string name="accounts_remove_message">Hapus %1$s dari Vanta Launcher? Ini tidak menghapus akun Microsoft Anda.</string>
     <string name="accounts_switching">Mengganti akun…</string>
     <string name="accounts_removing">Menghapus akun…</string>
     <string name="accounts_details_message">ID Xbox: %1$s\nTerakhir diperbarui: %2$s</string>
@@ -22,12 +23,12 @@
     <string name="accounts_launch_signed_out_offline">Offline: menjalankan Minecraft tanpa masuk ke layanan online. Akun tersimpan Anda tidak berubah.</string>
     <string name="accounts_sign_in_subtitle">Pilih cara menambahkan profil Microsoft / Xbox Anda.</string>
     <string name="accounts_embedded_title">Masuk di sini</string>
-    <string name="accounts_embedded_description">Gunakan halaman masuk Microsoft di dalam LeviLauncher.</string>
+    <string name="accounts_embedded_description">Gunakan halaman masuk Microsoft di dalam Vanta Launcher.</string>
     <string name="accounts_device_title">Masuk dengan kode</string>
     <string name="accounts_device_description">Gunakan browser atau masukkan kode di perangkat lain.</string>
     <string name="accounts_device_steps">Buka halaman Microsoft dan konfirmasikan kode. Alamat ini juga bisa dibuka di perangkat lain.</string>
     <string name="accounts_microsoft_page">Halaman masuk aman Microsoft</string>
-    <string name="news_feed_subtitle">Yang baru di LeviLauncher</string>
+    <string name="news_feed_subtitle">Yang baru di Vanta Launcher</string>
     <string name="news_all">Semua berita</string>
     <string name="news_count">Total %1$d</string>
     <string name="news_no_important">Belum ada pemberitahuan penting.</string>

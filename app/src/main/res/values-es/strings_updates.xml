@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <string name="content_ui_storage_location">Almacenamiento</string>
     <string name="content_ui_game_version">Versión del juego</string>
@@ -30,23 +31,23 @@
     <string name="flat_game_survival">Supervivencia</string>
     <string name="flat_game_creative">Creativo</string>
     <string name="flat_game_adventure">Aventura</string>
-    <string name="misc_about_subtitle">LeviLauncher: un lanzador moderno para Minecraft Bedrock</string>
+    <string name="misc_about_subtitle">Vanta Launcher: un lanzador moderno para Minecraft Bedrock</string>
     <string name="misc_about_authors">Autores y responsables de mantenimiento</string>
-    <string name="misc_about_maintainer_role">Responsable de LeviLauncher</string>
+    <string name="misc_about_maintainer_role">Responsable de Vanta Launcher</string>
     <string name="misc_about_thanks">Agradecimientos especiales</string>
-    <string name="misc_about_thanks_desc">Gracias especialmente a las personas y proyectos que apoyan LeviLauncher.</string>
+    <string name="misc_about_thanks_desc">Gracias especialmente a las personas y proyectos que apoyan Vanta Launcher.</string>
     <string name="misc_about_website">Sitio web</string>
     <string name="misc_about_sponsors">Colaboradores (patrocinadores)</string>
     <string name="misc_about_sponsors_desc">¡Gracias a todos los patrocinadores y colaboradores por apoyar el desarrollo del proyecto!</string>
     <string name="misc_about_github_org">Organización LiteLDev</string>
-    <string name="misc_about_license_tip">LeviLauncher para Android tiene licencia Apache-2.0. Consulta el archivo LICENSE del repositorio para leer el texto completo.</string>
-    <string name="misc_about_contribute_desc">Se agradecen las contribuciones mediante incidencias o solicitudes de cambios para mejorar LeviLauncher.</string>
+    <string name="misc_about_license_tip">Vanta Launcher para Android tiene licencia Apache-2.0. Consulta el archivo LICENSE del repositorio para leer el texto completo.</string>
+    <string name="misc_about_contribute_desc">Se agradecen las contribuciones mediante incidencias o solicitudes de cambios para mejorar Vanta Launcher.</string>
     <string name="misc_accounts_title">Cuenta de Microsoft</string>
     <string name="misc_accounts_subtitle">Gestiona las cuentas que usas para iniciar sesión en Minecraft</string>
     <string name="misc_accounts_list">Cuentas</string>
     <string name="misc_accounts_current">Cuenta actual</string>
     <string name="misc_accounts_disabled_title">La gestión de cuentas está desactivada</string>
-    <string name="misc_accounts_disabled_desc">Activa «Iniciar sesión en Minecraft con LeviLauncher» en Ajustes para gestionar cuentas de Microsoft.</string>
+    <string name="misc_accounts_disabled_desc">Activa «Iniciar sesión en Minecraft con Vanta Launcher» en Ajustes para gestionar cuentas de Microsoft.</string>
     <string name="misc_accounts_go_settings">Ir a Ajustes</string>
     <string name="download_ui_search_hint">Buscar por versión…</string>
     <string name="download_ui_filter_all">Todo</string>
@@ -271,7 +272,7 @@
     <string name="creator_notice_headline">No muestres Descargas en tus vídeos de YouTube.</string>
     <string name="creator_notice_risk">Mostrar esta página o hablar sobre el cambio de versiones de Minecraft Bedrock en Android puede interpretarse como descargas no autorizadas, incluso si Minecraft se descargó legalmente mediante la API de Google Play. Esto puede provocar la retirada del vídeo o una falta por incumplimiento de las Normas de la Comunidad, incluso sin mostrar una descarga.</string>
     <string name="creator_notice_ownership">Si tu cuenta de Google no posee Minecraft, no podrás descargarlo ni instalarlo desde el lanzador.</string>
-    <string name="creator_notice_source_text">LeviLauncher usa una cuenta que posee Minecraft para descargarlo directamente de Google Play. El código fuente de abajo muestra cómo LeviLauncher descarga el juego mediante la API de Google Play.</string>
+    <string name="creator_notice_source_text">Vanta Launcher usa una cuenta que posee Minecraft para descargarlo directamente de Google Play. El código fuente de abajo muestra cómo Vanta Launcher descarga el juego mediante la API de Google Play.</string>
     <string name="creator_notice_source_link">Ver el código de Play API</string>
     <string name="creator_notice_remember">No volver a mostrar</string>
     <string name="creator_notice_acknowledge">Vale, lo entiendo</string>

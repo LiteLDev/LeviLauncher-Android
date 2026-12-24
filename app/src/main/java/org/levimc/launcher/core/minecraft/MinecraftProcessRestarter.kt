@@ -1,3 +1,4 @@
+// Vanta Launcher modification: removed DiscordPresence shutdown call.
 package org.levimc.launcher.core.minecraft
 
 import android.app.AlarmManager
@@ -43,7 +44,6 @@ private const val RELAUNCH_AFTER_KILL_DELAY_MS = 700L
 
 object MinecraftProcessRestarter {
     fun restartLauncherAfterMinecraftExit(context: Context) {
-        org.levimc.launcher.core.discord.DiscordPresence.shutdown()
         val appContext = context.applicationContext
         val oldPid = Process.myPid()
         cancelLegacyLauncherRestart(appContext)

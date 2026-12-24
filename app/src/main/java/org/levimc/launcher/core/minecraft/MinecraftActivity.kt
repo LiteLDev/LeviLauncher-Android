@@ -1,3 +1,4 @@
+// Vanta Launcher modification: removed hardcoded upstream Firebase fallback IDs.
 package org.levimc.launcher.core.minecraft
 
 import android.app.Activity
@@ -152,15 +153,12 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
 
 
     private fun configureMinecraftFirebase() {
-        val appId = gameManager.getGameStringResource("google_app_id")
-            ?: "1:486187589451:android:b2331110821fe2304bd2ce"
+        val appId = gameManager.getGameStringResource("google_app_id") ?: ""
         val apiKey = gameManager.getGameStringResource("google_api_key")
             ?: gameManager.getGameStringResource("google_crash_reporting_api_key")
             ?: ""
-        val projectId = gameManager.getGameStringResource("project_id")
-            ?: "minecraft-bedrock-57580"
-        val senderId = gameManager.getGameStringResource("gcm_defaultSenderId")
-            ?: "486187589451"
+        val projectId = gameManager.getGameStringResource("project_id") ?: ""
+        val senderId = gameManager.getGameStringResource("gcm_defaultSenderId") ?: ""
         intent.putExtra("MINECRAFT_FIREBASE_APP_ID", appId)
         intent.putExtra("MINECRAFT_FIREBASE_API_KEY", apiKey)
         intent.putExtra("MINECRAFT_FIREBASE_PROJECT_ID", projectId)

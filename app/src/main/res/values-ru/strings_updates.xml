@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <string name="content_ui_storage_location">Хранилище</string>
     <string name="content_ui_game_version">Версия игры</string>
@@ -30,23 +31,23 @@
     <string name="flat_game_survival">Выживание</string>
     <string name="flat_game_creative">Творчество</string>
     <string name="flat_game_adventure">Приключение</string>
-    <string name="misc_about_subtitle">LeviLauncher — современный лаунчер Minecraft Bedrock</string>
+    <string name="misc_about_subtitle">Vanta Launcher — современный лаунчер Minecraft Bedrock</string>
     <string name="misc_about_authors">Авторы и сопровождающие</string>
-    <string name="misc_about_maintainer_role">Сопровождающий LeviLauncher</string>
+    <string name="misc_about_maintainer_role">Сопровождающий Vanta Launcher</string>
     <string name="misc_about_thanks">Особая благодарность</string>
-    <string name="misc_about_thanks_desc">Особая благодарность людям и проектам, поддерживающим LeviLauncher.</string>
+    <string name="misc_about_thanks_desc">Особая благодарность людям и проектам, поддерживающим Vanta Launcher.</string>
     <string name="misc_about_website">Веб-сайт</string>
     <string name="misc_about_sponsors">Спонсоры и сторонники</string>
     <string name="misc_about_sponsors_desc">Спасибо всем спонсорам и сторонникам за поддержку развития проекта!</string>
     <string name="misc_about_github_org">Организация LiteLDev</string>
-    <string name="misc_about_license_tip">LeviLauncher для Android распространяется по лицензии Apache-2.0. Полный текст находится в файле LICENSE в репозитории.</string>
-    <string name="misc_about_contribute_desc">Приветствуются сообщения об ошибках и запросы на слияние для улучшения LeviLauncher.</string>
+    <string name="misc_about_license_tip">Vanta Launcher для Android распространяется по лицензии Apache-2.0. Полный текст находится в файле LICENSE в репозитории.</string>
+    <string name="misc_about_contribute_desc">Приветствуются сообщения об ошибках и запросы на слияние для улучшения Vanta Launcher.</string>
     <string name="misc_accounts_title">Учётная запись Microsoft</string>
     <string name="misc_accounts_subtitle">Управляйте учётными записями для входа в Minecraft</string>
     <string name="misc_accounts_list">Учётные записи</string>
     <string name="misc_accounts_current">Текущая учётная запись</string>
     <string name="misc_accounts_disabled_title">Управление учётными записями отключено</string>
-    <string name="misc_accounts_disabled_desc">Для управления учётными записями Microsoft включите «Вход в Minecraft через LeviLauncher» в настройках.</string>
+    <string name="misc_accounts_disabled_desc">Для управления учётными записями Microsoft включите «Вход в Minecraft через Vanta Launcher» в настройках.</string>
     <string name="misc_accounts_go_settings">Открыть настройки</string>
     <string name="download_ui_search_hint">Поиск по версии…</string>
     <string name="download_ui_filter_all">Все</string>
@@ -275,7 +276,7 @@
     <string name="creator_notice_headline">Не показывайте раздел «Загрузки» в видео на YouTube.</string>
     <string name="creator_notice_risk">Показ этой страницы или обсуждение смены версий Minecraft Bedrock на Android могут принять за несанкционированное скачивание, даже если Minecraft скачан законно через Google Play API. Это может привести к удалению видео или предупреждению о нарушении правил сообщества, даже без демонстрации скачивания.</string>
     <string name="creator_notice_ownership">Если Minecraft не приобретён на вашем аккаунте Google, скачать и установить его через лаунчер нельзя.</string>
-    <string name="creator_notice_source_text">LeviLauncher скачивает Minecraft напрямую из Google Play с аккаунта, на котором куплена игра. В исходном коде ниже показано, как LeviLauncher использует Google Play API для скачивания.</string>
+    <string name="creator_notice_source_text">Vanta Launcher скачивает Minecraft напрямую из Google Play с аккаунта, на котором куплена игра. В исходном коде ниже показано, как Vanta Launcher использует Google Play API для скачивания.</string>
     <string name="creator_notice_source_link">Исходный код Play API</string>
     <string name="creator_notice_remember">Больше не показывать</string>
     <string name="creator_notice_acknowledge">Хорошо, понятно</string>

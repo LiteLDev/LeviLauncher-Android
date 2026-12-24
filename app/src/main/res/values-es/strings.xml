@@ -1,3 +1,4 @@
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <!-- NOTE: Keep this file aligned with the English default (values/strings.xml):
      same resource keys and order, comments, sections, XML structure, and formatting
      (including indentation, spaces, and blank lines).
@@ -8,7 +9,7 @@
 
 <resources>
     <!-- Common -->
-    <string name="app_name">LeviLauncher</string>
+    <string name="app_name">Vanta Launcher</string>
     <string name="minecraft">Minecraft</string>
     <string name="launch">Jugar</string>
     <string name="beta_badge">Beta</string>
@@ -31,7 +32,7 @@
     <string name="about_title">☕ Acerca de</string>
     <string name="copyright">©2024–2026 LeviMC. Todos los derechos reservados.</string>
     <string name="font_license">Esta aplicación usa la fuente Misans.</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
+    <string name="about_footer_github">GitHub: https://github.com/Kyydiw/vanta-launcher</string>
     <string name="quick_actions_title">Acciones rápidas</string>
     <string name="content_mgmt_section_title">Gestión de contenido</string>
     <string name="misc_section_title">Miscelánea</string>
@@ -180,8 +181,8 @@
 
     <string name="error_no_browser">No hay navegador disponible</string>
     <!-- License & Security -->
-    <string name="eula_title">Acuerdo de licencia de LeviLauncher</string>
-    <string name="eula_message"><b>Bienvenido a LeviLauncher</b>\n\nAl usar este software aceptas que:\n\n• Este es un launcher <b>no oficial</b> de Minecraft\n• Debes poseer una copia <b>con licencia</b> de Minecraft\n• Se prohíbe cualquier forma de piratería o trampa\n• Los mods/packs se usan bajo tu propio riesgo\n• No está afiliado con Mojang/Microsoft\n\nEl uso continuo constituye un acuerdo</string>
+    <string name="eula_title">Acuerdo de licencia de Vanta Launcher</string>
+    <string name="eula_message"><b>Bienvenido a Vanta Launcher</b>\n\nAl usar este software aceptas que:\n\n• Este es un launcher <b>no oficial</b> de Minecraft\n• Debes poseer una copia <b>con licencia</b> de Minecraft\n• Se prohíbe cualquier forma de piratería o trampa\n• Los mods/packs se usan bajo tu propio riesgo\n• No está afiliado con Mojang/Microsoft\n\nEl uso continuo constituye un acuerdo</string>
     <string name="eula_agree">Aceptar</string>
     <string name="eula_exit">Rechazar</string>
 
@@ -238,7 +239,7 @@
     <string name="instance_delete_confirm_title">Eliminar Instancia</string>
     <string name="instance_delete_confirm_msg">¿Estás seguro? Todos los datos, incluyendo mundos, se eliminarán permanentemente.</string>
     <string name="instance_backup_title">Copia de seguridad de la instancia</string>
-    <string name="instance_backup_desc">Crea una copia de seguridad completa de esta instancia en Download/LeviLauncher/Backups.</string>
+    <string name="instance_backup_desc">Crea una copia de seguridad completa de esta instancia en Download/VantaLauncher/Backups.</string>
     <string name="instance_backup_button">Copia de seguridad de la instancia</string>
     <string name="instance_backup_confirm_message">¿Crear ahora una copia de seguridad completa de esta instancia? Cierra Minecraft primero si se está ejecutando para evitar cambios de archivos durante la copia.</string>
     <string name="instance_backup_in_progress">Creando copia de seguridad de la instancia…</string>
@@ -537,9 +538,9 @@
     <string name="ms_device_code_login_desc">Abre una sesión privada del navegador con el código de dispositivo ya rellenado.</string>
     <string name="ms_webview_login">Abrir inicio de sesión integrado</string>
     <string name="ms_webview_option_title">WebView integrado</string>
-    <string name="ms_webview_login_desc">Inicia sesión sin salir de LeviLauncher. Úsalo cuando el flujo del navegador no esté disponible.</string>
+    <string name="ms_webview_login_desc">Inicia sesión sin salir de Vanta Launcher. Úsalo cuando el flujo del navegador no esté disponible.</string>
     <string name="ms_device_code_title">Iniciar sesión con código de dispositivo</string>
-    <string name="ms_device_code_instructions">Abre la página de inicio de sesión de dispositivos de Microsoft, introduce este código y aprueba el acceso. LeviLauncher finalizará automáticamente.</string>
+    <string name="ms_device_code_instructions">Abre la página de inicio de sesión de dispositivos de Microsoft, introduce este código y aprueba el acceso. Vanta Launcher finalizará automáticamente.</string>
     <string name="ms_device_code_label">Código de dispositivo de Microsoft</string>
     <string name="ms_device_code_requesting">Solicitando un código seguro…</string>
     <string name="ms_device_code_waiting_code">--------</string>
@@ -553,7 +554,7 @@
     <string name="ms_device_code_copied">Código copiado</string>
     <string name="ms_device_code_open_browser">Abrir inicio de sesión de Microsoft</string>
     <string name="ms_device_code_step_title">Completa el inicio de sesión en tu navegador</string>
-    <string name="ms_device_code_browser_note">LeviLauncher abre tu navegador predeterminado en una sesión privada, rellena el código automáticamente y solicita un nuevo inicio de sesión de Microsoft.</string>
+    <string name="ms_device_code_browser_note">Vanta Launcher abre tu navegador predeterminado en una sesión privada, rellena el código automáticamente y solicita un nuevo inicio de sesión de Microsoft.</string>
     <string name="ms_choose_other_method">Otro método</string>
     <string name="ms_no_browser">No hay ningún navegador disponible en este dispositivo.</string>
     <string name="ms_default_browser_no_private_mode">Tu navegador predeterminado no admite inicio de sesión privado. Actualízalo o usa el inicio de sesión con WebView.</string>
@@ -566,14 +567,14 @@
     <string name="ms_active_badge">Activa</string>
     <string name="ms_account_subtitle_format">ID Usuario: %1$s • Actualizado: %2$s</string>
     <string name="xbox_avatar">Avatar de Xbox</string>
-    <string name="launcher_managed_mc_login">Inicia sesión en Minecraft con LeviLauncher</string>
+    <string name="launcher_managed_mc_login">Inicia sesión en Minecraft con Vanta Launcher</string>
     <string name="dialog_title_login_required">Se requiere inicio de sesión</string>
     <string name="dialog_message_login_required">El inicio de sesión gestionado está habilitado, pero no hay ninguna cuenta. Ve a Cuentas para iniciar sesión.</string>
     <string name="go_to_accounts">Cuentas</string>
     <string name="disable_launcher_login_and_continue">Cerrar</string>
 
     <string name="ms_feature_disabled_title">Función desactivada</string>
-    <string name="ms_feature_disabled_desc">Activa «Iniciar sesión en Minecraft con LeviLauncher» en Ajustes para administrar cuentas de Microsoft.</string>
+    <string name="ms_feature_disabled_desc">Activa «Iniciar sesión en Minecraft con Vanta Launcher» en Ajustes para administrar cuentas de Microsoft.</string>
     <string name="ms_activated">Activado</string>
 
     <!-- Popup labels -->
@@ -869,15 +870,15 @@
     <string name="vanilla_prefix">Vanilla %s</string>
 
     <string name="about_page_title">Acerca de</string>
-    <string name="about_subtitle">LeviLauncher — Un moderno Launcher para Minecraft Bedrock</string>
+    <string name="about_subtitle">Vanta Launcher — Un moderno Launcher para Minecraft Bedrock</string>
     <string name="about_authors_title">👥 Autores y Mantenedores</string>
     <string name="about_author_name">DreamGuXiang</string>
     <string name="about_author_badge">Autor</string>
-    <string name="about_author_role">Autores de LeviLauncher</string>
+    <string name="about_author_role">Autores de Vanta Launcher</string>
     <string name="about_afdian">Afdian</string>
     <string name="about_patreon">Patreon</string>
     <string name="about_source_title">Código Fuente y Open Source</string>
-    <string name="about_github_repo">GitHub · LeviLauncher</string>
+    <string name="about_github_repo">GitHub · Vanta Launcher</string>
     <string name="about_github_org">LiteLDev</string>
     <string name="about_license_note">Consulta el archivo LICENSE en el repositorio.</string>
     <string name="about_contribute_title">Contribuir</string>
@@ -887,7 +888,7 @@
 
     <string-array name="launcher_tips">
         <item>Los Ajustes te permiten cambiar el tema, color, fondo y otras opciones para adaptar tu launcher.</item>
-        <item>LeviLauncher es de código abierto. Usa los issues en GitHub para informar de problemas o sugerir mejoras.</item>
+        <item>Vanta Launcher es de código abierto. Usa los issues en GitHub para informar de problemas o sugerir mejoras.</item>
         <item>Usa el menú de versión para cambiar de instancia rápidamente.</item>
         <item>¿Alguien lee realmente estos consejos?</item>
         <item>Puedes arrastrar los mods para reordenar su prioridad de carga.</item>
@@ -1043,10 +1044,10 @@
     <string name="mod_config_hotbar_slot_opacity">Opacidad de la ranura %1$d de la barra rápida</string>
     <!-- Changelog & News -->
     <string name="changelog_title">Novedades</string>
-    <string name="changelog_version">LeviLauncher %1$s</string>
+    <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">Continuar</string>
     <string name="news_title">Noticias del lanzador</string>
-    <string name="news_subtitle">Actualizaciones, anuncios y avisos importantes del equipo de LeviLauncher.</string>
+    <string name="news_subtitle">Actualizaciones, anuncios y avisos importantes del equipo de Vanta Launcher.</string>
     <string name="news_enable_notifications">Activar notificaciones</string>
     <string name="news_refresh">Actualizar noticias</string>
     <string name="news_empty">Aún no se han publicado noticias.</string>
@@ -1056,7 +1057,7 @@
     <string name="news_refresh_failed">No se pudo actualizar. Se muestran las noticias guardadas.</string>
     <string name="news_unread_description">Noticias del lanzador, %1$d sin leer</string>
     <string name="news_notification_channel">Noticias del lanzador</string>
-    <string name="news_notification_channel_description">Nuevos anuncios y avisos importantes de LeviLauncher</string>
+    <string name="news_notification_channel_description">Nuevos anuncios y avisos importantes de Vanta Launcher</string>
     <string name="mod_config_category_slots">Ranuras</string>
     <string name="mod_config_category_appearance">Apariencia</string>
     <string name="mod_config_category_behavior">Comportamiento</string>
@@ -1103,5 +1104,5 @@
     <string name="bg_media_import_failed">No se pudo cargar este fondo. Elige una foto o un GIF compatible.</string>
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Captura de pantalla guardada</string>
-    <string name="backup_select_downloads">Selecciona la carpeta Descargas para guardar las copias de seguridad en Downloads/LeviLauncher/Backups.</string>
+    <string name="backup_select_downloads">Selecciona la carpeta Descargas para guardar las copias de seguridad en Downloads/VantaLauncher/Backups.</string>
 </resources>

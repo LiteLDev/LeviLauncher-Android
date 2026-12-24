@@ -1,8 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <string name="accounts_page_title">حسابات Microsoft</string>
     <string name="accounts_count">المحفوظة: %1$d</string>
-    <string name="accounts_auto_sign_in">تسجيل الدخول إلى Minecraft باستخدام LeviLauncher</string>
+    <string name="accounts_auto_sign_in">تسجيل الدخول إلى Minecraft باستخدام Vanta Launcher</string>
     <string name="accounts_auto_sign_in_on">استخدم الحساب النشط في Minecraft. يظل اللعب دون اتصال متاحًا.</string>
     <string name="accounts_auto_sign_in_off">تظل الحسابات محفوظة. فعّل هذا الخيار لاستخدام الحساب النشط في Minecraft.</string>
     <string name="accounts_empty_title">أضف حسابك الأول</string>
@@ -14,7 +15,7 @@
     <string name="accounts_refresh_sign_in">تحديث تسجيل الدخول</string>
     <string name="accounts_sign_in_again">تسجيل الدخول مجددًا</string>
     <string name="accounts_remove">إزالة الحساب</string>
-    <string name="accounts_remove_message">هل تريد إزالة %1$s من LeviLauncher؟ لن يؤدي ذلك إلى حذف حساب Microsoft الخاص بك.</string>
+    <string name="accounts_remove_message">هل تريد إزالة %1$s من Vanta Launcher؟ لن يؤدي ذلك إلى حذف حساب Microsoft الخاص بك.</string>
     <string name="accounts_switching">جارٍ تبديل الحساب…</string>
     <string name="accounts_removing">جارٍ إزالة الحساب…</string>
     <string name="accounts_details_message">معرّف Xbox: %1$s\nآخر تحديث: %2$s</string>
@@ -23,12 +24,12 @@
     <string name="accounts_launch_signed_out_offline">دون اتصال: يجري تشغيل Minecraft دون تسجيل دخول عبر الإنترنت. لن تتغير حساباتك المحفوظة.</string>
     <string name="accounts_sign_in_subtitle">اختر طريقة إضافة ملف Microsoft / Xbox الشخصي.</string>
     <string name="accounts_embedded_title">تسجيل الدخول هنا</string>
-    <string name="accounts_embedded_description">استخدم صفحة تسجيل الدخول إلى Microsoft داخل LeviLauncher.</string>
+    <string name="accounts_embedded_description">استخدم صفحة تسجيل الدخول إلى Microsoft داخل Vanta Launcher.</string>
     <string name="accounts_device_title">تسجيل الدخول برمز</string>
     <string name="accounts_device_description">استخدم متصفحك أو أدخل الرمز على جهاز آخر.</string>
     <string name="accounts_device_steps">افتح صفحة Microsoft وأكّد الرمز. يمكنك أيضًا استخدام العنوان على جهاز آخر.</string>
     <string name="accounts_microsoft_page">صفحة تسجيل الدخول الآمنة إلى Microsoft</string>
-    <string name="news_feed_subtitle">ما الجديد في LeviLauncher</string>
+    <string name="news_feed_subtitle">ما الجديد في Vanta Launcher</string>
     <string name="news_all">كل الأخبار</string>
     <string name="news_count">الإجمالي: %1$d</string>
     <string name="news_no_important">لا توجد إشعارات مهمة حاليًا.</string>

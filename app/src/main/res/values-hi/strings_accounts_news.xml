@@ -1,7 +1,8 @@
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <string name="accounts_page_title">Microsoft खाते</string>
     <string name="accounts_count">%1$d सहेजे गए</string>
-    <string name="accounts_auto_sign_in">LeviLauncher से Minecraft में साइन इन करें</string>
+    <string name="accounts_auto_sign_in">Vanta Launcher से Minecraft में साइन इन करें</string>
     <string name="accounts_auto_sign_in_on">Minecraft में सक्रिय खाते का उपयोग करें। ऑफ़लाइन भी खेल सकते हैं।</string>
     <string name="accounts_auto_sign_in_off">खाते सहेजे रहते हैं। Minecraft में सक्रिय खाते का उपयोग करने के लिए इसे चालू करें।</string>
     <string name="accounts_empty_title">अपना पहला खाता जोड़ें</string>
@@ -13,7 +14,7 @@
     <string name="accounts_refresh_sign_in">साइन-इन रीफ़्रेश करें</string>
     <string name="accounts_sign_in_again">दोबारा साइन इन करें</string>
     <string name="accounts_remove">खाता हटाएँ</string>
-    <string name="accounts_remove_message">%1$s को LeviLauncher से हटाएँ? इससे आपका Microsoft खाता नहीं मिटेगा।</string>
+    <string name="accounts_remove_message">%1$s को Vanta Launcher से हटाएँ? इससे आपका Microsoft खाता नहीं मिटेगा।</string>
     <string name="accounts_switching">खाता बदला जा रहा है…</string>
     <string name="accounts_removing">खाता हटाया जा रहा है…</string>
     <string name="accounts_details_message">Xbox ID: %1$s\nआखिरी अपडेट: %2$s</string>
@@ -22,12 +23,12 @@
     <string name="accounts_launch_signed_out_offline">ऑफ़लाइन: Minecraft ऑनलाइन साइन-इन के बिना शुरू हो रहा है। आपके सहेजे गए खाते नहीं बदले हैं।</string>
     <string name="accounts_sign_in_subtitle">अपनी Microsoft / Xbox प्रोफ़ाइल जोड़ने का तरीका चुनें।</string>
     <string name="accounts_embedded_title">यहीं साइन इन करें</string>
-    <string name="accounts_embedded_description">LeviLauncher के अंदर Microsoft के साइन-इन पेज का उपयोग करें।</string>
+    <string name="accounts_embedded_description">Vanta Launcher के अंदर Microsoft के साइन-इन पेज का उपयोग करें।</string>
     <string name="accounts_device_title">कोड से साइन इन करें</string>
     <string name="accounts_device_description">अपने ब्राउज़र का उपयोग करें या दूसरे डिवाइस पर कोड दर्ज करें।</string>
     <string name="accounts_device_steps">Microsoft का पेज खोलकर कोड की पुष्टि करें। आप यह पता दूसरे डिवाइस पर भी खोल सकते हैं।</string>
     <string name="accounts_microsoft_page">Microsoft का सुरक्षित साइन-इन पेज</string>
-    <string name="news_feed_subtitle">LeviLauncher में नया क्या है</string>
+    <string name="news_feed_subtitle">Vanta Launcher में नया क्या है</string>
     <string name="news_all">सभी समाचार</string>
     <string name="news_count">कुल %1$d</string>
     <string name="news_no_important">अभी कोई ज़रूरी सूचना नहीं है।</string>

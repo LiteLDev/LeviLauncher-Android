@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <!-- Strings of the package manager integration. Keep aligned with
      values/strings_pkg.xml: same keys, order and comments. -->
 <resources>
@@ -437,7 +438,7 @@
     <string name="pkg_settings_catalog_refresh">Làm mới danh mục ngay</string>
     <string name="pkg_settings_catalog_refreshing">Đang làm mới…</string>
     <string name="pkg_settings_catalog_refreshed">Đã làm mới danh sách gói: %1$d gói</string>
-    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <!-- Modpack export and import (LiteLDev/Vanta Launcher#311) -->
     <string name="pkg_modpack_export_title">Xuất thành modpack</string>
     <string name="pkg_modpack_export_desc">Chia sẻ phiên bản này thành một tệp ZIP: phiên bản mod, cấu hình, gói và thế giới, không gồm tệp trò chơi.</string>
     <string name="pkg_modpack_export_button">Xuất</string>

@@ -1,7 +1,8 @@
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <string name="accounts_page_title">Comptes Microsoft</string>
     <string name="accounts_count">%1$d enregistrés</string>
-    <string name="accounts_auto_sign_in">Se connecter à Minecraft avec LeviLauncher</string>
+    <string name="accounts_auto_sign_in">Se connecter à Minecraft avec Vanta Launcher</string>
     <string name="accounts_auto_sign_in_on">Utilise le compte actif dans Minecraft. Le jeu hors ligne reste disponible.</string>
     <string name="accounts_auto_sign_in_off">Les comptes restent enregistrés. Active cette option pour utiliser le compte actif dans Minecraft.</string>
     <string name="accounts_empty_title">Ajoutez votre premier compte</string>
@@ -13,7 +14,7 @@
     <string name="accounts_refresh_sign_in">Actualiser la connexion</string>
     <string name="accounts_sign_in_again">Se reconnecter</string>
     <string name="accounts_remove">Retirer le compte</string>
-    <string name="accounts_remove_message">Retirer %1$s de LeviLauncher ? Cela ne supprime pas votre compte Microsoft.</string>
+    <string name="accounts_remove_message">Retirer %1$s de Vanta Launcher ? Cela ne supprime pas votre compte Microsoft.</string>
     <string name="accounts_switching">Changement de compte…</string>
     <string name="accounts_removing">Suppression du compte…</string>
     <string name="accounts_details_message">ID Xbox : %1$s\nDernière mise à jour : %2$s</string>
@@ -22,12 +23,12 @@
     <string name="accounts_launch_signed_out_offline">Hors ligne : lancement de Minecraft sans connexion au compte en ligne. Vos comptes enregistrés restent inchangés.</string>
     <string name="accounts_sign_in_subtitle">Choisissez comment ajouter votre profil Microsoft / Xbox.</string>
     <string name="accounts_embedded_title">Se connecter ici</string>
-    <string name="accounts_embedded_description">Utilisez la page de connexion Microsoft dans LeviLauncher.</string>
+    <string name="accounts_embedded_description">Utilisez la page de connexion Microsoft dans Vanta Launcher.</string>
     <string name="accounts_device_title">Se connecter avec un code</string>
     <string name="accounts_device_description">Utilisez votre navigateur ou saisissez le code sur un autre appareil.</string>
     <string name="accounts_device_steps">Ouvrez la page Microsoft et confirmez le code. Vous pouvez aussi utiliser cette adresse sur un autre appareil.</string>
     <string name="accounts_microsoft_page">Page de connexion sécurisée de Microsoft</string>
-    <string name="news_feed_subtitle">Les nouveautés de LeviLauncher</string>
+    <string name="news_feed_subtitle">Les nouveautés de Vanta Launcher</string>
     <string name="news_all">Toutes les actualités</string>
     <string name="news_count">%1$d au total</string>
     <string name="news_no_important">Aucun avis important pour le moment.</string>

@@ -1,3 +1,4 @@
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <!-- NOTE: Keep this file aligned with the English default (values/strings.xml):
      same resource keys and order, comments, sections, XML structure, and formatting
      (including indentation, spaces, and blank lines).
@@ -8,7 +9,7 @@
 
 <resources>
     <!-- Common -->
-    <string name="app_name">LeviLauncher</string>
+    <string name="app_name">Vanta Launcher</string>
     <string name="minecraft">Minecraft</string>
     <string name="launch">Khởi Chạy</string>
     <string name="beta_badge">Thử Nghiệm</string>
@@ -31,7 +32,7 @@
     <string name="about_title">☕ Về</string>
     <string name="copyright">©2024–2026 LeviMC. Bảo lưu mọi quyền.</string>
     <string name="font_license">Ứng dụng đang sử dụng phông chữ Misans.</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
+    <string name="about_footer_github">GitHub: https://github.com/Kyydiw/vanta-launcher</string>
     <string name="quick_actions_title">Thao tác nhanh</string>
     <string name="content_mgmt_section_title">Quản lý nội dung</string>
     <string name="misc_section_title">Khác</string>
@@ -180,8 +181,8 @@
 
     <string name="error_no_browser">Không có trình duyệt nào khả dụng</string>
     <!-- License & Security -->
-    <string name="eula_title">Thỏa thuận cấp phép LeviLauncher</string>
-    <string name="eula_message"><b>Chào mừng bạn đến với LeviLauncher</b>\n\nBằng cách sử dụng phần mềm này, bạn đồng ý với các điều khoản sau:\n\n• Đây là trình khởi chạy Minecraft  <b>không chính thức</b>\n• Bạn phải sở hữu một bản sao Minecraft <b>được cấp phép</b> \n• Mọi hình thức vi phạm bản quyền hoặc gian lận đều bị nghiêm cấm\n• Việc sử dụng các bản Mods/gói tài nguyên là do bạn tự chịu rủi ro\n• Không liên kết với Mojang/Microsoft\n\nViệc tiếp tục sử dụng đồng nghĩa với việc bạn đồng ý</string>
+    <string name="eula_title">Thỏa thuận cấp phép Vanta Launcher</string>
+    <string name="eula_message"><b>Chào mừng bạn đến với Vanta Launcher</b>\n\nBằng cách sử dụng phần mềm này, bạn đồng ý với các điều khoản sau:\n\n• Đây là trình khởi chạy Minecraft  <b>không chính thức</b>\n• Bạn phải sở hữu một bản sao Minecraft <b>được cấp phép</b> \n• Mọi hình thức vi phạm bản quyền hoặc gian lận đều bị nghiêm cấm\n• Việc sử dụng các bản Mods/gói tài nguyên là do bạn tự chịu rủi ro\n• Không liên kết với Mojang/Microsoft\n\nViệc tiếp tục sử dụng đồng nghĩa với việc bạn đồng ý</string>
     <string name="eula_agree">Đồng ý</string>
     <string name="eula_exit">Từ chối</string>
 
@@ -238,7 +239,7 @@
     <string name="instance_delete_confirm_title">Xóa phiên bản</string>
     <string name="instance_delete_confirm_msg">Bạn có chắc chắn muốn xóa phiên bản này không? Tất cả dữ liệu, bao gồm cả thế giới, sẽ bị xóa vĩnh viễn.</string>
     <string name="instance_backup_title">Sao lưu phiên bản</string>
-    <string name="instance_backup_desc">Tạo bản sao lưu đầy đủ của phiên bản này trong Download/LeviLauncher/Backups.</string>
+    <string name="instance_backup_desc">Tạo bản sao lưu đầy đủ của phiên bản này trong Download/VantaLauncher/Backups.</string>
     <string name="instance_backup_button">Sao lưu phiên bản</string>
     <string name="instance_backup_confirm_message">Tạo bản sao lưu đầy đủ của phiên bản này ngay bây giờ? Nếu Minecraft đang chạy, hãy thoát trước để tránh làm thay đổi các file trong quá trình sao lưu.</string>
     <string name="instance_backup_in_progress">Đang sao lưu phiên bản…</string>
@@ -536,9 +537,9 @@
     <string name="ms_device_code_login_desc">Mở phiên trình duyệt riêng tư với mã thiết bị đã được điền sẵn.</string>
     <string name="ms_webview_login">Mở đăng nhập nhúng</string>
     <string name="ms_webview_option_title">WebView nhúng</string>
-    <string name="ms_webview_login_desc">Đăng nhập mà không rời LeviLauncher. Dùng tùy chọn này khi luồng trình duyệt không khả dụng.</string>
+    <string name="ms_webview_login_desc">Đăng nhập mà không rời Vanta Launcher. Dùng tùy chọn này khi luồng trình duyệt không khả dụng.</string>
     <string name="ms_device_code_title">Đăng nhập bằng Mã thiết bị</string>
-    <string name="ms_device_code_instructions">Mở trang đăng nhập thiết bị của Microsoft, nhập mã này rồi chấp thuận quyền truy cập. LeviLauncher sẽ tự động hoàn tất.</string>
+    <string name="ms_device_code_instructions">Mở trang đăng nhập thiết bị của Microsoft, nhập mã này rồi chấp thuận quyền truy cập. Vanta Launcher sẽ tự động hoàn tất.</string>
     <string name="ms_device_code_label">Mã thiết bị Microsoft</string>
     <string name="ms_device_code_requesting">Đang yêu cầu mã bảo mật…</string>
     <string name="ms_device_code_waiting_code">--------</string>
@@ -552,7 +553,7 @@
     <string name="ms_device_code_copied">Đã sao chép mã</string>
     <string name="ms_device_code_open_browser">Mở đăng nhập Microsoft</string>
     <string name="ms_device_code_step_title">Hoàn tất đăng nhập trong trình duyệt</string>
-    <string name="ms_device_code_browser_note">LeviLauncher mở trình duyệt mặc định trong phiên riêng tư, tự động điền mã và yêu cầu đăng nhập Microsoft mới.</string>
+    <string name="ms_device_code_browser_note">Vanta Launcher mở trình duyệt mặc định trong phiên riêng tư, tự động điền mã và yêu cầu đăng nhập Microsoft mới.</string>
     <string name="ms_choose_other_method">Phương thức khác</string>
     <string name="ms_no_browser">Không có trình duyệt nào trên thiết bị này.</string>
     <string name="ms_default_browser_no_private_mode">Trình duyệt mặc định của bạn không hỗ trợ đăng nhập riêng tư. Hãy cập nhật hoặc dùng đăng nhập WebView.</string>
@@ -565,14 +566,14 @@
     <string name="ms_active_badge">Bật</string>
     <string name="ms_account_subtitle_format">ID người dùng: %1$s • Đã cập nhật: %2$s</string>
     <string name="xbox_avatar">Ảnh đại diện Xbox</string>
-    <string name="launcher_managed_mc_login">Đăng nhập vào Minecraft bằng LeviLauncher</string>
+    <string name="launcher_managed_mc_login">Đăng nhập vào Minecraft bằng Vanta Launcher</string>
     <string name="dialog_title_login_required">Cần đăng nhập</string>
     <string name="dialog_message_login_required">Tính năng đăng nhập do launcher quản lý đã được bật, nhưng chưa có tài khoản nào được đăng nhập. Vui lòng vào mục Tài khoản để đăng nhập.</string>
     <string name="go_to_accounts">Tài khoản</string>
     <string name="disable_launcher_login_and_continue">Đóng</string>
 
     <string name="ms_feature_disabled_title">Tính năng bị tắt</string>
-    <string name="ms_feature_disabled_desc">Hãy bật “Đăng nhập Minecraft bằng LeviLauncher” trong Cài đặt để quản lý tài khoản Microsoft.</string>
+    <string name="ms_feature_disabled_desc">Hãy bật “Đăng nhập Minecraft bằng Vanta Launcher” trong Cài đặt để quản lý tài khoản Microsoft.</string>
     <string name="ms_activated">Đã kích hoạt</string>
 
     <!-- Popup labels -->
@@ -868,25 +869,25 @@
     <string name="vanilla_prefix">Vanilla %s</string>
 
     <string name="about_page_title">Về</string>
-    <string name="about_subtitle">LeviLauncher — Một Launcher Hiện Đại Cho Minecraft Bedrock</string>
+    <string name="about_subtitle">Vanta Launcher — Một Launcher Hiện Đại Cho Minecraft Bedrock</string>
     <string name="about_authors_title">👥 Tác giả &amp; Người bảo trì</string>
     <string name="about_author_name">DreamGuXiang</string>
     <string name="about_author_badge">Tác giả</string>
-    <string name="about_author_role">Tác giả LeviLauncher</string>
+    <string name="about_author_role">Tác giả Vanta Launcher</string>
     <string name="about_afdian">Afdian</string>
     <string name="about_patreon">Patreon</string>
     <string name="about_source_title">Mã nguồn &amp; Mã nguồn mở</string>
-    <string name="about_github_repo">GitHub · LeviLauncher</string>
+    <string name="about_github_repo">GitHub · Vanta Launcher</string>
     <string name="about_github_org">LiteLDev</string>
     <string name="about_license_note">Xem file LICENSE trong kho lưu trữ để biết chi tiết về giấy phép.</string>
     <string name="about_contribute_title">Đóng góp</string>
-    <string name="about_contribute_desc">Chúng tôi hoan nghênh các đóng góp thông qua Issues hoặc Pull Requests để cải thiện LeviLauncher.</string>
+    <string name="about_contribute_desc">Chúng tôi hoan nghênh các đóng góp thông qua Issues hoặc Pull Requests để cải thiện Vanta Launcher.</string>
     <string name="about_issues">Báo cáo sự cố</string>
     <string name="about_star_fork">Gắn sao / Fork</string>
 
     <string-array name="launcher_tips">
         <item>Phần Cài đặt cho phép bạn điều chỉnh chủ đề, màu sắc, hình nền và các tùy chọn hiển thị khác sao cho phù hợp với thiết lập của mình.</item>
-        <item>LeviLauncher là mã nguồn mở. Vui lòng sử dụng GitHub Issues để báo cáo sự cố hoặc đề xuất cải tiến.</item>
+        <item>Vanta Launcher là mã nguồn mở. Vui lòng sử dụng GitHub Issues để báo cáo sự cố hoặc đề xuất cải tiến.</item>
         <item>Sử dụng menu thả xuống phiên bản để nhanh chóng chuyển đổi giữa các phiên bản hiện tại.</item>
         <item>Liệu mọi người có thực sự đọc những thứ này không:)?</item>
         <item>Bạn có thể kéo các mod để thay đổi thứ tự ưu tiên tải của chúng.</item>
@@ -1042,10 +1043,10 @@
     <string name="mod_config_hotbar_slot_opacity">Độ mờ ô thanh nhanh %1$d</string>
     <!-- Changelog & News -->
     <string name="changelog_title">Có gì mới</string>
-    <string name="changelog_version">LeviLauncher %1$s</string>
+    <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">Tiếp tục</string>
     <string name="news_title">Tin tức launcher</string>
-    <string name="news_subtitle">Cập nhật, thông báo và các lưu ý quan trọng từ đội ngũ LeviLauncher.</string>
+    <string name="news_subtitle">Cập nhật, thông báo và các lưu ý quan trọng từ đội ngũ Vanta Launcher.</string>
     <string name="news_enable_notifications">Bật thông báo</string>
     <string name="news_refresh">Làm mới tin tức</string>
     <string name="news_empty">Chưa có tin tức nào được đăng.</string>
@@ -1055,7 +1056,7 @@
     <string name="news_refresh_failed">Không thể làm mới. Đang hiển thị tin đã lưu.</string>
     <string name="news_unread_description">Tin tức launcher, %1$d chưa đọc</string>
     <string name="news_notification_channel">Tin tức launcher</string>
-    <string name="news_notification_channel_description">Thông báo mới và các lưu ý quan trọng từ LeviLauncher</string>
+    <string name="news_notification_channel_description">Thông báo mới và các lưu ý quan trọng từ Vanta Launcher</string>
     <string name="mod_config_category_slots">Ô</string>
     <string name="mod_config_category_appearance">Giao diện</string>
     <string name="mod_config_category_behavior">Hành vi</string>
@@ -1102,5 +1103,5 @@
     <string name="bg_media_import_failed">Không thể tải hình nền này. Hãy chọn ảnh hoặc GIF được hỗ trợ.</string>
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Đã lưu ảnh chụp màn hình</string>
-    <string name="backup_select_downloads">Chọn thư mục Download để lưu bản sao lưu vào Download/LeviLauncher/Backups.</string>
+    <string name="backup_select_downloads">Chọn thư mục Download để lưu bản sao lưu vào Download/VantaLauncher/Backups.</string>
 </resources>

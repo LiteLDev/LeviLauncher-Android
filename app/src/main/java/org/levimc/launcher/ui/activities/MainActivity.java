@@ -1,3 +1,4 @@
+// Vanta Launcher modification: removed ChangelogManager, updated repo URL, and gated CurseForge row on API key.
 package org.levimc.launcher.ui.activities;
 
 import android.annotation.SuppressLint;
@@ -32,7 +33,6 @@ import org.levimc.launcher.core.minecraft.MinecraftLauncher;
 import org.levimc.launcher.core.mods.FileHandler;
 import org.levimc.launcher.core.mods.Mod;
 import org.levimc.launcher.core.mods.inbuilt.manager.InbuiltModManager;
-import org.levimc.launcher.core.news.ChangelogManager;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.databinding.ActivityMainBinding;
@@ -109,7 +109,7 @@ public class MainActivity extends BaseActivity {
         setupNavBar();
         setupManagersAndHandlers();
         if (!isInstanceShortcutIntent()) {
-            new GithubReleaseUpdater(this, "LiteLDev", "LeviLauncher-Android", permissionResultLauncher).checkUpdateOnLaunch();
+            new GithubReleaseUpdater(this, "Kyydiw", "vanta-launcher", permissionResultLauncher).checkUpdateOnLaunch();
         }
         showEulaIfNeeded();
         setupOnBackPressedCallback();
@@ -337,11 +337,7 @@ public class MainActivity extends BaseActivity {
             initializeLauncher();
             return;
         }
-        postEulaFlowRunning = true;
-        ChangelogManager.showIfNeeded(this, () -> {
-            postEulaFlowRunning = false;
-            initializeLauncher();
-        });
+        initializeLauncher();
     }
 
     private boolean isInstanceShortcutIntent() {
@@ -514,7 +510,12 @@ public class MainActivity extends BaseActivity {
     }
 
     private void initMiscellaneousSection() {
-        binding.miscCurseforgeRow.setOnClickListener(v -> startActivity(new Intent(this, CurseForgeActivity.class)));
+        if (org.levimc.launcher.core.curseforge.CurseForgeClient.isConfigured()) {
+            binding.miscCurseforgeRow.setVisibility(View.VISIBLE);
+            binding.miscCurseforgeRow.setOnClickListener(v -> startActivity(new Intent(this, CurseForgeActivity.class)));
+        } else {
+            binding.miscCurseforgeRow.setVisibility(View.GONE);
+        }
         binding.miscPkgRow.setOnClickListener(v -> startActivity(org.levimc.launcher.ui.packages.PackagesActivity.intent(
                 this, versionManager != null ? versionManager.getSelectedVersion() : null, null)));
     }

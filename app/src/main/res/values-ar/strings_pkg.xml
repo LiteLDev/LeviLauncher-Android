@@ -1,4 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <!-- Strings of the package manager integration. Keep every values-*/strings_pkg.xml
      aligned: same keys, order and comments. A key added here falls back to English in a locale
      until it is translated there, hence MissingTranslation is off. -->
@@ -483,7 +484,7 @@
     <string name="pkg_settings_catalog_refresh">تحديث الفهرس الآن</string>
     <string name="pkg_settings_catalog_refreshing">جارٍ التحديث…</string>
     <string name="pkg_settings_catalog_refreshed">تم تحديث قائمة الحزم: %1$d حزمة</string>
-    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <!-- Modpack export and import (LiteLDev/Vanta Launcher#311) -->
     <string name="pkg_modpack_export_title">تصدير كحزمة مودات</string>
     <string name="pkg_modpack_export_desc">شارك هذا المثيل كملف ZIP واحد: إصدارات المودات والإعدادات والحزم والعوالم، دون ملفات اللعبة.</string>
     <string name="pkg_modpack_export_button">تصدير</string>

@@ -1,3 +1,4 @@
+// Vanta Launcher modification: updated User-Agent to VantaLauncher.
 package org.levimc.launcher.core.play;
 
 import android.content.Context;
@@ -69,7 +70,7 @@ public final class VersionCatalog {
                 .url(DATA_URL)
                 .header("Accept", "application/json")
                 .header("Cache-Control", "no-cache")
-                .header("User-Agent", "LeviLauncher")
+                .header("User-Agent", "VantaLauncher")
                 .build();
         Call call = HTTP.newCall(request);
         activeCall = call;

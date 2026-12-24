@@ -1,3 +1,4 @@
+// Vanta Launcher modification: disable CurseForge requests when CURSEFORGE_API_KEY is empty.
 package org.levimc.launcher.core.curseforge;
 
 import org.levimc.launcher.BuildConfig;
@@ -58,10 +59,18 @@ public class CurseForgeClient {
         return instance;
     }
 
+    public static boolean isConfigured() {
+        return API_KEY != null && !API_KEY.trim().isEmpty();
+    }
+
+    private static IOException missingKeyError() {
+        return new IOException("CurseForge is disabled: no API key configured in this build.");
+    }
+
     private static IOException httpError(Response response) {
         int code = response.code();
         if (code == 401 || code == 403) {
-            String reason = API_KEY == null || API_KEY.isEmpty()
+            String reason = !isConfigured()
                     ? "no CurseForge API key in this build (set curseforge.api_key in local.properties)"
                     : "CurseForge rejected the API key";
             return new IOException(reason + " (HTTP " + code + ")");
@@ -75,6 +84,10 @@ public class CurseForgeClient {
     }
 
     public void searchContent(String query, int classId, String version, int index, int pageSize, String sortField, String sortOrder, CurseForgeCallback<ContentSearchResponse> callback) {
+        if (!isConfigured()) {
+            callback.onError(missingKeyError());
+            return;
+        }
         HttpUrl.Builder urlBuilder = HttpUrl.parse(BASE_URL + "/v1/mods/search").newBuilder();
         urlBuilder.addQueryParameter("gameId", String.valueOf(GAME_ID_MINECRAFT));
         urlBuilder.addQueryParameter("sortField", sortField != null ? sortField : SORT_POPULARITY);
@@ -123,6 +136,10 @@ public class CurseForgeClient {
     }
 
     public void getContentDescription(int contentId, CurseForgeCallback<String> callback) {
+        if (!isConfigured()) {
+            callback.onError(missingKeyError());
+            return;
+        }
         String url = BASE_URL + "/v1/mods/" + contentId + "/description";
         Request request = new Request.Builder()
                 .url(url)
@@ -155,6 +172,10 @@ public class CurseForgeClient {
     }
 
     public void getModFiles(int modId, int index, int pageSize, CurseForgeCallback<ModFilesResponse> callback) {
+        if (!isConfigured()) {
+            callback.onError(missingKeyError());
+            return;
+        }
         HttpUrl.Builder urlBuilder = HttpUrl.parse(BASE_URL + "/v1/mods/" + modId + "/files").newBuilder();
         urlBuilder.addQueryParameter("index", String.valueOf(index));
         urlBuilder.addQueryParameter("pageSize", String.valueOf(pageSize));
@@ -191,6 +212,10 @@ public class CurseForgeClient {
 
     /** The game's versions (newest first), for the search's game version filter. */
     public void getGameVersions(CurseForgeCallback<List<String>> callback) {
+        if (!isConfigured()) {
+            callback.onError(missingKeyError());
+            return;
+        }
         Request request = new Request.Builder()
                 .url(BASE_URL + "/v2/games/" + GAME_ID_MINECRAFT + "/versions")
                 .addHeader("x-api-key", API_KEY)

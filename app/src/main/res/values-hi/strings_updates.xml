@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <string name="content_ui_storage_location">स्टोरेज</string>
     <string name="content_ui_game_version">गेम का संस्करण</string>
@@ -30,23 +31,23 @@
     <string name="flat_game_survival">सर्वाइवल</string>
     <string name="flat_game_creative">क्रिएटिव</string>
     <string name="flat_game_adventure">एडवेंचर</string>
-    <string name="misc_about_subtitle">LeviLauncher — Minecraft Bedrock के लिए एक आधुनिक लॉन्चर</string>
+    <string name="misc_about_subtitle">Vanta Launcher — Minecraft Bedrock के लिए एक आधुनिक लॉन्चर</string>
     <string name="misc_about_authors">लेखक और रखरखावकर्ता</string>
-    <string name="misc_about_maintainer_role">LeviLauncher रखरखावकर्ता</string>
+    <string name="misc_about_maintainer_role">Vanta Launcher रखरखावकर्ता</string>
     <string name="misc_about_thanks">विशेष धन्यवाद</string>
-    <string name="misc_about_thanks_desc">LeviLauncher का समर्थन करने वाले व्यक्तियों और प्रोजेक्ट को विशेष धन्यवाद।</string>
+    <string name="misc_about_thanks_desc">Vanta Launcher का समर्थन करने वाले व्यक्तियों और प्रोजेक्ट को विशेष धन्यवाद।</string>
     <string name="misc_about_website">वेबसाइट</string>
     <string name="misc_about_sponsors">समर्थक (प्रायोजक)</string>
     <string name="misc_about_sponsors_desc">प्रोजेक्ट के विकास में सहयोग देने वाले सभी प्रायोजकों और समर्थकों को धन्यवाद!</string>
     <string name="misc_about_github_org">LiteLDev संगठन</string>
-    <string name="misc_about_license_tip">Android के लिए LeviLauncher का लाइसेंस Apache-2.0 है। पूरा पाठ रिपॉज़िटरी की LICENSE फ़ाइल में देखें।</string>
-    <string name="misc_about_contribute_desc">LeviLauncher को बेहतर बनाने के लिए Issues या Pull Requests के ज़रिए योगदान का स्वागत है।</string>
+    <string name="misc_about_license_tip">Android के लिए Vanta Launcher का लाइसेंस Apache-2.0 है। पूरा पाठ रिपॉज़िटरी की LICENSE फ़ाइल में देखें।</string>
+    <string name="misc_about_contribute_desc">Vanta Launcher को बेहतर बनाने के लिए Issues या Pull Requests के ज़रिए योगदान का स्वागत है।</string>
     <string name="misc_accounts_title">Microsoft खाता</string>
     <string name="misc_accounts_subtitle">Minecraft में साइन इन करने के लिए उपयोग किए जाने वाले खाते प्रबंधित करें</string>
     <string name="misc_accounts_list">खाते</string>
     <string name="misc_accounts_current">वर्तमान खाता</string>
     <string name="misc_accounts_disabled_title">खाता प्रबंधन बंद है</string>
-    <string name="misc_accounts_disabled_desc">Microsoft खाते प्रबंधित करने के लिए सेटिंग्स में “LeviLauncher से Minecraft में साइन इन करें” चालू करें।</string>
+    <string name="misc_accounts_disabled_desc">Microsoft खाते प्रबंधित करने के लिए सेटिंग्स में “Vanta Launcher से Minecraft में साइन इन करें” चालू करें।</string>
     <string name="misc_accounts_go_settings">सेटिंग्स खोलें</string>
     <string name="download_ui_search_hint">संस्करण से खोजें…</string>
     <string name="download_ui_filter_all">सभी</string>
@@ -271,7 +272,7 @@
     <string name="creator_notice_headline">अपने YouTube वीडियो में डाउनलोड पेज न दिखाएँ।</string>
     <string name="creator_notice_risk">यह पेज दिखाने या Android पर Minecraft Bedrock के संस्करण बदलने के बारे में बात करने को अनधिकृत डाउनलोड समझा जा सकता है, भले ही Minecraft को Google Play API से कानूनी रूप से डाउनलोड किया गया हो। इससे वीडियो हट सकता है या सामुदायिक दिशा-निर्देशों की स्ट्राइक मिल सकती है, भले ही आपने डाउनलोड करके न दिखाया हो।</string>
     <string name="creator_notice_ownership">अगर आपके Google खाते पर Minecraft खरीदा नहीं गया है, तो आप लॉन्चर से उसे डाउनलोड और इंस्टॉल नहीं कर सकते।</string>
-    <string name="creator_notice_source_text">LeviLauncher, Minecraft खरीद चुके खाते का उपयोग करके सीधे Google Play से डाउनलोड करता है। नीचे दिया गया सोर्स कोड दिखाता है कि LeviLauncher Google Play API से कैसे डाउनलोड करता है।</string>
+    <string name="creator_notice_source_text">Vanta Launcher, Minecraft खरीद चुके खाते का उपयोग करके सीधे Google Play से डाउनलोड करता है। नीचे दिया गया सोर्स कोड दिखाता है कि Vanta Launcher Google Play API से कैसे डाउनलोड करता है।</string>
     <string name="creator_notice_source_link">Play API का सोर्स कोड देखें</string>
     <string name="creator_notice_remember">दोबारा न दिखाएँ</string>
     <string name="creator_notice_acknowledge">ठीक है, मैं समझ गया</string>

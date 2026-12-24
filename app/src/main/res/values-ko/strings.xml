@@ -1,4 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <!-- NOTE: Keep this file aligned with the English default (values/strings.xml):
      same resource keys and order, comments, sections, XML structure, and formatting
      (including indentation, spaces, and blank lines).
@@ -8,7 +9,7 @@
      Do not change placeholders or resource attributes. -->
 <resources>
     <!-- Common -->
-    <string name="app_name">LeviLauncher</string>
+    <string name="app_name">Vanta Launcher</string>
     <string name="minecraft">Minecraft</string>
     <string name="launch">실행</string>
     <string name="beta_badge">베타</string>
@@ -31,7 +32,7 @@
     <string name="about_title">☕ 정보</string>
     <string name="copyright">©2024–2026 LeviMC. 모든 권리 보유.</string>
     <string name="font_license">이 앱은 Misans 글꼴을 사용합니다.</string>
-    <string name="about_footer_github">GitHub: https://github.com/LiteLDev/LeviLauncher-Android</string>
+    <string name="about_footer_github">GitHub: https://github.com/Kyydiw/vanta-launcher</string>
     <string name="quick_actions_title">빠른 작업</string>
     <string name="content_mgmt_section_title">콘텐츠 관리</string>
     <string name="misc_section_title">기타</string>
@@ -180,8 +181,8 @@
 
     <string name="error_no_browser">사용 가능한 브라우저 없음</string>
     <!-- License & Security -->
-    <string name="eula_title">LeviLauncher 사용권 계약</string>
-    <string name="eula_message"><b>LeviLauncher에 오신 것을 환영합니다</b>\n\n이 소프트웨어를 사용하면 다음 사항에 동의하는 것입니다.\n\n• <b>비공식</b> Minecraft 런처입니다.\n• <b>정품</b> Minecraft를 소유해야 합니다.\n• 모든 형태의 불법 복제 및 부정행위는 금지됩니다.\n• 모드와 리소스 팩 사용에 따른 책임은 사용자에게 있습니다.\n• Mojang/Microsoft와 관련이 없습니다.\n\n계속 사용하면 약관에 동의한 것으로 간주합니다.</string>
+    <string name="eula_title">Vanta Launcher 사용권 계약</string>
+    <string name="eula_message"><b>Vanta Launcher에 오신 것을 환영합니다</b>\n\n이 소프트웨어를 사용하면 다음 사항에 동의하는 것입니다.\n\n• <b>비공식</b> Minecraft 런처입니다.\n• <b>정품</b> Minecraft를 소유해야 합니다.\n• 모든 형태의 불법 복제 및 부정행위는 금지됩니다.\n• 모드와 리소스 팩 사용에 따른 책임은 사용자에게 있습니다.\n• Mojang/Microsoft와 관련이 없습니다.\n\n계속 사용하면 약관에 동의한 것으로 간주합니다.</string>
     <string name="eula_agree">동의</string>
     <string name="eula_exit">거부</string>
 
@@ -238,7 +239,7 @@
     <string name="instance_delete_confirm_title">인스턴스 삭제</string>
     <string name="instance_delete_confirm_msg">이 인스턴스를 삭제하시겠습니까? 월드를 포함한 모든 데이터가 영구적으로 삭제됩니다.</string>
     <string name="instance_backup_title">인스턴스 백업</string>
-    <string name="instance_backup_desc">Download/LeviLauncher/Backups에 이 인스턴스의 전체 백업을 만듭니다.</string>
+    <string name="instance_backup_desc">Download/VantaLauncher/Backups에 이 인스턴스의 전체 백업을 만듭니다.</string>
     <string name="instance_backup_button">인스턴스 백업</string>
     <string name="instance_backup_confirm_message">지금 전체 백업을 만드시겠습니까? 백업 중 파일 변경을 방지하려면 실행 중인 Minecraft를 먼저 종료하세요.</string>
     <string name="instance_backup_in_progress">인스턴스 백업 중…</string>
@@ -534,9 +535,9 @@
     <string name="ms_device_code_login_desc">기기 코드가 자동 입력된 비공개 브라우저 세션을 엽니다.</string>
     <string name="ms_webview_login">내장 로그인 열기</string>
     <string name="ms_webview_option_title">내장 WebView</string>
-    <string name="ms_webview_login_desc">LeviLauncher를 나가지 않고 로그인합니다. 브라우저 방식이 불가능할 때 사용하세요.</string>
+    <string name="ms_webview_login_desc">Vanta Launcher를 나가지 않고 로그인합니다. 브라우저 방식이 불가능할 때 사용하세요.</string>
     <string name="ms_device_code_title">기기 코드로 로그인</string>
-    <string name="ms_device_code_instructions">Microsoft 기기 로그인 페이지를 열고 이 코드를 입력한 뒤 접근을 승인하세요. LeviLauncher가 자동으로 완료합니다.</string>
+    <string name="ms_device_code_instructions">Microsoft 기기 로그인 페이지를 열고 이 코드를 입력한 뒤 접근을 승인하세요. Vanta Launcher가 자동으로 완료합니다.</string>
     <string name="ms_device_code_label">Microsoft 기기 코드</string>
     <string name="ms_device_code_requesting">보안 코드 요청 중…</string>
     <string name="ms_device_code_waiting_code">--------</string>
@@ -550,7 +551,7 @@
     <string name="ms_device_code_copied">코드 복사됨</string>
     <string name="ms_device_code_open_browser">Microsoft 로그인 열기</string>
     <string name="ms_device_code_step_title">브라우저에서 로그인 완료</string>
-    <string name="ms_device_code_browser_note">LeviLauncher는 기본 브라우저를 비공개 세션으로 열고 코드를 자동 입력하여 새 Microsoft 로그인을 요청합니다.</string>
+    <string name="ms_device_code_browser_note">Vanta Launcher는 기본 브라우저를 비공개 세션으로 열고 코드를 자동 입력하여 새 Microsoft 로그인을 요청합니다.</string>
     <string name="ms_choose_other_method">다른 방법</string>
     <string name="ms_no_browser">이 기기에 사용 가능한 브라우저가 없습니다.</string>
     <string name="ms_default_browser_no_private_mode">기본 브라우저가 비공개 로그인을 지원하지 않습니다. 업데이트하거나 WebView 로그인을 사용하세요.</string>
@@ -563,14 +564,14 @@
     <string name="ms_active_badge">활성</string>
     <string name="ms_account_subtitle_format">사용자 ID: %1$s • 업데이트: %2$s</string>
     <string name="xbox_avatar">Xbox 아바타</string>
-    <string name="launcher_managed_mc_login">LeviLauncher로 Minecraft에 로그인</string>
+    <string name="launcher_managed_mc_login">Vanta Launcher로 Minecraft에 로그인</string>
     <string name="dialog_title_login_required">로그인 필요</string>
     <string name="dialog_message_login_required">런처 로그인 관리가 활성화되어 있지만 로그인된 계정이 없습니다. 계정에서 로그인하세요.</string>
     <string name="go_to_accounts">계정</string>
     <string name="disable_launcher_login_and_continue">닫기</string>
 
     <string name="ms_feature_disabled_title">기능 비활성화됨</string>
-    <string name="ms_feature_disabled_desc">Microsoft 계정을 관리하려면 설정에서 “LeviLauncher로 Minecraft에 로그인”을 활성화하세요.</string>
+    <string name="ms_feature_disabled_desc">Microsoft 계정을 관리하려면 설정에서 “Vanta Launcher로 Minecraft에 로그인”을 활성화하세요.</string>
     <string name="ms_activated">활성화됨</string>
 
     <!-- Popup labels -->
@@ -866,25 +867,25 @@
     <string name="vanilla_prefix">바닐라 %s</string>
 
     <string name="about_page_title">정보</string>
-    <string name="about_subtitle">LeviLauncher — 현대적인 Minecraft Bedrock 런처</string>
+    <string name="about_subtitle">Vanta Launcher — 현대적인 Minecraft Bedrock 런처</string>
     <string name="about_authors_title">👥 제작자 및 유지 관리자</string>
     <string name="about_author_name">DreamGuXiang</string>
     <string name="about_author_badge">제작자</string>
-    <string name="about_author_role">LeviLauncher 제작자</string>
+    <string name="about_author_role">Vanta Launcher 제작자</string>
     <string name="about_afdian">Afdian</string>
     <string name="about_patreon">Patreon</string>
     <string name="about_source_title">소스 코드 및 오픈 소스</string>
-    <string name="about_github_repo">GitHub · LeviLauncher</string>
+    <string name="about_github_repo">GitHub · Vanta Launcher</string>
     <string name="about_github_org">LiteLDev</string>
     <string name="about_license_note">라이선스 세부 정보는 저장소의 LICENSE를 참조하세요.</string>
     <string name="about_contribute_title">기여</string>
-    <string name="about_contribute_desc">LeviLauncher 개선을 위한 Issues 또는 Pull Requests 기여를 환영합니다.</string>
+    <string name="about_contribute_desc">Vanta Launcher 개선을 위한 Issues 또는 Pull Requests 기여를 환영합니다.</string>
     <string name="about_issues">이슈</string>
     <string name="about_star_fork">스타 / 포크</string>
 
     <string-array name="launcher_tips">
         <item>설정에서 테마, 색상, 배경 및 기타 외관 옵션을 환경에 맞게 조정할 수 있습니다.</item>
-        <item>LeviLauncher는 오픈 소스입니다. GitHub Issues에서 문제를 보고하거나 개선 사항을 제안하세요.</item>
+        <item>Vanta Launcher는 오픈 소스입니다. GitHub Issues에서 문제를 보고하거나 개선 사항을 제안하세요.</item>
         <item>버전 드롭다운으로 현재 인스턴스를 빠르게 전환하세요.</item>
         <item>이 팁을 실제로 읽는 사람이 있을까요?</item>
         <item>모드를 끌어서 로드 우선순위를 재정렬할 수 있습니다.</item>
@@ -1040,10 +1041,10 @@
     <string name="mod_config_hotbar_slot_opacity">핫바 슬롯 %1$d 불투명도</string>
     <!-- Changelog & News -->
     <string name="changelog_title">새로운 소식</string>
-    <string name="changelog_version">LeviLauncher %1$s</string>
+    <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">계속</string>
     <string name="news_title">런처 소식</string>
-    <string name="news_subtitle">LeviLauncher 팀의 업데이트, 공지 및 중요 알림입니다.</string>
+    <string name="news_subtitle">Vanta Launcher 팀의 업데이트, 공지 및 중요 알림입니다.</string>
     <string name="news_enable_notifications">알림 활성화</string>
     <string name="news_refresh">소식 새로 고침</string>
     <string name="news_empty">아직 게시된 소식이 없습니다.</string>
@@ -1053,7 +1054,7 @@
     <string name="news_refresh_failed">새로 고칠 수 없습니다. 저장된 소식을 표시합니다.</string>
     <string name="news_unread_description">런처 소식, 읽지 않은 소식 %1$d개</string>
     <string name="news_notification_channel">런처 소식</string>
-    <string name="news_notification_channel_description">LeviLauncher의 새 공지 및 중요 알림</string>
+    <string name="news_notification_channel_description">Vanta Launcher의 새 공지 및 중요 알림</string>
     <string name="mod_config_category_slots">슬롯</string>
     <string name="mod_config_category_appearance">모양</string>
     <string name="mod_config_category_behavior">동작</string>
@@ -1100,5 +1101,5 @@
     <string name="bg_media_import_failed">배경을 불러올 수 없습니다. 지원되는 사진 또는 GIF를 선택하세요.</string>
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">스크린샷 저장됨</string>
-    <string name="backup_select_downloads">Downloads 폴더를 선택하여 Downloads/LeviLauncher/Backups에 백업을 저장하세요.</string>
+    <string name="backup_select_downloads">Downloads 폴더를 선택하여 Downloads/VantaLauncher/Backups에 백업을 저장하세요.</string>
 </resources>

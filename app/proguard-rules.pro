@@ -1,7 +1,5 @@
+# Vanta Launcher modification: removed Discord keep rules.
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*,SourceFile,LineNumberTable
-
--keep class com.discord.** { *; }
--keep class org.levimc.launcher.core.discord.DiscordPresenceNative { *; }
 
 -keep,includedescriptorclasses class org.levimc.** { *; }
 
@@ -52,26 +50,6 @@
 }
 
 -keep class org.levimc.launcher.core.news.NewsFeed {
-    !static !transient <fields>;
-    <init>();
-}
-
--keep class org.levimc.launcher.core.news.NewsItem {
-    !static !transient <fields>;
-    <init>();
-}
-
--keep class org.levimc.launcher.core.news.ChangelogManager$Changelog {
-    !static !transient <fields>;
-    <init>();
-}
-
--keep class org.levimc.launcher.core.news.ChangelogManager$Section {
-    !static !transient <fields>;
-    <init>();
-}
-
--keep class org.levimc.launcher.core.news.ChangelogManager$Item {
     !static !transient <fields>;
     <init>();
 }

@@ -1,8 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
+<!-- Vanta Launcher modification: rebranded app name and strings to Vanta Launcher. -->
 <resources>
     <string name="accounts_page_title">Microsoft অ্যাকাউন্ট</string>
     <string name="accounts_count">%1$dটি সেভ করা হয়েছে</string>
-    <string name="accounts_auto_sign_in">LeviLauncher দিয়ে Minecraft-এ সাইন ইন</string>
+    <string name="accounts_auto_sign_in">Vanta Launcher দিয়ে Minecraft-এ সাইন ইন</string>
     <string name="accounts_auto_sign_in_on">Minecraft-এ সক্রিয় অ্যাকাউন্ট ব্যবহার করুন। অফলাইন খেলাও সম্ভব।</string>
     <string name="accounts_auto_sign_in_off">অ্যাকাউন্ট সেভ থাকবে। Minecraft-এ সক্রিয় অ্যাকাউন্ট ব্যবহার করতে এটি চালু করুন।</string>
     <string name="accounts_empty_title">আপনার প্রথম অ্যাকাউন্ট যোগ করুন</string>
@@ -14,7 +15,7 @@
     <string name="accounts_refresh_sign_in">সাইন ইন রিফ্রেশ</string>
     <string name="accounts_sign_in_again">আবার সাইন ইন করুন</string>
     <string name="accounts_remove">অ্যাকাউন্ট সরান</string>
-    <string name="accounts_remove_message">LeviLauncher থেকে %1$s সরাবেন? এতে আপনার Microsoft অ্যাকাউন্ট মুছে যাবে না।</string>
+    <string name="accounts_remove_message">Vanta Launcher থেকে %1$s সরাবেন? এতে আপনার Microsoft অ্যাকাউন্ট মুছে যাবে না।</string>
     <string name="accounts_switching">অ্যাকাউন্ট বদলানো হচ্ছে…</string>
     <string name="accounts_removing">অ্যাকাউন্ট সরানো হচ্ছে…</string>
     <string name="accounts_details_message">Xbox ID: %1$s\nশেষ আপডেট: %2$s</string>
@@ -23,12 +24,12 @@
     <string name="accounts_launch_signed_out_offline">অফলাইন: অনলাইন সাইন ইন ছাড়া Minecraft চালু হচ্ছে। সেভ করা অ্যাকাউন্ট অপরিবর্তিত থাকবে।</string>
     <string name="accounts_sign_in_subtitle">Microsoft / Xbox প্রোফাইল যোগ করার পদ্ধতি বেছে নিন।</string>
     <string name="accounts_embedded_title">এখানে সাইন ইন করুন</string>
-    <string name="accounts_embedded_description">LeviLauncher-এর ভেতরে Microsoft সাইন ইন পেজ ব্যবহার করুন।</string>
+    <string name="accounts_embedded_description">Vanta Launcher-এর ভেতরে Microsoft সাইন ইন পেজ ব্যবহার করুন।</string>
     <string name="accounts_device_title">কোড দিয়ে সাইন ইন</string>
     <string name="accounts_device_description">ব্রাউজার ব্যবহার করুন বা অন্য ডিভাইসে কোড লিখুন।</string>
     <string name="accounts_device_steps">Microsoft-এর পেজ খুলে কোড নিশ্চিত করুন। অন্য ডিভাইসেও ঠিকানাটি ব্যবহার করতে পারেন।</string>
     <string name="accounts_microsoft_page">Microsoft-এর নিরাপদ সাইন ইন পেজ</string>
-    <string name="news_feed_subtitle">LeviLauncher-এ নতুন কী আছে</string>
+    <string name="news_feed_subtitle">Vanta Launcher-এ নতুন কী আছে</string>
     <string name="news_all">সব খবর</string>
     <string name="news_count">মোট %1$dটি</string>
     <string name="news_no_important">এখন কোনো গুরুত্বপূর্ণ নোটিশ নেই।</string>

@@ -1,3 +1,4 @@
+// Vanta Launcher modification: updated repository links to Vanta Launcher fork.
 package org.levimc.launcher.ui.activities;
 
 import android.content.Intent;
@@ -19,12 +20,12 @@ public class AboutActivity extends BaseActivity {
     private static final String AVATAR_URL = "https://avatars.githubusercontent.com/u/62042544?v=4&s=160";
     private static final String URL_AFDIAN = "https://afdian.com/a/DreamGuXiang";
     private static final String URL_PATREON = "https://www.patreon.com/c/DreamGuXiang";
-    private static final String URL_REPO = "https://github.com/LiteLDev/LeviLauncher-Android";
-    private static final String URL_ORG = "https://github.com/LiteLDev";
-    private static final String URL_ISSUES = "https://github.com/LiteLDev/LeviLauncher-Android/issues";
+    private static final String URL_REPO = "https://github.com/Kyydiw/vanta-launcher";
+    private static final String URL_ORG = "https://github.com/Kyydiw";
+    private static final String URL_ISSUES = "https://github.com/Kyydiw/vanta-launcher/issues";
     private static final String MAINTAINER_AVATAR_URL = "https://yt3.googleusercontent.com/ft4khqXZ_fQn-DbSLg91kQy3_JUQ_73rbg18nOcmMtunX5bq25jzrThWQAk9YsFkTKFesUL7sg8=s160-c-k-c0x00ffffff-no-rj";
     private static final String URL_YOUTUBE = "https://www.youtube.com/c/mrpokeg";
-    private static final String URL_LICENSE = "https://github.com/LiteLDev/LeviLauncher-Android/blob/HEAD/LICENSE";
+    private static final String URL_LICENSE = "https://github.com/Kyydiw/vanta-launcher/blob/vanta/main/LICENSE";
     private static final String URL_RHYMC = "https://www.rhymc.com/";
 
     @Override

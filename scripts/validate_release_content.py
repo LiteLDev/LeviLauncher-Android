@@ -91,10 +91,10 @@ def validate_news(path):
         fail(f"{path}: news items must be ordered newest first")
 
 
+# Vanta Launcher modification: removed news.json validation after removing News feature.
 def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
     validate_changelog(root / "resources/launcher/changelog.json")
-    validate_news(root / "resources/launcher/news.json")
     print("Release content is valid.")
 
 
