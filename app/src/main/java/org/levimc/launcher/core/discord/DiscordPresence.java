@@ -1,3 +1,4 @@
+// Vanta Launcher modification: load DiscordSocialSdkInit reflectively so baseline builds without private AAR.
 package org.levimc.launcher.core.discord;
 
 import android.app.Activity;
@@ -8,8 +9,6 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.Process;
-
-import com.discord.socialsdk.DiscordSocialSdkInit;
 
 import org.levimc.launcher.BuildConfig;
 import org.levimc.launcher.core.minecraft.MinecraftActivity;
@@ -250,14 +249,16 @@ public final class DiscordPresence implements Application.ActivityLifecycleCallb
             worker.post(() -> {
                 if (!active) return;
                 try {
-                    DiscordSocialSdkInit.setEngineActivity(activity);
+                    Class.forName("com.discord.socialsdk.DiscordSocialSdkInit")
+                            .getMethod("setEngineActivity", Activity.class)
+                            .invoke(null, activity);
                     if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
                         throw new UnsatisfiedLinkError("GXCore is unavailable");
                     }
                     handle = DiscordPresenceNative.create(BuildConfig.DISCORD_APPLICATION_ID);
                     if (handle == 0) throw new IllegalStateException("Discord client was not created");
                     worker.postDelayed(pump, 100);
-                } catch (LinkageError | RuntimeException error) {
+                } catch (LinkageError | RuntimeException | ReflectiveOperationException error) {
                     main.post(() -> engineFailed(this, error));
                 }
             });

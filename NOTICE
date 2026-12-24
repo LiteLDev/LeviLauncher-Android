@@ -1,0 +1,14 @@
+Vanta Launcher
+Copyright 2026 Vanta Launcher contributors
+
+This product is a fork of LeviLaunchroid (https://github.com/LiteLDev/LeviLaunchroid),
+base commit b2be0e4bf9c44631a24d595f4c900ffed12e637c, licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+Third-party components and notices:
+- app/src/main/cpp/worldtools/NOTICE.txt (GlacieTeam NBT, BinaryStream, LevelDB, Snappy, Zstandard)
+- app/src/main/cpp/libHttpClient/LICENSE.md (Microsoft libHttpClient)
+- app/src/main/cpp/preloader (LiteLDev/preloader-android): no license file is present in the submodule.
+- app/src/main/jniLibs/arm64-v8a/libgxcore.so, libinbuiltmods.so, libPlayFabMultiplayer.so:
+  prebuilt binaries without source in this repository. Do not redistribute APKs publicly
+  until licensing/redistribution permissions are confirmed with the upstream maintainers.

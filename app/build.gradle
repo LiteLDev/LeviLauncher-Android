@@ -1,9 +1,14 @@
+// Vanta Launcher modification: guard optional Discord SDK AAR and Crashlytics upload for baseline CI builds.
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
 }
+
+def googleServicesFile = file('google-services.json')
+def hasRealGoogleServices = googleServicesFile.exists() && !googleServicesFile.text.contains('"ci-placeholder"')
+def discordSdkAar = file('libs/discord_partner_sdk.aar')
 
 def localProperties = new Properties()
 def localPropertiesFile = rootProject.file('local.properties')
@@ -134,8 +139,8 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             firebaseCrashlytics {
-                mappingFileUploadEnabled true
-                nativeSymbolUploadEnabled true
+                mappingFileUploadEnabled hasRealGoogleServices
+                nativeSymbolUploadEnabled hasRealGoogleServices
             }
             ndk {
                 debugSymbolLevel 'FULL'
@@ -148,8 +153,8 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             firebaseCrashlytics {
-                mappingFileUploadEnabled true
-                nativeSymbolUploadEnabled true
+                mappingFileUploadEnabled hasRealGoogleServices
+                nativeSymbolUploadEnabled hasRealGoogleServices
             }
             ndk {
                 debugSymbolLevel 'FULL'
@@ -167,8 +172,8 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             firebaseCrashlytics {
-                mappingFileUploadEnabled true
-                nativeSymbolUploadEnabled true
+                mappingFileUploadEnabled hasRealGoogleServices
+                nativeSymbolUploadEnabled hasRealGoogleServices
             }
             resValue "string", "app_name", "LeviLauncher Beta"
             buildConfigField "boolean", "IS_BETA", "true"
@@ -214,7 +219,9 @@ android {
 }
 
 dependencies {
-    implementation files('libs/discord_partner_sdk.aar')
+    if (discordSdkAar.exists()) {
+        implementation files(discordSdkAar)
+    }
     implementation project(':minecraft')
     implementation project(':pojav_controls')
     implementation libs.commonmark

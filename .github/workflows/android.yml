@@ -1,3 +1,4 @@
+# Vanta Launcher modification: make private Discord SDK optional and build/test debug APK with placeholder google-services.json.
 name: Android CI
 
 on:
@@ -42,8 +43,8 @@ jobs:
           set -euo pipefail
 
           if [ -z "${GH_TOKEN:-}" ] || [ -z "${DISCORD_SDK_REPOSITORY:-}" ]; then
-            echo "::error::Configure the DISCORD_SDK_REPOSITORY Actions variable and DISCORD_SDK_TOKEN Actions secret."
-            exit 1
+            echo "::warning::DISCORD_SDK_REPOSITORY or DISCORD_SDK_TOKEN is not configured; skipping private Discord SDK AAR."
+            exit 0
           fi
 
           mkdir -p app/libs
@@ -176,16 +177,14 @@ jobs:
         if: env.HAS_GOOGLE_SERVICES == 'true'
         run: ./gradlew assembleDebug assembleBeta assembleRelease
 
-      - name: Compile Debug Without Firebase Secrets
+      - name: Build Debug APK Without Firebase Secrets
         if: env.HAS_GOOGLE_SERVICES == 'false'
-        run: ./gradlew :app:compileDebugKotlin :app:compileDebugJavaWithJavac
+        run: ./gradlew assembleDebug
 
       - name: App Unit Tests
-        if: env.HAS_GOOGLE_SERVICES == 'true'
         run: ./gradlew :app:testDebugUnitTest
 
       - name: Upload Debug APK
-        if: env.HAS_GOOGLE_SERVICES == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: LeviLauncher-debug-apk
