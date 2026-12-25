@@ -29,10 +29,6 @@
     <string name="accounts_device_description">ব্রাউজার ব্যবহার করুন বা অন্য ডিভাইসে কোড লিখুন।</string>
     <string name="accounts_device_steps">Microsoft-এর পেজ খুলে কোড নিশ্চিত করুন। অন্য ডিভাইসেও ঠিকানাটি ব্যবহার করতে পারেন।</string>
     <string name="accounts_microsoft_page">Microsoft-এর নিরাপদ সাইন ইন পেজ</string>
-    <string name="news_feed_subtitle">Vanta Launcher-এ নতুন কী আছে</string>
-    <string name="news_all">সব খবর</string>
-    <string name="news_count">মোট %1$dটি</string>
-    <string name="news_no_important">এখন কোনো গুরুত্বপূর্ণ নোটিশ নেই।</string>
     <string name="accounts_error_failed">সাইন ইন শেষ করা যায়নি। আবার চেষ্টা করুন বা অন্য পদ্ধতি ব্যবহার করুন।</string>
     <string name="accounts_error_cancelled">Microsoft সাইন ইন বাতিল হয়েছে।</string>
     <string name="accounts_error_timeout">সাইন ইনের সময় শেষ। সংযোগ পরীক্ষা করুন বা নতুন কোড চান।</string>

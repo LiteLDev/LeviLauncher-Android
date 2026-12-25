@@ -594,9 +594,6 @@
     <string name="label_other_accounts">الحسابات الأخرى</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">تعطل التطبيق</string>
-    <string name="crash_upload">رفع تقرير التعطل</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">اعرض نشاط المشغل وإصدار Minecraft والوقت المنقضي على Discord</string>
     <string name="crash_details_title">تفاصيل التعطل</string>
     <string name="crash_back_to_main">العودة إلى الرئيسية</string>
     <string name="crash_share_log">مشاركة السجل</string>
@@ -949,7 +946,6 @@
     <string name="maintainer">المشرف</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">التاريخ: %1$s</string>
     <string name="pagination_page_of">الصفحة %1$d من %2$s</string>
     <string name="pagination_page_one">الصفحة 1</string>
@@ -1058,18 +1054,6 @@
     <string name="changelog_title">ما الجديد</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">متابعة</string>
-    <string name="news_title">أخبار المشغل</string>
-    <string name="news_subtitle">تحديثات وإعلانات وإشعارات مهمة من فريق Vanta Launcher.</string>
-    <string name="news_enable_notifications">تفعيل الإشعارات</string>
-    <string name="news_refresh">تحديث الأخبار</string>
-    <string name="news_empty">لم تُنشر أي أخبار بعد.</string>
-    <string name="news_read_more">قراءة المزيد</string>
-    <string name="news_important">مهم</string>
-    <string name="news_refreshed">تم تحديث الأخبار</string>
-    <string name="news_refresh_failed">تعذر التحديث. يتم عرض الأخبار المحفوظة.</string>
-    <string name="news_unread_description">أخبار المشغل، غير المقروءة: %1$d</string>
-    <string name="news_notification_channel">أخبار المشغل</string>
-    <string name="news_notification_channel_description">إعلانات وإشعارات مهمة جديدة من Vanta Launcher</string>
     <string name="mod_config_category_slots">الخانات</string>
     <string name="mod_config_category_appearance">المظهر</string>
     <string name="mod_config_category_behavior">السلوك</string>

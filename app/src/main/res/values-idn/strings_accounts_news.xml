@@ -28,10 +28,6 @@
     <string name="accounts_device_description">Gunakan browser atau masukkan kode di perangkat lain.</string>
     <string name="accounts_device_steps">Buka halaman Microsoft dan konfirmasikan kode. Alamat ini juga bisa dibuka di perangkat lain.</string>
     <string name="accounts_microsoft_page">Halaman masuk aman Microsoft</string>
-    <string name="news_feed_subtitle">Yang baru di Vanta Launcher</string>
-    <string name="news_all">Semua berita</string>
-    <string name="news_count">Total %1$d</string>
-    <string name="news_no_important">Belum ada pemberitahuan penting.</string>
     <string name="accounts_error_failed">Proses masuk tidak dapat diselesaikan. Coba lagi atau gunakan metode lainnya.</string>
     <string name="accounts_error_cancelled">Proses masuk Microsoft dibatalkan.</string>
     <string name="accounts_error_timeout">Waktu masuk habis. Periksa koneksi Anda atau minta kode baru.</string>

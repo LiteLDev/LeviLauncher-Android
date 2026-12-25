@@ -582,9 +582,6 @@
     <string name="label_other_accounts">Autres comptes</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">L\'application s\'est arrêtée</string>
-    <string name="crash_upload">Téléverser le rapport de plantage</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">Afficher l\'activité du lanceur, la version de Minecraft et le temps écoulé sur Discord</string>
     <string name="crash_details_title">Détails du plantage</string>
     <string name="crash_back_to_main">Retour à l\'accueil</string>
     <string name="crash_share_log">Partager le journal</string>
@@ -937,7 +934,6 @@
     <string name="maintainer">Mainteneur</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">Date : %1$s</string>
     <string name="pagination_page_of">Page %1$d sur %2$s</string>
     <string name="pagination_page_one">Page 1</string>
@@ -1046,18 +1042,6 @@
     <string name="changelog_title">Nouveautés</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">Continuer</string>
-    <string name="news_title">Actualités du lanceur</string>
-    <string name="news_subtitle">Mises à jour, annonces et avis importants de l’équipe Vanta Launcher.</string>
-    <string name="news_enable_notifications">Activer les notifications</string>
-    <string name="news_refresh">Actualiser les actualités</string>
-    <string name="news_empty">Aucune actualité n’a encore été publiée.</string>
-    <string name="news_read_more">Lire la suite</string>
-    <string name="news_important">Important</string>
-    <string name="news_refreshed">Actualités mises à jour</string>
-    <string name="news_refresh_failed">Impossible d’actualiser. Les actualités enregistrées sont affichées.</string>
-    <string name="news_unread_description">Actualités du lanceur, %1$d non lues</string>
-    <string name="news_notification_channel">Actualités du lanceur</string>
-    <string name="news_notification_channel_description">Nouvelles annonces et avis importants de Vanta Launcher</string>
     <string name="mod_config_category_slots">Emplacements</string>
     <string name="mod_config_category_appearance">Apparence</string>
     <string name="mod_config_category_behavior">Comportement</string>

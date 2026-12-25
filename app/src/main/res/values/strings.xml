@@ -582,9 +582,6 @@
     <string name="label_other_accounts">Other Accounts</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">Application crashed</string>
-    <string name="crash_upload">Crash report upload</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">Show launcher activity, Minecraft version, and elapsed time on Discord</string>
     <string name="crash_details_title">Crash details</string>
     <string name="crash_back_to_main">Back to Home</string>
     <string name="crash_share_log">Share Log</string>
@@ -941,7 +938,6 @@
     <string name="maintainer">Maintainer</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">Date: %1$s</string>
     <string name="pagination_page_of">Page %1$d of %2$s</string>
     <string name="pagination_page_one">Page 1</string>
@@ -1050,18 +1046,6 @@
     <string name="changelog_title">What’s new</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">Continue</string>
-    <string name="news_title">Launcher news</string>
-    <string name="news_subtitle">Updates, announcements, and important notices from the Vanta Launcher team.</string>
-    <string name="news_enable_notifications">Enable notifications</string>
-    <string name="news_refresh">Refresh news</string>
-    <string name="news_empty">No news has been published yet.</string>
-    <string name="news_read_more">Read more</string>
-    <string name="news_important">Important</string>
-    <string name="news_refreshed">News updated</string>
-    <string name="news_refresh_failed">Could not refresh. Showing saved news.</string>
-    <string name="news_unread_description">Launcher news, %1$d unread</string>
-    <string name="news_notification_channel">Launcher news</string>
-    <string name="news_notification_channel_description">New Vanta Launcher announcements and important notices</string>
     <string name="mod_config_category_slots">Slots</string>
     <string name="mod_config_category_appearance">Appearance</string>
     <string name="mod_config_category_behavior">Behavior</string>

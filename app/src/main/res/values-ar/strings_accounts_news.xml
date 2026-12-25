@@ -29,10 +29,6 @@
     <string name="accounts_device_description">استخدم متصفحك أو أدخل الرمز على جهاز آخر.</string>
     <string name="accounts_device_steps">افتح صفحة Microsoft وأكّد الرمز. يمكنك أيضًا استخدام العنوان على جهاز آخر.</string>
     <string name="accounts_microsoft_page">صفحة تسجيل الدخول الآمنة إلى Microsoft</string>
-    <string name="news_feed_subtitle">ما الجديد في Vanta Launcher</string>
-    <string name="news_all">كل الأخبار</string>
-    <string name="news_count">الإجمالي: %1$d</string>
-    <string name="news_no_important">لا توجد إشعارات مهمة حاليًا.</string>
     <string name="accounts_error_failed">تعذر إكمال تسجيل الدخول. أعد المحاولة أو استخدم الطريقة الأخرى.</string>
     <string name="accounts_error_cancelled">أُلغي تسجيل الدخول إلى Microsoft.</string>
     <string name="accounts_error_timeout">انتهت مهلة تسجيل الدخول. تحقق من الاتصال أو اطلب رمزًا جديدًا.</string>

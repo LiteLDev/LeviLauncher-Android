@@ -582,9 +582,6 @@
     <string name="label_other_accounts">Akun Lain</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">Aplikasi mengalami kerusakan.</string>
-    <string name="crash_upload">Unggah laporan kerusakan</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">Tampilkan aktivitas launcher, versi Minecraft, dan waktu bermain di Discord</string>
     <string name="crash_details_title">Detail kerusakan</string>
     <string name="crash_back_to_main">Kembali ke Beranda</string>
     <string name="crash_share_log">Bagikan Log</string>
@@ -937,7 +934,6 @@
     <string name="maintainer">Pengelola</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">Tanggal: %1$s</string>
     <string name="pagination_page_of">Halaman %1$d dari %2$s</string>
     <string name="pagination_page_one">Halaman 1</string>
@@ -1046,18 +1042,6 @@
     <string name="changelog_title">Yang baru</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">Lanjutkan</string>
-    <string name="news_title">Berita launcher</string>
-    <string name="news_subtitle">Pembaruan, pengumuman, dan pemberitahuan penting dari tim Vanta Launcher.</string>
-    <string name="news_enable_notifications">Aktifkan notifikasi</string>
-    <string name="news_refresh">Segarkan berita</string>
-    <string name="news_empty">Belum ada berita yang diterbitkan.</string>
-    <string name="news_read_more">Baca selengkapnya</string>
-    <string name="news_important">Penting</string>
-    <string name="news_refreshed">Berita diperbarui</string>
-    <string name="news_refresh_failed">Tidak dapat menyegarkan. Menampilkan berita yang tersimpan.</string>
-    <string name="news_unread_description">Berita launcher, %1$d belum dibaca</string>
-    <string name="news_notification_channel">Berita launcher</string>
-    <string name="news_notification_channel_description">Pengumuman dan pemberitahuan penting baru dari Vanta Launcher</string>
     <string name="mod_config_category_slots">Slot</string>
     <string name="mod_config_category_appearance">Tampilan</string>
     <string name="mod_config_category_behavior">Perilaku</string>

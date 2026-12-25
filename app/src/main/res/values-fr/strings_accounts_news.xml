@@ -28,10 +28,6 @@
     <string name="accounts_device_description">Utilisez votre navigateur ou saisissez le code sur un autre appareil.</string>
     <string name="accounts_device_steps">Ouvrez la page Microsoft et confirmez le code. Vous pouvez aussi utiliser cette adresse sur un autre appareil.</string>
     <string name="accounts_microsoft_page">Page de connexion sécurisée de Microsoft</string>
-    <string name="news_feed_subtitle">Les nouveautés de Vanta Launcher</string>
-    <string name="news_all">Toutes les actualités</string>
-    <string name="news_count">%1$d au total</string>
-    <string name="news_no_important">Aucun avis important pour le moment.</string>
     <string name="accounts_error_failed">La connexion n’a pas pu aboutir. Réessayez ou utilisez l’autre méthode.</string>
     <string name="accounts_error_cancelled">La connexion à Microsoft a été annulée.</string>
     <string name="accounts_error_timeout">Le délai de connexion a expiré. Vérifiez votre connexion ou demandez un nouveau code.</string>

@@ -28,10 +28,6 @@
     <string name="accounts_device_description">Используйте браузер или введите код на другом устройстве.</string>
     <string name="accounts_device_steps">Откройте страницу Microsoft и подтвердите код. Этот адрес можно открыть и на другом устройстве.</string>
     <string name="accounts_microsoft_page">Защищённая страница входа Microsoft</string>
-    <string name="news_feed_subtitle">Новое в Vanta Launcher</string>
-    <string name="news_all">Все новости</string>
-    <string name="news_count">Всего: %1$d</string>
-    <string name="news_no_important">Сейчас нет важных уведомлений.</string>
     <string name="accounts_error_failed">Не удалось завершить вход. Повторите попытку или выберите другой способ.</string>
     <string name="accounts_error_cancelled">Вход в Microsoft отменён.</string>
     <string name="accounts_error_timeout">Время ожидания входа истекло. Проверьте подключение или запросите новый код.</string>

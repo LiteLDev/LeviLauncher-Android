@@ -28,10 +28,6 @@
     <string name="accounts_device_description">Usa tu navegador o introduce el código en otro dispositivo.</string>
     <string name="accounts_device_steps">Abre la página de Microsoft y confirma el código. También puedes usar la dirección en otro dispositivo.</string>
     <string name="accounts_microsoft_page">Página segura de inicio de sesión de Microsoft</string>
-    <string name="news_feed_subtitle">Novedades de Vanta Launcher</string>
-    <string name="news_all">Todas las noticias</string>
-    <string name="news_count">%1$d en total</string>
-    <string name="news_no_important">No hay avisos importantes por ahora.</string>
     <string name="accounts_error_failed">No se pudo completar el inicio de sesión. Inténtalo de nuevo o usa el otro método.</string>
     <string name="accounts_error_cancelled">Se canceló el inicio de sesión de Microsoft.</string>
     <string name="accounts_error_timeout">Se agotó el tiempo de inicio de sesión. Comprueba tu conexión o solicita un código nuevo.</string>

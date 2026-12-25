@@ -582,9 +582,6 @@
     <string name="label_other_accounts">अन्य खाते</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">एप्लिकेशन क्रैश हो गया</string>
-    <string name="crash_upload">क्रैश रिपोर्ट अपलोड करें</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">Discord पर लॉन्चर गतिविधि, Minecraft संस्करण और बीता हुआ समय दिखाएँ</string>
     <string name="crash_details_title">क्रैश विवरण</string>
     <string name="crash_back_to_main">होम पर वापस जाएं</string>
     <string name="crash_share_log">लॉग साझा करें</string>
@@ -937,7 +934,6 @@
     <string name="maintainer">मेंटेनर</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">दिनांक: %1$s</string>
     <string name="pagination_page_of">पृष्ठ %1$d / %2$s</string>
     <string name="pagination_page_one">पेज 1</string>
@@ -1046,18 +1042,6 @@
     <string name="changelog_title">नया क्या है</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">जारी रखें</string>
-    <string name="news_title">लॉन्चर समाचार</string>
-    <string name="news_subtitle">Vanta Launcher टीम के अपडेट, घोषणाएँ और महत्वपूर्ण सूचनाएँ।</string>
-    <string name="news_enable_notifications">नोटिफिकेशन चालू करें</string>
-    <string name="news_refresh">समाचार रीफ़्रेश करें</string>
-    <string name="news_empty">अभी तक कोई समाचार प्रकाशित नहीं हुआ है।</string>
-    <string name="news_read_more">और पढ़ें</string>
-    <string name="news_important">महत्वपूर्ण</string>
-    <string name="news_refreshed">समाचार अपडेट हो गया</string>
-    <string name="news_refresh_failed">रीफ़्रेश नहीं हो सका। सेव किया गया समाचार दिखाया जा रहा है।</string>
-    <string name="news_unread_description">लॉन्चर समाचार, %1$d अपठित</string>
-    <string name="news_notification_channel">लॉन्चर समाचार</string>
-    <string name="news_notification_channel_description">Vanta Launcher की नई घोषणाएँ और महत्वपूर्ण सूचनाएँ</string>
     <string name="mod_config_category_slots">स्लॉट</string>
     <string name="mod_config_category_appearance">दिखावट</string>
     <string name="mod_config_category_behavior">व्यवहार</string>

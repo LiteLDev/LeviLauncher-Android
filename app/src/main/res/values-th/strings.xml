@@ -579,9 +579,6 @@
     <string name="label_other_accounts">บัญชีอื่น</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">แอปขัดข้อง</string>
-    <string name="crash_upload">อัปโหลดรายงานข้อขัดข้อง</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">แสดงกิจกรรมตัวเปิดเกม เวอร์ชัน Minecraft และเวลาที่ผ่านไปบน Discord</string>
     <string name="crash_details_title">รายละเอียดข้อขัดข้อง</string>
     <string name="crash_back_to_main">กลับหน้าหลัก</string>
     <string name="crash_share_log">แชร์บันทึก</string>
@@ -934,7 +931,6 @@
     <string name="maintainer">ผู้ดูแล</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">วันที่: %1$s</string>
     <string name="pagination_page_of">หน้า %1$d จาก %2$s</string>
     <string name="pagination_page_one">หน้า 1</string>
@@ -1043,18 +1039,6 @@
     <string name="changelog_title">มีอะไรใหม่</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">ดำเนินการต่อ</string>
-    <string name="news_title">ข่าวตัวเปิดเกม</string>
-    <string name="news_subtitle">อัปเดต ประกาศ และแจ้งเตือนสำคัญจากทีม Vanta Launcher</string>
-    <string name="news_enable_notifications">เปิดการแจ้งเตือน</string>
-    <string name="news_refresh">รีเฟรชข่าว</string>
-    <string name="news_empty">ยังไม่มีข่าวเผยแพร่</string>
-    <string name="news_read_more">อ่านเพิ่มเติม</string>
-    <string name="news_important">สำคัญ</string>
-    <string name="news_refreshed">อัปเดตข่าวแล้ว</string>
-    <string name="news_refresh_failed">รีเฟรชไม่ได้ กำลังแสดงข่าวที่บันทึกไว้</string>
-    <string name="news_unread_description">ข่าวตัวเปิดเกม ยังไม่ได้อ่าน %1$d รายการ</string>
-    <string name="news_notification_channel">ข่าวตัวเปิดเกม</string>
-    <string name="news_notification_channel_description">ประกาศและแจ้งเตือนสำคัญใหม่จาก Vanta Launcher</string>
     <string name="mod_config_category_slots">ช่อง</string>
     <string name="mod_config_category_appearance">รูปลักษณ์</string>
     <string name="mod_config_category_behavior">พฤติกรรม</string>

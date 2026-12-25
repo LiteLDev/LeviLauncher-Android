@@ -28,10 +28,6 @@
     <string name="accounts_device_description">Dùng trình duyệt hoặc nhập mã trên thiết bị khác.</string>
     <string name="accounts_device_steps">Mở trang Microsoft và xác nhận mã. Bạn cũng có thể mở địa chỉ này trên thiết bị khác.</string>
     <string name="accounts_microsoft_page">Trang đăng nhập bảo mật của Microsoft</string>
-    <string name="news_feed_subtitle">Có gì mới trong Vanta Launcher</string>
-    <string name="news_all">Tất cả tin tức</string>
-    <string name="news_count">Tổng cộng %1$d</string>
-    <string name="news_no_important">Hiện chưa có thông báo quan trọng.</string>
     <string name="accounts_error_failed">Không thể hoàn tất đăng nhập. Hãy thử lại hoặc dùng cách đăng nhập khác.</string>
     <string name="accounts_error_cancelled">Đã hủy đăng nhập Microsoft.</string>
     <string name="accounts_error_timeout">Đăng nhập đã hết thời gian chờ. Kiểm tra kết nối hoặc yêu cầu mã mới.</string>

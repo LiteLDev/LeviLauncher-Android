@@ -28,10 +28,6 @@
     <string name="accounts_device_description">Tarayıcınızı kullanın veya kodu başka bir cihazda girin.</string>
     <string name="accounts_device_steps">Microsoft sayfasını açıp kodu onaylayın. Adresi başka bir cihazda da açabilirsiniz.</string>
     <string name="accounts_microsoft_page">Microsoft’un güvenli giriş sayfası</string>
-    <string name="news_feed_subtitle">Vanta Launcher’daki yenilikler</string>
-    <string name="news_all">Tüm haberler</string>
-    <string name="news_count">Toplam %1$d</string>
-    <string name="news_no_important">Şu anda önemli bir duyuru yok.</string>
     <string name="accounts_error_failed">Giriş tamamlanamadı. Yeniden deneyin veya diğer giriş yöntemini kullanın.</string>
     <string name="accounts_error_cancelled">Microsoft girişi iptal edildi.</string>
     <string name="accounts_error_timeout">Giriş zaman aşımına uğradı. Bağlantınızı kontrol edin veya yeni bir kod isteyin.</string>

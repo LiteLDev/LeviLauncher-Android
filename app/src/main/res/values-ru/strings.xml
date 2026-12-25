@@ -588,9 +588,6 @@
     <string name="label_other_accounts">Другие аккаунты</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">Приложение аварийно завершило работу</string>
-    <string name="crash_upload">Загрузить отчет о сбое</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">Показывать в Discord активность лаунчера, версию Minecraft и время в игре</string>
     <string name="crash_details_title">Сведения о сбое</string>
     <string name="crash_back_to_main">Вернуться на главную</string>
     <string name="crash_share_log">Поделиться логом</string>
@@ -943,7 +940,6 @@
     <string name="maintainer">Сопровождающий</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">Дата: %1$s</string>
     <string name="pagination_page_of">Страница %1$d из %2$s</string>
     <string name="pagination_page_one">Страница 1</string>
@@ -1052,18 +1048,6 @@
     <string name="changelog_title">Что нового</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">Продолжить</string>
-    <string name="news_title">Новости лаунчера</string>
-    <string name="news_subtitle">Обновления, объявления и важные уведомления от команды Vanta Launcher.</string>
-    <string name="news_enable_notifications">Включить уведомления</string>
-    <string name="news_refresh">Обновить новости</string>
-    <string name="news_empty">Новостей пока нет.</string>
-    <string name="news_read_more">Подробнее</string>
-    <string name="news_important">Важно</string>
-    <string name="news_refreshed">Новости обновлены</string>
-    <string name="news_refresh_failed">Не удалось обновить. Показаны сохранённые новости.</string>
-    <string name="news_unread_description">Новости лаунчера, непрочитанных: %1$d</string>
-    <string name="news_notification_channel">Новости лаунчера</string>
-    <string name="news_notification_channel_description">Новые объявления Vanta Launcher и важные уведомления</string>
     <string name="mod_config_category_slots">Слоты</string>
     <string name="mod_config_category_appearance">Внешний вид</string>
     <string name="mod_config_category_behavior">Поведение</string>

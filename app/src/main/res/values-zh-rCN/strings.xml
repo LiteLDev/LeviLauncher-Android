@@ -582,9 +582,6 @@
     <string name="label_other_accounts">其他账号</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">应用发生崩溃</string>
-    <string name="crash_upload">上传崩溃报告</string>
-    <string name="discord_rich_presence">Discord 游戏状态</string>
-    <string name="discord_rich_presence_desc">在 Discord 上显示启动器动态、Minecraft 版本和已游玩时长</string>
     <string name="crash_details_title">崩溃详情</string>
     <string name="crash_back_to_main">返回主页面</string>
     <string name="crash_share_log">分享日志</string>
@@ -937,7 +934,6 @@
     <string name="maintainer">维护者</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">日期：%1$s</string>
     <string name="pagination_page_of">第 %1$d 页，共 %2$s 页</string>
     <string name="pagination_page_one">第 1 页</string>
@@ -1046,18 +1042,6 @@
     <string name="changelog_title">新增内容</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">继续</string>
-    <string name="news_title">启动器新闻</string>
-    <string name="news_subtitle">来自 Vanta Launcher 团队的更新、公告和重要通知。</string>
-    <string name="news_enable_notifications">启用通知</string>
-    <string name="news_refresh">刷新新闻</string>
-    <string name="news_empty">暂时还没有发布新闻。</string>
-    <string name="news_read_more">阅读更多</string>
-    <string name="news_important">重要</string>
-    <string name="news_refreshed">新闻已更新</string>
-    <string name="news_refresh_failed">无法刷新。正在显示已保存的新闻。</string>
-    <string name="news_unread_description">启动器新闻，%1$d 条未读</string>
-    <string name="news_notification_channel">启动器新闻</string>
-    <string name="news_notification_channel_description">Vanta Launcher 的新公告和重要通知</string>
     <string name="mod_config_category_slots">槽位</string>
     <string name="mod_config_category_appearance">外观</string>
     <string name="mod_config_category_behavior">行为</string>

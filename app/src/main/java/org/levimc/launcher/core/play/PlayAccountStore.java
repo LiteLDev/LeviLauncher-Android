@@ -1,3 +1,4 @@
+// Vanta Launcher modification: rebranded keystore alias to vanta_play_account.
 package org.levimc.launcher.core.play;
 
 import android.content.Context;
@@ -26,7 +27,7 @@ import javax.crypto.spec.GCMParameterSpec;
  */
 public final class PlayAccountStore {
     private static final String TAG = "PlayAccountStore";
-    private static final String KEY_ALIAS = "levilauncher_play_account";
+    private static final String KEY_ALIAS = "vanta_play_account";
     private static final String FILE_NAME = "play_account.bin";
     private static final Gson GSON = new Gson();
     private static long sessionGeneration;

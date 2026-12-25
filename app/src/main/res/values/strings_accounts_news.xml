@@ -28,10 +28,6 @@
     <string name="accounts_device_description">Use your browser, or enter the code on another device.</string>
     <string name="accounts_device_steps">Open Microsoft’s page and confirm the code. You can also use the address on another device.</string>
     <string name="accounts_microsoft_page">Microsoft’s secure sign-in page</string>
-    <string name="news_feed_subtitle">What’s new in Vanta Launcher</string>
-    <string name="news_all">All news</string>
-    <string name="news_count">%1$d total</string>
-    <string name="news_no_important">No important notices right now.</string>
     <string name="accounts_error_failed">Sign-in could not finish. Try again or use the other sign-in method.</string>
     <string name="accounts_error_cancelled">Microsoft sign-in was cancelled.</string>
     <string name="accounts_error_timeout">Sign-in timed out. Check your connection or request a new code.</string>

@@ -581,9 +581,6 @@
     <string name="label_other_accounts">Các tài khoản khác</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">Ứng dụng bị lỗi</string>
-    <string name="crash_upload">Tải lên báo cáo sự cố</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">Hiển thị hoạt động của launcher, phiên bản Minecraft và thời gian đã chơi trên Discord</string>
     <string name="crash_details_title">Chi tiết lỗi</string>
     <string name="crash_back_to_main">Trở về Trang chủ</string>
     <string name="crash_share_log">Chia sẻ nhật ký</string>
@@ -936,7 +933,6 @@
     <string name="maintainer">Người bảo trì</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">Ngày: %1$s</string>
     <string name="pagination_page_of">Trang %1$d / %2$s</string>
     <string name="pagination_page_one">Trang 1</string>
@@ -1045,18 +1041,6 @@
     <string name="changelog_title">Có gì mới</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">Tiếp tục</string>
-    <string name="news_title">Tin tức launcher</string>
-    <string name="news_subtitle">Cập nhật, thông báo và các lưu ý quan trọng từ đội ngũ Vanta Launcher.</string>
-    <string name="news_enable_notifications">Bật thông báo</string>
-    <string name="news_refresh">Làm mới tin tức</string>
-    <string name="news_empty">Chưa có tin tức nào được đăng.</string>
-    <string name="news_read_more">Đọc thêm</string>
-    <string name="news_important">Quan trọng</string>
-    <string name="news_refreshed">Đã cập nhật tin tức</string>
-    <string name="news_refresh_failed">Không thể làm mới. Đang hiển thị tin đã lưu.</string>
-    <string name="news_unread_description">Tin tức launcher, %1$d chưa đọc</string>
-    <string name="news_notification_channel">Tin tức launcher</string>
-    <string name="news_notification_channel_description">Thông báo mới và các lưu ý quan trọng từ Vanta Launcher</string>
     <string name="mod_config_category_slots">Ô</string>
     <string name="mod_config_category_appearance">Giao diện</string>
     <string name="mod_config_category_behavior">Hành vi</string>

@@ -29,10 +29,6 @@
     <string name="accounts_device_description">ใช้เบราว์เซอร์หรือป้อนรหัสบนอุปกรณ์อื่น</string>
     <string name="accounts_device_steps">เปิดหน้า Microsoft และยืนยันรหัส คุณยังใช้ที่อยู่บนอุปกรณ์อื่นได้</string>
     <string name="accounts_microsoft_page">หน้าลงชื่อเข้าใช้ Microsoft ที่ปลอดภัย</string>
-    <string name="news_feed_subtitle">มีอะไรใหม่ใน Vanta Launcher</string>
-    <string name="news_all">ข่าวทั้งหมด</string>
-    <string name="news_count">ทั้งหมด %1$d รายการ</string>
-    <string name="news_no_important">ขณะนี้ไม่มีประกาศสำคัญ</string>
     <string name="accounts_error_failed">เข้าสู่ระบบไม่สำเร็จ ลองใหม่หรือใช้วิธีอื่น</string>
     <string name="accounts_error_cancelled">ยกเลิกการเข้าสู่ระบบ Microsoft แล้ว</string>
     <string name="accounts_error_timeout">หมดเวลาเข้าสู่ระบบ ตรวจสอบการเชื่อมต่อหรือขอรหัสใหม่</string>

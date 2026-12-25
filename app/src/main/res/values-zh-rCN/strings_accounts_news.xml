@@ -28,10 +28,6 @@
     <string name="accounts_device_description">使用浏览器，或在另一台设备上输入代码。</string>
     <string name="accounts_device_steps">打开 Microsoft 页面并确认代码。也可以在另一台设备上打开该地址。</string>
     <string name="accounts_microsoft_page">Microsoft 安全登录页面</string>
-    <string name="news_feed_subtitle">Vanta Launcher 最新动态</string>
-    <string name="news_all">全部新闻</string>
-    <string name="news_count">共 %1$d 条</string>
-    <string name="news_no_important">目前没有重要通知。</string>
     <string name="accounts_error_failed">无法完成登录。请重试或使用另一种登录方式。</string>
     <string name="accounts_error_cancelled">已取消 Microsoft 登录。</string>
     <string name="accounts_error_timeout">登录超时。请检查网络连接或获取新代码。</string>

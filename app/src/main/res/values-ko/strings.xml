@@ -579,9 +579,6 @@
     <string name="label_other_accounts">다른 계정</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">앱이 충돌했습니다.</string>
-    <string name="crash_upload">충돌 보고서 업로드</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">Discord에 런처 활동, Minecraft 버전 및 경과 시간을 표시합니다.</string>
     <string name="crash_details_title">충돌 세부 정보</string>
     <string name="crash_back_to_main">홈으로 돌아가기</string>
     <string name="crash_share_log">로그 공유</string>
@@ -934,7 +931,6 @@
     <string name="maintainer">유지 관리자</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">날짜: %1$s</string>
     <string name="pagination_page_of">%2$s페이지 중 %1$d페이지</string>
     <string name="pagination_page_one">1페이지</string>
@@ -1043,18 +1039,6 @@
     <string name="changelog_title">새로운 소식</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">계속</string>
-    <string name="news_title">런처 소식</string>
-    <string name="news_subtitle">Vanta Launcher 팀의 업데이트, 공지 및 중요 알림입니다.</string>
-    <string name="news_enable_notifications">알림 활성화</string>
-    <string name="news_refresh">소식 새로 고침</string>
-    <string name="news_empty">아직 게시된 소식이 없습니다.</string>
-    <string name="news_read_more">더 읽기</string>
-    <string name="news_important">중요</string>
-    <string name="news_refreshed">소식 업데이트됨</string>
-    <string name="news_refresh_failed">새로 고칠 수 없습니다. 저장된 소식을 표시합니다.</string>
-    <string name="news_unread_description">런처 소식, 읽지 않은 소식 %1$d개</string>
-    <string name="news_notification_channel">런처 소식</string>
-    <string name="news_notification_channel_description">Vanta Launcher의 새 공지 및 중요 알림</string>
     <string name="mod_config_category_slots">슬롯</string>
     <string name="mod_config_category_appearance">모양</string>
     <string name="mod_config_category_behavior">동작</string>

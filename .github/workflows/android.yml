@@ -1,4 +1,4 @@
-# Vanta Launcher modification: simplified CI after removing Discord, Firebase, News, and automated GitHub Releases.
+# Vanta Launcher modification: simplified CI, verify debug/beta/release-unsigned APKs via aapt2, no automated GitHub Releases.
 name: Android CI
 
 on:
@@ -64,18 +64,51 @@ jobs:
           CF_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: echo "curseforge.api_key=${CF_API_KEY}" >> local.properties
 
-      - name: Build Debug APK (arm64-v8a)
-        run: ./gradlew assembleDebug
+      - name: Build Debug, Beta, and Unsigned Release APKs (arm64-v8a)
+        run: ./gradlew assembleDebug assembleBeta assembleRelease
 
-      - name: Verify APK Identity and ABI
+      - name: Verify APK Identity, Beta Label, ABI, and Manifest
         run: |
           set -euo pipefail
-          APK=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
-          echo "Built APK: $APK"
-          ls -lh "$APK"
           AAPT2="${ANDROID_HOME}/build-tools/35.0.0/aapt2"
-          "$AAPT2" dump badging "$APK" | grep -E "^(package:|application-label:|native-code:|sdkVersion:|targetSdkVersion:)"
-          "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E "fileprovider|APP_ID|discord|firebase|NewsActivity" || true
+          for VARIANT in debug beta release; do
+            APK=$(ls app/build/outputs/apk/${VARIANT}/*.apk | head -n 1)
+            echo "=== ${VARIANT}: ${APK} ==="
+            ls -lh "$APK"
+            "$AAPT2" dump badging "$APK" | grep -E "^(package:|application-label:|native-code:|sdkVersion:|targetSdkVersion:)"
+            echo "--- manifest check (${VARIANT}) ---"
+            "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E "fileprovider|firebaseinitprovider|APP_ID|discord|NewsActivity" || true
+            if "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -q "firebaseinitprovider"; then
+              echo "::error::firebaseinitprovider still present in ${VARIANT} APK"
+              exit 1
+            fi
+            if "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -qiE "discord|games\.APP_ID|NewsActivity"; then
+              echo "::error::Removed upstream component still present in ${VARIANT} APK"
+              exit 1
+            fi
+            if ! "$AAPT2" dump badging "$APK" | grep -q "package: name='com.kyyinfinite.vanta'"; then
+              echo "::error::Unexpected package name in ${VARIANT} APK"
+              exit 1
+            fi
+          done
+          if ! "$AAPT2" dump badging "$(ls app/build/outputs/apk/beta/*.apk | head -n 1)" | grep -q "application-label:'Vanta Launcher Beta'"; then
+            echo "::error::Beta APK does not have label 'Vanta Launcher Beta'"
+            exit 1
+          fi
+          if ! "$AAPT2" dump badging "$(ls app/build/outputs/apk/debug/*.apk | head -n 1)" | grep -q "application-label:'Vanta Launcher'"; then
+            echo "::error::Debug APK does not have label 'Vanta Launcher'"
+            exit 1
+          fi
+
+      - name: Verify Generated BuildConfig Constants
+        run: |
+          set -euo pipefail
+          for VARIANT in debug beta release; do
+            BC=$(find app/build/generated/source/buildConfig/${VARIANT} -name BuildConfig.java | head -n 1)
+            echo "=== ${VARIANT}: ${BC} ==="
+            grep -E "APPLICATION_ID|SKIP_PLAY_STORE_CHECK|IS_BETA|CURSEFORGE_API_KEY" "$BC"
+            grep -q 'SKIP_PLAY_STORE_CHECK = false;' "$BC"
+          done
 
       - name: App Unit Tests
         run: ./gradlew :app:testDebugUnitTest
@@ -85,6 +118,18 @@ jobs:
         with:
           name: VantaLauncher-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Upload Beta APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: VantaLauncher-beta-apk
+          path: app/build/outputs/apk/beta/*.apk
+
+      - name: Upload Unsigned Release APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: VantaLauncher-release-unsigned-apk
+          path: app/build/outputs/apk/release/*-unsigned.apk
 
       - name: Upload Debug R8 Mappings
         uses: actions/upload-artifact@v7

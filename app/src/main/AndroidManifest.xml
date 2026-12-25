@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vanta Launcher modification: removed Discord, Google Play Games APP_ID, Firebase Messaging, and News components. -->
+<!-- Vanta Launcher modification: removed Discord, Google Play Games APP_ID, Firebase Messaging, FirebaseInitProvider, and News components. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="MissingClass">
@@ -61,6 +61,11 @@
         android:supportsRtl="true"
         android:appCategory="game"
         android:isGame="true">
+
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
 
         <activity
             android:name="org.levimc.launcher.ui.activities.SplashActivity"

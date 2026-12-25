@@ -582,9 +582,6 @@
     <string name="label_other_accounts">その他のアカウント</string>
     <!-- Crash & Diagnostics -->
     <string name="crash_title">アプリがクラッシュしました</string>
-    <string name="crash_upload">クラッシュレポートをアップロード</string>
-    <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_desc">ランチャーのアクティビティ、Minecraft のバージョン、経過時間を Discord に表示します</string>
     <string name="crash_details_title">クラッシュの詳細</string>
     <string name="crash_back_to_main">ホームに戻る</string>
     <string name="crash_share_log">ログを共有</string>
@@ -937,7 +934,6 @@
     <string name="maintainer">メンテナー</string>
     <string name="youtube">YouTube</string>
     <string name="github">GitHub</string>
-    <string name="discord">Discord</string>
     <string name="screenshot_date_format">日時: %1$s</string>
     <string name="pagination_page_of">%1$d / %2$s ページ</string>
     <string name="pagination_page_one">1 ページ</string>
@@ -1046,18 +1042,6 @@
     <string name="changelog_title">新機能</string>
     <string name="changelog_version">Vanta Launcher %1$s</string>
     <string name="changelog_continue">続行</string>
-    <string name="news_title">ランチャーニュース</string>
-    <string name="news_subtitle">Vanta Launcher チームからの更新、告知、重要なお知らせです。</string>
-    <string name="news_enable_notifications">通知を有効にする</string>
-    <string name="news_refresh">ニュースを更新</string>
-    <string name="news_empty">まだニュースは公開されていません。</string>
-    <string name="news_read_more">続きを読む</string>
-    <string name="news_important">重要</string>
-    <string name="news_refreshed">ニュースを更新しました</string>
-    <string name="news_refresh_failed">更新できませんでした。保存済みのニュースを表示します。</string>
-    <string name="news_unread_description">ランチャーニュース、未読 %1$d 件</string>
-    <string name="news_notification_channel">ランチャーニュース</string>
-    <string name="news_notification_channel_description">Vanta Launcher の新しい告知と重要なお知らせ</string>
     <string name="mod_config_category_slots">スロット</string>
     <string name="mod_config_category_appearance">外観</string>
     <string name="mod_config_category_behavior">動作</string>
