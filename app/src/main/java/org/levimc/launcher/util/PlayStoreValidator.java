@@ -2,6 +2,7 @@ package org.levimc.launcher.util;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.InstallSourceInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
@@ -21,8 +22,15 @@ public class PlayStoreValidator {
             String installerPackageName;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 try {
-                    installerPackageName = packageManager.getInstallSourceInfo(MINECRAFT_PACKAGE_NAME)
-                            .getInstallingPackageName();
+                    InstallSourceInfo sourceInfo = packageManager.getInstallSourceInfo(MINECRAFT_PACKAGE_NAME);
+                    String initiatingPackageName = sourceInfo.getInitiatingPackageName();
+                    String installingPackageName = sourceInfo.getInstallingPackageName();
+
+                    if (initiatingPackageName != null 
+                            && !initiatingPackageName.equals(installingPackageName)) {
+                        return false;
+                    }
+                    installerPackageName = installingPackageName;
                 } catch (PackageManager.NameNotFoundException e) {
                     return false;
                 }
