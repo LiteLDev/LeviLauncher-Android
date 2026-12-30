@@ -261,6 +261,8 @@ dependencies {
     androidTestImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
+    // androidx.test:runner calls androidx.tracing.Trace, which nothing else pulls in.
+    androidTestImplementation 'androidx.tracing:tracing:1.2.0'
     // androidx.test needs junit 4.13.2, but the runtime classpath resolves 4.12 and
     // AGP's consistent resolution then refuses the androidTest one.
     configurations.all {
