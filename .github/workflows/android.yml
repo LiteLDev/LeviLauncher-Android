@@ -190,6 +190,19 @@ jobs:
         if: env.HAS_GOOGLE_SERVICES == 'true'
         run: ./gradlew :app:testDebugUnitTest
 
+      # Unit tests cannot load an Android shared library. This runs on an emulator and
+      # checks that libgxcore.so loads, which is what fails when the Discord SDK is
+      # missing and its stub was not generated. The x86_64 image translates arm64.
+      - name: Load the native core on an emulator
+        if: env.HAS_GOOGLE_SERVICES == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: ./gradlew :app:connectedDebugAndroidTest
+
       - name: Upload Debug APK
         if: env.HAS_GOOGLE_SERVICES == 'true'
         uses: actions/upload-artifact@v4.6.2
