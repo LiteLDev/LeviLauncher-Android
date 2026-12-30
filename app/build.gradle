@@ -261,5 +261,10 @@ dependencies {
     androidTestImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
+    // androidx.test needs junit 4.13.2, but the runtime classpath resolves 4.12 and
+    // AGP's consistent resolution then refuses the androidTest one.
+    configurations.all {
+        resolutionStrategy.force 'junit:junit:4.13.2'
+    }
     implementation libs.glide
 }
