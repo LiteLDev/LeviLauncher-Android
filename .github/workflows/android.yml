@@ -190,26 +190,14 @@ jobs:
         if: env.HAS_GOOGLE_SERVICES == 'true'
         run: ./gradlew :app:testDebugUnitTest
 
-      # Unit tests cannot load an Android shared library. This runs on an emulator and
-      # checks that libgxcore.so loads, which is what fails when the Discord SDK is
-      # missing and its stub was not generated. The x86_64 image translates arm64.
-      - name: Enable KVM for the emulator
+      # Unit tests cannot load an Android shared library, and an emulator cannot either:
+      # its ARM translation layer does not export __emutls_get_address, and an arm64
+      # image does not boot on a hosted runner in time. Check statically that the APK
+      # carries a Discord library exporting every symbol gxcore imports.
+      # GxCoreLoadTest does the load itself on a real device.
+      - name: Check the Discord library in the APK
         if: env.HAS_GOOGLE_SERVICES == 'true'
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Load the native core on an emulator
-        if: env.HAS_GOOGLE_SERVICES == 'true'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: google_apis
-          arch: arm64-v8a
-          emulator-boot-timeout: 1800
-          disable-animations: true
-          script: ./gradlew :app:connectedDebugAndroidTest
+        run: python3 scripts/check_discord_stub.py
 
       - name: Upload Debug APK
         if: env.HAS_GOOGLE_SERVICES == 'true'
