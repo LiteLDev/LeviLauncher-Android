@@ -101,3 +101,13 @@
     !static !transient <fields>;
     <init>();
 }
+
+# The instrumentation test APK is built from the debug build type, which is minified.
+# Without these the runner and JUnit are stripped and the test process dies with a
+# VerifyError before the first test runs.
+-keep class org.junit.** { *; }
+-keep class junit.** { *; }
+-keep class androidx.test.** { *; }
+-dontwarn org.junit.**
+-dontwarn junit.**
+-keep class org.levimc.launcher.util.GxCoreLoadTest { *; }
