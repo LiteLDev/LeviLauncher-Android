@@ -108,6 +108,7 @@
 -keep class org.junit.** { *; }
 -keep class junit.** { *; }
 -keep class androidx.test.** { *; }
+-keep class androidx.tracing.** { *; }
 -dontwarn org.junit.**
 -dontwarn junit.**
 -keep class org.levimc.launcher.util.GxCoreLoadTest { *; }
