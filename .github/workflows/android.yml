@@ -193,6 +193,13 @@ jobs:
       # Unit tests cannot load an Android shared library. This runs on an emulator and
       # checks that libgxcore.so loads, which is what fails when the Discord SDK is
       # missing and its stub was not generated. The x86_64 image translates arm64.
+      - name: Enable KVM for the emulator
+        if: env.HAS_GOOGLE_SERVICES == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
       - name: Load the native core on an emulator
         if: env.HAS_GOOGLE_SERVICES == 'true'
         uses: reactivecircus/android-emulator-runner@v2
