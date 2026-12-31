@@ -17,6 +17,12 @@ public class SettingsStorage {
         sp.edit().putString(KEY_SETTINGS_JSON, json).apply();
     }
 
+    /** {@link #save}, waiting for the settings to reach the disk; whether they did. */
+    public static boolean saveNow(Context context, FeatureSettings settings) {
+        SharedPreferences sp = context.getSharedPreferences(SP_NAME, Context.MODE_PRIVATE);
+        return sp.edit().putString(KEY_SETTINGS_JSON, gson.toJson(settings)).commit();
+    }
+
     public static FeatureSettings load(Context context) {
         SharedPreferences sp = context.getSharedPreferences(SP_NAME, Context.MODE_PRIVATE);
         String json = sp.getString(KEY_SETTINGS_JSON, null);

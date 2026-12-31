@@ -5,6 +5,9 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.util.Log;
 
+import com.google.gson.JsonElement;
+
+import org.levimc.launcher.core.mods.config.TextFormats;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.settings.FeatureSettings;
@@ -13,8 +16,6 @@ import org.levimc.lip.Cancel;
 import org.levimc.lip.ErrorCodes;
 import org.levimc.lip.LipException;
 import org.levimc.lip.config.Config;
-import org.levimc.lip.config.ConfigStore;
-import org.levimc.lip.config.Scope;
 import org.levimc.lip.engine.Engine;
 import org.levimc.lip.engine.EngineFactory;
 import org.levimc.lip.engine.EngineOptions;
@@ -165,7 +166,7 @@ public final class PackageService {
         }
     }
 
-    private final File filesDir, configDir, cacheDir, httpCacheDir;
+    private final File filesDir, cacheDir, httpCacheDir;
     private final Context context;
     private final FeatureSettings settings;
     private volatile OkHttpClient http, cachedHttp;
@@ -177,7 +178,6 @@ public final class PackageService {
         this.context = context;
         this.settings = settings;
         this.filesDir = filesDir;
-        this.configDir = new File(filesDir, "packages/config");
         this.cacheDir = new File(cacheDir, "packages");
         this.httpCacheDir = new File(cacheDir, "packages-http");
     }
@@ -186,6 +186,7 @@ public final class PackageService {
         if (instance == null) {
             Context app = context.getApplicationContext();
             instance = new PackageService(app, FeatureSettings.getInstance(), app.getFilesDir(), app.getCacheDir());
+            instance.importConfigToml();
         }
     }
 
@@ -342,10 +343,6 @@ public final class PackageService {
         return new File(filesDir, "packages");
     }
 
-    public File configDir() {
-        return configDir;
-    }
-
     public File cacheDir() {
         return cacheDir;
     }
@@ -367,23 +364,16 @@ public final class PackageService {
 
     private Host host(File workspace, Listener listener, BedrockLayout layout, String gameVersion) {
         return AndroidLipHost.create(
-                rid(), configDir, cacheDir, dataDir(), http(),
+                rid(), new SettingsConfigProvider(settings), cacheDir, dataDir(), http(),
                 layout, gameVersion, listener, Confirmer.UNATTENDED);
-    }
-
-    private ConfigStore configStore() {
-        Host h = AndroidLipHost.create(
-                rid(), configDir, cacheDir, dataDir(), http(),
-                null, null, Listener.NONE, Confirmer.UNATTENDED);
-        return Config.open(h, null);
     }
 
     /** Opens a {@link Engine} for {@code workspace} wired to Android host adapters. */
     public Engine openEngine(File workspace, Listener listener) throws LipException {
-        configuredGithubProxy();
         GameVersion instance = InstanceContent.versionAt(context, workspace);
         String game = instance == null || instance.versionCode == null ? null : instance.versionCode.trim();
         BedrockLayout layout = InstanceContent.layout(context, workspace, instance);
+        // Always a proxy, "" for none: with null the SDK would choose a mirror by region even with mirrors off.
         EngineOptions options = new EngineOptions(SIDE, rid(), effectiveGithubProxy(), true, PROTECTED_DIRS);
         return EngineFactory.open(workspace, options, host(workspace, listener, layout, game));
     }
@@ -399,35 +389,37 @@ public final class PackageService {
         }
     }
 
-    /** The GitHub proxy operations use: config.toml's, else the mirror default when mirroring; null for none. */
+    /** The GitHub proxy operations use: the one set, else the mirror default when mirroring; "" for none. */
     public String effectiveGithubProxy() {
         String p = configuredGithubProxy();
-        return p != null ? p : mirrorEnabled() ? DEFAULT_GITHUB_PROXY : null;
+        return p != null ? p : mirrorEnabled() ? DEFAULT_GITHUB_PROXY : "";
+    }
+
+    /** The GitHub proxy the user set, or null for none. */
+    public String configuredGithubProxy() {
+        return settings.getPkgGithubProxy();
     }
 
     /**
-     * config.toml's {@code github_proxy}, or null for none. A bare full-URL proxy that earlier versions offered
-     * and saved (such as "https://gh-proxy.org") is completed ({@link #completeGithubProxy}) and saved back.
+     * Moves the GitHub proxy of the config.toml that earlier versions kept into the launcher's settings, then deletes
+     * the file. A file that cannot be read, or a setting that cannot be saved, leaves the file for the next start.
      */
-    public String configuredGithubProxy() {
-        ConfigStore store = configStore();
-        String p;
+    void importConfigToml() {
+        File dir = new File(dataDir(), "config");
+        File file = new File(dir, "config.toml");
+        if (!file.isFile()) return;
         try {
-            p = store.get(Scope.USER, Config.GITHUB_PROXY, new Cancel());
-        } catch (LipException e) {
-            warn("packages: cannot read config.toml", e);
-            return null;
-        }
-        if (p != null && p.isEmpty()) p = null;
-        String complete = completeGithubProxy(p);
-        if (p != null && !p.equals(complete)) {
-            try {
-                store.set(Scope.USER, Config.GITHUB_PROXY, complete, new Cancel());
-            } catch (LipException e) {
-                warn("packages: cannot save the completed GitHub proxy " + complete, e);
+            JsonElement stored = TextFormats.parseToml(Files.readAllBytes(file.toPath())).get(Config.GITHUB_PROXY);
+            if (stored != null && stored.isJsonPrimitive() && settings.getPkgGithubProxy() == null) {
+                String code = setGithubProxy(stored.getAsString());
+                if (!code.isEmpty()) warn("packages: cannot import the GitHub proxy of config.toml: " + code);
+                if (code.equals(ERR_WRITE_FILE)) return;
             }
+            Files.delete(file.toPath());
+            if (!dir.delete()) warn("packages: kept " + dir + ", which has other files");
+        } catch (IOException | RuntimeException e) {
+            warn("packages: cannot import config.toml", e);
         }
-        return complete;
     }
 
     /**
@@ -478,21 +470,15 @@ public final class PackageService {
     /** "" or ERR_PKG_INVALID_GITHUB_PROXY / ERR_WRITE_FILE; blank resets to the default. */
     public String setGithubProxy(String raw) {
         String p = completeGithubProxy(raw == null ? "" : raw.trim().replaceAll("/+$", ""));
-        ConfigStore store = configStore();
-        try {
-            if (p.isEmpty()) {
-                store.delete(Scope.USER, Config.GITHUB_PROXY, new Cancel());
-            } else {
-                String normalized = Config.normalizeGithubProxy(p);
-                if (!Config.isValidGithubProxy(normalized)) return ERR_PKG_INVALID_GITHUB_PROXY;
-                store.set(Scope.USER, Config.GITHUB_PROXY, normalized, new Cancel());
+        if (!p.isEmpty()) {
+            try {
+                p = Config.normalizeGithubProxy(p);
+            } catch (LipException e) {
+                return ERR_PKG_INVALID_GITHUB_PROXY;
             }
-            return "";
-        } catch (LipException e) {
-            return ErrorCodes.ERR_PKG_INVALID_GITHUB_PROXY.equals(e.code())
-                    || ErrorCodes.ERR_PKG_INVALID_ARGUMENT.equals(e.code())
-                    ? ERR_PKG_INVALID_GITHUB_PROXY : ERR_WRITE_FILE;
+            if (!Config.isValidGithubProxy(p)) return ERR_PKG_INVALID_GITHUB_PROXY;
         }
+        return settings.setPkgGithubProxy(p.isEmpty() ? null : p) ? "" : ERR_WRITE_FILE;
     }
 
     // #endregion
@@ -862,7 +848,7 @@ public final class PackageService {
      */
     String installOrUpdate(Cancel c, Listener l, File dir, String source, boolean update, String failedCode) {
         List<String> args = Collections.singletonList(source);
-        OperationOptions opts = new OperationOptions(false, ignoreScripts(), false);
+        OperationOptions opts = new OperationOptions(false, false, false);
         try {
             locked(dir, c, l, e -> {
                 if (update) e.update(args, opts, c);
@@ -911,7 +897,7 @@ public final class PackageService {
         InstalledPackage p = find(w.state, packageId);
         if (p != null && !p.explicit()) return ERR_PACKAGE_REQUIRED_BY_DEPENDENTS;
         String target = p != null ? p.identity() : identity;
-        OperationOptions opts = new OperationOptions(false, ignoreScripts(), false);
+        OperationOptions opts = new OperationOptions(false, false, false);
         try {
             boolean demoted = locked(dir, c, l, e -> {
                 e.uninstall(Collections.singletonList(target), opts, c);
@@ -1000,10 +986,6 @@ public final class PackageService {
                 deleteTree(copy);
             }
         }
-    }
-
-    private boolean ignoreScripts() {
-        return !settings.isPkgRunScripts();
     }
 
     // #endregion

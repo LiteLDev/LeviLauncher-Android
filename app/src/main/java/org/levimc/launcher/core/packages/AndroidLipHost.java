@@ -4,6 +4,7 @@ import org.levimc.lip.Cancel;
 import org.levimc.lip.ErrorCodes;
 import org.levimc.lip.LipException;
 import org.levimc.lip.host.CommandRunner;
+import org.levimc.lip.host.ConfigProvider;
 import org.levimc.lip.host.Confirmer;
 import org.levimc.lip.host.Environment;
 import org.levimc.lip.host.GameProvider;
@@ -39,7 +40,7 @@ public final class AndroidLipHost {
     private AndroidLipHost() {
     }
 
-    public static Environment environment(String platform, File configDir, File cacheDir, File dataDir,
+    public static Environment environment(String platform, File cacheDir, File dataDir,
                                           OkHttpClient transport) {
         return new Environment() {
             @Override
@@ -55,11 +56,6 @@ public final class AndroidLipHost {
             @Override
             public String platform() {
                 return platform;
-            }
-
-            @Override
-            public File configDir() {
-                return configDir;
             }
 
             @Override
@@ -254,10 +250,10 @@ public final class AndroidLipHost {
         }
     }
 
-    public static Host create(String platform, File configDir, File cacheDir, File dataDir,
+    public static Host create(String platform, ConfigProvider configProvider, File cacheDir, File dataDir,
                               OkHttpClient transport, BedrockLayout layout, String gameVersion,
                               Listener listener, Confirmer confirmer) {
-        Environment env = environment(platform, configDir, cacheDir, dataDir, transport);
+        Environment env = environment(platform, cacheDir, dataDir, transport);
         return new Host(
                 gameProvider(gameVersion),
                 commandRunner(),
@@ -265,6 +261,7 @@ public final class AndroidLipHost {
                 confirmer == null ? Confirmer.UNATTENDED : confirmer,
                 new AndroidAssetHandler(layout),
                 null,
+                configProvider,
                 env);
     }
 }

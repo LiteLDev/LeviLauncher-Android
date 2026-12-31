@@ -231,7 +231,7 @@ public class ModpackExportTest {
         File target = tmp.newFolder("target");
         Host host = AndroidLipHost.create(
                 "android-arm64",
-                tmp.newFolder("cfg"),
+                null,
                 new File(tmp.getRoot(), "cache"),
                 new File(tmp.getRoot(), "data"),
                 new OkHttpClient(),

@@ -52,7 +52,7 @@ public class BedrockContentTest {
     private Engine engine(BedrockLayout layout) throws Exception {
         Host host = AndroidLipHost.create(
                 "android-arm64",
-                new File(tmp.getRoot(), "config"),
+                null,
                 new File(tmp.getRoot(), "cache"),
                 new File(tmp.getRoot(), "data"),
                 new OkHttpClient(),

@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
@@ -13,6 +14,8 @@ import org.junit.rules.TemporaryFolder;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.lip.Cancel;
+import org.levimc.lip.LipException;
+import org.levimc.lip.config.Config;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -24,13 +27,14 @@ import java.util.Locale;
 public class PackageIntegrationTest {
     @Rule
     public TemporaryFolder tmp = new TemporaryFolder();
+    private final FeatureSettings settings = new FeatureSettings();
     private PackageService service;
     private GameVersion instance;
     private File dir;
 
     @Before
     public void setUp() throws Exception {
-        service = new PackageService(null, new FeatureSettings(), tmp.newFolder("files"), tmp.newFolder("cache"));
+        service = new PackageService(null, settings, tmp.newFolder("files"), tmp.newFolder("cache"));
         PackageService.set(service);
         dir = tmp.newFolder("instance");
         instance = new GameVersion("instance", "Instance", "1.21.50.07", dir, false, "", "arm64-v8a");
@@ -176,9 +180,87 @@ public class PackageIntegrationTest {
         assertEquals(PackageService.DEFAULT_GITHUB_PROXY, service.configuredGithubProxy());
         assertEquals("https://gh-proxy.org/https://github.com/LiteLDev/x",
                 PackageService.githubProxied(service.effectiveGithubProxy(), "https://github.com/LiteLDev/x"));
+    }
 
-        // A bare proxy saved by an earlier version is completed and saved back.
-        write(new File(service.configDir(), "config.toml"), "format = 4\ngithub_proxy = \"https://ghproxy.vip\"\n");
+    @Test
+    public void theProxyOfConfigTomlIsImportedOnce() throws Exception {
+        File toml = new File(service.dataDir(), "config/config.toml");
+        service.importConfigToml();
+        assertNull(service.configuredGithubProxy());
+
+        // A bare proxy saved by an earlier version is completed.
+        write(toml, "format = 4\ngithub_proxy = \"https://ghproxy.vip\"\n");
+        service.importConfigToml();
         assertEquals("https://ghproxy.vip/https://github.com", service.configuredGithubProxy());
+        assertFalse(toml.getParentFile().exists());
+
+        // The launcher's own setting wins.
+        write(toml, "github_proxy = \"https://old.example\"\n");
+        service.importConfigToml();
+        assertEquals("https://ghproxy.vip/https://github.com", service.configuredGithubProxy());
+        assertFalse(toml.exists());
+
+        // An empty or invalid proxy is none.
+        assertEquals("", service.setGithubProxy(""));
+        for (String value : new String[]{"", "ftp://x"}) {
+            write(toml, "github_proxy = \"" + value + "\"\n");
+            service.importConfigToml();
+            assertNull(service.configuredGithubProxy());
+            assertFalse(toml.exists());
+        }
+
+        // A file that cannot be read stays.
+        write(toml, "github_proxy = ");
+        service.importConfigToml();
+        assertNull(service.configuredGithubProxy());
+        assertTrue(toml.isFile());
+    }
+
+    @Test
+    public void withMirrorsOffAndNoProxyThereIsNone() {
+        PackageService.setMirrorMode(PackageService.MirrorMode.OFF);
+        assertEquals("", service.effectiveGithubProxy());
+        assertNull(PackageService.githubProxied(service.effectiveGithubProxy(), "https://github.com/LiteLDev/x"));
+        PackageService.setMirrorMode(PackageService.MirrorMode.ON);
+        assertEquals(PackageService.DEFAULT_GITHUB_PROXY, service.effectiveGithubProxy());
+    }
+
+    @Test
+    public void hooksRunOnlyWhenTheSettingAllowsThem() throws Exception {
+        File d = new File(tmp.getRoot(), "hooked");
+        write(new File(d, "lip.toml"), "format = 4\nid = \"example.com/a/hooked\"\nversion = \"1.0.0\"\n"
+                + "[[variants.\"\"]]\nside = \"client\"\nplatform = \"" + PackageService.rid() + "\"\n"
+                + "hooks = { post_install = [\"exit 1\"] }\n"
+                + "assets = [{ type = \"self\", place = [{ src = \"data\", dest = \"data\" }] }]\n");
+        write(new File(d, "data"), "x");
+        // The hook command fails, so the installation fails exactly when it runs.
+        assertFalse(service.installSource(new Cancel(), Listener.NONE, instance, d.getPath()).isEmpty());
+        assertFalse(new File(dir, "data").exists());
+        settings.setPkgRunScripts(false);
+        assertEquals("", service.installSource(new Cancel(), Listener.NONE, instance, d.getPath()));
+        assertTrue(new File(dir, "data").isFile());
+    }
+
+    @Test
+    public void theSettingsAreTheConfigurationOfTheSdk() throws Exception {
+        SettingsConfigProvider provider = new SettingsConfigProvider(settings);
+        Cancel c = new Cancel();
+        assertNull(provider.get(null, Config.GITHUB_PROXY, c));
+        assertEquals("true", provider.get(null, Config.RUN_HOOKS, c));
+        provider.set(null, Config.GITHUB_PROXY, "https://proxy.example", c);
+        provider.set(null, Config.RUN_HOOKS, "false", c);
+        assertEquals("https://proxy.example", service.configuredGithubProxy());
+        assertFalse(settings.isPkgRunScripts());
+        assertEquals("https://proxy.example", provider.get(null, Config.GITHUB_PROXY, c));
+        assertTrue(provider.list(dir, c).isEmpty());
+        provider.delete(null, Config.GITHUB_PROXY, c);
+        provider.delete(null, Config.RUN_HOOKS, c);
+        assertNull(service.configuredGithubProxy());
+        assertTrue(settings.isPkgRunScripts());
+
+        assertNull(provider.get(null, Config.LANGUAGE, c));
+        assertThrows(LipException.class, () -> provider.set(null, Config.LANGUAGE, "en", c));
+        assertThrows(LipException.class, () -> provider.set(null, Config.GITHUB_PROXY, "", c));
+        assertThrows(LipException.class, () -> provider.set(dir, Config.RESTART, "never", c));
     }
 }
