@@ -13,9 +13,9 @@ import org.levimc.launcher.core.packages.LocalSources;
 import org.levimc.launcher.core.packages.ModpackExport;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.lip.Cancel;
+import org.levimc.lip.DependencyKey;
+import org.levimc.lip.Lip;
 import org.levimc.lip.LipException;
-import org.levimc.lip.ids.DependencyKey;
-import org.levimc.lip.ids.Ids;
 import org.levimc.launcher.core.play.GameRelease;
 import org.levimc.launcher.core.play.VersionCatalog;
 import org.levimc.launcher.core.versions.GameVersion;
@@ -113,7 +113,7 @@ public final class ModpackImport {
         for (Map.Entry<String, String> d : r.info.deps.entrySet()) {
             String id = d.getKey();
             try {
-                DependencyKey dk = Ids.classifyDependency(id, d.getValue());
+                DependencyKey dk = Lip.classifyDependency(id, d.getValue());
                 if ("virtual".equals(dk.kind()) && (dk.variant() == null || dk.variant().isEmpty())) r.gameRanges.add(d.getValue());
             } catch (LipException ignored) {
             }

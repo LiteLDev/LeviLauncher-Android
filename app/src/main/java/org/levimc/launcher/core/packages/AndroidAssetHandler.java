@@ -8,19 +8,20 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.levimc.launcher.core.mods.config.TextFormats;
+import org.levimc.lip.AdoptedContent;
+import org.levimc.lip.ArchiveReader;
+import org.levimc.lip.AssetFinalizeRequest;
+import org.levimc.lip.AssetHandler;
+import org.levimc.lip.AssetPlanRequest;
+import org.levimc.lip.AssetPlanResult;
 import org.levimc.lip.Cancel;
 import org.levimc.lip.ErrorCodes;
+import org.levimc.lip.FileWrite;
+import org.levimc.lip.Lip;
 import org.levimc.lip.LipException;
-import org.levimc.lip.host.AdoptedContent;
-import org.levimc.lip.host.ArchiveReader;
-import org.levimc.lip.host.AssetFinalizeRequest;
-import org.levimc.lip.host.AssetHandler;
-import org.levimc.lip.host.AssetPlanRequest;
-import org.levimc.lip.host.AssetPlanResult;
-import org.levimc.lip.host.FileWrite;
-import org.levimc.lip.host.PackageAssetState;
-import org.levimc.lip.host.PlannedWrite;
-import org.levimc.lip.host.UnownedScanRequest;
+import org.levimc.lip.PackageAssetState;
+import org.levimc.lip.PlannedWrite;
+import org.levimc.lip.UnownedScanRequest;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -48,7 +49,7 @@ import java.util.zip.ZipInputStream;
 /**
  * Android {@link AssetHandler} for client workspaces: handles {@code mcmod}, {@code mcpack}, {@code mcaddon},
  * and {@code mcworld} assets against a {@link BedrockLayout}, updates world pack activation lists atomically,
- * and scans unowned content for {@code Engine.adopt}.
+ * and scans unowned content for {@link Lip#adopt}.
  */
 public final class AndroidAssetHandler implements AssetHandler {
     private static final String MODS_DIR = "mods";

@@ -13,24 +13,43 @@ import org.junit.rules.TemporaryFolder;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.lip.Cancel;
+import org.levimc.lip.Config;
+import org.levimc.lip.Environment;
+import org.levimc.lip.Host;
+import org.levimc.lip.Profile;
 
 import java.io.File;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
+import java.net.ProxySelector;
+import java.net.ServerSocket;
+import java.net.SocketAddress;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /** The launcher policy over the real engine with local packages (no network). */
 public class PackageIntegrationTest {
     @Rule
     public TemporaryFolder tmp = new TemporaryFolder();
+    private final FeatureSettings settings = new FeatureSettings();
     private PackageService service;
     private GameVersion instance;
     private File dir;
 
     @Before
     public void setUp() throws Exception {
-        service = new PackageService(null, new FeatureSettings(), tmp.newFolder("files"), tmp.newFolder("cache"));
+        service = new PackageService(null, settings, tmp.newFolder("files"), tmp.newFolder("cache"));
         PackageService.set(service);
         dir = tmp.newFolder("instance");
         instance = new GameVersion("instance", "Instance", "1.21.50.07", dir, false, "", "arm64-v8a");
@@ -176,9 +195,187 @@ public class PackageIntegrationTest {
         assertEquals(PackageService.DEFAULT_GITHUB_PROXY, service.configuredGithubProxy());
         assertEquals("https://gh-proxy.org/https://github.com/LiteLDev/x",
                 PackageService.githubProxied(service.effectiveGithubProxy(), "https://github.com/LiteLDev/x"));
+    }
 
-        // A bare proxy saved by an earlier version is completed and saved back.
-        write(new File(service.configDir(), "config.toml"), "format = 4\ngithub_proxy = \"https://ghproxy.vip\"\n");
+    @Test
+    public void theProxyOfConfigTomlIsImportedOnce() throws Exception {
+        File toml = new File(service.dataDir(), "config/config.toml");
+        service.importConfigToml();
+        assertNull(service.configuredGithubProxy());
+
+        // A bare proxy saved by an earlier version is completed.
+        write(toml, "format = 4\ngithub_proxy = \"https://ghproxy.vip\"\n");
+        service.importConfigToml();
         assertEquals("https://ghproxy.vip/https://github.com", service.configuredGithubProxy());
+        assertFalse(toml.getParentFile().exists());
+
+        // The launcher's own setting wins.
+        write(toml, "github_proxy = \"https://old.example\"\n");
+        service.importConfigToml();
+        assertEquals("https://ghproxy.vip/https://github.com", service.configuredGithubProxy());
+        assertFalse(toml.exists());
+
+        // An empty or invalid proxy is none.
+        assertEquals("", service.setGithubProxy(""));
+        for (String value : new String[]{"", "ftp://x"}) {
+            write(toml, "github_proxy = \"" + value + "\"\n");
+            service.importConfigToml();
+            assertNull(service.configuredGithubProxy());
+            assertFalse(toml.exists());
+        }
+
+        // A file that cannot be read stays.
+        write(toml, "github_proxy = ");
+        service.importConfigToml();
+        assertNull(service.configuredGithubProxy());
+        assertTrue(toml.isFile());
+    }
+
+    @Test
+    public void withMirrorsOffAndNoProxyThereIsNone() {
+        PackageService.setMirrorMode(PackageService.MirrorMode.OFF);
+        assertEquals("", service.effectiveGithubProxy());
+        assertNull(PackageService.githubProxied(service.effectiveGithubProxy(), "https://github.com/LiteLDev/x"));
+        PackageService.setMirrorMode(PackageService.MirrorMode.ON);
+        assertEquals(PackageService.DEFAULT_GITHUB_PROXY, service.effectiveGithubProxy());
+    }
+
+    @Test
+    public void hooksRunOnlyWhenTheSettingAllowsThem() throws Exception {
+        File d = new File(tmp.getRoot(), "hooked");
+        write(new File(d, "lip.toml"), "format = 4\nid = \"example.com/a/hooked\"\nversion = \"1.0.0\"\n"
+                + "[[variants.\"\"]]\nside = \"client\"\nplatform = \"" + PackageService.rid() + "\"\n"
+                + "hooks = { post_install = [\"exit 1\"] }\n"
+                + "assets = [{ type = \"self\", place = [{ src = \"data\", dest = \"data\" }] }]\n");
+        write(new File(d, "data"), "x");
+        // The hook command fails, so the installation fails exactly when it runs.
+        assertFalse(service.installSource(new Cancel(), Listener.NONE, instance, d.getPath()).isEmpty());
+        assertFalse(new File(dir, "data").exists());
+        settings.setPkgRunScripts(false);
+        assertEquals("", service.installSource(new Cancel(), Listener.NONE, instance, d.getPath()));
+        assertTrue(new File(dir, "data").isFile());
+    }
+
+    private Config config() {
+        return service.host(dir, Listener.NONE).config();
+    }
+
+    @Test
+    public void theSettingsBecomeTheConfigOfTheHost() {
+        // No proxy set: the mirror mode decides, and "" is GitHub itself.
+        PackageService.setMirrorMode(PackageService.MirrorMode.OFF);
+        assertEquals(new Config("", false), config());
+        PackageService.setMirrorMode(PackageService.MirrorMode.ON);
+        assertEquals(new Config("https://gh-proxy.org/https://github.com", false), config());
+
+        // A proxy that is set wins over the mirror mode, as does a stored empty one.
+        assertEquals("", service.setGithubProxy("https://proxy.example/"));
+        assertEquals("https://proxy.example", config().githubProxy());
+        settings.setPkgGithubProxy("");
+        assertEquals("", config().githubProxy());
+        assertEquals("", service.setGithubProxy(""));
+        assertEquals(PackageService.DEFAULT_GITHUB_PROXY, config().githubProxy());
+
+        settings.setPkgRunScripts(false);
+        assertEquals(new Config(PackageService.DEFAULT_GITHUB_PROXY, true), config());
+        settings.setPkgRunScripts(true);
+        assertFalse(config().ignoreScripts());
+    }
+
+    @Test
+    public void withoutASettingTheMirrorFollowsTheRegion() {
+        Locale locale = Locale.getDefault();
+        TimeZone zone = TimeZone.getDefault();
+        try {
+            Locale.setDefault(Locale.US);
+            TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+            assertEquals("", config().githubProxy());
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
+            assertEquals(PackageService.DEFAULT_GITHUB_PROXY, config().githubProxy());
+            TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+            Locale.setDefault(Locale.SIMPLIFIED_CHINESE);
+            assertEquals(PackageService.DEFAULT_GITHUB_PROXY, config().githubProxy());
+            PackageService.setMirrorMode(PackageService.MirrorMode.OFF);
+            assertEquals("", config().githubProxy());
+        } finally {
+            Locale.setDefault(locale);
+            TimeZone.setDefault(zone);
+        }
+    }
+
+    @Test
+    public void theHostDescribesTheLauncherAndItsInstances() {
+        Host host = service.host(dir, Listener.NONE);
+        assertEquals(new Profile("client", PackageService.rid(), true, Collections.singletonList("mods"), false), host.profile());
+        assertEquals(new Environment("LeviLauncher", "LeviLauncher-Android", service.cacheDir(), service.http()), host.environment());
+    }
+
+    @Test
+    public void aStoredProxyThatIsNotValidIsNotUsed() throws Exception {
+        String src = pkg("p4", "example.com/a/four", "1.0.0", "Four");
+        List<String> warnings = new ArrayList<>();
+        Listener listener = new Listener() {
+            @Override
+            public void log(Level level, String message) {
+                if (level == Level.WARN) warnings.add(message);
+            }
+
+            @Override
+            public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
+            }
+        };
+        for (String proxy : new String[]{"socks5://user:secret@127.0.0.1:1080", "example.com/mirror"}) {
+            settings.setPkgGithubProxy(proxy);
+            warnings.clear();
+            assertNull(service.configuredGithubProxy());
+            PackageService.setMirrorMode(PackageService.MirrorMode.OFF);
+            assertEquals("", config().githubProxy());
+            PackageService.setMirrorMode(PackageService.MirrorMode.ON);
+            assertEquals(PackageService.DEFAULT_GITHUB_PROXY, config().githubProxy());
+            assertEquals("", service.installSource(new Cancel(), listener, instance, src));
+            assertFalse(warnings.isEmpty());
+            for (String warning : warnings) {
+                assertTrue(warning, warning.contains("GitHub proxy"));
+                assertFalse(warning, warning.contains("secret"));
+            }
+        }
+        assertEquals("", service.setGithubProxy("https://proxy.example"));
+        warnings.clear();
+        assertEquals("", service.installSource(new Cancel(), listener, instance, src));
+        assertTrue(warnings.toString(), warnings.isEmpty());
+    }
+
+    /** The requests of an operation go through the mirror of the settings and the HTTP proxy of the system. */
+    @Test
+    public void requestsUseTheMirrorAndTheProxyOfTheSystem() throws Exception {
+        int closed;
+        try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            closed = socket.getLocalPort();
+        }
+        List<String> hosts = new CopyOnWriteArrayList<>();
+        ProxySelector system = ProxySelector.getDefault();
+        ProxySelector.setDefault(new ProxySelector() {
+            @Override
+            public List<Proxy> select(URI uri) {
+                if (!"socket".equals(uri.getScheme())) hosts.add(uri.getHost());
+                return Collections.singletonList(new Proxy(Proxy.Type.HTTP,
+                        new InetSocketAddress(InetAddress.getLoopbackAddress(), closed)));
+            }
+
+            @Override
+            public void connectFailed(URI uri, SocketAddress address, IOException e) {
+            }
+        });
+        try {
+            PackageService.setMirrorMode(PackageService.MirrorMode.ON);
+            assertFalse(service.installPackage(new Cancel(), Listener.NONE, instance, "a/b", "1.0.0").isEmpty());
+            assertEquals("gh-proxy.org", hosts.get(0));
+            hosts.clear();
+            PackageService.setMirrorMode(PackageService.MirrorMode.OFF);
+            assertFalse(service.installPackage(new Cancel(), Listener.NONE, instance, "a/c", "1.0.0").isEmpty());
+            assertEquals(Collections.singleton("github.com"), new HashSet<>(hosts));
+        } finally {
+            ProxySelector.setDefault(system);
+        }
     }
 }

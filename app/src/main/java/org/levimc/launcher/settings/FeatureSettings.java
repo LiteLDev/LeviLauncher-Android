@@ -14,6 +14,8 @@ public class FeatureSettings {
     private boolean discordRichPresenceEnabled = true;
     /** Package mirror mode: "on" or "off"; null means auto (region detection). */
     private String pkgMirrorMode;
+    /** The GitHub proxy of packages; null means none is set. */
+    private String pkgGithubProxy;
     /** Whether packages' hook scripts run; null means true. */
     private Boolean pkgRunScripts = true;
 
@@ -66,6 +68,17 @@ public class FeatureSettings {
 
     public String getPkgMirrorMode() { return pkgMirrorMode; }
     public void setPkgMirrorMode(String mode) { this.pkgMirrorMode = mode; autoSave(); }
+
+    public String getPkgGithubProxy() { return pkgGithubProxy; }
+
+    /** Sets the GitHub proxy of packages; false, leaving it unchanged, when it could not be saved. */
+    public synchronized boolean setPkgGithubProxy(String proxy) {
+        String old = pkgGithubProxy;
+        pkgGithubProxy = proxy;
+        if (appContext == null || SettingsStorage.saveNow(appContext, this)) return true;
+        pkgGithubProxy = old;
+        return false;
+    }
 
     public boolean isPkgRunScripts() { return pkgRunScripts == null || pkgRunScripts; }
     public void setPkgRunScripts(boolean enabled) { this.pkgRunScripts = enabled; autoSave(); }

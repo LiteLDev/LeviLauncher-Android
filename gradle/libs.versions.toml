@@ -40,7 +40,7 @@ commonmark = "0.24.0"
 sqliteFramework = "2.6.2"
 dynamicanimation = "1.1.0"
 xcrash = "3.1.2"
-lipSdk = "f25d9d7788"
+lipSdk = "v0.51.0-beta.2"
 
 [libraries]
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntime" }
