@@ -1,8 +1,7 @@
 package org.levimc.launcher.core.packages;
 
-import org.levimc.lip.ids.Ids;
-import org.levimc.lip.versions.GameVersion;
-import org.levimc.lip.versions.Versions;
+import org.levimc.lip.GameVersion;
+import org.levimc.lip.Lip;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -76,7 +75,7 @@ public final class ModpackExport {
                 boolean remote = !ref.isEmpty() && !p.isLocal()
                         && !ref.regionMatches(true, 0, "https://", 0, 8)
                         && !ref.regionMatches(true, 0, "http://", 0, 7)
-                        && Ids.parseSpec(ref) != null;
+                        && Lip.parseSpec(ref) != null;
                 out.add(new Pkg(p.identity, p.version, p.explicit, remote, p.files, p.dependencies));
             }
             return out;
@@ -218,7 +217,7 @@ public final class ModpackExport {
         deps.sort((a, b) -> Boolean.compare(!isLoader(a.name), !isLoader(b.name)));
         plan.items.addAll(deps);
         if (plan.modpack) {
-            GameVersion game = Versions.parseGame(gameVersion);
+            GameVersion game = Lip.parseGameVersion(gameVersion);
             plan.game = game == null ? null : game.release();
         }
 

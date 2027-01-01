@@ -11,15 +11,11 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.levimc.launcher.core.play.GameRelease;
 import org.levimc.lip.Cancel;
-import org.levimc.lip.engine.Engine;
-import org.levimc.lip.engine.EngineFactory;
-import org.levimc.lip.engine.EngineOptions;
-import org.levimc.lip.engine.OperationOptions;
-import org.levimc.lip.host.Confirmer;
-import org.levimc.lip.host.Host;
-import org.levimc.lip.ids.DependencyKey;
-import org.levimc.lip.ids.Ids;
-import org.levimc.lip.versions.Versions;
+import org.levimc.lip.Confirmer;
+import org.levimc.lip.DependencyKey;
+import org.levimc.lip.Host;
+import org.levimc.lip.Lip;
+import org.levimc.lip.OperationOptions;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -233,17 +229,13 @@ public class ModpackExportTest {
                 "android-arm64",
                 null,
                 new File(tmp.getRoot(), "cache"),
-                new File(tmp.getRoot(), "data"),
                 new OkHttpClient(),
                 BedrockLayout.gameData(GAME),
                 null,
                 Listener.NONE,
                 Confirmer.UNATTENDED);
-        try (Engine engine = EngineFactory.open(target,
-                new EngineOptions("client", "android-arm64", null, true, Collections.singletonList("mods")), host)) {
-            engine.install(Collections.singletonList(zip.getPath()),
-                    new OperationOptions(false, false, false), new Cancel());
-        }
+        new Lip(host).install(target, Collections.singletonList(zip.getPath()),
+                new OperationOptions(false, false, false), new Cancel());
         assertEquals("h", read(target, "mods/Hand/hand.so"));
         assertEquals("y = 2", read(target, "mods/Hand/config.toml"));
         assertFalse(new File(target, "mods/Remote").exists());
@@ -273,7 +265,7 @@ public class ModpackExportTest {
         List<String> llRanges = new ArrayList<>(), gameRanges = new ArrayList<>();
         for (Map.Entry<String, String> d : info.deps.entrySet()) {
             String id = d.getKey();
-            DependencyKey dk = Ids.classifyDependency(id, d.getValue());
+            DependencyKey dk = Lip.classifyDependency(id, d.getValue());
             if ("virtual".equals(dk.kind()) && (dk.variant() == null || dk.variant().isEmpty())) gameRanges.add(d.getValue());
             int hash = id.indexOf('#');
             if (hash >= 0) id = id.substring(0, hash);
@@ -281,7 +273,7 @@ public class ModpackExportTest {
         }
         assertEquals(Collections.singletonList("1.4.0"), llRanges);
         assertEquals(Collections.singletonList("1.26.60"), gameRanges);
-        assertTrue(Versions.gameSatisfies(Versions.parseGame(MC), gameRanges.get(0)));
+        assertTrue(Lip.parseGameVersion(MC).satisfies(gameRanges.get(0)));
 
         Map<String, List<String>> raw = new LinkedHashMap<>();
         raw.put("1.26.61.02", Arrays.asList("1.4.0"));

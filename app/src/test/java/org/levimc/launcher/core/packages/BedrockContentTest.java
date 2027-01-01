@@ -12,15 +12,13 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.levimc.lip.Cancel;
+import org.levimc.lip.Confirmer;
 import org.levimc.lip.ErrorCodes;
+import org.levimc.lip.Host;
+import org.levimc.lip.InstalledPackage;
+import org.levimc.lip.Lip;
 import org.levimc.lip.LipException;
-import org.levimc.lip.engine.Engine;
-import org.levimc.lip.engine.EngineFactory;
-import org.levimc.lip.engine.EngineOptions;
-import org.levimc.lip.engine.InstalledPackage;
-import org.levimc.lip.engine.OperationOptions;
-import org.levimc.lip.host.Confirmer;
-import org.levimc.lip.host.Host;
+import org.levimc.lip.OperationOptions;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -41,27 +39,25 @@ public class BedrockContentTest {
     @Rule
     public TemporaryFolder tmp = new TemporaryFolder();
     private File ws;
-    private Engine engine;
+    private Lip lip;
 
     @Before
     public void setUp() throws Exception {
         ws = tmp.newFolder("ws");
-        engine = engine(BedrockLayout.gameData(GAME));
+        lip = lip(BedrockLayout.gameData(GAME));
     }
 
-    private Engine engine(BedrockLayout layout) throws Exception {
+    private Lip lip(BedrockLayout layout) throws Exception {
         Host host = AndroidLipHost.create(
                 "android-arm64",
                 null,
                 new File(tmp.getRoot(), "cache"),
-                new File(tmp.getRoot(), "data"),
                 new OkHttpClient(),
                 layout,
                 null,
                 Listener.NONE,
                 Confirmer.UNATTENDED);
-        EngineOptions opts = new EngineOptions("client", "android-arm64", null, true, Collections.singletonList("mods"));
-        return EngineFactory.open(ws, opts, host);
+        return new Lip(host);
     }
 
     private static String toml(String id, String version, String entry) {
@@ -115,7 +111,7 @@ public class BedrockContentTest {
     }
 
     private void install(String s) throws LipException {
-        engine.install(Collections.singletonList(s), new OperationOptions(false, false, false), new Cancel());
+        lip.install(ws, Collections.singletonList(s), new OperationOptions(false, false, false), new Cancel());
     }
 
     private static LipException failure(String code, ThrowingCall call) throws Exception {
@@ -149,7 +145,7 @@ public class BedrockContentTest {
         assertEquals("x", read(rp + "texts/en_US.lang"));
         assertEquals("new", read(GAME + "/minecraftWorlds/My World/level.dat"));
         // World files are not owned; pack files are.
-        List<InstalledPackage> pkgs = engine.packages(new Cancel());
+        List<InstalledPackage> pkgs = lip.packages(ws, new Cancel());
         assertEquals(1, pkgs.size());
         assertTrue(pkgs.get(0).files().contains(bp + "manifest.json"));
         for (String f : pkgs.get(0).files()) assertFalse(f, f.contains("minecraftWorlds"));
@@ -162,7 +158,7 @@ public class BedrockContentTest {
         assertEquals("[1,2,3]", old.get(1).getAsJsonObject().get("version").toString());
         assertEquals(1, packList("My World", "world_resource_packs.json").size());
 
-        engine.uninstall(Collections.singletonList("modpack.local/mp"), new OperationOptions(false, false, false), new Cancel());
+        lip.uninstall(ws, Collections.singletonList("modpack.local/mp"), new OperationOptions(false, false, false), new Cancel());
         assertFalse(new File(ws, bp).exists());
         assertTrue(new File(ws, GAME + "/minecraftWorlds/My World/level.dat").exists());
         assertEquals(1, packList("old", "world_behavior_packs.json").size());
@@ -214,7 +210,7 @@ public class BedrockContentTest {
 
     @Test
     public void refusesBedrockContentWithoutALayout() throws Exception {
-        engine = engine(BedrockLayout.unavailable("this instance cannot hold; turn on version isolation"));
+        lip = lip(BedrockLayout.unavailable("this instance cannot hold; turn on version isolation"));
         String p = pkg("u", "assets = [{ type = \"mcpack\", src = \"p.mcpack\" }]", "p.mcpack",
                 zip("manifest.json", manifest(BP_UUID, "data")));
         assertTrue(failure(ErrorCodes.ERR_PKG_OPERATION_FAILED, () -> install(p)).getMessage().contains("version isolation"));

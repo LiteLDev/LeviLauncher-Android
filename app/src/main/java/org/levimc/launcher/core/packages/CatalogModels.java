@@ -1,10 +1,9 @@
 package org.levimc.launcher.core.packages;
 
-import org.levimc.lip.ids.DependencyKey;
-import org.levimc.lip.ids.Ids;
-import org.levimc.lip.versions.GameVersion;
-import org.levimc.lip.versions.SemVer;
-import org.levimc.lip.versions.Versions;
+import org.levimc.lip.DependencyKey;
+import org.levimc.lip.GameVersion;
+import org.levimc.lip.Lip;
+import org.levimc.lip.SemVer;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -275,7 +274,7 @@ public final class CatalogModels {
                 }
                 DependencyKey dk;
                 try {
-                    dk = Ids.classifyDependency(nk, rng);
+                    dk = Lip.classifyDependency(nk, rng);
                 } catch (org.levimc.lip.LipException ignored) {
                     dk = null;
                 }
@@ -392,7 +391,7 @@ public final class CatalogModels {
 
         /** s as a SemVer after an optional leading "v"; null when it is not one. */
         public static SemVer parseSemver(String s) {
-            return org.levimc.lip.versions.Versions.parse(normalizeSemverInput(s));
+            return Lip.parseVersion(normalizeSemverInput(s));
         }
 
         /** Like {@link #parseSemver}, with a missing minor or patch read as 0. */
@@ -402,13 +401,13 @@ public final class CatalogModels {
             String rest = s.substring(core.length());
             int dots = core.length() - core.replace(".", "").length();
             for (int i = dots; i < 2 && !core.isEmpty(); i++) core += ".0";
-            return org.levimc.lip.versions.Versions.parse(core + rest);
+            return Lip.parseVersion(core + rest);
         }
 
         /** Versions by SemVer precedence (lenient), above any other text, which compares case-insensitively. */
         public static int compare(String a, String b) {
             SemVer av = parseLoose(a), bv = parseLoose(b);
-            if (av != null && bv != null) return Integer.signum(org.levimc.lip.versions.Versions.compare(av.toString(), bv.toString()));
+            if (av != null && bv != null) return Integer.signum(Lip.compareVersions(av.toString(), bv.toString()));
             if (av != null || bv != null) return av != null ? 1 : -1;
             return Integer.signum(Catalog.TEXT_ORDER.compare(normalizeSemverInput(a), normalizeSemverInput(b)));
         }
@@ -432,7 +431,7 @@ public final class CatalogModels {
 
         public static int comparePlanVersions(String a, String b) {
             SemVer av = parseSemver(a), bv = parseSemver(b);
-            return av != null && bv != null ? Integer.signum(org.levimc.lip.versions.Versions.compare(av.toString(), bv.toString())) : compareVersions(a, b);
+            return av != null && bv != null ? Integer.signum(Lip.compareVersions(av.toString(), bv.toString())) : compareVersions(a, b);
         }
 
         /** One space-separated token of a catalogue range: a comparator, a wildcard ("1.x", "1.2.*") or a version. */
@@ -443,7 +442,7 @@ public final class CatalogModels {
                 if (v == null) {
                     return false;
                 }
-                int c = org.levimc.lip.versions.Versions.compare(target.toString(), v.toString());
+                int c = Lip.compareVersions(target.toString(), v.toString());
                 switch (m.group(1)) {
                     case ">=":
                         return c >= 0;
@@ -474,7 +473,7 @@ public final class CatalogModels {
                 return true;
             }
             SemVer v = parseSemver(token);
-            return v != null && org.levimc.lip.versions.Versions.compare(target.toString(), v.toString()) == 0;
+            return v != null && Lip.compareVersions(target.toString(), v.toString()) == 0;
         }
 
         /** Whether version matches every space-separated token of expr (the catalogue's ranges). */
@@ -525,12 +524,12 @@ public final class CatalogModels {
                 return true;
             }
             String g = normalizeSemverInput(game);
-            GameVersion parsed = org.levimc.lip.versions.Versions.parseGame(g);
+            GameVersion parsed = Lip.parseGameVersion(g);
             if (parsed == null) {
                 return false;
             }
             for (String r : gameRanges) {
-                if (org.levimc.lip.versions.Versions.gameSatisfies(parsed, r)) {
+                if (parsed.satisfies(r)) {
                     return true;
                 }
                 if (inRange(parsed.release(), r)

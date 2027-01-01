@@ -2,8 +2,8 @@ package org.levimc.launcher.core.packages;
 
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.lip.Cancel;
-import org.levimc.lip.versions.SemVer;
-import org.levimc.lip.versions.Versions;
+import org.levimc.lip.Lip;
+import org.levimc.lip.SemVer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -321,7 +321,7 @@ public final class LeviLamina {
                 }
                 return ACTION_CHANGE;
             }
-            int c = Versions.compare(st.toString(), sc.toString());
+            int c = Lip.compareVersions(st.toString(), sc.toString());
             if (c > 0) {
                 return ACTION_UPGRADE;
             }

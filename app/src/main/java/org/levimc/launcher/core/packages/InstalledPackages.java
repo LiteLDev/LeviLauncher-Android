@@ -4,15 +4,13 @@ import org.levimc.launcher.core.mods.Mod;
 import org.levimc.launcher.core.mods.ModManager;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.lip.Cancel;
+import org.levimc.lip.Dependency;
+import org.levimc.lip.Entry;
+import org.levimc.lip.InstalledPackage;
+import org.levimc.lip.Lip;
 import org.levimc.lip.LipException;
-import org.levimc.lip.engine.InstalledPackage;
-import org.levimc.lip.ids.Ids;
-import org.levimc.lip.packagefile.Dependency;
-import org.levimc.lip.packagefile.Entry;
-import org.levimc.lip.packagefile.PackageFile;
-import org.levimc.lip.packagefile.StateFile;
-import org.levimc.lip.packagefile.StatePackage;
-import org.levimc.lip.versions.Versions;
+import org.levimc.lip.StateFile;
+import org.levimc.lip.StatePackage;
 
 import java.io.File;
 import java.io.IOException;
@@ -91,7 +89,7 @@ public final class InstalledPackages {
         }
         InstalledPackages ws;
         try {
-            StateFile sf = PackageFile.readState(dir);
+            StateFile sf = Lip.readState(dir);
             if (sf != null) {
                 ws = of(dir, sf);
             } else if (new File(dir, "tooth_lock.json").isFile()) {
@@ -127,7 +125,7 @@ public final class InstalledPackages {
         for (StatePackage p : state.packages()) {
             String id = p.manifest().id();
             String variant = p.variant();
-            String identity = Ids.identity(id, variant);
+            String identity = Lip.identity(id, variant);
             String version = p.manifest().version();
             List<String> folders = new ArrayList<>();
             for (String f : p.files()) {
@@ -139,9 +137,9 @@ public final class InstalledPackages {
             if (entry != null) {
                 for (Dependency dep : entry.deps()) {
                     for (StatePackage q : state.packages()) {
-                        String qIdentity = Ids.identity(q.manifest().id(), q.variant());
+                        String qIdentity = Lip.identity(q.manifest().id(), q.variant());
                         if (q != p && key(qIdentity).equals(key(dep.key()))
-                                && Versions.satisfies(q.manifest().version(), dep.range())
+                                && Lip.satisfies(q.manifest().version(), dep.range())
                                 && !deps.contains(qIdentity)) {
                             deps.add(qIdentity);
                         }

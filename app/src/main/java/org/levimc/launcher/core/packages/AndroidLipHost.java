@@ -1,107 +1,42 @@
 package org.levimc.launcher.core.packages;
 
 import org.levimc.lip.Cancel;
+import org.levimc.lip.CommandRunner;
+import org.levimc.lip.Config;
+import org.levimc.lip.Confirmer;
+import org.levimc.lip.Environment;
 import org.levimc.lip.ErrorCodes;
+import org.levimc.lip.GameProvider;
+import org.levimc.lip.GameVersion;
+import org.levimc.lip.Host;
+import org.levimc.lip.Lip;
 import org.levimc.lip.LipException;
-import org.levimc.lip.host.CommandRunner;
-import org.levimc.lip.host.ConfigProvider;
-import org.levimc.lip.host.Confirmer;
-import org.levimc.lip.host.Environment;
-import org.levimc.lip.host.GameProvider;
-import org.levimc.lip.host.Host;
-import org.levimc.lip.host.Progress;
-import org.levimc.lip.host.ProgressStage;
-import org.levimc.lip.host.ProgressUnit;
-import org.levimc.lip.host.Reporter;
-import org.levimc.lip.versions.GameVersion;
-import org.levimc.lip.versions.Versions;
+import org.levimc.lip.Profile;
+import org.levimc.lip.Progress;
+import org.levimc.lip.ProgressStage;
+import org.levimc.lip.ProgressUnit;
+import org.levimc.lip.Reporter;
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.TimeZone;
 
 import okhttp3.OkHttpClient;
 
 /**
- * Android host implementations of {@link org.levimc.lip.host.Host} for {@code lip-sdk}.
+ * Android host implementations of {@link Host} for {@code lip-sdk}.
  */
 public final class AndroidLipHost {
     public static final String APP_NAME = "LeviLauncher";
     public static final String USER_AGENT = "LeviLauncher-Android";
+    private static final List<String> PROTECTED_DIRS = Collections.singletonList("mods");
 
     private AndroidLipHost() {
-    }
-
-    public static Environment environment(String platform, File cacheDir, File dataDir,
-                                          OkHttpClient transport) {
-        return new Environment() {
-            @Override
-            public String appName() {
-                return APP_NAME;
-            }
-
-            @Override
-            public String userAgent() {
-                return USER_AGENT;
-            }
-
-            @Override
-            public String platform() {
-                return platform;
-            }
-
-            @Override
-            public File cacheDir() {
-                return cacheDir;
-            }
-
-            @Override
-            public File dataDir() {
-                return dataDir;
-            }
-
-            @Override
-            public File stateDir() {
-                return dataDir;
-            }
-
-            @Override
-            public String timeZone() {
-                TimeZone tz = TimeZone.getDefault();
-                return tz == null || tz.getID() == null ? "" : tz.getID();
-            }
-
-            @Override
-            public List<String> locales() {
-                Locale locale = Locale.getDefault();
-                if (locale == null) return Collections.emptyList();
-                String tag = locale.toLanguageTag();
-                return tag == null || tag.isEmpty() ? Collections.emptyList() : Collections.singletonList(tag);
-            }
-
-            @Override
-            public URI proxyFor(URI url) {
-                return org.levimc.lip.config.Config.proxyFromEnvironment(url, this);
-            }
-
-            @Override
-            public String getEnv(String name) {
-                return name == null ? null : System.getenv(name);
-            }
-
-            @Override
-            public OkHttpClient transport() {
-                return transport;
-            }
-        };
     }
 
     public static GameProvider gameProvider(String gameVersion) {
@@ -128,7 +63,7 @@ public final class AndroidLipHost {
         if (raw == null) return null;
         String s = raw.trim();
         if (s.isEmpty()) return null;
-        return Versions.parseGame(s);
+        return Lip.parseGameVersion(s);
     }
 
     public static CommandRunner commandRunner() {
@@ -250,18 +185,17 @@ public final class AndroidLipHost {
         }
     }
 
-    public static Host create(String platform, ConfigProvider configProvider, File cacheDir, File dataDir,
-                              OkHttpClient transport, BedrockLayout layout, String gameVersion,
-                              Listener listener, Confirmer confirmer) {
-        Environment env = environment(platform, cacheDir, dataDir, transport);
+    public static Host create(String platform, Config config, File cacheDir, OkHttpClient transport,
+                              BedrockLayout layout, String gameVersion, Listener listener, Confirmer confirmer) {
         return new Host(
+                new Environment(APP_NAME, USER_AGENT, cacheDir, transport),
+                new Profile(PackageService.SIDE, platform, true, PROTECTED_DIRS, false),
+                config,
                 gameProvider(gameVersion),
                 commandRunner(),
                 reporter(listener),
                 confirmer == null ? Confirmer.UNATTENDED : confirmer,
                 new AndroidAssetHandler(layout),
-                null,
-                configProvider,
-                env);
+                null);
     }
 }
